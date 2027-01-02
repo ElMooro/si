@@ -1,0 +1,112 @@
+# The loop that makes his own coding AI better by itself (Khalid, 2026-12-28): scripts/code_ai/loop.py says how it works.
+#   tick      one step: starts a training when enough new lessons lie there, fetches the result, compares, decides
+#   rehearse  the training with a tiny model on a plain machine: no key, no cent, no Kaggle
+name: Code AI loop
+on:
+  schedule:
+    - cron: '41 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      job: {description: 'tick | rehearse', required: true, default: tick}
+permissions:
+  contents: read
+concurrency:
+  group: code-ai-loop-${{ inputs.job || 'tick' }}
+  cancel-in-progress: false
+jobs:
+  tick:
+    if: github.event_name == 'schedule' || inputs.job == 'tick'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      gate: ${{ steps.t.outputs.gate }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, sparse-checkout: "scripts/code_ai\n.github/actions"}
+      - uses: ./.github/actions/code-ai-setup
+        with: {model: 'no'}
+      - run: python3 scripts/code_ai/run_tests.py
+      - run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/code_ai/requirements-aws.txt
+          python3 -m venv /tmp/kaggle && /tmp/kaggle/bin/pip install -q kaggle==2.2.6 && sudo ln -s /tmp/kaggle/bin/kaggle /usr/local/bin/kaggle
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: &aws
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - id: t
+        run: python3 scripts/code_ai/loop.py tick
+      - if: steps.t.outputs.gate == 'true'
+        uses: actions/upload-artifact@v4
+        with: {name: loop-gate, path: /tmp/gate, retention-days: 3}
+  shape:
+    needs: tick
+    if: needs.tick.outputs.gate == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, sparse-checkout: scripts/code_ai}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with: {name: loop-gate, path: /tmp/gate}
+      - run: bash scripts/code_ai/school/shape.sh Qwen/Qwen2.5-Coder-7B-Instruct /tmp/gate /tmp/gate/new.gguf
+      - uses: actions/upload-artifact@v4
+        with: {name: loop-shaped, path: /tmp/gate, retention-days: 3}
+  sit:
+    needs: shape
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: {part: [0, 1, 2, 3, 4, 5, 6, 7]}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, sparse-checkout: "scripts/code_ai\n.github/actions"}
+      - uses: ./.github/actions/code-ai-setup
+        with: {data: 'no'}
+      - uses: actions/download-artifact@v4
+        with: {name: loop-shaped, path: /tmp/gate}
+      - run: python3 scripts/code_ai/loop.py sit --part ${{ matrix.part }} --parts 8
+      - uses: actions/upload-artifact@v4
+        with: {name: 'loop-sat-${{ matrix.part }}', path: /tmp/sat, retention-days: 3}
+  judge:
+    needs: sit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, sparse-checkout: scripts/code_ai}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with: {name: loop-shaped, path: /tmp/gate}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'loop-sat-*', path: /tmp/gate, merge-multiple: true}
+      - run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/code_ai/requirements-aws.txt
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: *aws
+      - run: python3 scripts/code_ai/loop.py judge
+  rehearse:
+    if: inputs.job == 'rehearse'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, sparse-checkout: "scripts/code_ai\n.github/actions"}
+      - uses: ./.github/actions/code-ai-setup
+      - run: python3 scripts/code_ai/run_tests.py
+      - run: python3 scripts/code_ai/school/rehearse.py lessons /tmp/lessons.jsonl.gz
+      - name: Train a tiny one, on two processes as on two cards
+        run: |
+          python3 -m venv /tmp/t
+          /tmp/t/bin/pip install -q torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          /tmp/t/bin/pip install -q transformers==5.27.1 peft==0.22.0 accelerate==1.16.0
+          OMP_NUM_THREADS=2 /tmp/t/bin/python -m torch.distributed.run --nproc_per_node 2 scripts/code_ai/school/train.py --lessons /tmp/lessons.jsonl.gz --out /tmp/version --base Qwen/Qwen2.5-Coder-0.5B-Instruct --steps 24 --tokens 768 --gather 1 --hours 0.5 --rate 0.0003
+      - run: bash scripts/code_ai/school/shape.sh Qwen/Qwen2.5-Coder-0.5B-Instruct /tmp/version /tmp/version/new.gguf
+      - run: |
+          curl -sSfL --retry 5 -o /tmp/tiny.gguf https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf
+          python3 scripts/code_ai/school/rehearse.py look /tmp/tiny.gguf /tmp/version/new.gguf /tmp/version/report.json

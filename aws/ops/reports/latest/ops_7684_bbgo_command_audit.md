@@ -1,0 +1,198 @@
+# ops 7684 - every Bloomberg-style command: what it opens and whether that page has data
+
+**Status:** success  
+**Duration:** 404.5s  
+**Finished:** 2026-12-13T01:49:57+00:00  
+
+## Data
+
+| commands | pages |
+|---|---|
+| 115 | 32 |
+
+## Log
+- `01:43:13` installing playwright
+## by page
+
+- `01:49:57` [CHECK] /13f.html | 13F · Institutional Book · JustHodl | text 136300 charts 0 rows 674 | bad ['stale', 'stale', 'unavailable', '404', '404', 'unavailable'] | loading ['Loading the full history…', 'Loading the full history…', 'Loading the full history…', 'Loading the full history…'] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /activist-13d.html | Activist 13D Scanner | JustHodl | text 12143 charts 1 rows 0 | bad ['stale', 'stale', 'unavailable'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /alerts.html | Alert Sentinel — Live Watch State — JustHodl AI | text 9147 charts 0 rows 1 | bad ['stale', 'stale', 'unavailable', 'STALE'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /analyst-actions.html | Analyst Actions · JustHodl.AI | text 16363 charts 0 rows 60 | bad ['stale', 'stale', 'unavailable'] | loading ['Loading the full history…', 'Loading the full history…', 'Loading the full history…', 'Loading the full history…'] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [NO CHART/TABLE] /bb-go.html | Bloomberg <GO> · function keyboard · JustHodl | text 3729 charts 0 rows 0 | bad ['stale', 'stale', 'unavailable'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /bonds.html | Bonds & Yield Curve · JustHodl.AI | text 48015 charts 1 rows 218 | bad ['stale', 'stale', 'unavailable', 'unavailable', 'unavailable', 'UNAVAILABLE'] | loading ['Loading the full history…', 'Loading the full history…', 'Loading the full history…', 'Loading the full history…'] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self', '502 https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /correlation.html | Correlation Breaks · JustHodl.AI | text 15007 charts 0 rows 9 | bad ['stale', 'stale', 'unavailable'] | loading ['Loading the full history…', 'Loading the full history…', 'Loading the full history…', 'Loading the full history…'] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /cot-extremes.html | COT Extremes · JustHodl.AI | text 28250 charts 7 rows 25 | bad ['stale', 'stale', 'unavailable', 'unavailable'] | loading ['Loading the full history…', 'Loading the full history…', 'Loading the full history…', 'Loading the full history…'] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [NO CHART/TABLE] /credit-desk.html | Credit Desk · JustHodl.AI | text 14785 charts 0 rows 0 | bad ['stale', 'stale', 'unavailable', 'UNAVAILABLE'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /dark-pool.html | Off-exchange Research · JustHodl | text 15094 charts 0 rows 34 | bad ['stale', 'stale', 'unavailable', 'unavailable'] | loading ['Loading the full history…', 'Loading the full history…', 'Loading the full history…', 'Loading the full history…'] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /earnings-pead.html | Earnings events and price evidence · JustHodl | text 30773 charts 0 rows 100 | bad ['stale', 'stale', 'unavailable', 'Unavailable', 'Unavailable', 'Unavailable'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /earnings.html | Hot Money · daily foreign flows · JustHodl AI | text 33898 charts 0 rows 117 | bad ['stale', 'stale', 'unavailable'] | loading ['Loading the full history…', 'Loading the full history…', 'Loading the full history…', 'Loading the full history…'] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /econ-calendar.html | Economic Calendar · JustHodl.AI | text 21381 charts 1 rows 142 | bad ['stale', 'stale', 'unavailable', '404'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [NO CHART/TABLE] /etf.html | ETF Research Desk · JustHodl | text 11645 charts 0 rows 0 | bad ['stale', 'stale', 'unavailable'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self', '403 https://justhodl.ai/data/warm/tv-bars/universe/US__EFNL.json.gz'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /flow.html | Options Flow & Sentiment | JustHodl.AI | text 10117 charts 1 rows 12 | bad ['stale', 'stale', 'unavailable', 'unavailable'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /fomc.html | FOMC Event Research · JustHodl | text 10123 charts 1 rows 101 | bad ['stale', 'stale', 'unavailable', 'Unavailable', 'Unavailable', 'Unavailable'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /global-cycle.html | Global Business Cycle Research · JustHodl.AI | text 27616 charts 5 rows 70 | bad ['stale', 'stale', 'unavailable', 'STALE', 'Unavailable', 'Unavailable'] | loading ['Loading the full history…', 'Loading the full history…', 'Loading the full history…', 'Loading the full history…'] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [NO CHART/TABLE] /hot-stocks.html | Retail Flow & Sentiment Brief · JustHodl | text 9811 charts 0 rows 0 | bad ['stale', 'stale', 'unavailable', 'unavailable'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /implied-prob.html | Rates & Probability Research · JustHodl | text 12390 charts 0 rows 70 | bad ['stale', 'stale', 'unavailable', 'Unavailable', 'Unavailable', 'Unavailable'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /insider-clusters.html | Insider Clusters · JustHodl.AI | text 170074 charts 1 rows 39 | bad ['stale', 'stale', 'unavailable', '404', '404'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [NO CHART/TABLE] /macro-economic-data.html | Macro & Economic Data · JustHodl AI | text 21997 charts 0 rows 0 | bad ['stale', 'stale', 'unavailable', 'Unavailable', 'unavailable', 'Unavailable'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self', '429 https://justhodl-data-proxy.raafouis.workers.dev/series'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /merger-arb.html | Merger-Arbitrage Desk · JustHodl.AI | text 22879 charts 1 rows 0 | bad ['stale', 'stale', 'unavailable'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /news.html | News Flow · JustHodl | text 13861 charts 0 rows 1 | bad ['stale', 'stale', 'unavailable', 'Unavailable', 'Unavailable', 'Unavailable'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self', '503 https://justhodl.ai/data/alert-history.json'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /options.html | ⚡ Options Desk · JustHodl.AI | text 14284 charts 0 rows 11 | bad ['stale', 'stale', 'unavailable'] | loading ['Loading the full history…', 'Loading the full history…', 'Loading the full history…', 'Loading the full history…'] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan True
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /portfolio.html | Portfolio · JustHodl.AI | text 11781 charts 1 rows 25 | bad ['stale', 'stale', 'unavailable', 'unavailable'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /sec-filings.html | SEC filing search observations · JustHodl | text 212058 charts 0 rows 982 | bad ['stale', 'stale', 'unavailable', 'unavailable', '404', '404'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /sp500.html | SP500 · The Index As A Stock · JustHodl AI | text 18079 charts 0 rows 87 | bad ['stale', 'stale', 'unavailable', 'unavailable'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /spinoff-desk.html | Spin-Off Desk · JustHodl.AI | text 15518 charts 1 rows 0 | bad ['stale', 'stale', 'unavailable', 'unavailable'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /supply-chain.html | Supply-Chain Graph · JustHodl | text 9241 charts 1 rows 9 | bad ['stale', 'stale', 'unavailable'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [NO CHART/TABLE] /universe-heatmap.html?v=20261014b | Universe Heatmap · JustHodl AI | text 69679 charts 0 rows 0 | bad ['stale', 'stale', 'unavailable', 'stale'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /vix-curve.html | VIX Curve · JustHodl.AI | text 10443 charts 1 rows 0 | bad ['stale', 'stale', 'unavailable'] | loading [] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+- `01:49:57` [CHECK] /yield-curve.html | Yield Curve · JustHodl.AI | text 21733 charts 1 rows 23 | bad ['stale', 'stale', 'unavailable', 'unavailable', 'unavailable', 'unavailable'] | loading ['Loading the full history…', 'Loading the full history…', 'Loading the full history…', 'Loading the full history…'] | failed ['401 https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'] | errs [] | nan False
+- `01:49:57`       JUSTHODL·AI As of 12-12 21:51Z · 4 h old SPX 7,066.2 +0.3% · 12-11 21:39Z stale COMP 23,588 +1.1% · 12-11 22:15Z last close BTC 47,967 +2.2% · 12-12 21:51Z last print GOLD 3,744 -0.1% · 12-11 22:00Z stale US10Y 4.93% · 2
+## by command
+
+- `01:49:57` DES     Security description           tab=over           (on the chart)
+- `01:49:57` FA      Financial analysis             tab=fin            (on the chart)
+- `01:49:57` GP      Price graph (default studies)  special            (on the chart)
+- `01:49:57` GPC     Candle chart                   kind=candles       (on the chart)
+- `01:49:57` GPO     Bar chart (OHLC)               kind=bars          (on the chart)
+- `01:49:57` GPL     Line chart                     kind=line          (on the chart)
+- `01:49:57` GIP     Intraday graph + RTH shade     tf=5m              (on the chart)
+- `01:49:57` HP      Historical prices              special            (on the chart)
+- `01:49:57` RV      Relative value / vs S&P 500    special            (on the chart)
+- `01:49:57` EE      Earnings & estimates           tab=est            (on the chart)
+- `01:49:57` ANR     Analyst ratings                href               /analyst-actions.html   <-- weak
+- `01:49:57` CN      Company news                   tab=news           (on the chart)
+- `01:49:57` DVD     Dividend history               tab=div            (on the chart)
+- `01:49:57` HDS     Holders / 13F                  tab=inst           (on the chart)
+- `01:49:57` OWN     Ownership (13F book)           ws 13f             /13f.html   <-- weak
+- `01:49:57` 13F     13F institutional book         ws 13f             /13f.html   <-- weak
+- `01:49:57` 13D     Activist 13D                   ws act             /activist-13d.html   <-- weak
+- `01:49:57` SPLC    Supply chain                   ws splc            /supply-chain.html   <-- weak
+- `01:49:57` CF      Company filings                ws cf              /sec-filings.html   <-- weak
+- `01:49:57` MA      M&A / merger arb               ws ma              /merger-arb.html   <-- weak
+- `01:49:57` CACS    Corporate actions on chart     special            (on the chart)
+- `01:49:57` ERN     Earnings desk                  ws earn            /earnings.html   <-- weak
+- `01:49:57` PEAD    Post-earnings drift            ws pead            /earnings-pead.html   <-- weak
+- `01:49:57` SPIN    Spin-offs                      ws spin            /spinoff-desk.html   <-- weak
+- `01:49:57` OMON    Options monitor                tab=opt            (on the chart)
+- `01:49:57` OVME    Options valuation              ws opt             /options.html   <-- weak
+- `01:49:57` IVOL    Implied vol / options          ws opt             /options.html   <-- weak
+- `01:49:57` QR      Quote recap / tape             special            (on the chart)
+- `01:49:57` BQ      Quote panel (DES)              tab=over           (on the chart)
+- `01:49:57` ALLQ    All quotes / tape              special            (on the chart)
+- `01:49:57` TSM     Trade summary / tape           special            (on the chart)
+- `01:49:57` EVT     Events on chart                ind=earn           (on the chart)
+- `01:49:57` GPEX    GP with events + news + DVD    special            (on the chart)
+- `01:49:57` GPV     GP with volume                 special            (on the chart)
+- `01:49:57` GPF     Fundamentals overlay (FA)      tab=val            (on the chart)
+- `01:49:57` TRA     Total return (indexed 100)     osc=tra            (on the chart)
+- `01:49:57` BETA    Beta vs S&P 500                osc=beta           (on the chart)
+- `01:49:57` CORR    Correlation                    ws corr            /correlation.html   <-- weak
+- `01:49:57` CMP     Compare (add overlay)          special            (on the chart)
+- `01:49:57` MAGS    Magnificent 7 vs this name     special            (on the chart)
+- `01:49:57` GF      Fundamentals / valuation       tab=val            (on the chart)
+- `01:49:57` GE      Estimates graph                tab=est            (on the chart)
+- `01:49:57` INS     Insider clusters               href               /insider-clusters.html   <-- weak
+- `01:49:57` SHORT   Short interest                 tab=short          (on the chart)
+- `01:49:57` SIQ     Short interest quote           tab=short          (on the chart)
+- `01:49:57` HOLD    Holders                        tab=hold           (on the chart)
+- `01:49:57` MEMB    Index members (S&P)            ws memb            /sp500.html   <-- weak
+- `01:49:57` FL      Fund flows                     ws fl              /flow.html   <-- weak
+- `01:49:57` ETF     ETF desk / holdings            ws etf             /etf.html   <-- weak
+- `01:49:57` PORT    Portfolio                      ws port            /portfolio.html   <-- weak
+- `01:49:57` TOP     Top news                       href               /news.html   <-- weak
+- `01:49:57` N       News tape                      href               /news.html   <-- weak
+- `01:49:57` NL      News line                      href               /news.html   <-- weak
+- `01:49:57` HM      Heat map                       ws heat            /universe-heatmap.html?v=20261014b   <-- weak
+- `01:49:57` MOST    Most active / movers           href               /hot-stocks.html   <-- weak
+- `01:49:57` WEI     World equity indices           ws wei             /global-cycle.html   <-- weak
+- `01:49:57` EQS     Equity screener                special            (on the chart)
+- `01:49:57` WATC    Watchlist                      special            (on the chart)
+- `01:49:57` ALRT    Alerts                         ws alert           /alerts.html   <-- weak
+- `01:49:57` ECO     Economic calendar              ws eco             /econ-calendar.html   <-- weak
+- `01:49:57` YCRV    Yield curve                    href               /yield-curve.html   <-- weak
+- `01:49:57` WIRP    Rate-move probabilities        href               /implied-prob.html   <-- weak
+- `01:49:57` FOMC    FOMC monitor                   href               /fomc.html   <-- weak
+- `01:49:57` BTMM    Bonds / money markets          ws bonds           /bonds.html   <-- weak
+- `01:49:57` ECST    Economic statistics            ws macro           /macro-economic-data.html   <-- weak
+- `01:49:57` COT     CFTC positioning               ws cot             /cot-extremes.html   <-- weak
+- `01:49:57` VIX     VIX curve                      ws vix             /vix-curve.html   <-- weak
+- `01:49:57` CRPR    Credit desk                    href               /credit-desk.html   <-- weak
+- `01:49:57` YAS     Yields & spreads               href               /yield-curve.html   <-- weak
+- `01:49:57` DARK    Dark pool / ATS                ws dark            /dark-pool.html   <-- weak
+- `01:49:57` ATS     ATS / institutional volume     tab=ivol           (on the chart)
+- `01:49:57` HIVOL   Historical volatility          osc=hv             (on the chart)
+- `01:49:57` RSI     RSI 14 study                   osc=rsi            (on the chart)
+- `01:49:57` MACD    MACD study                     osc=macd           (on the chart)
+- `01:49:57` STOCH   Stochastic                     osc=stoch          (on the chart)
+- `01:49:57` ADX     DMI / ADX                      osc=adx            (on the chart)
+- `01:49:57` ATR     ATR 14                         osc=atr            (on the chart)
+- `01:49:57` BOLL    Bollinger bands                ind=bb             (on the chart)
+- `01:49:57` ICHI    Ichimoku cloud                 ind=ich            (on the chart)
+- `01:49:57` VWAP    VWAP                           ind=vwap           (on the chart)
+- `01:49:57` SAR     Parabolic SAR                  ind=sar            (on the chart)
+- `01:49:57` PIV     Classic pivots                 ind=piv            (on the chart)
+- `01:49:57` FIB     Auto Fibonacci                 ind=fibauto        (on the chart)
+- `01:49:57` GAP     Unfilled gaps                  ind=gaps           (on the chart)
+- `01:49:57` HILO    52-week high / low             ind=hilo52         (on the chart)
+- `01:49:57` EMA     EMA 21/50/200 pack             special            (on the chart)
+- `01:49:57` SMA     SMA 20/50/200 pack             special            (on the chart)
+- `01:49:57` NEWS    News markers                   ind=news           (on the chart)
+- `01:49:57` INSC    Insider clusters on chart      ind=ins            (on the chart)
+- `01:49:57` BUYB    Buyback markers on chart       ind=buyb           (on the chart)
+- `01:49:57` GSEAS   Seasonality                    osc=gseas          (on the chart)
+- `01:49:57` AVG     Historical average ±σ          ind=avgdev         (on the chart)
+- `01:49:57` VOL     Volume pane                    special            (on the chart)
+- `01:49:57` SESS    RTH session shading            ind=sess           (on the chart)
+- `01:49:57` FVG     Fair value gaps                ind=fvg            (on the chart)
+- `01:49:57` EQH     Equal highs / lows             ind=eqh            (on the chart)
+- `01:49:57` OR      Opening range 15/30            ind=or15           (on the chart)
+- `01:49:57` IB      Initial balance                ind=ib             (on the chart)
+- `01:49:57` ONH     Overnight high / low           ind=onhl           (on the chart)
+- `01:49:57` ADR     ADR 20 expected range          ind=adr            (on the chart)
+- `01:49:57` LRCH    LinReg channel 2σ              ind=lrch           (on the chart)
+- `01:49:57` EAVWAP  AVWAP from last earnings       ind=eavwap         (on the chart)
+- `01:49:57` GSESS   Asia / London / NY sessions    ind=gsess          (on the chart)
+- `01:49:57` SEP     Session separators             ind=sep            (on the chart)
+- `01:49:57` RATIO   Price ratio vs SPY             osc=ratio          (on the chart)
+- `01:49:57` VSSPX   vs S&P 500 (full-history RS)   osc=vsspx          (on the chart)
+- `01:49:57` RSPX    Relative strength vs SPX       osc=vsspx          (on the chart)
+- `01:49:57` REL     Relative vs S&P 500            osc=vsspx          (on the chart)
+- `01:49:57` GPDESK  Desk template (SMA/ADR/FVG/eve special            (on the chart)
+- `01:49:57` LIN     Linear scale                   scale=0            (on the chart)
+- `01:49:57` LOG     Log scale                      scale=1            (on the chart)
+- `01:49:57` PCT     Percent scale                  scale=2            (on the chart)
+- `01:49:57` IDX     Index 100 scale                scale=3            (on the chart)
+- `01:49:57` MULT    Multi-pane layout              special            (on the chart)
+- `01:49:57` HELP    Function list                  ws go              /bb-go.html   <-- weak
+- `01:49:57` ✅ checked 32 pages; 32 need a look: ['/13f.html', '/activist-13d.html', '/alerts.html', '/analyst-actions.html', '/bb-go.html', '/bonds.html', '/correlation.html', '/cot-extremes.html', '/credit-desk.html', '/dark-pool.html', '/earnings-pead.html', '/earnings.html', '/econ-calendar.html', '/etf.html', '/flow.html', '/fomc.html', '/global-cycle.html', '/hot-stocks.html', '/implied-prob.html', '/insider-clusters.html', '/macro-economic-data.html', '/merger-arb.html', '/news.html', '/options.html', '/portfolio.html', '/sec-filings.html', '/sp500.html', '/spinoff-desk.html', '/supply-chain.html', '/universe-heatmap.html?v=20261014b', '/vix-curve.html', '/yield-curve.html']

@@ -1,0 +1,19 @@
+{
+  "function_name": "justhodl-alpha-daily-brief",
+  "region": "us-east-1",
+  "runtime": "python3.12",
+  "handler": "lambda_function.lambda_handler",
+  "memory": 512,
+  "timeout": 120,
+  "architectures": [
+    "x86_64"
+  ],
+  "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Deterministic public Alpha brief, bound to an independently replayed Compass snapshot. No paid AI, private account reads or automatic notifications.",
+  "environment": {},
+  "schedule": {
+    "rule_name": "justhodl-alpha-daily-brief",
+    "cron": "cron(26 12 * * ? *)",
+    "description": "Daily at 11:30 UTC (7:30 AM ET pre-market)"
+  }
+}

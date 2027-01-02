@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Fed Guy - YouTube</title><body style="height:3000px">
+<script>
+if (window.trustedTypes) { trustedTypes.createPolicy('default', { createHTML: (s) => s }); const m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy'; m.content = "require-trusted-types-for 'script'"; document.head.append(m); }   // as on YouTube: no text becomes code here
+// Stands in for a channel's page of playlists in the tests: one is in what the page was made from, another comes when somebody scrolls. Its own addresses have thirteen signs.
+window.ytInitialData = { contents: [{ lockupViewModel: { contentId: 'PLshelfshelf1', contentType: 'LOCKUP_CONTENT_TYPE_PLAYLIST', contentImage: { a: [{ text: '3 videos' }] }, metadata: { lockupMetadataViewModel: { title: { content: 'Lessons' } } } } }] };
+document.body.innerHTML = '<div></div>';
+addEventListener('scroll', () => { document.querySelector('div').insertAdjacentHTML('beforeend', '<yt-lockup-view-model><a href="/watch?v=capt0000009&list=PLshelfshelf2"><span>5 videos</span></a><h3>Repo</h3></yt-lockup-view-model>'); }, { once: true });
+</script>

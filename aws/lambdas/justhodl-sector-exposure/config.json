@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Sector exposure heat maps and charts (data/sector-exposure.json): S&P 500 and 11 sectors, weights, day to 10 years, years since 1996, 12-month lead turns, rotation, correlation",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-sector-exposure-daily",
+  "cron": "cron(5 23 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Sector exposure heat maps, daily 23:05 UTC: after the asset performance bank (22:45) and the market map"
+ }
+}

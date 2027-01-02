@@ -1,0 +1,12 @@
+Build a Markdown converter for Node.js: one file, md.js, no packages. node md.js reads Markdown from stdin and prints HTML (only the content, no <html> or <body>).
+
+It has to know:
+- headings # to ###### with a space behind: <h1>..</h1> to <h6>..</h6>
+- paragraphs: lines next to each other are one <p>, joined by one space; an empty line ends it
+- **bold** <strong>, *italic* <em>, `code` <code> (inside code nothing else is changed), [text](address) <a href="address">text</a>; these may stand inside each other, such as **[a](b)** or **bold and *both***. A * with a space on both sides stays a *.
+- lists: lines with "- " become <ul><li>..</li></ul>, lines with "1. ", "2. " <ol>. A line indented by two more spaces belongs to a list inside the item above it: <ul><li>a<ul><li>b</li></ul></li></ul>
+- blocks between ``` lines: <pre><code>..</code></pre>, or <pre><code class="language-js"> for ```js; the text inside stays as it is, line breaks too
+- lines with "> ": <blockquote> with the same rules inside, so > text gives <blockquote><p>text</p></blockquote>
+- a line of --- : <hr>
+- &, < and > in text and code are written as &amp; &lt; &gt; ; a " in an address as &quot;. An address that starts with javascript: (upper or lower case alike) is not linked: only its text is shown.
+Spaces and line breaks between the tags don't matter.

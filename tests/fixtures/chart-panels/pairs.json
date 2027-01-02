@@ -1,0 +1,39 @@
+{
+ "$comment": "Grid lines off by default and the engine loader handed to the Overview / Season / Corr panel (2026-12-14, Khalid: 'remove the lines on chart. Leave axis borders' and 'Overview, season, corr should be improved'). Pairs are [now, before], applied in order to take this layer off.",
+ "jh-chart-engine.js": {
+  "after": "1bf3659aecf7fbe2f90fb35f517faec02c8b6051d793d08ee67894b987b289a1",
+  "before": "cae83aeb28caf79e1d6378b5ec6c8825b94b29fc3c2a92261397112ebb96b0a8",
+  "pairs": [
+   [
+    "layout=1, gridOn=false,",
+    "layout=1, gridOn=true,"
+   ],
+   [
+    "if(lay.gridOn!=null&&lay.gridV===2) gridOn=lay.gridOn;",
+    "if(lay.gridOn!=null) gridOn=lay.gridOn;"
+   ],
+   [
+    "saveJSON(LAY_KEY,{kindV:3,gridV:2,gridOn:gridOn,",
+    "saveJSON(LAY_KEY,{kindV:3,gridOn:gridOn,"
+   ],
+   [
+    "grid:{vertLines:{color:gridOn?p.grid:\"transparent\"},horzLines:{color:gridOn?(p.gridH||p.grid):\"transparent\"}}",
+    "grid:{vertLines:{color:p.grid},horzLines:{color:p.gridH||p.grid}}"
+   ],
+   [
+    "  window.jhKlines=function(sym, tfId){ return klines(sym, tfId||\"1d\", true); };\n  window.jhDrawApi={",
+    "  window.jhDrawApi={"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "2ca442e34e3110d30842f610d88ebb682eaf85e5debf891c6bb26200b625a5fa",
+  "before": "bc4c2e26a6beaa2c3ce2b3bd534d70d600a98f4f0e712e19d848cdc2a0a5eda6",
+  "pairs": [
+   [
+    "&fm=20261214&cp=20261214&",
+    "&fm=20261214&"
+   ]
+  ]
+ }
+}

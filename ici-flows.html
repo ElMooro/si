@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ICI Fund Flows Research | JustHodl</title><link rel="stylesheet" href="/jh-ici-research.css">
+</head><body><main id="ici-research" class="ici-wrap">
+<header><div class="ici-eyebrow">JUSTHODL / FUND FLOW RESEARCH</div><h1>Where fund assets stand</h1>
+<p class="ici-intro">ICI money-market assets and combined mutual-fund flows / ETF net issuance. Explore every reported observation, its original unit and date, and the arithmetic behind the summaries.</p>
+<div class="ici-toolbar"><button id="ici-refresh" type="button">Refresh publication</button><a href="/signal-board.html">Research inventory ↗</a><a href="/capital-inflows.html">Cross-border flows ↗</a></div></header>
+<p id="ici-status" class="ici-status" role="status">Verifying publication…</p>
+<section id="ici-content" hidden><div id="ici-summary" class="ici-summary"></div>
+<div class="ici-toolbar"><label for="ici-kind">Official release </label><select id="ici-kind"><option value="mmf">Money-market assets</option><option value="combined_flows">Combined long-term flows</option></select></div>
+<section id="ici-source" class="ici-panel" aria-label="Source dates and original identity"></section>
+<section class="ici-panel"><h2>Every dated observation</h2><p id="ici-count" class="ici-note"></p><div id="ici-observations" class="ici-scroll" tabindex="0" aria-label="Complete observation table"></div></section>
+<section class="ici-panel"><h2>Reconciliation to the release</h2><p class="ici-note">Residuals are checked against the rounding implied by the printed figures. A passing identity supports arithmetic consistency; it does not establish an investment forecast.</p><div id="ici-checks" class="ici-scroll" tabindex="0" aria-label="Source reconciliation table"></div></section>
+<section class="ici-panel"><h2>Long-term flow windows</h2><p class="ici-note">Four-week sums require all four consecutive weekly observations. Municipal flows are included in the bond total; do not add them again.</p><div id="ici-flow-summary" class="ici-scroll" tabindex="0" aria-label="Dated flow summaries"></div></section>
+<details class="ici-panel"><summary>Complete published packet</summary><p>Includes every parsed observation, printed value, source coordinate, provenance reference and unavailable metric.</p><pre id="ici-raw"></pre></details></section>
+<section class="ici-panel ici-method"><h2>What these measurements mean</h2>
+<p>Money-market assets are a stock. A weekly change does not identify transfers into equities or establish cash waiting to buy risk assets. Long-term figures combine estimates of mutual-fund cash flows with ETF net issuance; they are not a pure ETF-flow measure.</p>
+<p>Release date, observation date and acquisition time are separate. The complete retrieved release is retained for replay, but it can include revisions to earlier weeks. Legacy histories without verified release vintages are preserved separately. Year-on-year growth, 13-week statistics and predictive z-scores remain unavailable.</p>
+<p><strong>Portfolio consequence: unavailable. WAIT means abstain.</strong> This engine has no qualified Calls vote, position size or execution permission. Research measurements require separate out-of-sample validation and portfolio risk information before supporting a trade.</p>
+<p>Refresh reads the existing publication. Failed source requests or invalid measurements preserve the last verified packet and its original timestamp. An unavailable feed is never displayed as zero.</p>
+<p><a href="https://www.ici.org/research/stats/mmf">ICI money-market release</a> · <a href="https://www.ici.org/research/stats/combined_flows">ICI combined-flow release</a> · <a href="/data/ici-flows.json?exact=1&amp;nogen=1">Published JSON</a></p></section>
+</main><script src="/jh-evidence-io.js" defer></script><script src="/jh-fifx-research.js" defer></script><script src="/jh-ici-research.js" defer></script><script src="/jh-nav-drawer.js" defer></script><script src="/sidebar.js" defer></script></body></html>

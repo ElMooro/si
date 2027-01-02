@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apex Evidence · JustHodl</title><meta name="description" content="Retained source identities, publication clocks and explicit research eligibility for the Apex desk.">
+<style>
+:root{--bg:#0a0e14;--bg-1:#0c1018;--bg-2:#0f1420;--border:#1c2433;--border-bright:#2a3550;--fg-0:#fff;--fg-1:#e1e8f4;--fg-2:#a8b3c7;--fg-3:#6f7b91;--cyan:#22d3ee;--green:#26ffaf;--amber:#fbbf24;--red:#ff5577;--violet:#a78bfa;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--fg-1);font-family:var(--sans);font-size:14px;min-height:100vh}
+a{color:var(--cyan);text-decoration:none}
+.header{height:54px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;padding:0 22px;background:var(--bg-1);position:sticky;top:0;z-index:50}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:700}
+.brand-dot{width:8px;height:8px;background:#003399;border-radius:50%;box-shadow:0 0 9px #4572a7}
+.nav{display:flex;gap:3px;margin-left:10px;flex-wrap:wrap}.nav a{padding:6px 10px;font-size:12px;color:var(--fg-3);border-radius:5px;font-family:var(--mono)}.nav a.active{color:var(--cyan)}
+.wrap{max-width:1180px;margin:0 auto;padding:22px}
+.hero h1{font-size:25px;font-weight:800;color:var(--fg-0)}
+.hero h1 .grad{background:linear-gradient(90deg,var(--violet),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--fg-2);margin:5px 0 14px;font-size:13px;max-width:780px;line-height:1.5}
+.headline-bar{background:linear-gradient(135deg,rgba(167,139,250,.09),rgba(34,211,238,.04));border:1px solid var(--border-bright);border-radius:12px;padding:14px 18px;margin-bottom:18px;font-size:13.5px;line-height:1.5}
+.sec{margin:22px 0 10px;font-family:var(--mono);font-size:13px;color:var(--cyan);letter-spacing:.4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:var(--bg-1);border:1px solid var(--border);border-radius:13px;padding:15px 17px;border-left:3px solid var(--border-bright)}
+.card .lbl{font-size:11px;color:var(--fg-3);margin-bottom:4px}
+.card .val{font-family:var(--mono);font-size:23px;font-weight:800;color:var(--fg-0)}
+.card .sub{font-family:var(--mono);font-size:10px;color:var(--fg-3);margin-top:5px;line-height:1.4}
+.read{font-size:12px;color:var(--fg-2);line-height:1.5;background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:12px 15px;margin-top:8px}
+.loading{text-align:center;padding:40px;color:var(--fg-3);font-family:var(--mono)}
+.note{font-family:var(--mono);font-size:10px;color:var(--fg-3);margin-top:20px;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{font-family:var(--mono);font-size:10px;color:var(--fg-3);text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);letter-spacing:.4px}
+td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:hover td{background:var(--bg-2)}
+.tk{font-family:var(--mono);font-weight:800;color:var(--fg-0);font-size:14px}
+.tier{font-family:var(--mono);font-size:9px;font-weight:700;padding:2px 8px;border-radius:9px;white-space:nowrap}
+.tier.LIFTOFF{background:rgba(38,255,175,.15);color:var(--green)}
+.tier.IGNITION{background:rgba(34,211,238,.13);color:var(--cyan)}
+.tier.SIMMER{background:rgba(167,139,250,.13);color:var(--violet)}
+.tier.FADE_RISK{background:rgba(255,85,119,.15);color:var(--red)}
+.tier.NOISE{background:rgba(111,123,145,.13);color:var(--fg-3)}
+.score{font-family:var(--mono);font-weight:800;font-size:15px}
+.bar{height:6px;background:var(--bg-2);border-radius:4px;overflow:hidden;margin-top:4px;min-width:70px}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--violet),var(--cyan),var(--green))}
+.chips span{display:inline-block;font-family:var(--mono);font-size:9px;background:var(--bg-2);border:1px solid var(--border);border-radius:6px;padding:1px 6px;margin:1px 2px 1px 0;color:var(--fg-2)}
+.ev{font-size:10.5px;color:var(--fg-3);line-height:1.45;font-family:var(--mono)}
+
+.header{height:auto;min-height:54px;flex-wrap:wrap;padding:12px 22px}.nav{margin-left:0}.evidence-scroll{max-width:100%;overflow:auto}.evidence-scroll table{min-width:850px}.evidence-scroll code{overflow-wrap:anywhere;white-space:normal}.evidence-scroll td:last-child{max-width:270px}.read{font-size:13px}.wrap{min-width:0}th[scope=row]{color:var(--fg-1);font-size:12px;line-height:1.7}.note{font-size:12px}
+</style><script src="/jh-apex-evidence.js?v=20260928"></script></head><body>
+<header class="header">
+  <div class="brand"><span class="brand-dot"></span><span>JustHodl<span style="color:var(--fg-3)">.AI</span></span></div>
+  <nav class="nav"><a href="/">Desk</a><a href="/apex.html" class="active">🚀 Apex Fusion</a><a href="/squeeze.html">Squeeze</a><a href="/retail-edges.html">Retail Edges</a><a href="/best-ideas.html">Best Ideas</a><a href="/global-tide.html">Global Tide</a></nav>
+</header>
+<main class="wrap">
+<div class="hero"><h1>Apex <span class="grad">Evidence</span></h1><p>Review the source graph before relying on a conclusion. An engine count is not independent evidence, and a score is not a probability.</p></div>
+<div id="headline" class="headline-bar">WAIT / abstain. Investment decisions are withheld.</div>
+<p id="publication" class="read">Source availability is loading.</p><p id="coverage" class="read">Coverage is unavailable.</p>
+<h2 class="sec">Recorded source availability</h2>
+<div class="card evidence-scroll" role="region" tabindex="0" aria-label="Apex source evidence table"><table><thead><tr><th>Declared source</th><th>Acquisition result</th><th>Publication clock</th><th>Whole-payload identity</th></tr></thead><tbody id="evidence-rows"></tbody></table></div>
+<h2 class="sec">What this evidence supports</h2>
+<p class="read">Each identity binds the complete privately retained response. Matching hashes identify duplicate bytes; different hashes do not establish independent economic drivers. Publication clocks describe source generation, not observation freshness or first-publication history.</p>
+<p class="read">Forecasts, promotions, trading inversions and position sizing require validated point-in-time studies, calibration, costs, independent evidence and portfolio assumptions. These inputs have not earned that authority.</p>
+<p class="note">Original source context, compiler files and previous/current publications are retained for replay. This producer writes no predictions or notifications. Other engines and historical learning records require their own validation.</p>
+</main>
+<script>
+async function loadApexEvidence(){
+  let packet=null;
+  try{const r=await fetch('https://justhodl.ai/data/apex-fusion.json?exact=1&nogen=1',{cache:'no-store'});if(r.ok)packet=await r.json();}catch(e){}
+  if(!packet){try{const r=await fetch('https://justhodl-data-proxy.raafouis.workers.dev/data/apex-fusion.json?exact=1&nogen=1',{cache:'no-store'});if(r.ok)packet=await r.json();}catch(e){}}
+  JHApexEvidence.render(document,packet);
+}
+loadApexEvidence();
+</script>
+<script src="/jh-nav-drawer.js" defer></script><script src="/sidebar.js" defer></script>
+</body></html>

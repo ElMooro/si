@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Nothing but this file may run or draw here: whatever the site adds to its pages (menus, price strip, footer) stays out.
+     The script's own fingerprint stands in this line; tests/app-return.test.js says when it no longer fits. jh-reskin-skip -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-+J/9usUjWa4sxdt7tyhHHwVJUEdgd+wJCmrQPbbRijg='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Back to the JustHodl app</title>
+<style>
+html{color-scheme:dark;font-size:17px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* a phone that shows computer pages lays this out about 1,000 wide and shrinks it: the same page, drawn larger */
+@media (any-pointer:coarse) and (min-width:700px) and (orientation:portrait){html{font-size:4.3vw}}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#0b0d11;color:#f4f5f8;font:1rem/1.45 system-ui,sans-serif;text-align:center}
+main{box-sizing:border-box;width:100%;max-width:23rem;padding:1.5rem}
+b{display:block;font-size:1.9rem;letter-spacing:-.03em;color:#ffc145}
+p{margin:.5rem 0 1.9rem;font-size:1.2rem;color:#c9ccd6;text-wrap:balance}
+a{display:block;padding:1.15rem 1rem;border-radius:1rem;background:#ffc145;color:#17120a;font-size:1.2rem;font-weight:650;text-decoration:none}
+a:active{opacity:.8}
+/* the site build adds its own line to every page: here only our one line and one button show */
+body>:not(main){display:none!important}
+</style>
+</head>
+<body>
+<main>
+<b>JustHodl</b>
+<p id="w">One tap finishes your sign-in.</p>
+<a id="go" href="#">Open the app</a>
+</main>
+<script>
+/* The sign-in service sends the phone's browser here. This page only hands what came along to the app: a code that is good
+   once, and only together with a secret that never left the phone. Nothing is sent anywhere. The button is always there: a
+   phone that asks for computer pages does not say "Android", and some browsers wait for a tap before they open an app. */
+(function () {
+  var from = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1)), to = new URLSearchParams(), go = document.getElementById('go'), say = document.getElementById('w');
+  ['code', 'error', 'error_description'].forEach(function (k) { var v = from.get(k) || hash.get(k); if (v) to.set(k, v.slice(0, 300)); });
+  var q = to.toString() || (history.state && history.state.back) || '', touch = navigator.maxTouchPoints > 0;
+  var yt = from.get('for') || (history.state && history.state.yt) || '', pc = yt === 'youtube-pc';
+  history.replaceState({ back: q, yt: yt }, '', location.pathname);
+  if (yt === 'youtube' && q) q = 'for=youtube&' + q;
+  if (pc) {
+    go.href = 'justhodl://youtube' + (q ? '?' + q : '');
+    say.textContent = /^error|&error/.test(q) || !q ? 'Nothing was connected. Go back to JustHodl and press Connect YouTube.' : 'YouTube is connected. JustHodl shows your playlists.';
+    if (q) location.href = go.href;
+    return;
+  }
+  go.href = 'intent://signin' + (q ? '?' + q : '') + '#Intent;scheme=ai.justhodl.app;package=ai.justhodl.app;end';
+  if (!q) say.textContent = 'Open the app and press Sign in.';
+  else if (/^error|&error/.test(q)) say.textContent = 'That did not work. Open the app and try again.';
+  else if (!touch) say.textContent = 'Open this link on the phone that has the app.';
+  else location.href = go.href;
+})();
+</script>
+</body>
+</html>

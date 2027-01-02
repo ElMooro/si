@@ -1,0 +1,205 @@
+- `11:20:10` prefix cot/history/: 36 files
+- `11:20:10` prefix data/central-banks/_bis/: 2 files
+**Status:** success  
+**Duration:** 77.8s  
+**Finished:** 2026-12-31T11:21:28+00:00  
+
+## Log
+- `11:20:10` prefix data/occ-volume: 1 files
+- `11:20:10` prefix data/put-call: 1 files
+- `11:20:11` prefix data/short-interest: 400 files
+- `11:20:11` prefix data/cboe: 2 files
+- `11:20:11` cot files kept: cot/history/ES.json
+- `11:20:11` doc data/aaii-sentiment.json: 15 KB, written 2026-12-30 16:44
+- `11:20:11` doc data/sentiment-surveys.json: NoSuchKey
+- `11:20:11` doc data/naaim.json: 18 KB, written 2026-12-25 17:30
+- `11:20:11` doc data/systematic-flows.json: 101 KB, written 2026-12-30 22:55
+- `11:20:11` doc data/systematic-flows/history.json: 378 KB, written 2026-12-30 22:55
+- `11:20:11` doc data/dix.json: 2 KB, written 2026-12-30 22:00
+- `11:20:12` doc data/dix-history.json: 130 KB, written 2026-12-30 22:00
+- `11:20:12` doc data/history/finra-margin.json: 0 KB, written 2026-12-30 16:00
+- `11:20:12` doc data/warm/finra-margin/history.json: 6 KB, written 2026-12-30 23:20
+- `11:20:12` doc data/insider-aggregate-history.json: 27 KB, written 2026-09-18 22:30
+- `11:20:12` doc data/insider-history.json: 143 KB, written 2026-12-30 23:25
+- `11:20:12` doc data/who-buys/history.json: 15 KB, written 2026-12-30 12:11
+- `11:20:12` doc data/smart-money-reads/history.json: 270 KB, written 2026-12-30 23:55
+- `11:20:12` doc data/crowding-board/history.json: 422 KB, written 2026-12-31 02:37
+- `11:20:13` doc data/surprise-index.json: 368 KB, written 2026-12-30 21:21
+- `11:20:13` doc data/surprise-index/history.json: NoSuchKey
+- `11:20:13` doc data/central-banks.json: 35 KB, written 2026-12-31 07:13
+- `11:20:13` doc data/central-banks/history.json: 193 KB, written 2026-12-31 07:13
+- `11:20:13` doc data/global-liquidity-history.json: 738 KB, written 2026-12-30 14:00
+- `11:20:13` doc data/decision-desk/history.json: 81 KB, written 2026-12-31 05:10
+- `11:20:13` doc data/regime-verdict/history.json: 39 KB, written 2026-12-31 04:47
+- `11:20:13` doc data/risk-on-off.json: 120 KB, written 2026-12-31 04:20
+- `11:20:14` doc data/risk-on-off/history.json: 259 KB, written 2026-12-31 04:20
+- `11:20:14` doc data/vix-curve-history.json: 156 KB, written 2026-12-30 23:01
+- `11:20:14` doc data/vol-desk.json: 65 KB, written 2026-12-30 15:02
+- `11:20:14` doc data/vol-desk/history.json: 174 KB, written 2026-12-30 15:02
+- `11:20:14` doc data/dealer-gamma.json: 263 KB, written 2026-12-30 15:02
+- `11:20:14` doc data/dealer-gamma/history.json: 30 KB, written 2026-12-30 15:02
+- `11:20:14` doc data/combined-score/history.json: 277 KB, written 2026-12-31 04:06
+- `11:20:14` doc data/flow-dates/history.json: 0 KB, written 2026-12-30 22:40
+- `11:20:14` doc data/put-call-extreme.json: 4 KB, written 2026-12-30 21:52
+- `11:20:15` doc data/occ-volume.json: 0 KB, written 2026-12-30 11:41
+- `11:20:15` doc data/occ-volume/series.json.gz: NoSuchKey
+- `11:20:15` doc data/short-interest.json: 4913 KB, written 2026-12-31 07:18 (shape only)
+- `11:20:15` doc data/world-indices/history.json: 692 KB, written 2026-12-30 22:55
+- `11:20:15` doc data/epu.json: 321 KB, written 2026-12-31 02:10
+- `11:20:15` doc data/geopolitical-risk.json: 8327 KB, written 2026-12-30 11:30 (shape only)
+- `11:20:16` doc geo/geopolitical-risk-history.json: 7612 KB, written 2026-12-30 11:30 (shape only)
+- `11:20:16` doc data/margin-lending.json: 3 KB, written 2026-12-30 16:00
+- `11:20:16` doc data/season/n/sp.json: 11 KB, written 2026-12-30 23:11
+- `11:20:16` doc data/market-cycle/a/SPX.json: 160 KB, written 2026-12-30 23:34
+- `11:20:16` doc data/quant-tools/history.json: 212 KB, written 2026-12-30 23:16
+- `11:20:16` doc data/quant-tools/market.json: 452 KB, written 2026-12-30 23:16
+- `11:20:16` doc data/retail-flow/history.json: 63 KB, written 2026-12-30 11:52
+- `11:20:16` doc data/ici-flows.json: 31 KB, written 2026-12-31 01:18
+- `11:20:17` doc data/money-fund-flows/history.json: 233 KB, written 2026-12-30 23:26
+- `11:20:17` doc data/oecd-cli.json: 22 KB, written 2026-12-30 15:36
+- `11:20:17` doc data/term-premium.json: 313 KB, written 2026-12-30 13:46
+- `11:20:17` doc data/rebalance-radar.json: 8 KB, written 2026-12-30 22:35
+- `11:20:17` doc data/opex-calendar.json: 7 KB, written 2026-12-31 11:01
+- `11:20:17` doc data/tool-verdicts.json: 154 KB, written 2026-12-31 05:20
+- `11:20:17` doc data/regime-board/history.json: 327 KB, written 2026-12-30 23:42
+- `11:20:17` doc cot/history/ES.json: 66 KB, written 2026-12-30 22:11
+- `11:20:18` fred DGS3MO: 11330, 1981-09-01 to 2026-12-29
+- `11:20:18` fred DGS1: 16232, 1962-01-02 to 2026-12-29
+- `11:20:18` fred DGS2: 12640, 1976-06-01 to 2026-12-29
+- `11:20:18` fred DGS3: 16232, 1962-01-02 to 2026-12-29
+- `11:20:18` fred DGS5: 16232, 1962-01-02 to 2026-12-29
+- `11:20:18` fred DGS10: 16232, 1962-01-02 to 2026-12-29
+- `11:20:18` fred DGS30: 12462, 1977-02-15 to 2026-12-29
+- `11:20:18` fred DFII10: 6001, 2003-01-02 to 2026-12-29
+- `11:20:18` fred T10YIE: 6002, 2003-01-02 to 2026-12-30
+- `11:20:19` fred DFF: 26480, 1954-07-01 to 2026-12-29
+- `11:20:19` fred DTB3: 18238, 1954-01-04 to 2026-12-29
+- `11:20:19` fred BAA10Y: 10247, 1986-01-02 to 2026-12-29
+- `11:20:19` fred AAA10Y: 10994, 1983-01-03 to 2026-12-29
+- `11:20:19` fred BAA: 923, 1950-01-01 to 2026-11-01
+- `11:20:19` fred AAA: 923, 1950-01-01 to 2026-11-01
+- `11:20:19` fred VIXCLS: 9348, 1990-01-02 to 2026-12-29
+- `11:20:19` fred VXVCLS: 4797, 2007-12-04 to 2026-12-29
+- `11:20:20` fred VXDCLS: 7354, 1997-10-07 to 2026-12-29
+- `11:20:20` fred THREEFYTP10: 9231, 1990-01-02 to 2026-12-24
+- `11:20:20` fred USEPUINDXD: 15338, 1985-01-01 to 2026-12-29
+- `11:20:20` fred DCOILWTICO: 9575, 1986-01-02 to 2026-12-29
+- `11:20:20` fred DTWEXBGS: 5259, 2006-01-02 to 2026-12-24
+- `11:20:20` fred DTWEXM: 11834, 1973-01-02 to 2019-12-31
+- `11:20:20` fred DRTSCILM: 147, 1990-04-01 to 2026-10-01
+- `11:20:20` fred DRTSCIS: 147, 1990-04-01 to 2026-10-01
+- `11:20:20` fred DRTSCLCC: 124, 1996-01-01 to 2026-10-01
+- `11:20:20` fred WALCL: 1254, 2002-12-18 to 2026-12-23
+- `11:20:20` fred WTREGEN: 1254, 2002-12-18 to 2026-12-23
+- `11:20:21` fred RRPONTSYD: 3398, 2003-02-07 to 2026-12-30
+- `11:20:21` fred ICSA: 3129, 1967-01-07 to 2026-12-19
+- `11:20:21` fred WEI: 990, 2008-01-05 to 2026-12-19
+- `11:20:21` fred NFCI: 2921, 1971-01-08 to 2026-12-25
+- `11:20:21` fred UMCSENT: 679, 1952-11-01 to 2026-11-01
+- `11:20:21` fred NCBEILQ027S: 301, 1950-10-01 to 2026-07-01
+- `11:20:21` fred FBCELLQ027S: 301, 1950-10-01 to 2026-07-01
+- `11:20:21` fred BCNSDODNS: 301, 1950-10-01 to 2026-07-01
+- `11:20:21` fred CMDEBT: 301, 1950-10-01 to 2026-07-01
+- `11:20:21` fred FGSDODNS: 301, 1950-10-01 to 2026-07-01
+- `11:20:21` fred SLGSDODNS: 301, 1950-10-01 to 2026-07-01
+- `11:20:21` fred DODFFSWCMI: 301, 1950-10-01 to 2026-07-01
+- `11:20:21` fred TNWMVBSNNCB: 301, 1950-10-01 to 2026-07-01
+- `11:20:21` fred BOGZ1FL153064486Q: 301, 1950-10-01 to 2026-07-01
+- `11:20:21` fred BOGZ1FL893064105Q: 301, 1950-10-01 to 2026-07-01
+- `11:20:22` fred BOGZ1LM893064105Q: 301, 1950-10-01 to 2026-07-01
+- `11:20:22` fred BOGZ1FL193064005Q: 156, 1987-10-01 to 2026-07-01
+- `11:20:22` fred NCBCEBQ027S: 301, 1950-10-01 to 2026-07-01
+- `11:20:22` fred BOGZ1FA103164103Q: HTTP 400
+- `11:20:22` fred BOGZ1FL664090005Q: 301, 1950-10-01 to 2026-07-01
+- `11:20:22` fred BOGZ1FL665080003Q: 301, 1950-10-01 to 2026-07-01
+- `11:20:22` fred MMMFFAQ027S: 301, 1950-10-01 to 2026-07-01
+- `11:20:22` fred WRMFNS: 2444, 1980-02-04 to 2026-11-30
+- `11:20:22` fred WRMFSL: 2140, 1980-02-04 to 2021-02-01
+- `11:20:22` fred RECPROUSM156N: 713, 1967-06-01 to 2026-10-01
+- `11:20:22` fred GACDFSA066MSFRBPHI: 704, 1968-05-01 to 2026-12-01
+- `11:20:22` fred NOCDFSA066MSFRBPHI: 704, 1968-05-01 to 2026-12-01
+- `11:20:23` fred NOCDISA066MSFRBNY: 306, 2001-07-01 to 2026-12-01
+- `11:20:23` fred SAHMREALTIME: 803, 1959-12-01 to 2026-11-01
+- `11:20:23` fred CP: 307, 1950-01-01 to 2026-07-01
+- `11:20:23` fred GDP: 307, 1950-01-01 to 2026-07-01
+- `11:20:23` fred USREC: 923, 1950-01-01 to 2026-11-01
+- `11:20:23` fred BAMLH0A0HYM2: 785, 2023-12-31 to 2026-12-29
+- `11:20:23` fred TOTLL: 2816, 1973-01-03 to 2026-12-16
+- `11:20:23` fred BOGMBASE: 815, 1959-01-01 to 2026-11-01
+- `11:20:23` fred TEDRATE: 8853, 1986-01-02 to 2022-01-21
+- `11:20:23` fred CPIAUCSL: 922, 1950-01-01 to 2026-11-01
+- `11:20:24` vintages CFNAI: 16680, first known 2011-05-23
+- `11:20:24` vintages CFNAIMA3: 12565, first known 2011-05-23
+- `11:20:24` vintages CFNAIDIFF: 17884, first known 2012-06-25
+- `11:20:24` vintages UNRATE: 914, first known 1990-01-01
+- `11:20:24` vintages PAYEMS: 6708, first known 1990-01-01
+- `11:20:24` vintages INDPRO: 10607, first known 1990-01-01
+- `11:20:24` vintages PERMIT: 2042, first known 1999-08-17
+- `11:20:25` vintages HOUST: 2589, first known 1990-01-01
+- `11:20:26` vintages M2SL: 22489, first known 1990-01-01
+- `11:20:26` vintages CPIAUCSL: 2132, first known 1990-01-01
+- `11:20:26` vintages CPILFESL: 1878, first known 1996-12-12
+- `11:20:26` vintages RSAFS: 5576, first known 2001-06-13
+- `11:20:26` vintages NEWORDER: 6498, first known 1997-03-06
+- `11:20:26` vintages AWHMAN: 1827, first known 1990-01-01
+- `11:20:26` vintages UMCSENT: 479, first known 1998-07-31
+- `11:20:26` vintages GACDFSA066MSFRBPHI: 1889, first known 2015-04-16
+- `11:20:26` vintages NOCDFSA066MSFRBPHI: 3172, first known 2015-04-16
+- `11:20:26` vintages ICSA: 6722, first known 2009-05-28
+- `11:20:29` yahoo ^GSPC: HTTP 200, 24867, -15343 to 20817
+- `11:20:30` yahoo ^SP500TR: HTTP 200, 9822, 6577 to 20817
+- `11:20:32` yahoo ^SOX: HTTP 200, 8220, 8889 to 20817
+- `11:20:33` yahoo ^DJT: HTTP 200, 8811, 8036 to 20817
+- `11:20:34` yahoo ^DJI: HTTP 200, 8811, 8036 to 20817
+- `11:20:35` yahoo ^RUT: HTTP 200, 9902, 6461 to 20817
+- `11:20:36` yahoo ^NDX: HTTP 200, 10392, 5752 to 20817
+- `11:20:37` yahoo ^MOVE: HTTP 200, 5967, 12003 to 20817
+- `11:20:38` yahoo ^VVIX: HTTP 200, 5021, 13516 to 20817
+- `11:20:39` yahoo ^SKEW: HTTP 200, 9243, 7306 to 20817
+- `11:20:40` yahoo ^VIX: HTTP 200, 9321, 7306 to 20818
+- `11:20:41` yahoo ^VIX3M: HTTP 200, 5147, 13346 to 20817
+- `11:20:42` yahoo ^VIX9D: HTTP 200, 4022, 14977 to 20817
+- `11:20:43` yahoo ^COR1M: HTTP 200, 1, 20817 to 20817
+- `11:20:44` yahoo ^COR3M: HTTP 200, 1, 20817 to 20817
+- `11:20:45` yahoo ^XAU: HTTP 200, 10842, 5100 to 20817
+- `11:20:47` yahoo HG=F: HTTP 200, 6613, 11199 to 20817
+- `11:20:48` yahoo GC=F: HTTP 200, 6609, 11199 to 20817
+- `11:20:49` yahoo PL=F: HTTP 200, 6636, 10163 to 20817
+- `11:20:50` yahoo SI=F: HTTP 200, 6610, 11199 to 20817
+- `11:20:51` yahoo CL=F: HTTP 200, 6616, 11192 to 20817
+- `11:20:52` yahoo AUDJPY=X: HTTP 200, 12252, 3653 to 20818
+- `11:20:53` yahoo DX-Y.NYB: HTTP 200, 12122, 3653 to 20818
+- `11:20:54` yahoo XLY: HTTP 200, 7048, 10582 to 20817
+- `11:20:54` yahoo XLP: HTTP 200, 7048, 10582 to 20817
+- `11:20:55` yahoo XLU: HTTP 200, 7048, 10582 to 20817
+- `11:20:56` yahoo XLF: HTTP 200, 7048, 10582 to 20817
+- `11:20:57` yahoo XLK: HTTP 200, 7048, 10582 to 20817
+- `11:20:58` yahoo XLI: HTTP 200, 7048, 10582 to 20817
+- `11:20:59` yahoo SPY: HTTP 200, 8538, 8429 to 20817
+- `11:21:00` yahoo TLT: HTTP 200, 6145, 11898 to 20817
+- `11:21:02` yahoo IEF: HTTP 200, 6145, 11898 to 20817
+- `11:21:03` yahoo HYG: HTTP 200, 4963, 13614 to 20817
+- `11:21:04` yahoo LQD: HTTP 200, 6145, 11898 to 20817
+- `11:21:05` yahoo RSP: HTTP 200, 5955, 12173 to 20817
+- `11:21:06` yahoo IWM: HTTP 200, 6688, 11103 to 20817
+- `11:21:07` yahoo EEM: HTTP 200, 5966, 12156 to 20817
+- `11:21:07` yahoo SPHB: HTTP 200, 3937, 15099 to 20817
+- `11:21:08` yahoo SPLV: HTTP 200, 3937, 15099 to 20817
+- `11:21:09` yahoo ^FTSE: HTTP 200, 10954, 5115 to 20818
+- `11:21:10` yahoo ^GDAXI: HTTP 200, 9863, 6572 to 20817
+- `11:21:11` yahoo ^N225: HTTP 200, 14013, 4 to 20817
+- `11:21:13` yahoo ^HSI: HTTP 200, 9902, 6208 to 20818
+- `11:21:14` yahoo ^NYA: HTTP 200, 11845, 3653 to 20817
+- `11:21:15` yahoo ^W5000: HTTP 200, 9561, 6942 to 20817
+- `11:21:16` yahoo ^CPC: HTTP 200, 0, - to -
+- `11:21:17` yahoo ^CPCE: HTTP 200, 0, - to -
+- `11:21:18` yahoo ^PCALL: HTTP 200, 0, - to -
+- `11:21:18` free ebp: 43 KB, 44772 rows, first da, last 
+
+- `11:21:18` free gsw: 16306 KB, 10954 rows, first [['1985-01-01', None, None, None, None, None, None], ['1985-01-02', 11.8332, -4.07843, -617.564, 620.833, 2.18325, 2.18344]], last [['2026-12-25', None, None, None, None, None, None]]
+- `11:21:19` free news: 410 KB, 17145 rows, first [['date', 'News Sentiment', None, None, None, None], ['29221', '-0.037857111543416977', None, None, None, None]], last [['46383', '0.14594957232475281', None, None, None, None]]
+- `11:21:19` free ads: 768 KB, 24401 rows, first [['Date', 'ADS_Index', 'RECBARS', None, None, None], ['1960:03:01', '-0.58692986473192965', '0', None, None, None]], last [['2026:12:19', '-0.16120203933625496', '0', None, None, None]]
+- `11:21:23` ads vintages inside: [('ADS_All_Vintages-zip.xlsx', 208203476)]
+- `11:21:23` free adsv: KeyError slice(None, 2, None)
+- `11:21:28` sealed 8471 KB
+(the sealed readings, 12 MB, were taken out once read; run the op again for new ones)

@@ -1,0 +1,20 @@
+{
+  "function_name": "justhodl-global-sovereign",
+  "region": "us-east-1",
+  "runtime": "python3.12",
+  "handler": "lambda_function.lambda_handler",
+  "memory": 512,
+  "timeout": 300,
+  "architectures": [
+    "x86_64"
+  ],
+  "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Provider-reported sovereign observations for 45 economies, complete private source capture and retained daily history. Legacy heuristic ranks remain unqualified; no portfolio authority.",
+  "env": {},
+  "schedule": "cron(15 18 * * ? *)",
+  "preserved_schedule_reference": {
+    "rule_name": "global-sovereign-12h",
+    "cron": "cron(15 6,18 * * ? *)",
+    "description": "Global sovereign harvest twice daily 06:15 + 18:15 UTC"
+  }
+}

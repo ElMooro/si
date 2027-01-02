@@ -1,0 +1,64 @@
+- `03:15:42` growth areas 53, inflation rows 0, stock indexes 31 in 4 s
+- `03:15:42` read: The US economy grew 2.3% on a year to 2026 Q3 (4.2% annualised in the quarter). The G20 grew 3.3%. Fastest: India 8.1%; slowest: Saudi Arabia -3.5%. Shrinking two quarters in a row: France, Argentina, Iceland.
+**Status:** success  
+**Duration:** 6.1s  
+**Finished:** 2026-12-31T03:15:44+00:00  
+
+## Log
+- `03:15:42` counts {'countries': 46, 'recession': 3, 'with_stock': 31} newest 2026-Q3
+- `03:15:42` test {"early": {"from": "2006-Q3", "to": "2015-Q4", "n": 38, "areas": 28, "fast": 2.21, "slow": 2.94, "fast_beat": 47, "gap": -0.73}, "late": {"from": "2016-Q1", "to": "2026-Q1", "n": 41, "areas": 30, "fast": 4.65, "slow": 7.25, "fast_beat": 37, "gap": -2.6}, "verdict": "no edge", "rule": {"ahead_months": 6, "lag_days": 75, "split": "2016-Q1"}}
+- `03:15:44` areas ['ARG', 'AUS', 'AUT', 'BEL', 'BRA', 'CAN', 'CHE', 'CHL', 'CHN', 'COL', 'CRI', 'CZE', 'DEU', 'DNK', 'EA', 'ESP', 'EST', 'EU', 'FIN', 'FRA', 'G20', 'G7', 'GBR', 'GRC', 'HUN', 'IDN', 'IND', 'IRL', 'ISL', 'ISR', 'ITA', 'JPN', 'KOR', 'LTU', 'LUX', 'LVA', 'MEX', 'NLD', 'NOR', 'NZL', 'OECD', 'OECDE', 'POL', 'PRT', 'RUS', 'SAU', 'SVK', 'SVN', 'SWE', 'TUR', 'USA', 'USMCA', 'ZAF']
+- `03:15:44` row USA United States 2026-Q3 qq 1.046 (ann 4.25) yy 2.283 (1q 2.192, 1y 2.601, avg 2.52, pct 40) neg4 0 rec False cpi None real None stock12 7.14 first 1990-Q1
+- `03:15:44` row G20 G20 (world) 2026-Q3 qq 1.0 (ann 4.06) yy 3.3 (1q 3.2, 1y 3.504, avg 3.29, pct 41) neg4 0 rec False cpi None real None stock12 None first 1998-Q1
+- `03:15:44` row EA Euro area 2026-Q3 qq 0.391 (ann 1.57) yy 1.286 (1q 1.202, 1y 1.138, avg 1.53, pct 34) neg4 1 rec False cpi None real None stock12 None first 1996-Q1
+- `03:15:44` row G7 G7 2026-Q3 qq 0.594 (ann 2.4) yy 1.693 (1q 1.64, 1y 1.739, avg 1.88, pct 30) neg4 0 rec False cpi None real None stock12 None first 1990-Q1
+- `03:15:44` row OECD OECD 2026-Q3 qq 0.6 (ann 2.42) yy 1.9 (1q 1.933, 1y 1.979, avg 2.16, pct 31) neg4 0 rec False cpi None real None stock12 None first 1990-Q1
+- `03:15:44` row IND India 2026-Q3 qq 1.968 (ann 8.11) yy 8.077 (1q 8.139, 1y 7.85, avg 6.69, pct 69) neg4 0 rec False cpi None real None stock12 -4.02 first 1997-Q2
+- `03:15:44` row ISR Israel 2026-Q3 qq 1.945 (ann 8.01) yy 6.664 (1q 7.841, 1y 4.007, avg 3.81, pct 89) neg4 1 rec False cpi None real None stock12 12.45 first 1996-Q1
+- `03:15:44` row IDN Indonesia 2026-Q3 qq 1.393 (ann 5.69) yy 5.552 (1q 5.395, 1y 5.115, avg 4.3, pct 68) neg4 0 rec False cpi None real None stock12 -40.42 first 1991-Q1
+- `03:15:44` row IRL Ireland 2026-Q3 qq 5.86 (ann 25.58) yy 4.936 (1q -0.107, 1y 5.075, avg 5.78, pct 41) neg4 2 rec False cpi None real None stock12 None first 1990-Q1
+- `03:15:44` row CHN China 2026-Q3 qq 1.2 (ann 4.89) yy 4.5 (1q 4.3, 1y 4.8, avg 8.1, pct 5) neg4 0 rec False cpi None real None stock12 -9.71 first 1993-Q1
+- `03:15:44` row RUS Russia 2021-Q3 qq -0.795 (ann -3.14) yy 3.83 (1q 7.57, 1y -2.468, avg 2.76, pct 58) neg4 1 rec False cpi None real None stock12 -21.16 first 2004-Q1
+- `03:15:44` row POL Poland 2026-Q3 qq 0.843 (ann 3.41) yy 3.636 (1q 3.987, 1y 4.327, avg 3.9, pct 40) neg4 0 rec False cpi None real None stock12 32.65 first 1996-Q1
+- `03:15:44` row KOR Korea 2026-Q3 qq 1.061 (ann 4.31) yy 3.452 (1q 3.759, 1y 2.085, avg 3.89, pct 46) neg4 1 rec False cpi None real None stock12 22.87 first 1990-Q1
+- `03:15:44` row SVN Slovenia 2026-Q3 qq 0.266 (ann 1.07) yy 3.379 (1q 4.634, 1y 2.291, avg 2.66, pct 56) neg4 0 rec False cpi None real None stock12 None first 1997-Q1
+- `03:15:44` row DNK Denmark 2026-Q3 qq 0.919 (ann 3.73) yy 3.312 (1q 4.646, 1y 4.513, avg 1.82, pct 76) neg4 0 rec False cpi None real None stock12 4.93 first 1990-Q1
+- `03:15:44` row MEX Mexico 2026-Q3 qq 0.88 (ann 3.57) yy 3.272 (1q 2.101, 1y -0.11, avg 2.2, pct 68) neg4 1 rec False cpi None real None stock12 10.19 first 1990-Q1
+- `03:15:44` row EST Estonia 2026-Q3 qq 0.95 (ann 3.85) yy 2.875 (1q 1.969, 1y 1.445, avg 3.58, pct 38) neg4 0 rec False cpi None real None stock12 None first 1996-Q1
+- `03:15:44` row SWE Sweden 2026-Q3 qq 0.485 (ann 1.95) yy 2.818 (1q 3.198, 1y 2.446, avg 2.22, pct 60) neg4 1 rec False cpi None real None stock12 17.26 first 1990-Q1
+- `03:15:44` row ESP Spain 2026-Q3 qq 0.7 (ann 2.83) yy 2.745 (1q 2.61, 1y 2.397, avg 2.12, pct 48) neg4 0 rec False cpi None real None stock12 13.06 first 1990-Q1
+- `03:15:44` row LVA Latvia 2026-Q3 qq 0.469 (ann 1.89) yy 2.619 (1q 3.235, 1y 2.477, avg 3.54, pct 36) neg4 0 rec False cpi None real None stock12 None first 1996-Q1
+- `03:15:44` row CHE Switzerland 2026-Q3 qq -0.055 (ann -0.22) yy 2.603 (1q 2.297, 1y 0.912, avg 1.93, pct 68) neg4 1 rec False cpi None real None stock12 13.85 first 1990-Q1
+- `03:15:44` row PRT Portugal 2026-Q3 qq 0.432 (ann 1.74) yy 2.526 (1q 2.556, 1y 2.058, avg 1.59, pct 58) neg4 0 rec False cpi None real None stock12 None first 1990-Q1
+- `03:15:44` row LTU Lithuania 2026-Q3 qq -0.829 (ann -3.27) yy 2.415 (1q 3.939, 1y 2.673, avg 4.05, pct 22) neg4 1 rec False cpi None real None stock12 None first 1996-Q1
+- `03:15:44` row TUR Türkiye 2026-Q3 qq 0.608 (ann 2.45) yy 2.186 (1q 2.424, 1y 4.59, avg 4.81, pct 19) neg4 0 rec False cpi None real None stock12 2.27 first 1996-Q1
+- `03:15:44` row NLD Netherlands 2026-Q3 qq 0.633 (ann 2.56) yy 2.071 (1q 1.788, 1y 1.315, avg 1.97, pct 50) neg4 0 rec False cpi None real None stock12 20.57 first 1990-Q1
+- `03:15:44` row GRC Greece 2026-Q3 qq 0.717 (ann 2.9) yy 2.022 (1q 1.795, 1y 2.157, avg 1.18, pct 50) neg4 0 rec False cpi None real None stock12 None first 1990-Q1
+- `03:15:44` row CRI Costa Rica 2026-Q3 qq 0.04 (ann 0.16) yy 2.0 (1q 2.928, 1y 5.248, avg 4.06, pct 11) neg4 0 rec False cpi None real None stock12 None first 1992-Q1
+- `03:15:44` row AUS Australia 2026-Q3 qq 0.337 (ann 1.35) yy 1.909 (1q 1.991, 1y 2.426, avg 2.91, pct 18) neg4 0 rec False cpi None real None stock12 4.15 first 1990-Q1
+- `03:15:44` row GBR United Kingdom 2026-Q3 qq 0.621 (ann 2.51) yy 1.831 (1q 1.394, 1y 1.134, avg 1.97, pct 38) neg4 0 rec False cpi None real None stock12 10.24 first 1990-Q1
+- `03:15:44` row NZL New Zealand 2026-Q3 qq 0.335 (ann 1.35) yy 1.672 (1q 2.308, 1y 1.009, avg 2.61, pct 28) neg4 0 rec False cpi None real None stock12 8.31 first 1990-Q1
+- `03:15:44` row CZE Czechia 2026-Q3 qq 0.611 (ann 2.47) yy 1.662 (1q 1.747, 1y 2.807, avg 2.27, pct 36) neg4 0 rec False cpi None real None stock12 None first 1995-Q1
+- `03:15:44` row CAN Canada 2026-Q3 qq 0.545 (ann 2.2) yy 1.623 (1q 1.396, 1y 1.59, avg 2.31, pct 31) neg4 1 rec False cpi None real None stock12 11.4 first 1990-Q1
+- `03:15:44` row NOR Norway 2026-Q2 qq 0.671 (ann 2.71) yy 1.602 (1q 1.913, 1y 0.189, avg 2.1, pct 40) neg4 1 rec False cpi None real None stock12 34.02 first 1990-Q1
+- `03:15:44` row FIN Finland 2026-Q3 qq 0.287 (ann 1.15) yy 1.52 (1q 1.179, 1y 0.203, avg 1.78, pct 46) neg4 0 rec False cpi None real None stock12 10.42 first 1990-Q1
+- `03:15:44` row HUN Hungary 2026-Q3 qq 0.368 (ann 1.48) yy 1.448 (1q 1.303, 1y 1.199, avg 2.38, pct 31) neg4 0 rec False cpi None real None stock12 None first 1996-Q1
+- `03:15:44` row ZAF South Africa 2026-Q3 qq 0.431 (ann 1.74) yy 1.247 (1q 1.131, 1y 1.386, avg 2.17, pct 33) neg4 1 rec False cpi None real None stock12 -12.34 first 1994-Q1
+- `03:15:44` row DEU Germany 2026-Q3 qq 0.122 (ann 0.49) yy 1.141 (1q 0.989, 1y 0.291, avg 1.22, pct 44) neg4 0 rec False cpi None real None stock12 8.55 first 1990-Q1
+- `03:15:44` row JPN Japan 2026-Q3 qq -0.194 (ann -0.77) yy 1.112 (1q 1.074, 1y 0.942, avg 0.81, pct 51) neg4 1 rec False cpi None real None stock12 21.3 first 1990-Q1
+- `03:15:44` row BRA Brazil 2026-Q3 qq -0.386 (ann -1.54) yy 1.103 (1q 2.31, 1y 2.403, avg 2.3, pct 29) neg4 1 rec False cpi None real None stock12 4.22 first 1997-Q1
+- `03:15:44` row ITA Italy 2026-Q3 qq 0.068 (ann 0.27) yy 0.945 (1q 1.114, 1y 0.687, avg 0.8, pct 48) neg4 0 rec False cpi None real None stock12 14.99 first 1990-Q1
+- `03:15:44` row LUX Luxembourg 2026-Q3 qq 0.505 (ann 2.04) yy 0.924 (1q 2.16, 1y 3.412, avg 2.96, pct 24) neg4 1 rec False cpi None real None stock12 None first 1990-Q1
+- `03:15:44` row BEL Belgium 2026-Q3 qq 0.347 (ann 1.4) yy 0.789 (1q 0.704, 1y 1.032, avg 1.76, pct 19) neg4 0 rec False cpi None real None stock12 22.81 first 1990-Q1
+- `03:15:44` row SVK Slovakia 2026-Q3 qq 0.058 (ann 0.23) yy 0.533 (1q 0.746, 1y 0.879, avg 3.28, pct 13) neg4 0 rec False cpi None real None stock12 None first 1994-Q1
+- `03:15:44` row COL Colombia 2026-Q3 qq -0.782 (ann -3.09) yy 0.49 (1q 3.384, 1y 3.894, avg 3.52, pct 10) neg4 2 rec False cpi None real None stock12 None first 2006-Q1
+- `03:15:44` row AUT Austria 2026-Q3 qq 0.151 (ann 0.61) yy 0.408 (1q 0.716, 1y 0.972, avg 1.61, pct 21) neg4 1 rec False cpi None real None stock12 20.93 first 1990-Q1
+- `03:15:44` row FRA France 2026-Q3 qq -0.241 (ann -0.96) yy -0.241 (1q 0.489, 1y 0.823, avg 1.54, pct 7) neg4 3 rec True cpi None real None stock12 3.14 first 1990-Q1
+- `03:15:44` row ARG Argentina 2026-Q3 qq -1.56 (ann -6.1) yy -1.126 (1q 1.302, 1y 3.312, avg 2.07, pct 30) neg4 2 rec True cpi None real None stock12 289.79 first 1994-Q1
+- `03:15:44` row CHL Chile 2026-Q3 qq -1.802 (ann -7.02) yy -2.148 (1q -0.136, 1y 2.09, avg 3.38, pct 5) neg4 2 rec False cpi None real None stock12 None first 1997-Q1
+- `03:15:44` row ISL Iceland 2026-Q3 qq -3.534 (ann -13.4) yy -3.247 (1q 1.076, 1y 1.704, avg 3.03, pct 8) neg4 3 rec True cpi None real None stock12 None first 1990-Q1
+- `03:15:44` row SAU Saudi Arabia 2026-Q3 qq 2.298 (ann 9.51) yy -3.512 (1q -3.286, 1y 5.788, avg 3.76, pct 3) neg4 2 rec False cpi None real None stock12 -6.91 first 2011-Q1
+- `03:15:44` years [{'y': 2020, 'n': 46, 'mid': -3.81, 'rec': 80, 'g20': -2.72}, {'y': 2021, 'n': 45, 'mid': 6.55, 'rec': 2, 'g20': 6.99}, {'y': 2022, 'n': 45, 'mid': 4.04, 'rec': 20, 'g20': 3.6}, {'y': 2023, 'n': 45, 'mid': 1.15, 'rec': 29, 'g20': 3.34}, {'y': 2024, 'n': 45, 'mid': 1.55, 'rec': 13, 'g20': 3.31}, {'y': 2025, 'n': 45, 'mid': 1.88, 'rec': 4, 'g20': 3.43}]
+- `03:15:44` years first [{'y': 1990, 'n': 25, 'mid': 2.8, 'rec': 28, 'g20': None}, {'y': 1991, 'n': 26, 'mid': 1.95, 'rec': 38, 'g20': None}, {'y': 1992, 'n': 27, 'mid': 1.59, 'rec': 33, 'g20': None}]
+- `03:15:44` doc bytes 115095
+- `03:15:44` ✅ dry done

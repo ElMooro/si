@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Macro Data · JustHodl.AI</title>
+<meta name="description" content="Manufacturing surveys and production · Securities & banking · BEA GDP & national accounts">
+<style>
+:root{
+  --bg-base:#07090f; --bg-raised:#0e1320; --bg-sunken:#04050a; --bg-elevated:#131a2a;
+  --bg-glow:rgba(0,212,255,0.04);
+  --border:rgba(120,145,180,0.12); --border-hover:rgba(120,145,180,0.28); --border-strong:rgba(120,145,180,0.40);
+  --fg-1:#e6ecf5; --fg-2:#a8b3c7; --fg-3:#6b7a92; --fg-4:#3a4458;
+  --green:#38ffa8; --green-dim:#1b8a5c;
+  --amber:#ffb13d; --amber-dim:#8a5e10;
+  --red:#ff5c7a; --red-dim:#8a2c44;
+  --cyan:#00d4ff; --cyan-dim:#0a6080;
+  --violet:#a78bfa;
+  --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  --font-sans:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;
+  --radius:4px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg-base);color:var(--fg-1);font-family:var(--font-sans);font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{min-height:100vh;background-image:repeating-linear-gradient(0deg,rgba(0,212,255,0.012) 0,rgba(0,212,255,0.012) 1px,transparent 1px,transparent 3px)}
+a{color:var(--cyan);text-decoration:none}a:hover{color:var(--fg-1)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg-sunken)}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:4px}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(7,9,15,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;height:52px;gap:28px}
+.brand{font-family:var(--font-mono);font-weight:700;font-size:14px;letter-spacing:1.5px;color:var(--fg-1);display:flex;align-items:center;gap:8px}
+.brand .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 2.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.brand span{color:var(--cyan);font-weight:500}
+.nav-links{display:flex;gap:0;flex:1;overflow-x:auto}
+.nav-links a{font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:1px;color:var(--fg-3);text-transform:uppercase;padding:0 14px;height:52px;display:flex;align-items:center;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
+.nav-links a:hover{color:var(--fg-1);border-bottom-color:var(--cyan-dim);background:var(--bg-glow)}
+.nav-links a.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+.topbar-meta{font-family:var(--font-mono);font-size:10px;color:var(--fg-3);letter-spacing:1px;display:flex;align-items:center;gap:14px}
+.status-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:3px;font-weight:600;border:1px solid currentColor}
+.status-pill.green{background:rgba(56,255,168,.06);color:var(--green)}
+.status-pill.red{background:rgba(255,92,122,.06);color:var(--red)}
+.status-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+
+.page{max-width:1620px;margin:0 auto;padding:24px}
+.page-head{margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.page-head h1{font-family:var(--font-mono);font-size:18px;font-weight:600;letter-spacing:2.5px;color:var(--fg-1);text-transform:uppercase;margin-bottom:6px}
+.page-head .sub{font-family:var(--font-mono);font-size:11px;color:var(--fg-3);letter-spacing:1px}
+
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-bottom:24px;background:var(--border);border:1px solid var(--border-strong);border-radius:var(--radius);overflow:hidden}
+.strip-cell{background:var(--bg-raised);padding:18px 20px}
+.strip-cell .label{font-family:var(--font-mono);font-size:9px;letter-spacing:2px;color:var(--fg-3);text-transform:uppercase;margin-bottom:8px}
+.strip-cell .value{font-family:var(--font-mono);font-size:30px;font-weight:600;line-height:1;margin-bottom:4px}
+.strip-cell .sub{font-family:var(--font-mono);font-size:10px;color:var(--fg-3);letter-spacing:.5px}
+.strip-cell.green .value{color:var(--green)}.strip-cell.amber .value{color:var(--amber)}.strip-cell.red .value{color:var(--red)}.strip-cell.cyan .value{color:var(--cyan)}
+@media (max-width:1024px){.strip{grid-template-columns:repeat(2,1fr)}}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:24px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:24px}
+.grid-1{display:grid;grid-template-columns:1fr;gap:18px;margin-bottom:24px}
+@media (max-width:1100px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+.card{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative}
+.card::before,.card::after{content:'';position:absolute;width:10px;height:10px;border-color:var(--border-strong);border-style:solid}
+.card::before{top:6px;left:6px;border-width:1px 0 0 1px}
+.card::after{bottom:6px;right:6px;border-width:0 1px 1px 0}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px}
+.card-title{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:2.5px;color:var(--fg-2);text-transform:uppercase}
+.card-subtitle{font-family:var(--font-mono);font-size:9px;color:var(--fg-3);letter-spacing:1px}
+
+table.tbl{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:11px}
+table.tbl th{text-align:left;font-weight:500;letter-spacing:1.5px;color:var(--fg-3);font-size:9px;padding:8px 6px;border-bottom:1px solid var(--border);text-transform:uppercase}
+table.tbl th.r{text-align:right}
+table.tbl td{padding:9px 6px;border-bottom:1px solid rgba(120,145,180,.06);color:var(--fg-2);vertical-align:middle}
+table.tbl td.r{text-align:right;font-variant-numeric:tabular-nums}
+table.tbl tr:hover td{background:rgba(120,145,180,.04)}
+table.tbl tr:last-child td{border-bottom:none}
+.metric-name{color:var(--fg-1);font-weight:500}
+.chg-pos{color:var(--green)}.chg-neg{color:var(--red)}
+
+.signal-badge{display:inline-block;padding:2px 7px;font-family:var(--font-mono);font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;border-radius:2px;border:1px solid var(--border);background:var(--bg-elevated);color:var(--fg-2)}
+.signal-badge.high,.signal-badge.strong{color:var(--red);border-color:var(--red-dim);background:rgba(255,92,122,.05)}
+.signal-badge.elevated{color:var(--amber);border-color:var(--amber-dim);background:rgba(255,177,61,.05)}
+.signal-badge.weak,.signal-badge.normal{color:var(--green);border-color:var(--green-dim);background:rgba(56,255,168,.05)}
+.signal-badge.expansion{color:var(--green);border-color:var(--green-dim);background:rgba(56,255,168,.05)}
+.signal-badge.contraction{color:var(--red);border-color:var(--red-dim);background:rgba(255,92,122,.05)}
+.signal-badge.spike{color:var(--cyan);border-color:var(--cyan-dim);background:rgba(0,212,255,.05)}
+
+.empty-state{font-family:var(--font-mono);font-size:11px;color:var(--fg-3);font-style:italic;padding:18px;text-align:center}
+.skel{background:linear-gradient(90deg,var(--bg-elevated) 0%,var(--bg-raised) 50%,var(--bg-elevated) 100%);background-size:200% 100%;animation:shimmer 1.6s linear infinite;border-radius:3px;height:14px;margin-bottom:8px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.err{color:var(--red);font-family:var(--font-mono);font-size:11px;padding:12px;background:rgba(255,92,122,.04);border:1px solid var(--red-dim);border-radius:3px}
+
+.footer{border-top:1px solid var(--border);padding:24px;margin-top:16px;text-align:center;font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;color:var(--fg-3);text-transform:uppercase}
+
+#treasury-fiscal-research>details{border-top:1px solid var(--border);padding:12px 0}
+#treasury-fiscal-research summary{cursor:pointer;color:var(--fg-1);font-weight:600}
+#treasury-fiscal-research p{margin:8px 0;color:var(--fg-2)}
+#treasury-fiscal-research .tf-table{overflow-x:auto;max-width:100%}
+#treasury-fiscal-research code{overflow-wrap:anywhere;white-space:normal}
+#treasury-fiscal-research td{min-width:110px;max-width:420px}
+</style>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#facc15">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/service-worker.js",{scope:"/"}).catch(e=>console.warn("[PWA]",e));});}</script>
+<script src="/wss-client.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="/"><span class="dot"></span>JUSTHODL<span>·AI</span></a>
+  <nav class="nav-links">
+    <a href="/">DESK</a>
+    <a href="/stock/">STOCK</a>
+    <a href="/screener/">SCREENER</a>
+    <a href="/edge.html">EDGE</a>
+    <a href="/intelligence.html">INTEL</a>
+    <a href="/liquidity.html">LIQUIDITY</a>
+    <a href="/flow.html">FLOW</a>
+    <a href="/crypto/">CRYPTO</a>
+    <a href="/positioning/">COT</a>
+    <a href="/risk.html">RISK</a>
+    <a href="/stress.html" style="color:#ef4444;font-weight:600">🌪 STRESS</a>
+    <a href="/auctions.html" style="color:#3b82f6;font-weight:600">🏛 AUCTIONS</a>
+    <a href="/bonds.html" style="color:#06b6d4;font-weight:600">📈 BONDS</a>
+    <a href="/volatility.html">VOL</a>
+    <a href="/system.html">SYSTEM</a>
+    <a href="/investor.html">INVESTORS</a>
+  </nav>
+  <div class="topbar-meta">
+    <span id="clock">—</span>
+    <span class="status-pill" id="statusPill">LOADING</span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <h1>MACRO DATA</h1>
+    <p><a href="/vintages.html">Economic vintage archive: inspect dated values, units and original responses →</a></p>
+    <div class="sub">Dated monthly macro research · manufacturing surveys and production · banking sector loans · BEA GDP &amp; economic accounts</div>
+  </div>
+
+  <section class="card" data-nowcast-research data-nowcast-summary aria-label="Verified monthly macro research"><p role="status">Verifying monthly macro research…</p></section>
+  <script src="/jh-nowcast-research.js?v=20260921-native1" defer></script>
+
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-head">
+        <div><div class="card-title">MANUFACTURING SURVEYS &amp; PRODUCTION</div><div class="card-subtitle">Regional Fed balances · production indices · dated observations</div></div>
+      </div>
+      <div id="manufBody"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    </section>
+    <section class="card">
+      <div class="card-head">
+        <div><div class="card-title">SECURITIES &amp; BANKING</div><div class="card-subtitle">Total loans · Business loans · Real estate loans · 1W</div></div>
+      </div>
+      <div id="bankingBody"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    </section>
+  </div>
+  <div class="grid-1">
+    <section class="card">
+      <div class="card-head">
+        <div><div class="card-title">BEA · GDP &amp; ECONOMIC ACCOUNTS</div><div class="card-subtitle">Bureau of Economic Analysis · National accounts · Personal income · Trade · Consumer spending</div></div>
+      </div>
+      <div id="beaBody" style="overflow-x:auto"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    </section>
+  </div>
+
+
+<div style="max-width:1500px; margin:18px auto; padding:0 18px;">
+  <div id="tenor-signals-panel"></div>
+<div id="liquidity-credit-panel" style="margin-top:18px"></div>
+<div id="liquidity-pulse-panel" style="margin-bottom:18px"></div>
+
+</div>
+  <section class="card" style="margin-bottom:24px" aria-labelledby="treasury-fiscal-heading">
+    <div class="card-head"><h2 id="treasury-fiscal-heading" class="card-title">Treasury fiscal research · inspect the evidence</h2></div>
+    <div id="treasury-fiscal-research" aria-live="polite"><p>Loading dimensional Treasury measurements…</p></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div>JUSTHODL · AI · MACRO DATA</div>
+  <div style="margin-top:8px;color:var(--fg-4)">Powered by manufacturing-global-agent · securities-banking-agent · bea-economic-agent</div>
+</footer>
+
+<script>
+const URLS = {"manufacturing": "data/manufacturing-measurements.json", "banking": "https://api.justhodl.ai/agent/banking", "bea": "https://api.justhodl.ai/agent/bea"};
+
+function escHtml(s){if(s==null)return'';return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmtNum(n,d=2){if(n==null||isNaN(n))return'—';return Number(n).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d})}
+function fmtSigned(n,d=2){if(n==null||isNaN(n))return'—';const s=Number(n)>=0?'+':'';return s+Number(n).toFixed(d)+'%'}
+function fmtMeasuredChange(n,unit){
+  if(n==null||!Number.isFinite(n))return '—';
+  if(!unit)return 'Unvalidated';
+  const suffix=({survey_balance_pct:' pp',percent:' pp',index_source_base:' index pts',ratio:' ratio pts',USD_millions:' USD mn',USD_per_hour:' USD/hour',hours:' hours',thousands_of_employees:' thousand employees'})[unit];
+  if(!suffix)return 'Unit unavailable';
+  return (n>=0?'+':'')+fmtNum(n,2)+suffix;
+}
+function chgClass(n){if(n==null||isNaN(n))return'';return Number(n)>=0?'chg-pos':'chg-neg'}
+function updateClock(){document.getElementById('clock').textContent = new Date().toISOString().slice(11,16) + ' UTC'}
+function signalCls(s){
+  const u = String(s||'').toUpperCase();
+  if(/HIGH|CRISIS|STRESS|VERY_STRONG|STRONG/.test(u))return 'strong';
+  if(/ELEVATED|CAUTION|WARNING/.test(u))return 'elevated';
+  if(/WEAK|NORMAL/.test(u))return 'weak';
+  if(/EXPANSION/.test(u))return 'expansion';
+  if(/CONTRACTION/.test(u))return 'contraction';
+  if(/SPIKE/.test(u))return 'spike';
+  return '';
+}
+async function fetchAgent(url){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try{
+    const r = await fetch(url,{signal:controller.signal});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const wrapped = await r.json();
+    return wrapped.statusCode&&typeof wrapped.body==='string'?JSON.parse(wrapped.body):wrapped;
+  }finally{clearTimeout(timer);}
+}
+
+function renderMetricsTable(targetId, dataDict, opts){
+  opts = opts || {};
+  const target = document.getElementById(targetId);
+  if(!target) return;
+  if(!dataDict || Object.keys(dataDict).length === 0){
+    target.innerHTML = `<div class="empty-state">${escHtml(opts.empty || 'No data')}</div>`;
+    return;
+  }
+  const cols = opts.cols || ['1D','1W','1M'];
+  let html = `<table class="tbl"><thead><tr><th>METRIC</th><th class="r">CURRENT</th>`;
+  for(const c of cols) html += `<th class="r">${escHtml(c)}</th>`;
+  html += `<th>SIGNAL</th></tr></thead><tbody>`;
+  for(const [k, v] of Object.entries(dataDict)){
+    if(!v || typeof v !== 'object') continue;
+    const ch = v.changes || {};
+    const cur = v.current;
+    let curDisp = '—';
+    if(cur != null){
+      curDisp = Math.abs(cur) >= 1000 ? fmtNum(cur, 0) : fmtNum(cur, 2);
+    }
+    html += `<tr><td class="metric-name">${escHtml(v.name||k.replace(/_/g,' '))}<div style="font-size:9px;color:var(--fg-3)">${escHtml(v.date||'')} · ${escHtml(v.unit||'source units')}</div></td><td class="r">${curDisp}</td>`;
+    for(const c of cols){
+      const x = ch[c];
+      html += `<td class="r">${escHtml(fmtMeasuredChange(x,v.change_unit))}</td>`;
+    }
+    html += `<td><span class="signal-badge ${signalCls(v.signal)}">${escHtml(v.signal||'—')}</span></td></tr>`;
+  }
+  html += '</tbody></table>';
+  target.innerHTML = html;
+}
+
+
+function renderBeaTable(targetId, beaSection, sectionName){
+  const target = document.getElementById(targetId);
+  if(!beaSection || !beaSection.length){
+    target.innerHTML = `<div class="empty-state">No ${escHtml(sectionName)} data</div>`;
+    return;
+  }
+  let html = `<table class="tbl" style="min-width:880px"><thead><tr>
+    <th style="min-width:260px">SERIES</th><th>PERIOD</th><th class="r">VALUE</th><th>UNIT</th>
+  </tr></thead><tbody>`;
+  for(const row of beaSection.slice(0, 30)){
+    const desc = row.LineDescription || '—';
+    const period = row.TimePeriod || '—';
+    const val = row.DataValue || '—';
+    const unit = row.CL_UNIT || '—';
+    html += `<tr><td class="metric-name">${escHtml(desc)}</td><td>${escHtml(period)}</td><td class="r">${escHtml(val)}</td><td style="font-size:9px">${escHtml(unit)}</td></tr>`;
+  }
+  html += '</tbody></table>';
+  target.innerHTML = html;
+}
+
+async function load(){
+  const states={manufacturing:false,banking:false,bea:false};
+  const update=()=>{
+    const complete=Object.values(states).every(Boolean),pill=document.getElementById('statusPill');
+    pill.textContent=complete?'CURRENT':'PARTIAL';pill.className='status-pill '+(complete?'green':'red');
+  };
+  const failure=(id,name,error)=>{document.getElementById(id).innerHTML=`<div class="err">${name} unavailable: ${escHtml(error.message||'request failed')}</div>`;};
+  await Promise.allSettled([
+    fetchAgent(URLS.manufacturing).then(d=>{
+      const age=Date.now()-Date.parse(d.generated_at);
+      if(d.methodology_version!=='manufacturing-measurement.v2'||!Number.isFinite(age)||age<0||age>4*864e5)throw new Error('current validated publication required');
+      const merged={...(d.us_manufacturing||{}),...(d.global_manufacturing||{}),...(d.industrial_production||{})};
+      renderMetricsTable('manufBody',merged,{cols:['1M','3M']});
+      states.manufacturing=d.quality?.status==='fresh';
+    }).catch(e=>failure('manufBody','Manufacturing',e)).finally(update),
+    fetchAgent(URLS.banking).then(d=>{
+      renderMetricsTable('bankingBody',d.banking_metrics||{},{cols:['1W']});
+      document.getElementById('bankingBody').insertAdjacentHTML('beforeend','<div class="empty-state">Legacy banking feed: change units and observation windows are not yet validated.</div>');
+    }).catch(e=>failure('bankingBody','Banking',e)).finally(update),
+    fetchAgent(URLS.bea).then(d=>{
+      const data=d.bea_data||{},key=['gdp','personal_income','consumer_spending','trade',...Object.keys(data)].find(k=>Array.isArray(data[k])&&data[k].length);
+      if(key){renderBeaTable('beaBody',data[key],key);states.bea=true;}
+      else document.getElementById('beaBody').innerHTML='<div class="empty-state">No BEA tables in response</div>';
+    }).catch(e=>failure('beaBody','BEA',e)).finally(update)
+  ]);
+}
+
+
+updateClock();
+setInterval(updateClock, 1000);
+load();
+setInterval(load, 300000);
+</script>
+
+  <script src="/jh-page-ai.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+<script src="/jh-pd-fails-strip.js?v=5633"></script>
+<script src="/jh-treasury-fiscal.js?v=5728" defer></script>
+</body>
+</html>

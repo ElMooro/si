@@ -1,0 +1,17 @@
+{
+ "$comment": "Khalid, Dec 19 2026 15:25 UTC: \"On 12-1 momwntum add change aver a year go and add it a new icon. Lets test and see\". OSC entry xmomy (k:\"quant\", drawn by jh-chart-quant.js 1.5.0) right after xmom, and its QUANT menu row. chart.html is unchanged. Peeled first inside peelPaneFocus.",
+ "jh-chart-engine.js": {
+  "after": "bb5f4bb9c8e8866554552dac9918a0531b2ad0e0d2acf9967536264955078136",
+  "before": "55cc8bf524e11344a5c184167e73d5c591d058e507efc7e928012d161a3bbba7",
+  "pairs": [
+   [
+    "    {id:\"xmom\",n:\"12-1 momentum\",on:0,cat:\"Quant\",k:\"quant\",c:\"#26a69a\"},\n    {id:\"xmomy\",n:\"12-1 momentum, change on a year\",on:0,cat:\"Quant\",k:\"quant\",c:\"#26a69a\"},\n",
+    "    {id:\"xmom\",n:\"12-1 momentum\",on:0,cat:\"Quant\",k:\"quant\",c:\"#26a69a\"},\n"
+   ],
+   [
+    "      row(\"xmom\",\"12-1 momentum (trend funds' signal)\")+\n      row(\"xmomy\",\"12-1 momentum, change on a year\")+\n",
+    "      row(\"xmom\",\"12-1 momentum (trend funds' signal)\")+\n"
+   ]
+  ]
+ }
+}

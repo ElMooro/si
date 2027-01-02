@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jobs breakdown: US payrolls industry by industry, pay, hours and the breadth of hiring — JustHodl AI</title>
+<meta name="description" content="The US jobs report laid out the way Bloomberg shows it: payroll jobs industry by industry, pay and hours, unemployment and participation, how widely hiring spreads across industries, revisions and every year since 1940, from the BLS.">
+<meta name="jh-primary-engine" content="justhodl-jobs-breakdown">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M18 78V52h12v26zM38 78V34h12v44zM58 78V44h12v34zM78 78V22h-0z' fill='%234da3ff'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}h3{font-size:13.5px;margin:14px 0 4px}section{scroll-margin-top:64px}
+a{color:var(--acc)}#jb-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#jb-read{background:var(--bg1);border:1px solid var(--line);border-left:3px solid #4da3ff;border-radius:10px;padding:12px 14px;margin:8px 0;max-width:1100px;font-size:14px;line-height:1.55}
+#jb-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:10px 0}.jb-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.jb-tile .k{font-size:11.5px;color:var(--tx3)}.jb-tile .v{font:600 18px var(--mono);margin:3px 0}.jb-tile .x{font-size:11.5px;color:var(--tx2)}
+.jb-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
+.jb-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+#jb-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--tx)}#jb-tip[hidden]{display:none}
+.jb-t{border-collapse:collapse;width:100%;font-size:12.5px;font-family:var(--mono)}.jb-t th,.jb-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.jb-t thead th{position:sticky;top:0;background:var(--bg1);color:var(--tx2);font-weight:500;z-index:1}.jb-t .l{text-align:left}.jb-t tbody th{font-weight:500}
+.jb-t tr.bench th,.jb-t tr.bench td{background:#0f1622}.jb-t tr.pick{cursor:pointer}.jb-t tr.pick:hover{background:#121621}.up{color:#2fbf71}.dn{color:#ff5c6c}.mut{color:var(--tx3)}
+.jb-svg{width:100%;height:auto;display:block;margin:6px 0}.jb-svg .ax{fill:var(--tx3);font:10.5px var(--mono)}
+.jb-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:860px){.jb-two{grid-template-columns:1fr}}
+.jb-bar{display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;font:12.5px var(--mono);padding:3px 0;cursor:pointer}.jb-bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jb-bar .bk{background:#11141a;border-radius:4px;height:12px;overflow:hidden}.jb-bar .bk i{display:block;height:100%}.buy .bk i{background:#2fbf71}.sell .bk i{background:#ff5c6c}.jb-bar .vl{text-align:right}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}h1{font-size:19px}.jb-bar{grid-template-columns:110px 1fr 80px}}
+.jb-key{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--tx2);margin:2px 0 8px}.jb-key i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
+.am{color:#d28e05}.jb-btns{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.jb-btns button{background:var(--bg1);border:1px solid var(--line);color:var(--tx2);border-radius:7px;padding:5px 10px;font-size:12.5px;cursor:pointer}.jb-btns button.on{border-color:#ff9f43;color:var(--tx)}
+.jb-heat td{padding:3px 4px;font-size:11px;text-align:center;min-width:26px}.jb-heat th{padding:3px 6px}
+.jb-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:860px){.jb-two{grid-template-columns:1fr}}
+.jb-mv{display:grid;grid-template-columns:1fr 150px 60px;gap:8px;font:12.5px var(--mono);padding:4px 0;border-bottom:1px solid var(--line);cursor:pointer}.jb-mv .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jb-mv .vl{text-align:right}.jb-mv.upm .vl{color:#ff5c6c}.jb-mv.dnm .vl{color:#2fbf71}
+
+.jb-t tr.sec th{background:#0b0e14;color:var(--tx2);text-align:left;font-family:Inter,system-ui,sans-serif;font-size:12px;padding-top:9px}
+.jb-t th.l1{padding-left:18px}.jb-t th.l2{padding-left:30px}.jb-t th.l3{padding-left:42px;color:var(--tx2)}
+.jb-pct{display:inline-block;width:46px;height:8px;background:#11141a;border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden}.jb-pct i{display:block;height:100%;background:#ff9f43}
+.jb-lg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--tx2);margin:2px 0 8px}.jb-lg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.jb-bar.pos .bk i{background:#2fbf71}.jb-bar.neg .bk i{background:#ff5c6c}
+.jb-t th.l1{padding-left:14px}.jb-t th.l2{padding-left:26px;font-weight:400}.jb-t th.l3{padding-left:40px;font-weight:400;color:var(--mut,#8a91a0)}
+</style></head><body>
+<div class="wrap">
+<h1>Jobs breakdown</h1>
+<p class="sub">The US jobs report laid out the way Bloomberg shows it: payroll jobs industry by industry (the month's change, the 3-month average, the change on a year and how far each sits from its record), pay and hours, unemployment and participation, how widely hiring spreads across industries, revisions to the last two months, and every year since 1940. Total payrolls first.</p>
+<div id="jb-status">Loading…</div>
+<div id="jb-read">Loading the BLS figures…</div>
+<div id="jb-tiles"></div>
+
+<section id="s-items" data-jh-sec="1">
+  <h2>Every industry <span>thousands of jobs, seasonally adjusted; press a row for its history</span></h2>
+  <div class="jb-scroll" id="jb-items"></div>
+</section>
+
+<section id="s-one" data-jh-sec="2">
+  <h2 id="jb-one-h">Total nonfarm payrolls</h2>
+  <div class="jb-lg"><span><i style="background:#2fbf71"></i>jobs added each month, thousands</span><span><i style="background:#ff9f43"></i>change on a year, % (right scale)</span></div>
+  <div id="jb-one"></div>
+</section>
+
+<section id="s-breadth" data-jh-sec="3">
+  <h2>How widely hiring spreads <span>share of industries with more jobs than 3 months before; below 50, more industries are cutting than hiring</span></h2>
+  <div id="jb-breadth"></div>
+</section>
+
+<section id="s-pay" data-jh-sec="4">
+  <h2>Pay, hours and the household survey <span>latest, the month before and a year before</span></h2>
+  <div class="jb-scroll" id="jb-pay"></div>
+</section>
+
+<section id="s-years" data-jh-sec="5">
+  <h2>Every year <span>jobs added December to December, thousands</span></h2>
+  <div id="jb-years"></div>
+</section>
+
+<section id="s-test" data-jh-sec="6">
+  <h2>Did narrow hiring come before recessions and falls? <span>months with fewer than half of industries hiring against the rest: a recession starting within a year, and an S&amp;P 500 fall of 10% within a year</span></h2>
+  <div id="jb-test"></div>
+</section>
+
+<section id="s-method" data-jh-sec="7"><h2>Method and sources</h2>
+  <p class="jb-note">Payroll jobs are the BLS establishment survey, seasonally adjusted, in thousands, as published today (later revisions and benchmark changes included, so the past reads cleaner than it did at the time). The month's change and the 3-month average are in thousands of jobs; the change on a year is in thousands and percent; the rank places this year's change in each industry's own history since 1996. Breadth counts each industry once at the finest level listed. Revisions compare the last two months as this engine first read them. Unemployment, U-6, participation and the prime-age employment rate come from the household survey. The test looks at 1991 to 2007 and judges 2008 onward; recession months are the NBER's; the S&amp;P 500 comes from the Shiller data set. Source: U.S. Bureau of Labor Statistics (Current Employment Statistics, Current Population Survey). BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov. Recession months: NBER through FRED. Arranged and tested by JustHodl. See also <a href="/inflation.html">Inflation breakdown</a>, <a href="/gdp.html">GDP breakdown</a> and <a href="/unemployment.html">Unemployment worldwide</a>.</p>
+</section>
+</div>
+<div id="jb-tip" hidden></div>
+<script src="/jh-jobs.js?v=20261231"></script>
+<script>JHJobs.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

@@ -1,0 +1,8 @@
+{
+ "ECONOMICS:BFCU": {
+  "kind": "route",
+  "target": "lib:ns-bceao/cu.BF",
+  "name": "Burkina Faso Capacity Utilization",
+  "why": "BCEAO quarterly statistics bulletin, table 7.3, capacity utilisation of firms (67.8 for 2026 Q2, the same as TradingView's; Q3 provisional since, ops 10757)"
+ }
+}

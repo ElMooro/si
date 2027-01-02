@@ -1,0 +1,8 @@
+Add lists to mini.py. Everything that works now has to go on working.
+let a = [1, 2, "x"]      a list; [] is the empty one; lists can hold lists
+a[0]                     the first value; a[-1] the last; an index that does not exist is a mistake with its line, as before
+a[0] = 5                 changes a value
+len(a)                   how many values (also the length of a string)
+push(a, v)               adds v at the end
+for v in a / end         goes through a list
+print a                  prints [1, 2, x]

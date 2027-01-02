@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lobbying spend: what S&amp;P 500 companies spend lobbying Washington — JustHodl AI</title>
+<meta name="description" content="Federal lobbying spend by S&amp;P 500 company each quarter since 2008 from Lobbying Disclosure Act filings: biggest spenders, risers and fallers, sectors, the firms each company hires and the issues it lobbies on.">
+<meta name="jh-primary-engine" content="justhodl-lobbying">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><rect x='16' y='22' width='68' height='62' rx='8' fill='none' stroke='%23338ced' stroke-width='8'/><path d='M16 42H84' stroke='%23338ced' stroke-width='8'/><circle cx='66' cy='66' r='9' fill='%23e76624'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}section{scroll-margin-top:64px}
+a{color:var(--acc)}#lb-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#lb-read{background:var(--bg1);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:12px 14px;margin:8px 0;max-width:1100px;font-size:14px;line-height:1.55}
+#lb-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}.lb-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.lb-k{font-size:12px;color:var(--tx3)}.lb-v{font:600 22px var(--mono);margin-top:4px}.lb-v small{font:400 11px var(--mono);color:var(--tx3);margin-left:6px}
+.lb-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
+.lb-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+#lb-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--tx)}#lb-tip[hidden]{display:none}
+.lb-t,.lb-x{border-collapse:collapse;width:100%;font-size:12.5px;font-family:var(--mono)}.lb-t th,.lb-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.lb-t thead th,.lb-x thead th{position:sticky;top:0;background:var(--bg1);color:var(--tx2);font-weight:500;z-index:1}.lb-t .l,.lb-x .l{text-align:left}.lb-t tr.bench td{background:#0f1622}
+.lb-x th,.lb-x td{padding:4px 5px;border-bottom:1px solid var(--line);text-align:center;font-size:11.5px;white-space:nowrap}.lb-x tbody th{font-weight:500}
+.up{color:#2fbf71}.dn{color:#ff5c6c}.mut{color:var(--tx3)}
+.lb-svg{width:100%;height:auto;display:block;margin:6px 0}.lb-svg .ax{fill:var(--tx3);font:10.5px var(--mono)}
+
+.lb-keys{margin:4px 0 8px}.lb-key{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--tx2);margin:0 12px 4px 0}.lb-key i{width:11px;height:11px;border-radius:2px;display:inline-block}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}h1{font-size:19px}.lb-v{font-size:18px}}
+.lb-btn{background:#0b0c0f;border:1px solid var(--line);color:var(--tx2);border-radius:8px;padding:5px 9px;font:12px var(--mono);cursor:pointer;margin:0 6px 6px 0}.lb-btn.on{border-color:var(--acc);color:var(--tx)}.pill{display:inline-block;border-radius:6px;padding:1px 6px;font-size:11px;background:#1a2230;color:#9cc8ff}.pill.p{background:#2a1d10;color:#ffb35c}
+.lb-t tbody tr[data-lb-t]{cursor:pointer}.lb-t tbody tr[data-lb-t]:hover td{background:#10141c}.lb-t tr.sel td{background:#13203a}
+#lb-search{background:#0b0c0f;border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:6px 10px;font:13px var(--mono);width:220px;margin:0 0 8px}
+.lb-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:900px){.lb-two{grid-template-columns:1fr}}
+</style></head><body>
+<div class="wrap">
+<h1>Lobbying spend</h1>
+<p class="sub">What each S&amp;P 500 company reports spending to lobby the federal government, every quarter since 2008: its own in-house lobbying plus the fees it pays outside firms, from the Lobbying Disclosure Act filings at lda.gov. Biggest spenders first, who raised or cut spending, sectors, and for each company the firms it hires and the issues it lobbies on.</p>
+<div id="lb-status">Loading…</div>
+<div id="lb-read">Loading the lobbying filings…</div>
+<div id="lb-tiles"></div>
+
+<section id="s-top" data-jh-sec="1" data-jh-own-order="1">
+  <h2>Biggest spenders <span>last four quarters read in full; press a company for its quarters, firms and issues; the newest signals are on <a href="/lobbying.html">Lobbying Intel</a></span></h2>
+  <input id="lb-search" placeholder="Find a company or ticker" aria-label="Find a company or ticker">
+  <div class="lb-scroll" id="lb-top"></div>
+</section>
+
+<section id="s-company" data-jh-sec="2" hidden>
+  <h2 id="lb-co-h">Company</h2>
+  <div id="lb-co-svg"></div>
+  <div class="lb-two"><div class="lb-scroll" id="lb-co-firms"></div><div class="lb-scroll" id="lb-co-issues"></div></div>
+  <div class="lb-scroll" id="lb-co-years"></div>
+</section>
+
+<section id="s-movers" data-jh-sec="3" data-jh-own-order="1">
+  <h2>Who raised and who cut <span>last four quarters against the four before, companies that spent at least $250,000</span></h2>
+  <div class="lb-two"><div class="lb-scroll" id="lb-risers"></div><div class="lb-scroll" id="lb-fallers"></div></div>
+</section>
+
+<section id="s-years" data-jh-sec="4">
+  <h2>S&amp;P 500 lobbying a year <span>today&#39;s members; a year counts once its four quarters are read</span></h2>
+  <div id="lb-hist"></div>
+  <div class="lb-scroll" id="lb-years"></div>
+</section>
+
+<section id="s-sectors" data-jh-sec="5" data-jh-own-order="1">
+  <h2>By sector <span>last four quarters</span></h2>
+  <div class="lb-scroll" id="lb-sectors"></div>
+</section>
+
+<section id="s-method" data-jh-sec="6"><h2>Method and sources</h2>
+  <p class="lb-note">Filings come from lda.gov, the Senate and House Lobbying Disclosure Act system (public record). A company&#39;s spend each quarter is its own report when it files one (by law that figure includes what it pays outside firms), otherwise the income the outside firms report from it; when a report is amended, the newest one counts. Filings are matched to today&#39;s S&amp;P 500 members by the company&#39;s own name as the filer wrote it, including units that carry it (AT&amp;T Services, Google Client Services) and firms filing on its behalf, but not trade groups or subsidiaries filed under other names. The figures are what the filers report, rounded by them to the nearest $10,000. The quarters come from the lobbying bank that the Lobbying Intel engine keeps from lda.gov; older quarters are still being loaded, and the year table says how many quarters of each year are read. The Office of Public Records cannot vouch for the data.</p>
+</section>
+</div>
+<div id="lb-tip" hidden></div>
+<script src="/jh-lobbying.js?v=20261230b"></script>
+<script>JHLobbying.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

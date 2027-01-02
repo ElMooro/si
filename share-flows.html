@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capital Structure Research · JustHodl</title>
+<meta name="description" content="Trace cash repurchases, issuance, EPS denominators and reported float to dated source rows. Inspect recorded calculations and their limitations.">
+<link rel="stylesheet" href="/jh-capital-structure-research.css">
+<script src="/jh-capital-structure-research.js" defer></script></head><body>
+<main class="research-wrap">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">JustHodl</a> / Company research / Capital structure</nav>
+<div class="eyebrow">Original-source research</div><h1>Capital structure, with the evidence attached.</h1>
+<p class="intro">Inspect what a company reported, how each measurement was calculated, and what remains unknown. Cash paid, EPS share counts and reported float stay separate.</p>
+<p class="intro"><a href="/share-flows-desk.html">Share Flows desk: buybacks, dilution and insider money for every company, from SEC filings &rarr;</a></p>
+<section class="research-meta" aria-label="Research coverage and observation clocks">
+<p id="research-status" role="status" aria-live="polite">Checking recorded research…</p>
+<p id="research-coverage"></p><p class="muted" id="research-clock"></p>
+<div class="link-row"><a id="recorded-run">Link to this recorded run</a><a id="run-json">Open calculation manifest</a><a href="/data/share-flows.json">Inspect current producer JSON</a></div>
+</section>
+<details class="scope-explainer"><summary>Measurement boundaries · no investment vote or position size</summary><div class="scope-grid">
+<section class="scope-card"><h2>Cash is not shares retired</h2><p>Repurchases, issuance and common dividends use reported cash flows. No ownership dilution, market-cap yield or buyback return forecast is inferred.</p></section>
+<section class="scope-card"><h2>One period, one filing vintage</h2><p>Calculations join matching reported periods, currencies and filing metadata. Duplicate or missing inputs remain unavailable. Quarterly labels do not prove duration or a trailing annual total.</p></section>
+<section class="scope-card"><h2>Portfolio consequence: no signal</h2><p>This research supplies zero independent investment votes. Direction, forecasts and position sizing remain unqualified. Missing evidence never means stable shares or a safe investment.</p></section>
+</div></details>
+<form id="issuer-form" class="research-form" hidden><label for="issuer-symbol">Inspect a reported symbol</label><div class="form-row"><input id="issuer-symbol" name="symbol" list="issuer-options" maxlength="16" autocomplete="off" placeholder="Exact symbol, e.g. AAPL" required><button type="submit">Inspect evidence</button></div><datalist id="issuer-options"></datalist><p class="hint">All reported names remain in the recorded population, including empty responses and identity conflicts.</p></form>
+<section id="issuer-record" aria-live="polite"><p>Choose a symbol once the recorded run has been verified.</p></section>
+<footer><p>The browser checks recorded artifact hashes, compiler versions, source-row coordinates and statement arithmetic. It does not replay protected provider originals. Runner acceptance performs that separate check. Current SEC ticker/CIK corroboration does not prove historical security continuity; original SEC filings, reporting scale, split basis and historical first availability remain unverified.</p><p>Each recorded-run link remains tied to the same inputs and compiler version. Source acquisition time is separate from the observation period and filing date. Research only; no automated trading or allocation.</p></footer>
+</main><script src="/sidebar.js" defer></script></body></html>

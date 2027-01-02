@@ -1,0 +1,57 @@
+{
+ "why": "Khalid 2026-12-23: \"Yes, add a sign-in\". The engine says who it is to the site's own addresses (aws/shared/jh_pass).",
+ "sources": {
+  "aws/lambdas/justhodl-crypto-cycle-risk/source/lambda_function.py": {
+   "before_sha256": "a2f64b5d1963f40b209f9ac914c2bf9d3930a07cac18e030f811d09ea8f2dc1f",
+   "after_sha256": "4741a6a8d7e2d43cd1907a34704062c58666ea6f653eed92d986b92d399981c8",
+   "before_line": "import json, time\n",
+   "edits": [
+    [
+     "",
+     "try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking\n    import jh_pass  # noqa: F401\nexcept Exception:  # noqa: BLE001 - never blocks the engine\n    pass\n"
+    ]
+   ]
+  },
+  "aws/lambdas/justhodl-brain-sync/source/lambda_function.py": {
+   "before_sha256": "acbd4e0ea3aff644676e72eefc1f8d31d36f20f881a97e08a8e8a2b36c0e55d3",
+   "after_sha256": "37bc9439f6136f985b8ea54383791b9971f642f40564c2bbfdc787a502118363",
+   "before_line": "import json, time\n",
+   "edits": [
+    [
+     "",
+     "try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking\n    import jh_pass  # noqa: F401\nexcept Exception:  # noqa: BLE001 - never blocks the engine\n    pass\n"
+    ]
+   ]
+  },
+  "aws/lambdas/justhodl-financial-secretary/config.json": {
+   "before_sha256": "4c0cdeabf970875257c4bd3c48459e60939fb8411435842e09556183958aec6c",
+   "after_sha256": "c598818930511d60b4fce320b3ee50e11eec4c41d6e0707221c908c1710d7f02",
+   "edits": [
+    [
+     "\"massive_door.lambda_handler\"",
+     "\"door_guard.massive_door\""
+    ]
+   ]
+  },
+  "aws/lambdas/justhodl-signal-logger/config.json": {
+   "before_sha256": "86dd4903f6f786dfe5acc41a7ee4cc6aeeda58fc6831526dd3729ff16634a189",
+   "after_sha256": "c9bffdbb56c4e19cbad70570a7adf6fe683bcaf68eba1c97045a58e13cd04fc2",
+   "edits": [
+    [
+     "  \"handler\": \"lambda_function.lambda_handler\",\n",
+     "  \"handler\": \"door_guard.lambda_function\",\n  \"update_handler\": true,\n"
+    ]
+   ]
+  },
+  "aws/lambdas/justhodl-telegram-bot/source/lambda_function.py": {
+   "before_sha256": "3d0f2aaf7482b29c3064918794befa6879e1724db88c7261fea0f11ecff37b17",
+   "after_sha256": "5d61b907acf98a1d84b11041f96d2c7a80c1ad23385351f40d4b748647e98821",
+   "edits": [
+    [
+     "import anthropic_shim  # resilient LLM fallback (Anthropic->GLM via llm_router)\n",
+     "import anthropic_shim  # resilient LLM fallback (Anthropic->GLM via llm_router)\nimport jh_pass  # the site's sign-in door: says who is asking at our own addresses\n"
+    ]
+   ]
+  }
+ }
+}

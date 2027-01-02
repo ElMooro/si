@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 512,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Keeps data/fred-cache.json current: refetches its 207 FRED series daily (newest 120 points each) for the shared FRED shim and the engines that read the cache.",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-fred-cache-daily",
+  "cron": "cron(15 22 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "FRED cache refresh, daily 22:15 UTC, after most FRED releases of the US day"
+ }
+}

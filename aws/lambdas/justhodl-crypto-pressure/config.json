@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Crypto buy and sell pressure (data/crypto-pressure.json): taker buy vs sell dollars of the 150 most traded coins on Binance spot, flows in and out, boards, months, years since 2017",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-crypto-pressure-daily",
+  "cron": "cron(40 0 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Crypto buy and sell pressure, daily 00:40 UTC, after the UTC day has closed"
+ }
+}

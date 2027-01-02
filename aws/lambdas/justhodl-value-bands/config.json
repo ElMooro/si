@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 3008,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Valuation bands (data/value-bands.json): S&P 500 companies' P/E, P/S, P/FCF against their own ten years, figures as first filed; cheap-vs-own-past rule tested since 2010",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-value-bands-daily",
+  "cron": "cron(25 10 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Valuation bands, daily 10:25 UTC: after the fundamentals history bank (about 08:10 UTC)"
+ }
+}

@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 3008,
+  "timeout": 900,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Every US filer's statements by fiscal year and quarter as far back as it has filed, each figure as first filed and as it stands now, from the SEC company-facts documents the warehouse already keeps. No provider is asked.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-fundamentals-history-daily",
+    "cron": "cron(10 8 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Fundamentals history, daily 08:10 UTC: after the ratios bank (07:10) has refreshed the filings of the companies that filed"
+  }
+}

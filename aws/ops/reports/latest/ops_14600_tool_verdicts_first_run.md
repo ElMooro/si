@@ -1,0 +1,180 @@
+## 1. deploy and schedule
+
+**Status:** success  
+**Duration:** 707.4s  
+**Finished:** 2026-12-21T22:58:27+00:00  
+
+## Log
+- `22:58:23` deployed 2026-12-21T22:58:19.000+0000, 1024 MB, 180 s
+- `22:58:23` ✅ the engine is deployed
+- `22:58:23` ✅ async retries 0
+- `22:58:23` ⚠ schedule not read: An error occurred (ResourceNotFoundException) when calling the GetSchedule operation: Schedule justh
+- `22:58:24` ✅ bucket schedule manifest: added justhodl-tool-verdicts-daily (backup backups/tool-verdicts-20261221T224640Z/)
+## 2. dry run, then the real run
+
+- `22:58:26` dry: {"headline": "24 tools are proven, 24 cut risk, 45 moved to reference and 21 were never tested.", "counts": {"edge": 24, "risk": 24, "weak": 4, "none": 41, "untested": 21}, "missing": [], "not_read": [], "changes": [], "elapsed": 1.7, "dry": true}
+- `22:58:26` ✅ dry run built the list
+- `22:58:27` real: {"headline": "24 tools are proven, 24 cut risk, 45 moved to reference and 21 were never tested.", "counts": {"edge": 24, "risk": 24, "weak": 4, "none": 41, "untested": 21}, "missing": [], "not_read": [], "changes": [], "elapsed": 0.9, "written": "data/tool-verdicts.json"}
+- `22:58:27` ✅ real run built the list
+- `22:58:27` HEADLINE 24 tools are proven, 24 cut risk, 45 moved to reference and 21 were never tested.
+- `22:58:27` not read [] missing []
+- `22:58:27` ✅ every tool's record was read
+- `22:58:27` edge     tool garch        GARCH volatility forecast | 2026-12-20 | Closer to the next month's real volatility than last month's reading on 100% of 82 markets after 2010, and 97% before.
+- `22:58:27` edge     tool cvar         CVaR, the average bad day | 2026-12-20 | Losses passed its line on 5.1% of days after 2010 (5% is perfect) and averaged 1.01 times what it said.
+- `22:58:27` edge     tool corr         Correlation and crash link | 2026-12-20 | Beat last year's correlation on 96% of 73 markets after 2010, and 81% before.
+- `22:58:27` edge     tool vrp          Volatility risk premium | 2026-12-20 | S&P 500, 2011-2026: 11.3% a year against 11.7% just holding, worst fall -20% against -34%; 1996-2010: 8.1% a year against 4.9% just holding, worst fal
+- `22:58:27` edge     tool netliq       Fed net liquidity | 2026-12-20 | S&P 500, 2013-2026: 12.4% a year against 14.0% just holding, worst fall -32% against -32%; 2003-2012: 6.9% a year against 7.0% just holding, worst fal
+- `22:58:27` edge     tool carry        Carry basket | 2026-12-20 | Long the highest payers and short the lowest: 3.7% a year after 2010 with a worst fall of -18%, and 7.5% with -17% before.
+- `22:58:27` edge     tool vmq          Value + momentum + quality blend | 2026-12-16 | Picks from S&P 500 members. 2011-2026: 13.5% a year against 11.9% just holding, worst fall -32% against -27%; 1996-2010: 16.0% a year against 12.6% ju
+- `22:58:27` edge     tool bond         Government bonds: carry + value + momentum | 2026-12-16 | Picks from 18 government bond markets. 2011-2026: 2.1% a year against 1.0% just holding, worst fall -23% against -24%; 1996-2010: 3.0% a year against 
+- `22:58:27` edge     tool theme        Hottest themes | 2026-12-21 | 2011-2026: 17.1% a year against 11.6% just holding, worst fall -30% against -25%; 1996-2010: 29.6% a year against 4.8% just holding, worst fall -55% a
+- `22:58:27` edge     tool finder       Opportunity finder | 2026-12-18 | 4 of its 11 setups beat a random entry in both halves; only those feed the list.
+- `22:58:27` edge     tool rb_assets    Regime board: asset classes | 2026-12 | The ranking of asset classes held up in the monthly test since 2001: rank power t 2.3 at a 1-month hold, and the top picks grew 15.3% a year against 8
+- `22:58:27` edge     tool rb_etfs      Regime board: ETFs | 2026-12 | The ranking of ETFs held up in the monthly test since 2001: rank power t 3.3 at a 1-month hold, and the top picks grew 13.8% a year against 7.8% for t
+- `22:58:27` edge     tool score        Combined score | 2026-12-21 | Holding the best-scored third of markets. 2011-2026: 13.4% a year against 9.3% just holding, worst fall -18% against -16%; 1996-2010: 11.0% a year aga
+- `22:58:27` edge     tool rv_infl      Regime verdict: inflation | 2026-12-18 | Called the right side 76% of the time after 2010 (117 calls) against 51% for always guessing the usual side, and 82% against 57% in 1996-2010.
+- `22:58:27` edge     tool bc_asset     Buy checklist: asset rules | 2026-12-21 | Assets that pass beat the S&P 500 by +0.9 points over the next 3 months after 2010 (470 cases), and +1.9 in 1996-2010.
+- `22:58:27` edge     tool betalead     High beta against leaders | 2026-12-18 | Three months after a signal the S&P 500 was up 90% of the time against 75% on any day (10 signals after 2010, so a small sample).
+- `22:58:27` edge     tool industry     Strong and weak industries | 2026-12-21 | Ranked which industries' output grew most a year later: the top group beat the bottom by 2.7 points after 2010 and 5.4 before (t 2.7 and 2.4). It rank
+- `22:58:27` edge     tool pm_bond_mom  Picking model: Government bonds: momentum | 2026-12-16 | Picks from 18 government bond markets. 2011-2026: 2.4% a year against 1.0% just holding, worst fall -23% against -24%; 1996-2010: 3.5% a year against 
+- `22:58:27` edge     tool volfc        Volatility (core six) | 2026-12-18 | Forecast of next month's volatility missed by 31% against 35% for today's reading across 85 assets in 2013-2026, and 36% against 40% on the S&P 500.
+- `22:58:27` edge     tool sprfc        Spread (core six) | 2026-12-18 | Forecast of the next 5 bars' range missed by 24% against 27% for the 20-bar average across 85 assets in 2013-2026, and 31% against 37% on the S&P 500.
+- `22:58:27` edge     tool run          Run (core six) | 2026-12-18 | After an extreme fall the S&P 500 was higher 21 bars later 77% of the time in both halves, against 61% and 67% for any day. The upside readings carrie
+- `22:58:27` edge     tool pve          Price vs effort (core six) | 2026-12-18 | After an absorbing flag the fall before it turned up within 10 bars 58% of the time in 2013-2026 and 54% in 1996-2012, against 50% for any fall. A sma
+- `22:58:27` edge     tool yoyf         Year-over-year turn forecast | 2026-12-18 | Called the year change's direction three months ahead 74% of the time on the S&P 500 and 71% on economic series after 2010 (69% and 68% before). It fo
+- `22:58:27` edge     tool c3y          3-month pace against the year | 2026-12-18 | On 41 US economic series it called the year change's direction six months ahead 61% of the time after 2010 and 65% before, against 50% by chance. On p
+- `22:58:27` risk     tool voltarget    Volatility target size | 2026-12-20 | S&P 500, 2011-2026: 8.8% a year against 11.1% just holding, worst fall -17% against -34%; 1996-2010: 3.9% a year against 3.9% just holding, worst fall
+- `22:58:27` risk     tool hmm          Market regime model | 2026-12-20 | S&P 500, 2011-2026: 7.1% a year against 11.7% just holding, worst fall -14% against -34%; 1996-2010: 3.5% a year against 4.9% just holding, worst fall
+- `22:58:27` risk     tool cusum        Trend breaks (CUSUM) | 2026-12-20 | S&P 500, 2011-2026: 8.8% a year against 11.7% just holding, worst fall -23% against -34%; 1996-2010: 6.1% a year against 4.9% just holding, worst fall
+- `22:58:27` risk     tool credit       Credit spread trend | 2026-12-20 | S&P 500, 2011-2026: 9.5% a year against 11.7% just holding, worst fall -20% against -34%; 1996-2010: 2.8% a year against 2.2% just holding, worst fall
+- `22:58:27` risk     tool kalman       Kalman trend line | 2026-12-20 | S&P 500 worst fall -22% against -34% after 2010 with return for the risk 0.73 against 0.71; -36% against -57% before.
+- `22:58:27` risk     tool vts          VIX against 3-month VIX | 2026-12-20 | S&P 500, 2016-2026: 11.9% a year against 14.2% just holding, worst fall -29% against -34%; 2008-2015: 7.6% a year against 6.5% just holding, worst fal
+- `22:58:27` risk     tool momentum     12-1 momentum | 2026-12-20 | Holding markets only while it is up cut the middle worst fall to -38% from -47% after 2010, with return for the risk 0.37 against 0.50.
+- `22:58:27` risk     tool momyoy       Momentum change on a year | 2026-12-20 | S&P 500, 2011-2026: 10.1% a year against 13.6% just holding, worst fall -19% against -24%; 1996-2010: 5.9% a year against 6.7% just holding, worst fal
+- `22:58:27` risk     tool spryoy       Price spread change on a year | 2026-12-20 | S&P 500, 2011-2026: 9.5% a year against 11.3% just holding, worst fall -24% against -34%; 1996-2010: 4.5% a year against 4.9% just holding, worst fall
+- `22:58:27` risk     tool replica      Trend fund replica | 2026-12-21 | Made money in 5 of the 5 big S&P 500 falls since 2000. On its own it made 0.0% a year in 2011-2026 and 13.6% in 1996-2010, so it is insurance, not a r
+- `22:58:27` risk     tool rv_risk      Regime verdict: risk on or off | 2026-12-18 | 2011-2026: 7.9% a year against 11.6% just holding, worst fall -13% against -25%; 1996-2010: 8.1% a year against 4.8% just holding, worst fall -16% aga
+- `22:58:27` risk     tool decide       Final decisions: S&P 500 | 2026-12-18 | Grade B. Right side 55% of the time after 2010 against 75% for always guessing the usual side.
+- `22:58:27` risk     tool bc_market    Buy checklist: market rules | 2026-12-21 | 2011-2026: 9.6% a year against 11.4% just holding, worst fall -29% against -29%; 1996-2010: 8.2% a year against 4.9% just holding, worst fall -43% aga
+- `22:58:27` risk     tool crisis       Crisis score | 2026-12-18 | Its alarm was on in 7 of 7 market crises since 2002, with 2 false alarms, and rang 18% of the time.
+- `22:58:27` risk     tool unwind       Carry unwind gauge | 2026-12-21 | While its warning was on, a carry unwind within a month was 1.6 times as likely as on any day in 2011-2026, and 2.2 times in 1996-2010; it caught 10 o
+- `22:58:27` risk     tool beatrate     Beat rate rising | 2026-12-21 | Holding the S&P 500 only on its good side made 9.8% a year in 2011-2026 with a worst fall of -15%; 7.2% and -28% in 1996-2010.
+- `22:58:27` risk     tool dxy          Dollar index falling or calm | 2026-12-21 | Holding the S&P 500 only on its good side made 8.6% a year in 2011-2026 with a worst fall of -16%; 5.4% and -24% in 1996-2010.
+- `22:58:27` risk     tool builder      Portfolio builder | 2026-11 | 9 of its 10 mixes fell less than the S&P 500 in both halves. Black-Litterman, balanced, views from the combined score, 2011-2026: 9.5% a year against 
+- `22:58:27` risk     tool pm_high52    Picking model: Near the 52-week high | 2026-12-16 | Picks from S&P 500 members. 2011-2026: 13.1% a year against 11.8% just holding, worst fall -18% against -28%; 1996-2010: 8.6% a year against 12.4% jus
+- `22:58:27` risk     tool pm_lowbeta   Picking model: Low beta | 2026-12-16 | Picks from S&P 500 members. 2011-2026: 10.8% a year against 11.8% just holding, worst fall -17% against -27%; 1996-2010: 6.5% a year against 12.5% jus
+- `22:58:27` risk     tool pm_def       Picking model: Defensive blend | 2026-12-16 | Picks from S&P 500 members. 2011-2026: 12.2% a year against 11.8% just holding, worst fall -20% against -27%; 1996-2010: 11.6% a year against 12.6% ju
+- `22:58:27` risk     tool pm_com_val   Picking model: Commodity value | 2026-12-16 | Picks from 18 commodities. 2011-2026: 12.4% a year against 4.0% just holding, worst fall -32% against -46%; 1996-2010: 14.8% a year against 10.8% just
+- `22:58:27` risk     tool trend6       Trend (core six) | 2026-12-18 | Holding the S&P 500 only while it was not DOWN cut the worst fall to -14% from -34% in 2013-2026.
+- `22:58:27` risk     tool yzs          How unusual the year change is | 2026-12-18 | When it was very low, a dip of more than 10% within three months came 46% of the time after 2010 against 31% in any month (51% against 37% before). It
+- `22:58:27` weak     tool rb_ind       Regime board: industries | 2026-12 | The ranking of industries helped a little in the monthly test since 2001 (rank power t 1.0 at a 6-month hold; top picks 9.7% a year against 9.2% for t
+- `22:58:27` weak     tool rv_growth    Regime verdict: growth | 2026-12-18 | Called the right side 78% of the time after 2010 (60 calls) against 57% for always guessing the usual side, and 86% against 51% in 1996-2010.
+- `22:58:27` weak     tool brain        Rules from your notes | 2026-12-21 | 11 of 482 rules from your notes held up in both halves of their test.
+- `22:58:27` weak     tool trendturns   Trend turns breadth | 2026-12-21 | Its link with the S&P 500's next year was 0.28 in 1996-2009 and 0.28 in 2010-2025, on data as revised later, which flatters it.
+- `22:58:27` none     tool hurst        Hurst exponent | 2026-12-20 | Trends paid 0.07 more when it was high in 1996-2010 but 0.03 less after 2010.
+- `22:58:27` none     tool pain         Drawdown and Ulcer index | 2026-12-20 | Ranked next year's worst falls (0.57), but plain volatility did better (0.72).
+- `22:58:27` none     tool fragility    Fragility index | 2026-12-20 | S&P 500, 2011-2026: 9.4% a year against 11.7% just holding, worst fall -27% against -34%; 1996-2010: 6.6% a year against 4.9% just holding, worst fall
+- `22:58:27` none     tool calendar     Calendar effects | 2026-12-20 | S&P 500, 2011-2026: 5.8% a year against 13.6% just holding, worst fall -13% against -34%; 1996-2010: 10.4% a year against 6.7% just holding, worst fal
+- `22:58:27` none     tool skew         SKEW index | 2026-12-20 | S&P 500, 2011-2026: 11.5% a year against 13.6% just holding, worst fall -21% against -34%; 1996-2010: 8.2% a year against 6.7% just holding, worst fal
+- `22:58:27` none     tool rai          Risk appetite index | 2026-12-20 | S&P 500, 2011-2026: 10.2% a year against 13.6% just holding, worst fall -27% against -34%; 1996-2010: 4.3% a year against 6.7% just holding, worst fal
+- `22:58:27` none     tool cape         CAPE and earnings yield | 2026-12-20 | Its 10-year forecast missed by 4.7 points a year after 2010 against 2.8 before.
+- `22:58:27` none     tool volyoy       Volume change on a year | 2026-12-20 | Rising volume with a rising price beat the average by 6.9 points in the next 3 months after 2010 but only 1.4 before, too uneven to rely on.
+- `22:58:27` none     tool rb_sec       Regime board: sectors | 2026-12 | No tested edge for sectors: since 2001 this ranking did not reliably put the better ones on top (top picks 8.0% a year against 7.8% for simply holding
+- `22:58:27` none     tool rb_stk       Regime board: S&P 500 stocks | 2026-12 | No tested edge for S&P 500 stocks: since 2001 this ranking did not reliably put the better ones on top (top picks 8.0% a year against 10.9% for simply
+- `22:58:27` none     tool ap_stk       Asset picker: stocks | 2026-12-21 | The stock score has not beaten the average S&P 500 member out of sample (11.1% a year against 11.6% since 1999), so the stock list is a screen to stud
+- `22:58:27` none     tool ap_ast       Asset picker: asset classes | 2026-12-21 | The trend rule across asset classes did not beat holding all of them equally since 2011 (Sharpe 0.48 against 0.522).
+- `22:58:27` none     tool ap_etf       Asset picker: funds | 2026-12-21 | The fund score did not beat holding every big fund equally (Sharpe 0.305 against 0.527).
+- `22:58:27` none     tool fortress     Fortress coil | 2026-12-19 | Its strictest group beat the S&P 500 over three months 33% of the time, by -3.8 points in the middle case (2,968 cases since 2024).
+- `22:58:27` none     tool katlin       Katlin buy desk | 2026-12-18 | Its candidates beat the S&P 500 over three months 44% of the time, by -2.5 points in the middle case (21,913 cases since late 2021).
+- `22:58:27` none     tool statarb      Pairs and baskets scanner | 2026-12-21 | 29% of 85,619 stretched pairs since 1996 came back in time, for an average gain of 0.02% before costs.
+- `22:58:27` none     tool cs_stocks    Combined score: S&P 500 stocks | 2026-12-21 | The stock version of the score did not reliably beat holding all members in both halves.
+- `22:58:27` none     tool drift        Earnings surprise drift | 2026-12-21 | The best surprises made 15.4% a year against 13.1% for the worst after 2010, but 18.4% against 23.8% in 1996-2010.
+- `22:58:27` none     tool rv_liq       Regime verdict: liquidity | 2026-12-18 | Called the right side 50% of the time after 2010 (123 calls) against 52% for always guessing the usual side, and 56% against 54% in 1996-2010.
+- `22:58:27` none     tool rv_credit    Regime verdict: credit | 2026-12-18 | Called the right side 52% of the time after 2010 (101 calls) against 57% for always guessing the usual side, and 58% against 57% in 1996-2010.
+- `22:58:27` none     tool rv_rates     Regime verdict: rates | 2026-12-18 | Called the right side 54% of the time after 2010 (123 calls) against 52% for always guessing the usual side, and 57% against 52% in 1996-2010.
+- `22:58:27` none     tool sell         Sell rules | 2026-12-16 | 0 of 19 sell rules beat simply holding for twelve months on reward for the risk in both halves.
+- `22:58:27` none     tool sigcard      Signal scorecard | 2026-12-21 | 0 of 403 graded signals earned a promotion on their live results.
+- `22:58:27` none     tool outlook      Return outlook | 2026-12-21 | Its own test calls the record not reliable at 3 of 3 horizons.
+- `22:58:27` none     tool surprise     Economic surprise index | 2026-12-21 | Its link with the S&P 500's next 13 weeks is 0.09, close to nothing; it describes the data, it does not forecast stocks.
+- `22:58:27` none     tool eps          Earnings breadth | 2026-12-21 | Holding the S&P 500 only on its good side made 7.7% a year in 2011-2026 with a worst fall of -25%; 7.2% and -43% in 1996-2010.
+- `22:58:27` none     tool epsaccel     Earnings growth speeding up | 2026-12-21 | Holding the S&P 500 only on its good side made 6.6% a year in 2011-2026 with a worst fall of -20%; 9.4% and -13% in 1996-2010.
+- `22:58:27` none     tool erp          Earnings yield over the 10-year | 2026-12-21 | Holding the S&P 500 only on its good side made 13.6% a year in 2011-2026 with a worst fall of -24%; 7.1% and -51% in 1996-2010.
+- `22:58:27` none     tool pm_resmom    Picking model: Residual momentum | 2026-12-16 | Picks from S&P 500 members. 2011-2026: 13.6% a year against 11.8% just holding, worst fall -22% against -27%; 1996-2010: 15.5% a year against 12.5% ju
+- `22:58:27` none     tool pm_indmom    Picking model: Industry momentum | 2026-12-16 | Picks from S&P 500 members. 2011-2026: 13.1% a year against 12.0% just holding, worst fall -23% against -27%; 1996-2010: 11.4% a year against 12.1% ju
+- `22:58:27` none     tool pm_nsi       Picking model: Net share issuance | 2026-12-16 | Picks from S&P 500 members. 2011-2026: 14.0% a year against 11.9% just holding, worst fall -31% against -27%; 1996-2010: 13.0% a year against 12.1% ju
+- `22:58:27` none     tool pm_agr       Picking model: Asset growth | 2026-12-16 | Picks from S&P 500 members. 2011-2026: 12.8% a year against 11.9% just holding, worst fall -32% against -27%; 1996-2010: 15.2% a year against 12.5% ju
+- `22:58:27` none     tool pm_magic     Picking model: Magic formula | 2026-12-16 | Picks from S&P 500 members. 2011-2026: 11.8% a year against 12.0% just holding, worst fall -28% against -28%; 1996-2010: 14.8% a year against 12.9% ju
+- `22:58:27` none     tool pm_qmj       Picking model: Quality minus junk | 2026-12-16 | Picks from S&P 500 members. 2011-2026: 13.1% a year against 11.8% just holding, worst fall -25% against -27%; 1996-2010: 12.1% a year against 12.1% ju
+- `22:58:27` none     tool pm_sector    Picking model: Sector rotation | 2026-12-16 | Picks from 11 S&P sector funds. 2011-2026: 11.8% a year against 12.2% just holding, worst fall -23% against -23%; 1996-2010: 4.6% a year against 3.8% 
+- `22:58:27` none     tool pm_gem       Picking model: Dual momentum | 2026-12-16 | Picks from S&P 500, non-US stocks, US bonds. 2011-2026: 8.2% a year against 13.6% just holding, worst fall -19% against -24%; 1996-2010: 13.0% a year 
+- `22:58:27` none     tool pm_country   Picking model: Country value + momentum | 2026-12-16 | Picks from 17 stock markets. 2011-2026: 6.0% a year against 7.4% just holding, worst fall -30% against -26%; 1996-2010: 13.8% a year against 10.5% jus
+- `22:58:27` none     tool pm_com_mom   Picking model: Commodity momentum | 2026-12-16 | Picks from 18 commodities. 2011-2026: -1.6% a year against 4.0% just holding, worst fall -64% against -46%; 1996-2010: 11.7% a year against 11.7% just
+- `22:58:27` none     tool chop         Choppiness (core six) | 2026-12-18 | Its readings were right about the next month 48 to 50% of the time, a coin toss.
+- `22:58:27` none     tool yac          Year change speeding up | 2026-12-18 | Three months after it turned up the S&P 500 gained 3.1% against 2.9% in any month after 2010. It shows a turn; it does not forecast the next move.
+- `22:58:27` none     tool cop          Coppock curve | 2026-12-18 | Only six S&P 500 signals since 1996, and across 78 markets it gained 2.8% and 4.1% against 3.9% and 4.0% in any month.
+- `22:58:27` untested tool rv_dollar    Regime verdict: dollar | 2026-12-18 | No reading has enough history to test this call.
+- `22:58:27` untested tool alarm        Alarm board | None | It shows its line through past crises, but no rule has been tested on it.
+- `22:58:27` untested tool canaries     Canaries | None | Its canaries are counted against past falls, but no buy or sell rule has been tested.
+- `22:58:27` untested tool gamma        Dealer gamma | None | Free options history is too short to test.
+- `22:58:27` untested tool riskeng      Risk engine | None | It measures a portfolio's risk; it is not a signal to test.
+- `22:58:27` untested tool riskmap      Risk map | None | It shows what is booming or falling today; nothing tested.
+- `22:58:27` untested tool rrmeter      Risk versus reward meter | None | Its odds are simulated from past moves; the ranking has not been tested.
+- `22:58:27` untested tool stratport    Strategy portfolio | None | Too few finished trades to judge any strategy yet.
+- `22:58:27` untested tool provenport   Proven-edge portfolio | None | Still provisional: its live record is too short to judge.
+- `22:58:27` untested tool sysflows     Systematic flows | None | It estimates what funds hold; no trading rule has been tested.
+- `22:58:27` untested tool factor       Factor model | None | It explains returns; no picking rule has been tested on it.
+- `22:58:27` untested tool crowding     Hedge fund crowding | None | Holdings are shown as filed; no rule has been tested.
+- `22:58:27` untested tool footprint    Smart money footprints | None | Its signals are being graded live; no long test exists.
+- `22:58:27` untested tool events       Event-driven desk | None | Deal odds come from filings; no trading rule has been tested.
+- `22:58:27` untested tool topsig       Top signals | None | A daily list of engine signals; no test of the list itself.
+- `22:58:27` untested tool rotation     Rotation radar | None | No test exists for its scores.
+- `22:58:27` untested tool gbc          Global business cycle | None | It describes the cycle; no trading rule has been tested.
+- `22:58:27` untested tool recession    Global recession odds | None | Its odds are marked research only until they are tested.
+- `22:58:27` untested tool bottom       Bottom desk | None | It counts how past bottoms went, but not against the S&P 500.
+- `22:58:27` untested tool thrust       Breadth thrust | None | Only five past cases, too few to judge.
+- `22:58:27` untested tool regimeq      Growth and inflation regime | None | It names the quadrant; the quadrant itself has not been tested.
+- `22:58:27` edge     rule bm_rates     Buy rule: Rates | 2026-12-21 | S&P 500 over the next 3 months after 2010: 5.1% when it passes, 3.0% in any week.
+- `22:58:27` edge     rule bm_fed       Buy rule: Fed policy | 2026-12-21 | S&P 500 over the next 3 months after 2010: 3.1% when it passes, 3.0% in any week.
+- `22:58:27` edge     rule bm_infl      Buy rule: Inflation | 2026-12-21 | S&P 500 over the next 3 months after 2010: 3.4% when it passes, 3.0% in any week.
+- `22:58:27` edge     rule bm_world     Buy rule: World stocks | 2026-12-21 | S&P 500 over the next 3 months after 2010: 3.1% when it passes, 3.0% in any week.
+- `22:58:27` edge     rule bm_lei       Buy rule: Leading indicators | 2026-12-21 | S&P 500 over the next 3 months after 2010: 3.3% when it passes, 3.0% in any week.
+- `22:58:27` edge     rule ba_base      Asset rule: Base breakout | 2026-12-21 | Assets that pass beat the S&P 500 by +1.4 points over the next 3 months after 2010 (313 cases), and +0.3 in 1996-2010.
+- `22:58:27` edge     rule ba_ath       Asset rule: Near its record high | 2026-12-21 | Assets that pass beat the S&P 500 by +1.5 points over the next 3 months after 2010 (653 cases), and +2.4 in 1996-2010.
+- `22:58:27` edge     rule of_cheap_opt Setup: Cheap options | 2026-12-18 | After 2010: a win 64% of the time and 0.49 average reward for each unit risked, against 58% and 0.34 for a random entry (239 cases).
+- `22:58:27` edge     rule of_analog    Setup: Similar past setups | 2026-12-18 | After 2010: a win 55% of the time and 0.28 average reward for each unit risked, against 56% and 0.27 for a random entry (7,110 cases).
+- `22:58:27` edge     rule of_trend     Setup: Uptrend with calm volatility | 2026-12-18 | After 2010: a win 57% of the time and 0.34 average reward for each unit risked, against 55% and 0.27 for a random entry (14,989 cases).
+- `22:58:27` edge     rule of_ml        Setup: Machine learning odds | 2026-12-18 | After 2010: a win 54% of the time and 0.32 average reward for each unit risked, against 55% and 0.27 for a random entry (6,225 cases).
+- `22:58:27` risk     rule dd_efa       Final decisions: Developed markets | 2026-12-18 | Grade B. Right side 56% of the time after 2010 against 63% for always guessing the usual side.
+- `22:58:27` risk     rule dd_eem       Final decisions: Emerging markets | 2026-12-18 | Grade B. Right side 50% of the time after 2010 against 56% for always guessing the usual side.
+- `22:58:27` risk     rule dd_bonds     Final decisions: Long Treasuries | 2026-12-18 | Grade B. Right side 59% of the time after 2010 against 51% for always guessing the usual side.
+- `22:58:27` risk     rule dd_gold      Final decisions: Gold | 2026-12-18 | Grade B. Right side 54% of the time after 2010 against 54% for always guessing the usual side.
+- `22:58:27` risk     rule dd_oil       Final decisions: Crude oil | 2026-12-18 | Grade B. Right side 46% of the time after 2010 against 51% for always guessing the usual side.
+- `22:58:27` risk     rule dd_copper    Final decisions: Copper | 2026-12-18 | Grade B. Right side 48% of the time after 2010 against 51% for always guessing the usual side.
+- `22:58:27` risk     rule dd_btc       Final decisions: Bitcoin | 2026-12-18 | Grade B. Right side 57% of the time after 2010 against 56% for always guessing the usual side.
+- `22:58:27` risk     rule bm_credit    Buy rule: Credit spreads | 2026-12-21 | S&P 500 over the next 3 months after 2010: 2.9% when it passes, 3.0% in any week.
+- `22:58:27` risk     rule bm_junk      Buy rule: Junk bonds | 2026-12-21 | S&P 500 over the next 3 months after 2010: 2.8% when it passes, 3.0% in any week.
+- `22:58:27` risk     rule bm_angel     Buy rule: Fallen angels | 2026-12-21 | S&P 500 over the next 3 months after 2010: 2.7% when it passes, 3.0% in any week.
+- `22:58:27` risk     rule bm_mfg       Buy rule: Manufacturing | 2026-12-21 | S&P 500 over the next 3 months after 2010: 3.0% when it passes, 3.0% in any week.
+- `22:58:27` weak     rule bm_dxy       Buy rule: Dollar | 2026-12-21 | S&P 500 over the next 3 months after 2010: 3.5% when it passes, 3.0% in any week.
+- `22:58:27` none     rule dd_qqq       Final decisions: Nasdaq 100 | 2026-12-18 | Grade D. Right side 44% of the time after 2010 against 75% for always guessing the usual side.
+- `22:58:27` none     rule dd_sectors   Final decisions: US sectors | 2026-12-18 | Grade D.
+- `22:58:27` none     rule bm_repo      Buy rule: Repo market | 2026-12-21 | S&P 500 over the next 3 months after 2010: 2.9% when it passes, 3.0% in any week.
+- `22:58:27` none     rule bm_ciss      Buy rule: Euro area stress | 2026-12-21 | S&P 500 over the next 3 months after 2010: 2.7% when it passes, 3.0% in any week.
+- `22:58:27` none     rule bm_cycle     Buy rule: Business cycle | 2026-12-21 | S&P 500 over the next 3 months after 2010: 2.7% when it passes, 3.0% in any week.
+- `22:58:27` none     rule bm_jobs      Buy rule: Jobs | 2026-12-21 | S&P 500 over the next 3 months after 2010: 2.1% when it passes, 3.0% in any week.
+- `22:58:27` none     rule bm_crisis    Buy rule: Crisis score | 2026-12-21 | S&P 500 over the next 3 months after 2010: 2.6% when it passes, 3.0% in any week.
+- `22:58:27` none     rule ba_own       Asset rule: Own trend | 2026-12-21 | Assets that pass beat the S&P 500 by -0.2 points over the next 3 months after 2010 (4,037 cases), and -0.2 in 1996-2010.
+- `22:58:27` none     rule ba_resil     Asset rule: Resilience | 2026-12-21 | Assets that pass beat the S&P 500 by -1.2 points over the next 3 months after 2010 (744 cases), and -1.1 in 1996-2010.
+- `22:58:27` none     rule ba_tech      Asset rule: Technicals | 2026-12-21 | Assets that pass beat the S&P 500 by -0.4 points over the next 3 months after 2010 (1,599 cases), and -0.4 in 1996-2010.
+- `22:58:27` none     rule ba_sr3m      Asset rule: 3-month strength | 2026-12-21 | Assets that pass beat the S&P 500 by -0.2 points over the next 3 months after 2010 (5,693 cases), and -0.6 in 1996-2010.
+- `22:58:27` none     rule ba_theme     Asset rule: Hot theme | 2026-12-21 | Assets that pass beat the S&P 500 by -0.3 points over the next 3 months after 2010 (2,525 cases), and +1.0 in 1996-2010.
+- `22:58:27` none     rule of_washout   Setup: Washout | 2026-12-18 | After 2010: a win 51% of the time and 0.26 average reward for each unit risked, against 55% and 0.27 for a random entry (661 cases).
+- `22:58:27` none     rule of_drawdown  Setup: Deepest fall in 5 years | 2026-12-18 | After 2010: a win 55% of the time and 0.31 average reward for each unit risked, against 55% and 0.27 for a random entry (2,357 cases).
+- `22:58:27` none     rule of_cot_short Setup: Speculators most short | 2026-12-18 | After 2010: a win 52% of the time and 0.14 average reward for each unit risked, against 50% and 0.15 for a random entry (985 cases).
+- `22:58:27` none     rule of_fear      Setup: Fearful market | 2026-12-18 | After 2010: a win 57% of the time and 0.21 average reward for each unit risked, against 59% and 0.33 for a random entry (2,310 cases).
+- `22:58:27` none     rule of_vol_spike Setup: Volatility spike | 2026-12-18 | After 2010: a win 68% of the time and 0.53 average reward for each unit risked, against 58% and 0.34 for a random entry (289 cases).
+- `22:58:27` none     rule of_carry     Setup: Pays you to hold | 2026-12-18 | After 2010: a win 40% of the time and -0.13 average reward for each unit risked, against 48% and 0.09 for a random entry (182 cases).
+- `22:58:27` none     rule of_value     Setup: Cheap on its own history | 2026-12-18 | After 2010: a win 59% of the time and 0.12 average reward for each unit risked, against 64% and 0.43 for a random entry (255 cases).
+- `22:58:27` untested rule bm_spx       Buy rule: S&P 500 trend | 2026-12-21 | S&P 500 over the next 3 months after 2010: 2.7% when it passes, 3.0% in any week.
+- `22:58:27` untested rule bm_fails     Buy rule: Fails to deliver | 2026-12-21 | S&P 500 over the next 3 months after 2010: 3.1% when it passes, 3.0% in any week.
+- `22:58:27` untested rule bm_gate      Buy rule: All rules together | 2026-12-21 | 

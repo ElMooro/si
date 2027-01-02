@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real-economy tape · JustHodl</title>
+<style>
+:root{--bg:#0a0e14;--fg:#e6edf3;--fg2:#9aa5b1;--fg3:#6b7480;--bd:#1d242e;--card:#0f141b;--cyan:#38bdf8;--grn:#34d399;--red:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 90px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--fg2);font-size:13px;max-width:940px;margin:0 0 14px}
+.chip{display:inline-block;margin:0 6px 6px 0;padding:4px 8px;border:1px solid var(--bd);border-radius:6px;font-size:12px;color:var(--fg2)}
+table{width:100%;border-collapse:collapse;min-width:900px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--bd);font:12.5px ui-monospace,Menlo,monospace}
+th{font-size:10px;color:var(--fg3);text-transform:uppercase;cursor:pointer}.r{text-align:right}
+a{color:var(--cyan);text-decoration:none}
+.foot{margin-top:22px;font-size:12px;color:var(--fg3);line-height:1.6;border-top:1px solid var(--bd);padding-top:14px}
+.table-region{overflow:auto;border:1px solid var(--bd);border-radius:8px}
+.ok{color:var(--grn)}.dead{color:var(--red)}
+</style></head>
+<body>
+<div class="wrap">
+<h1>Real-economy tape</h1>
+<p class="sub">OK legs from the warm real-economy warehouse. Steel and copper map to XLB, rail and freight to XLI, oil products and WTI to XLE. Failed or degraded legs stay listed with a blank level. No composite cycle score is computed.</p>
+<div id="kpis"></div>
+<p class="sub" id="status">Loading /data/warm/real-economy/_summary.json</p>
+<div id="board" class="table-region">Loading.</div>
+<div class="foot"><b>Built for:</b> seeing which physical-economy series actually published this run.<br>
+<b>Data:</b> /data/warm/real-economy/_summary.json plus /data/warm/real-economy/{leg}.json when that file is public.<br>
+<b>Blank on purpose:</b> FAILED/DEGRADED legs, and any OK leg whose JSON is not public.<br>
+<b>Not:</b> a replacement of freight-pulse or physical-economy. Research only.</div>
+</div>
+<script>
+function esc(s){s=String(s==null?"":s);return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function num(v){if(v==null||v==="")return null;var n=Number(v);return isFinite(n)?n:null;}
+function etf(id){
+  id=String(id||"");
+  if(/aisi|steel|copper/.test(id))return "XLB";
+  if(/aar|rail|fbx|neworder|isratio|wei/.test(id))return "XLI";
+  if(/eia|wti|cushing|ng_storage|930/.test(id))return "XLE";
+  if(/ttlcons|houst|permit/.test(id))return "housing";
+  return "";
+}
+function latest(doc){
+  if(!doc)return {value:null,label:"",as_of:null};
+  if(doc.metrics&&typeof doc.metrics==="object"){
+    var keys=Object.keys(doc.metrics);
+    for(var i=0;i<keys.length;i++){
+      var n=num(doc.metrics[keys[i]]);
+      if(n!=null)return {value:n,label:keys[i],as_of:doc.fetched_at||null};
+    }
+  }
+  var s=doc.series;
+  if(Array.isArray(s)&&s.length){
+    var last=s[s.length-1]||{};
+    return {value:num(last.value),label:"last",as_of:last.date||doc.fetched_at||null};
+  }
+  return {value:null,label:"",as_of:doc.fetched_at||null};
+}
+async function load(p){try{var r=await fetch(p,{cache:"no-store"});if(!r.ok)return null;return await r.json();}catch(e){return null;}}
+(async function(){
+  var sum=await load("/data/warm/real-economy/_summary.json");
+  if(!sum||!sum.legs){document.getElementById("board").textContent="Warm summary unavailable.";return;}
+  var ids=Object.keys(sum.legs).sort();
+  var rows=[];
+  for(var i=0;i<ids.length;i++){
+    var id=ids[i],st=sum.legs[id],doc=null,pub=false;
+    if(st==="OK"){doc=await load("/data/warm/real-economy/"+id+".json");pub=!!doc;}
+    var L=latest(doc);
+    rows.push({id:id,status:st,map:etf(id),value:L.value,label:L.label,as_of:L.as_of,source:doc&&doc.source?doc.source:"",detail:doc&&doc.detail?doc.detail:"",pub:pub});
+  }
+  var nOk=rows.filter(function(r){return r.status==="OK";}).length;
+  var nFill=rows.filter(function(r){return r.value!=null;}).length;
+  document.getElementById("kpis").innerHTML="<span class='chip'>"+nOk+" OK in summary</span><span class='chip'>"+nFill+" with a public level</span><span class='chip'>"+(rows.length-nOk)+" failed/degraded</span>";
+  var sort="id",dir=1;
+  function cmp(a,b,k,d){var av=a[k],bv=b[k];if(av==null||av===""){if(bv==null||bv==="")return String(a.id).localeCompare(String(b.id));return 1;}if(bv==null||bv==="")return -1;if(typeof av==="number"&&typeof bv==="number")return (av-bv)*d;return String(av).localeCompare(String(bv))*d;}
+  function paint(){
+    var list=rows.slice().sort(function(a,b){return cmp(a,b,sort,dir);});
+    var h="<table><thead><tr><th data-k='id'>Leg</th><th data-k='status'>Status</th><th data-k='map'>Map</th><th data-k='label'>Field</th><th data-k='value'>Level</th><th data-k='as_of'>As of</th><th>Source</th></tr></thead><tbody>";
+    list.forEach(function(r){
+      h+="<tr><td>"+esc(r.id)+"</td><td class='"+(r.status==="OK"?"ok":"dead")+"'>"+esc(r.status)+"</td><td>"+esc(r.map)+"</td><td>"+esc(r.label)+"</td>";
+      h+="<td class='r'>"+esc(r.value==null?"":(Math.abs(r.value)>=1000?r.value.toLocaleString():String(r.value)))+"</td>";
+      h+="<td>"+esc(r.as_of||"")+"</td><td>"+esc(r.source||(r.status==="OK"&&!r.pub?"JSON not public":""))+"</td></tr>";
+    });
+    document.getElementById("board").innerHTML=h+"</tbody></table>";
+    document.querySelectorAll("#board th[data-k]").forEach(function(th){th.onclick=function(){var k=th.getAttribute("data-k");if(sort===k)dir=-dir;else{sort=k;dir=k==="value"?-1:1;}paint();};});
+    document.getElementById("status").textContent="Summary "+(sum.as_of||"")+". Click headers to sort. No cycle score.";
+  }
+  paint();
+})();
+</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/jh-page-ai.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

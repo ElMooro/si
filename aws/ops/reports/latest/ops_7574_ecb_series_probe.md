@@ -1,0 +1,202 @@
+# ops 7574 - ECB / Eurostat series probe
+
+**Status:** success  
+**Duration:** 79.6s  
+**Finished:** 2026-12-12T05:50:45+00:00  
+
+## Log
+## Wildcard keys, last observation
+
+- `05:49:27` ICP/M..N.000000.4.ANR: 35 series
+- `05:49:27`    ICP.M.AL.N.000000.4.ANR  2025-12 = 2.2  HICP - Overall index
+- `05:49:27`    ICP.M.AT.N.000000.4.ANR  2025-12 = 3.8  HICP - Overall index"
+- `05:49:27`    ICP.M.BE.N.000000.4.ANR  2025-12 = 2.2  HICP - Overall index"
+- `05:49:27`    ICP.M.BG.N.000000.4.ANR  2025-12 = 3.5  HICP - Overall index
+- `05:49:27`    ICP.M.CY.N.000000.4.ANR  2025-12 = 0.1  HICP - Overall index"
+- `05:49:27`    ICP.M.CZ.N.000000.4.ANR  2025-12 = 1.8  HICP - Overall index
+- `05:49:27`    ICP.M.D0.N.000000.4.ANR  2025-12 = 2.3  HICP - Overall index
+- `05:49:27`    ICP.M.DE.N.000000.4.ANR  2025-12 = 2  HICP - Overall index"
+- `05:49:27`    ICP.M.DK.N.000000.4.ANR  2025-12 = 1.9  HICP - Overall index
+- `05:49:27`    ICP.M.EE.N.000000.4.ANR  2025-12 = 4  HICP - Overall index"
+- `05:49:27`    ICP.M.ES.N.000000.4.ANR  2025-12 = 3  HICP - Overall index"
+- `05:49:27`    ICP.M.FI.N.000000.4.ANR  2025-12 = 1.7  HICP - Overall index"
+- `05:49:27`    ICP.M.FR.N.000000.4.ANR  2025-12 = 0.7  HICP - Overall index"
+- `05:49:27`    ICP.M.GB.N.000000.4.ANR  2020-11 = 0.3  HICP - Overall index
+- `05:49:27`    ICP.M.GR.N.000000.4.ANR  2025-12 = 2.9  HICP - Overall index"
+- `05:49:27`    ICP.M.HR.N.000000.4.ANR  2025-12 = 3.8  HICP - Overall index"
+- `05:49:27`    ICP.M.HU.N.000000.4.ANR  2025-12 = 3.3  HICP - Overall index
+- `05:49:27`    ICP.M.I8.N.000000.4.ANR  2025-12 = 1.9  HICP - Overall index
+- `05:49:27`    ICP.M.I9.N.000000.4.ANR  2025-12 = 1.9  HICP - Overall index
+- `05:49:27`    ICP.M.IE.N.000000.4.ANR  2025-12 = 2.7  HICP - Overall index"
+- `05:49:27`    ICP.M.IT.N.000000.4.ANR  2025-12 = 1.2  HICP - Overall index"
+- `05:49:27`    ICP.M.LT.N.000000.4.ANR  2025-12 = 3.2  HICP - Overall index"
+- `05:49:27`    ICP.M.LU.N.000000.4.ANR  2025-12 = 3.3  HICP - Overall index"
+- `05:49:27`    ICP.M.LV.N.000000.4.ANR  2025-12 = 3.4  HICP - Overall index"
+- `05:49:27`    ICP.M.ME.N.000000.4.ANR  2025-12 = 3.7  HICP - Overall index
+- `05:49:27`    ICP.M.MT.N.000000.4.ANR  2025-12 = 2.4  HICP - Overall index"
+- `05:49:27`    ICP.M.NL.N.000000.4.ANR  2025-12 = 2.5  HICP - Overall index"
+- `05:49:27`    ICP.M.PL.N.000000.4.ANR  2025-12 = 2.5  HICP - Overall index
+- `05:49:27`    ICP.M.PT.N.000000.4.ANR  2025-12 = 2.4  HICP - Overall index"
+- `05:49:27`    ICP.M.RO.N.000000.4.ANR  2025-12 = 8.6  HICP - Overall index
+- `05:49:27`    ICP.M.SE.N.000000.4.ANR  2025-12 = 2.1  HICP - Overall index
+- `05:49:27`    ICP.M.SI.N.000000.4.ANR  2025-12 = 2.6  HICP - Overall index"
+- `05:49:27`    ICP.M.SK.N.000000.4.ANR  2025-12 = 4.1  HICP - Overall index"
+- `05:49:27`    ICP.M.U2.N.000000.4.ANR  2025-12 = 1.9  HICP - Overall index
+- `05:49:27`    ICP.M.XK.N.000000.4.ANR  2025-12 = 5.3  HICP - Overall index
+- `05:49:29` STS/M..Y.PROD.NS0020.4.000: 3 series
+- `05:49:29`    STS.M.I7.Y.PROD.NS0020.4.000  2016-05 = 103.28  Industrial production; total excluding construction 
+- `05:49:29`    STS.M.I8.Y.PROD.NS0020.4.000  2024-08 = 98.3  Industrial production for the euro area 
+- `05:49:29`    STS.M.I9.Y.PROD.NS0020.4.000  2025-09 = 98.1  Industrial production; total excluding construction 
+- `05:49:32` STS/M.I9+I10+U2.Y.PROD..4.000: 135 series
+- `05:49:32`    STS.M.I9.Y.PROD.2B0000.4.000  2025-09 = 84.4  
+- `05:49:32`    STS.M.I9.Y.PROD.2B0500.4.000  2025-09 = 61.9  
+- `05:49:32`    STS.M.I9.Y.PROD.2B0510.4.000  2023-12 = 0.2  
+- `05:49:32`    STS.M.I9.Y.PROD.2B0520.4.000  2023-12 = 60.6  
+- `05:49:32`    STS.M.I9.Y.PROD.2B0600.4.000  2023-12 = 29.9  
+- `05:49:32`    STS.M.I9.Y.PROD.2B0620.4.000  2018-09 = 46.7  
+- `05:49:32`    STS.M.I9.Y.PROD.2B0700.4.000  2025-09 = 95.7  
+- `05:49:32`    STS.M.I9.Y.PROD.2B0720.4.000  2023-12 = 56.4  
+- `05:49:32`    STS.M.I9.Y.PROD.2B0800.4.000  2025-09 = 89.5  
+- `05:49:32`    STS.M.I9.Y.PROD.2B0810.4.000  2023-12 = 109.3  
+- `05:49:32`    STS.M.I9.Y.PROD.2B0890.4.000  2023-12 = 203.7  
+- `05:49:32`    STS.M.I9.Y.PROD.2B0891.4.000  2023-12 = 84.8  
+- `05:49:32`    STS.M.I9.Y.PROD.2B0893.4.000  2023-12 = 106.4  
+- `05:49:32`    STS.M.I9.Y.PROD.2B_C00.4.000  2025-09 = 98.8  
+- `05:49:32`    STS.M.I9.Y.PROD.2C0000.4.000  2025-09 = 98.8  Industrial production; manufacturing
+- `05:49:32`    STS.M.I9.Y.PROD.2C1000.4.000  2025-09 = 102.5  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1010.4.000  2025-09 = 98.5  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1020.4.000  2025-09 = 94.3  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1030.4.000  2025-09 = 97.5  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1040.4.000  2025-09 = 95  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1050.4.000  2025-09 = 105.1  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1060.4.000  2025-09 = 98.7  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1070.4.000  2025-09 = 105.8  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1080.4.000  2025-09 = 103.1  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1090.4.000  2025-09 = 101.2  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1100.4.000  2025-09 = 102.5  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1200.4.000  2025-09 = 106  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1300.4.000  2025-09 = 85  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1310.4.000  2025-09 = 88.9  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1320.4.000  2025-09 = 83.8  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1330.4.000  2025-09 = 87.4  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1390.4.000  2025-09 = 85.6  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1400.4.000  2025-09 = 91.2  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1410.4.000  2025-09 = 92.6  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1430.4.000  2025-09 = 81.4  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1500.4.000  2025-09 = 84  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1510.4.000  2025-09 = 84.7  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1520.4.000  2025-09 = 82.6  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1600.4.000  2025-09 = 85.3  
+- `05:49:32`    STS.M.I9.Y.PROD.2C1620.4.000  2025-09 = 85.5  
+- `05:49:34` STS/M.I9+I10+U2.Y.TOVT..4.000: 73 series
+- `05:49:34`    STS.M.I9.Y.TOVT.2B0000.4.000  2025-08 = 87.6  
+- `05:49:34`    STS.M.I9.Y.TOVT.2B0500.4.000  2025-08 = 100.9  
+- `05:49:34`    STS.M.I9.Y.TOVT.2B0600.4.000  2023-11 = 81.3  
+- `05:49:34`    STS.M.I9.Y.TOVT.2B0700.4.000  2025-08 = 111.1  
+- `05:49:34`    STS.M.I9.Y.TOVT.2B0800.4.000  2025-08 = 113.3  
+- `05:49:34`    STS.M.I9.Y.TOVT.2B0900.4.000  2025-08 = 222.9  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C0000.4.000  2025-08 = 114.9  Industrial turnover, nominal; manufacturing"
+- `05:49:34`    STS.M.I9.Y.TOVT.2C1000.4.000  2025-08 = 133.1  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C1100.4.000  2025-08 = 118.9  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C1200.4.000  2025-08 = 99.9  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C1300.4.000  2025-08 = 97.9  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C1400.4.000  2025-08 = 116.6  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C1500.4.000  2025-08 = 106.9  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C1600.4.000  2025-08 = 98.3  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C1700.4.000  2025-08 = 102  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C1800.4.000  2025-08 = 101.6  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C1900.4.000  2025-08 = 112.6  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C2000.4.000  2025-08 = 92.8  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C2100.4.000  2025-08 = 136.5  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C2200.4.000  2025-08 = 102.3  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C2300.4.000  2025-08 = 109.9  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C2400.4.000  2025-08 = 94  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C2500.4.000  2025-08 = 110  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C2600.4.000  2025-08 = 111.4  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C2700.4.000  2025-08 = 119.5  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C2800.4.000  2025-08 = 112.2  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C2900.4.000  2025-08 = 117.9  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C3000.4.000  2025-08 = 147.8  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C3100.4.000  2025-08 = 103.3  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C3200.4.000  2025-08 = 116.6  
+- `05:49:34`    STS.M.I9.Y.TOVT.2C3300.4.000  2025-08 = 143  
+- `05:49:34`    STS.M.I9.Y.TOVT.2G0000.4.000  2025-08 = 116.1  
+- `05:49:34`    STS.M.I9.Y.TOVT.2G4500.4.000  2025-08 = 128.4  
+- `05:49:34`    STS.M.I9.Y.TOVT.2G4600.4.000  2025-08 = 112.1  
+- `05:49:34`    STS.M.I9.Y.TOVT.2G4610.4.000  2025-08 = 116.9  
+- `05:49:34`    STS.M.I9.Y.TOVT.2G4660.4.000  2025-08 = 113.5  
+- `05:49:34`    STS.M.I9.Y.TOVT.2G4700.4.000  2025-09 = 119.1  Retail trade turnover, nominal, total including fuel, except of motor 
+- `05:49:34`    STS.M.I9.Y.TOVT.2G4710.4.000  2025-09 = 122.9  
+- `05:49:34`    STS.M.I9.Y.TOVT.2G4711.4.000  2025-09 = 122.4  
+- `05:49:34`    STS.M.I9.Y.TOVT.2G4719.4.000  2025-09 = 129.6  
+- `05:49:37` STS/M.I9+I10+U2.Y.TOVV..4.000: 16 series
+- `05:49:37`    STS.M.I9.Y.TOVV.2G4700.4.000  2025-09 = 102.7  Retail trade turnover, deflated, total including fuel, except of motor
+- `05:49:37`    STS.M.I9.Y.TOVV.2G4710.4.000  2025-09 = 99.4  
+- `05:49:37`    STS.M.I9.Y.TOVV.2G4711.4.000  2025-09 = 97  
+- `05:49:37`    STS.M.I9.Y.TOVV.2G4719.4.000  2025-09 = 118.4  
+- `05:49:37`    STS.M.I9.Y.TOVV.2G4720.4.000  2025-08 = 92.9  
+- `05:49:37`    STS.M.I9.Y.TOVV.2G4730.4.000  2025-09 = 104.1  Retail trade turnover, deflated, automotive fuel 
+- `05:49:37`    STS.M.I9.Y.TOVV.2G4791.4.000  2025-09 = 106.1  
+- `05:49:37`    STS.M.I9.Y.TOVV.NS4701.4.000  2025-09 = 102.7  Retail trade turnover, deflated, total excluding motor vehicles
+- `05:49:37`    STS.M.I9.Y.TOVV.NS4702.4.000  2025-09 = 96.6  Retail trade turnover, deflated, food, beverages and tobacco 
+- `05:49:37`    STS.M.I9.Y.TOVV.NS4703.4.000  2025-09 = 107.5  Retail trade turnover, deflated, non-food products 
+- `05:49:37`    STS.M.I9.Y.TOVV.NS4704.4.000  2022-04 = 82.8  Retail trade turnover, deflated, textiles, clothing etc.
+- `05:49:37`    STS.M.I9.Y.TOVV.NS4705.4.000  2020-12 = 114.2  Retail trade turnover, deflated, audio and video equipment etc.
+- `05:49:37`    STS.M.I9.Y.TOVV.NS4706.4.000  2022-04 = 114.9  
+- `05:49:37`    STS.M.I9.Y.TOVV.NS4707.4.000  2020-12 = 110.1  
+- `05:49:37`    STS.M.I9.Y.TOVV.NS4708.4.000  2020-12 = 113.3  
+- `05:49:37`    STS.M.I9.Y.TOVV.NS4709.4.000  2023-12 = 117.4  
+- `05:49:39` MNA/Q.Y..W2.S1.S1.B.B1GQ._Z._Z._Z.EUR.LR.GY: 6 series
+- `05:49:39`    MNA.Q.Y.B5.W2.S1.S1.B.B1GQ._Z._Z._Z.EUR.LR.GY  2019-Q4 = 1.3646519521959943  Gross domestic product at market prices
+- `05:49:39`    MNA.Q.Y.B6.W2.S1.S1.B.B1GQ._Z._Z._Z.EUR.LR.GY  2026-Q3 = 1.485494157295486  Real GDP (volume), annual growth
+- `05:49:39`    MNA.Q.Y.I10.W2.S1.S1.B.B1GQ._Z._Z._Z.EUR.LR.GY  2026-Q3 = 1.2860818578718458  Real GDP (volume), annual growth
+- `05:49:39`    MNA.Q.Y.I7.W2.S1.S1.B.B1GQ._Z._Z._Z.EUR.LR.GY  2015-Q4 = 1.5794447041051374  Gross domestic product at market prices
+- `05:49:39`    MNA.Q.Y.I8.W2.S1.S1.B.B1GQ._Z._Z._Z.EUR.LR.GY  2024-Q1 = 0.4434996128581892  GDP volume growth (economic growth)
+- `05:49:39`    MNA.Q.Y.I9.W2.S1.S1.B.B1GQ._Z._Z._Z.EUR.LR.GY  2026-Q1 = 0.4889328315877739  Real GDP (volume), annual growth
+- `05:49:41` MNA/Q.Y.I9+I10+U2.W2.S1.S1.B.B1GQ._Z._Z._Z.EUR.LR.: 6 series
+- `05:49:41`    MNA.Q.Y.I10.W2.S1.S1.B.B1GQ._Z._Z._Z.EUR.LR.G1  2026-Q3 = 0.39139176394762387  Real GDP (volume), quarterly growth
+- `05:49:41`    MNA.Q.Y.I10.W2.S1.S1.B.B1GQ._Z._Z._Z.EUR.LR.GY  2026-Q3 = 1.2860818578718458  Real GDP (volume), annual growth
+- `05:49:41`    MNA.Q.Y.I10.W2.S1.S1.B.B1GQ._Z._Z._Z.EUR.LR.N  2026-Q3 = 3372895.6484382  Gross domestic product at market prices, volume
+- `05:49:41`    MNA.Q.Y.I9.W2.S1.S1.B.B1GQ._Z._Z._Z.EUR.LR.G1  2026-Q1 = -0.005325016570334462  Real GDP (volume), quarterly growth
+- `05:49:41`    MNA.Q.Y.I9.W2.S1.S1.B.B1GQ._Z._Z._Z.EUR.LR.GY  2026-Q1 = 0.4889328315877739  Real GDP (volume), annual growth
+- `05:49:41`    MNA.Q.Y.I9.W2.S1.S1.B.B1GQ._Z._Z._Z.EUR.LR.N  2026-Q1 = 3301538.52071802  Gross domestic product at market prices, volume
+## Candidate keys, last 2 observations
+
+- `05:49:42` FM/B.U2.EUR.4F.KR.DFR.LEV: 2  last 2026-09-16 = 2.5  first-row title Deposit facility - date of changes (raw data) - Level, unit PCPA mult 0
+- `05:49:43` FM/D.U2.EUR.4F.KR.DFR.LEV: 2  last 2026-12-12 = 2.5  first-row title Deposit facility - date of changes (raw data) - Level, unit PCPA mult 0
+- `05:49:45` EST/B.EU000A2X2A25.WT: 2  last 2026-12-10 = 2.443  first-row title Euro short-term rate, unit None mult 0
+- `05:49:47` FM/M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA: 2  last 2026-11 = 2.7874762  first-row title Euribor 3-month - Historical close, average of observations , unit PCPA mult 0
+- `05:49:48` BSI/M.U2.Y.V.M30.X.I.U2.2300.Z01.A: 2  last 2026-10 = 3.5624185376507134  first-row title Monetary aggregate M3, Annual growth rate, unit PCCH mult 0
+- `05:49:50` ICP/M.U2.N.XEF000.4.ANR: 2  last 2025-12 = 2.3  first-row title HICP - All-items excluding energy and food, unit PCCH mult 0
+- `05:49:53` ICP/M.U2.N.NRGY00.4.ANR: 2  last 2025-12 = -1.9  first-row title HICP - Energy, unit PCCH mult 0
+- `05:49:55` ICP/M.U2.N.SERV00.4.ANR: 2  last 2025-12 = 3.4  first-row title HICP - Services, unit PCCH mult 0
+- `05:49:57` YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_1Y: 2  last 2026-12-10 = 2.9493332721  first-row title AAA yield curve - 1-year spot rate, unit PCPA mult 0
+- `05:49:58` YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y: 2  last 2026-12-10 = 3.2006675018  first-row title AAA yield curve - 10-year spot rate, unit PCPA mult 0
+- `05:49:59` YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y: 2  last 2026-12-10 = 2.9745528965  first-row title AAA yield curve - 2-year spot rate, unit PCPA mult 0
+- `05:50:01` IRS/M.DE.L.L40.CI.0000.EUR.N.Z: 2  last 2026-11 = 3.293  first-row title Long-term interest rate for convergence purposes - Euro, unit PC mult 0
+- `05:50:05` IRS/M.IT.L.L40.CI.0000.EUR.N.Z: 2  last 2026-11 = 4.497  first-row title Long-term interest rate for convergence purposes - Euro, unit PC mult 0
+- `05:50:11` IRS/M.FR.L.L40.CI.0000.EUR.N.Z: 2  last 2026-11 = 4.81  first-row title Long-term interest rate for convergence purposes - Euro, unit PC mult 0
+- `05:50:16` IRS/M.ES.L.L40.CI.0000.EUR.N.Z: 2  last 2026-11 = 3.888  first-row title Long-term interest rate for convergence purposes - Euro, unit PC mult 0
+- `05:50:20` IRS/M.GR.L.L40.CI.0000.EUR.N.Z: 2  last 2026-11 = 4.19  first-row title Long-term interest rate for convergence purposes - Euro, unit PC mult 0
+- `05:50:23` IRS/M.PT.L.L40.CI.0000.EUR.N.Z: 2  last 2026-11 = 3.739  first-row title Long-term interest rate for convergence purposes - Euro, unit PC mult 0
+- `05:50:26` BSI/M.U2.Y.U.A20.A.I.U2.2250.Z01.A: 2  last 2026-10 = 3.165470640611523  first-row title Loans to euro area households granted by MFIs, Annual growth, unit PCCH mult 0
+- `05:50:28` BSI/M.U2.Y.U.A20.A.I.U2.2240.Z01.A: 2  last 2026-10 = 4.474729313853043  first-row title Loans to euro area NFCs granted by MFIs, Annual growth rate, unit PCCH mult 0
+- `05:50:31` ILM/W.U2.C.L020200.U2.EUR: 2  last 2026-W49 = 1869469  first-row title Deposit facility - Eurosystem, unit EUR mult 6
+- `05:50:33` ILM/W.U2.C.T000000.Z5.Z01: 2  last 2026-W49 = 5891667  first-row title Total assets/liabilities - Eurosystem, unit EUR mult 6
+- `05:50:36` STS/Q.U2.N.INWR.000000.3.ANR: 2  last 2025-Q3 = 1.87  first-row title , unit PCCH mult 0
+- `05:50:38` STS/Q.I9.N.INWR.000000.3.ANR: 2  last 2025-Q3 = 1.87  first-row title Negotiated wages", unit PCCH mult 0
+- `05:50:40` SPF/Q.U2.HICP.POINT.LT.Q.AVG: 2  last 2026-Q4 = 2.0190515007894736  first-row title Euro area - HICP Inflation - Average of Point forecasts - Lo, unit PCPA mult 0
+- `05:50:41` SPF/Q.U2.HICP.POINT.P60M.Q.AVG: HTTP Error 404: Not Found
+- `05:50:43` CBD2/Q.U2.W0.67._Z._Z.A.F.I3632._Z._Z._Z._Z._Z._Z.PC: HTTP Error 404: Not Found
+## Eurostat ei_bssi_m_r2 (sentiment), by euro-area code
+
+- `05:50:43` EA20: HTTP Error 406: Not Acceptable
+- `05:50:44` EA21: HTTP Error 406: Not Acceptable
+- `05:50:44` EA: HTTP Error 406: Not Acceptable
+- `05:50:44` EU27_2020: HTTP Error 406: Not Acceptable
+## Eurostat sts_inpr_m (industrial production) by euro-area code
+
+- `05:50:45` EA20: HTTP Error 406: Not Acceptable
+- `05:50:45` EA21: HTTP Error 406: Not Acceptable
+- `05:50:45` EA: HTTP Error 406: Not Acceptable
+- `05:50:45` ✅ probed

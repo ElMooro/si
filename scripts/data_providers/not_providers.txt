@@ -1,0 +1,10 @@
+# Web addresses in the code that are not data providers (our own, tools, cloud, code pages, citations), and our own library shelves.
+# A line starting with "shelf:" names shelves of the data library that we work out ourselves.
+justhodl.ai 00s.co workers.dev amazonaws.com on.aws amazon.com telegram.org t.me supabase.co supabase.com stripe.com slack.com discord.com
+anthropic.com z.ai openai.com x.ai perplexity.ai huggingface.co hf.co claude.ai claude.com
+github.com githubusercontent.com githubassets.com w3.org openxmlformats.org purl.org adobe.com aiim.org oreilly.com ietf.org whatwg.org python.org readthedocs.io readthedocs.org
+cryptography.io pyopenssl.org heptapod.net httpbin.org twitter.com x.com creativecommons.org sdmx.org jsdelivr.net unpkg.com quickchart.io atlassian.com
+atlassian.net cloudflare-dns.com cloudflare.com cloudflareinsights.com example.com example.org example.net schema.org sitemaps.org json-schema.org mozilla.org microsoft.com tableau.com xbrl.org
+401kspecialistmag.com substack.com 247wallst.com spotgamma.com optionseducation.org berkeley.edu googleapis.com gstatic.com
+apache.org gnu.org opensource.org pypi.org npmjs.com urllib3.readthedocs.io stackoverflow.com
+shelf: instrument tv embaskets worldcurves risk altsbtc official-yields other indicator-bus provider-bank perplexity cryptovenues regionalfed

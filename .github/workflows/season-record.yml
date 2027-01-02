@@ -1,0 +1,50 @@
+# Which calendar seasons of stocks and funds repeat? Tested once a month on companies as they were (failed ones included) from the private
+# bank after its reload (sharadar-history.yml, the 2nd). Writes sums only: data/season/record.json. No name of the licensed bank is printed.
+name: Season record
+on:
+  schedule:
+    - cron: '35 11 3 * *'
+  workflow_dispatch:
+    inputs:
+      job:
+        description: 'record (default), study (prints the wide table of rules, writes nothing) engine (the engine itself, from the repository) look (only pictures of the page, sealed) live (the page on the site, through the door) or cloud (one run of the engine in the cloud), mend (names whose payouts are counted twice)'
+        default: record
+permissions:
+  contents: read
+concurrency:
+  group: season-record
+  cancel-in-progress: false
+jobs:
+  record:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q boto3 numpy
+      - run: python3 aws/lambdas/justhodl-season/tests/run_tests.py
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Look at the page
+        if: contains(fromJSON('["look", "live", "cloud", "dividends"]'), github.event.inputs.job)
+        run: |
+          pip install -q requests
+          case "$JOB" in live) N=ops_19644_season_live;; dividends) N=ops_19645_season_dividends;; cloud) N=ops_19642_season_first_light;; *) N=ops_19643_season_preview;; esac
+          python3 aws/ops/STAGED/$N.py || E=1
+          cat aws/ops/reports/latest/${N}_sealed.md 2>/dev/null || true
+          exit ${E:-0}
+        env:
+          JOB: ${{ github.event.inputs.job }}
+      - if: github.event.inputs.job != 'look' && github.event.inputs.job != 'live' && github.event.inputs.job != 'cloud' && github.event.inputs.job != 'dividends'
+        run: |
+          [ "$JOB" != "record" ] || python3 scripts/season/record.py mend      # names whose payouts FMP counts twice, before the luck count
+          python3 scripts/season/record.py $JOB
+        env:
+          JOB: ${{ github.event.inputs.job || 'record' }}

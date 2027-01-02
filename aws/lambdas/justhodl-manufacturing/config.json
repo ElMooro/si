@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Manufacturing (data/manufacturing.json): industrial output and capacity use by group, factory orders, regional Fed surveys, factory jobs, freight, metals and AISI steel, OECD world output, tested cycle-ahead score",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-manufacturing-daily",
+  "cron": "cron(30 16 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Manufacturing, capacity use and output, daily 16:30 UTC: after the 9:15 ET Fed G.17 release, the 10:00 ET Census orders and the morning regional Fed surveys"
+ }
+}

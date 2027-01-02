@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradingView Notes Chrome Extension · JustHodl</title>
+<style>
+:root{--bg:#0C0B09;--panel:#12110C;--ink:#e8e2d4;--dim:#8a836f;--amber:#F0B429;--line:#2B2820;--green:#6fce8a;--red:#E07A6A}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "IBM Plex Mono",monospace;padding:24px}
+.wrap{max-width:820px;margin:0 auto}
+h1{color:var(--amber);font-size:22px;margin:0 0 4px}
+.sub{color:var(--dim);margin-bottom:24px;font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:16px}
+.step{display:flex;gap:14px;margin-bottom:16px;align-items:flex-start}
+.num{flex:0 0 30px;height:30px;border-radius:50%;background:var(--amber);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px;margin-top:2px}
+button{background:var(--amber);color:var(--bg);border:0;border-radius:5px;padding:10px 20px;font-weight:bold;cursor:pointer;font-family:inherit;font-size:14px}
+button:hover{opacity:.9}
+code{background:#080705;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12px}
+kbd{background:#1a1a14;border:1px solid var(--line);border-radius:4px;padding:2px 7px;font-size:12px}
+.warn{color:var(--dim);font-size:12px;border-left:2px solid var(--line);padding-left:10px;margin:10px 0}
+.big{font-size:15px;font-weight:bold;color:var(--amber);margin-bottom:12px}
+.stat{font-size:28px;color:var(--amber);font-weight:bold}
+a{color:var(--amber)}
+.badge{display:inline-block;background:rgba(240,180,41,.15);border:1px solid var(--amber);border-radius:4px;padding:2px 8px;font-size:11px;color:var(--amber);margin-left:8px}
+</style></head>
+<body><div class="wrap">
+<h1>TV Notes Chrome Extension <span class="badge" id="extVer">v1.6.0</span></h1>
+<div style="font-size:12px;color:#8b949e" id="extMeta">checking latest…</div>
+<script>
+fetch("https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/tools/jh-tv-extension.version.json?t="+Date.now())
+ .then(r=>r.json()).then(v=>{
+  document.getElementById("extVer").textContent="v"+v.version;
+  document.getElementById("extMeta").textContent="latest build · "+(v.bytes||"?")+" bytes · updated "+String(v.updated_utc||"").slice(0,16).replace("T"," ")+" UTC";
+ }).catch(()=>{document.getElementById("extMeta").textContent="(version check offline — the download link always serves the latest build)"});
+</script>
+<div class="sub">Fully autonomous — installs in Chrome, auto-harvests every note across all your watchlists, uploads to Brain with one click. No DevTools, no pasting, no F12.</div>
+
+<div class="card" style="display:flex;align-items:center;justify-content:space-between">
+  <div>
+    <div style="color:var(--dim);font-size:12px">Notes in Brain mirror</div>
+    <div class="stat" id="cnt">…</div>
+    <div style="color:var(--dim);font-size:12px" id="upd"></div>
+  </div>
+  <button onclick="downloadExt()" style="font-size:16px;padding:12px 24px">⬇ Download Extension</button>
+  <a href="https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/tools/install-jh-extension.bat"
+     style="display:inline-block;margin-left:10px;font-size:16px;padding:12px 24px;background:#F0B429;color:#111;font-weight:800;border-radius:8px;text-decoration:none">⚡ One-click install (Windows)</a>
+  <div style="font-size:12px;color:#8b949e;margin-top:8px">One-click: downloads the latest build, installs to <code>%LOCALAPPDATA%\JustHodl</code>, and puts a <b>"TradingView (JH Harvester)"</b> shortcut on your Desktop that opens Chrome with the extension already loaded — no <code>chrome://extensions</code> ever. Chrome/SmartScreen may warn about the .bat download: <b>Keep → Run anyway</b> (it only downloads from your own JustHodl bucket — the source is readable in the repo at <code>tools-src/</code>). Re-run the same file anytime to update.</div>
+</div>
+
+<div class="card">
+  <div class="big">📦 Install once — works forever</div>
+
+  <div class="step">
+    <div class="num">1</div>
+    <div>
+      <b>Download the extension</b> — click the button above or <a id="dlLink" href="#">download directly</a>. Save the .zip file anywhere convenient (e.g. <code>Downloads</code>).<br>
+      <div class="warn">⚠ Don't extract inside a cloud-synced folder (OneDrive/Google Drive) — Chrome may have trouble loading extensions from there.</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">2</div>
+    <div>
+      <b>Extract the zip.</b> Right-click the downloaded <code>jh-tv-extension.zip</code> → <b>Extract All</b> → choose a permanent location like <code>C:\Users\Adam\jh-tv-extension\</code> and click Extract.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">3</div>
+    <div>
+      <b>Load in Chrome.</b> In Chrome, go to <code>chrome://extensions</code>, enable <b>Developer mode</b> (toggle, top-right), then click <b>Load unpacked</b> and select the extracted folder.<br>
+      You'll see the amber <b>JH</b> icon appear in your Chrome toolbar.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">4</div>
+    <div>
+      <b>Open TradingView.</b> Go to <a href="https://www.tradingview.com/chart/" target="_blank">tradingview.com</a> (logged in). The extension auto-starts immediately — an amber panel appears bottom-right showing harvest progress. When it stops counting up, press <b>UPLOAD TO BRAIN</b>.<br>
+      <div class="warn">The extension also opens the Notes panel automatically and scrolls through your watchlists. Just let it run — it takes 1–5 minutes depending on how many notes you have.</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">5</div>
+    <div>
+      <b>⚡ Harvest sources (new in v1.6.0).</b> With the TradingView tab open, click the <b>JH</b> icon → <b>Harvest sources (all watchlist symbols)</b>. It walks <i>every</i> symbol in <i>every</i> watchlist and captures TradingView's own <b>data source</b> for each — the "pulled from …" attribution. First full pass ≈ 35–40&nbsp;min for ~6,500 symbols; it's <b>resumable</b> (already-known symbols skip) and <b>auto-uploads</b> notes + watchlists + sources the moment it finishes. The <a href="/tv-workbench.html">TV&nbsp;Workbench</a> page fills its source column on the next 12:55&nbsp;UTC run.
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="big" style="margin-bottom:8px">🔄 Ongoing auto-sync</div>
+  <div style="color:var(--dim);font-size:13px">After install, every time you open TradingView the extension runs automatically. New notes you write get picked up within minutes. The Brain-compiler routes them to your fleet engines on each run.</div>
+</div>
+
+<div class="warn">The extension only reads your notes and sends them to your own JustHodl ingest endpoint. No data goes anywhere else. Token and URL are compiled into the extension at build time.</div>
+</div>
+
+<script>
+var DL = "https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/tools/jh-tv-extension.zip";
+document.getElementById("dlLink").href = DL;
+function downloadExt(){ window.location.href = DL; }
+var S3 = "https://justhodl.ai";
+fetch(S3+"/data/tradingview-notes.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(d=>{
+  document.getElementById("cnt").textContent=d&&d.count!=null?d.count:0;
+  if(d&&d.updated)document.getElementById("upd").textContent="Last sync: "+new Date(d.updated).toLocaleString();
+}).catch(()=>{ document.getElementById("cnt").textContent="0"; });
+</script>
+
+<!-- JH_WL_TRACKER_V1 -->
+<div style="max-width:980px;margin:26px auto 0;padding:0 16px">
+  <h2 style="font-size:16px;margin:0 0 4px">📋 Watchlist Tracker <span style="font-size:11px;color:var(--dim);font-weight:400">each list = equal-weight basket vs SPY · Mondays feed the scorecard</span></h2>
+  <div id="wl-board" style="font-size:12.5px;color:var(--dim)">Loading…</div>
+</div>
+<script>
+(function(){
+  fetch('https://justhodl-data-proxy.raafouis.workers.dev/data/tv-watchlist-tracker.json?t='+Date.now())
+    .then(r=>r.json()).then(function(d){
+      var el=document.getElementById('wl-board'); if(!el) return;
+      if(!d || d.status==='WAITING_FIRST_SYNC'){ el.innerHTML='<em>Waiting for your first extension Sync — this board lights up automatically after it lands.</em>'; return; }
+      var esc=function(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;');};
+      var c=function(v){return v==null?'var(--dim)':(v>=0?'#6fce8a':'#E07A6A');};
+      var rows=(d.lists||[]).map(function(l){
+        return '<tr>'+
+          '<td style="padding:6px 8px;font-weight:600">'+esc(l.name)+'</td>'+
+          '<td style="padding:6px 8px;color:var(--dim)">'+ (l.n_priced||0)+'/'+(l.n_symbols||0)+'</td>'+
+          ['5','21','63'].map(function(dd){var v=l['excess_'+dd+'d'];return '<td style="padding:6px 8px;text-align:right;color:'+c(v)+'">'+(v==null?'—':(v>0?'+':'')+v+'%')+'</td>';}).join('')+
+          '<td style="padding:6px 8px;color:var(--dim);font-size:11px">'+((l.top||[]).map(function(t){return esc(t.t);}).join(' ')||'—')+'</td></tr>';
+      }).join('');
+      el.innerHTML='<table style="width:100%;border-collapse:collapse"><thead><tr style="color:var(--dim);font-size:10px;text-transform:uppercase"><th style="text-align:left;padding:5px 8px">Watchlist</th><th style="text-align:left;padding:5px 8px">Priced</th><th style="text-align:right;padding:5px 8px">5d vs SPY</th><th style="text-align:right;padding:5px 8px">21d vs SPY</th><th style="text-align:right;padding:5px 8px">63d vs SPY</th><th style="text-align:left;padding:5px 8px">Leaders</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+        '<div style="margin-top:6px;font-size:10px;color:var(--dim)">'+esc(d.how_to_read||'')+' · SPY 21d '+((d.spy&&d.spy['21']!=null)?d.spy['21']+'%':'—')+' · updated '+esc((d.generated_at||'').slice(0,16).replace('T',' '))+' UTC</div>';
+    }).catch(function(){var el=document.getElementById('wl-board'); if(el) el.textContent='Tracker feed unavailable.';});
+})();
+</script>
+
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

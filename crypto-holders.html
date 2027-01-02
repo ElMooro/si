@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who holds Bitcoin and at what cost: HODL waves, short and long-term holders, profit and loss, cost map — JustHodl AI</title>
+<meta name="description" content="How long coins have been held, what short-term and long-term holders paid, how many coins are in profit, where the coins were bought, and what each reading was worth since 2012.">
+<meta name="jh-primary-engine" content="justhodl-bitcoin-onchain">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><circle cx='50' cy='50' r='34' fill='none' stroke='%23e76624' stroke-width='9'/><path d='M40 30v40M40 32h14a9 9 0 0 1 0 18H40h16a10 10 0 0 1 0 20H40' fill='none' stroke='%23e76624' stroke-width='8'/></svg>">
+<style>/* jh-reskin-skip: this page draws in its own colours, from jh-crypto-kit.js */ html,body{background:#000;color:#e8ebf1}</style></head><body>
+<div class="wrap">
+<nav id="jc-nav" aria-label="Crypto pages"></nav>
+<h1>Holders</h1>
+<p class="sub">Who holds Bitcoin, how long they've had it, what they paid, and whether they're selling at a gain or a loss. Worked out from the chain itself.</p>
+<div class="jc-st" id="x-status">Loading…</div>
+<div class="jc-read" id="x-read">Loading…</div>
+<div class="jc-tiles" id="x-tiles"></div>
+
+<section id="s-cost" data-jh-sec="1"><h2>What holders paid</h2><p class="jc-note">Average cost of all coins, of coins bought in the last five months, and of those held longer.</p>
+<div id="x-cost"></div>
+</section>
+
+<section id="s-map" data-jh-sec="2"><h2>Where the coins were bought</h2><p class="jc-note">How many coins last moved at each price. Tall bars are prices many people care about.</p>
+<div class="jc-read" id="x-map-r"></div><div id="x-map"></div>
+</section>
+
+<section id="s-waves" data-jh-sec="3"><h2>How long coins have been held</h2><p class="jc-note">Share of all coins by the time since they last moved. The old bands shrink when long-term holders sell, usually into a rally.</p>
+<div id="x-waves"></div>
+</section>
+
+<section id="s-pl" data-jh-sec="4"><h2>Gains and losses taken</h2><p class="jc-note">Dollars gained and lost on coins that moved, week by week.</p>
+<div id="x-week"></div>
+</section>
+
+<section id="s-more" data-jh-sec="5"><h2>Any other reading</h2>
+<div class="jc-bt" id="x-mv"></div><div id="x-more"></div>
+</section>
+
+<section id="s-big" data-jh-sec="6"><h2>Wallets by size</h2><p class="jc-note">Addresses, not people: an exchange keeps millions of people's coins in a few.</p>
+<div class="jc-scroll" id="x-big"></div>
+</section>
+
+<section id="s-test" data-jh-sec="7"><h2>What came next</h2><p class="jc-note">Bitcoin over the year after each reading.</p>
+<div class="jc-read" id="x-test-r"></div><div class="jc-scroll" id="x-test"></div>
+</section>
+</div>
+<script src="/jh-crypto-kit.js?v=202612313"></script>
+<script src="/jh-crypto-holders.js?v=202612313"></script>
+<script>JHCryptoHolders.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

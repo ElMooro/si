@@ -1,0 +1,17 @@
+{
+  "function_name": "justhodl-regime-map",
+  "region": "us-east-1",
+  "runtime": "python3.12",
+  "handler": "lambda_function.lambda_handler",
+  "memory": 1024,
+  "timeout": 300,
+  "architectures": ["x86_64"],
+  "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Risk Map: what is booming and what is getting destroyed across every asset class (~300 instruments: stocks, bonds, currencies, commodities, crypto, property, volatility) + regime read. Reads the warehouse only. data/regime-map.json.",
+  "environment": {},
+  "schedule": {
+    "rule_name": "justhodl-regime-map-daily",
+    "cron": "cron(0 21 * * ? *)",
+    "description": "13:00 + 21:00 UTC daily (pre-open + post-close; crypto runs weekends too)"
+  }
+}

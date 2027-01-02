@@ -1,0 +1,230 @@
+## 1. deploy and schedule
+
+**Status:** success  
+**Duration:** 769.6s  
+**Finished:** 2026-12-21T19:24:06+00:00  
+
+## Data
+
+| fails | problems |
+|---|---|
+| [] | 0 |
+
+## Log
+- `19:19:21` deployed 2026-12-21T19:19:17.000+0000, 3008 MB, 900 s
+- `19:19:21` ✅ the engine is deployed
+- `19:19:22` ✅ async retries 0
+- `19:19:22` ✅ schedule cron(50 12 * * ? *) ENABLED
+- `19:19:23` ✅ bucket schedule manifest already lists justhodl-theme-heat-daily
+## 2. dry run
+
+- `19:22:41` dry: {"dry": true, "as_of": "2026-12-21", "rule": {"momentum": "m6", "volume_weight": 0.25, "top": 5, "set": ["1996-01", "2010-12"], "judged": ["2011-01", "2026-11"]}, "verdict": "edge", "set": {"from": "1996-01", "to": "2010-12", "months": 180, "spread_pct": 1.09, "t": 2.36, "hit_pct": 53.9, "top_ann_pct": 29.6, "all_ann_pct": 16.62, "spx_ann_pct": 4.81, "top_worst_pct": -54.6, "all_worst_pct": -48.7, "spx_worst_pct": -52.6}, "judged": {"from": "2011-01", "to": "2026-10", "months": 190, "spread_pct": 0.72, "t": 2.31, "hit_pct": 56.8, "top_ann_pct": 17.07, "all_ann_pct": 8.94, "spx_ann_pct": 11.63, "top_worst_pct": -30.2, "all_worst_pct": -33.8, "spx_worst_pct": -24.8}, "top": [["Cybersecurity", 96.4], ["Shipping", 89.6], ["Biotech and genomics", 84.4], ["Water", 82.0], ["Medical devices", 80.0]], "missing": ["AES", "ANT", "AY", "AZRE", "BITF", "CMA", "EA", "FI", "GLASF", "IRDM", "LTHM", "NERD", "PCRFY", "ROKU", "TRSSF"], "elapsed": 196.7}
+- `19:22:41` ✅ dry run built the ranking
+## 3. real run
+
+- `19:24:06` log: REPORT RequestId: 78071e37-6fb7-4881-9828-b26be256d93f	Duration: 197159.06 ms	Billed Duration: 197295 ms	Memory Size: 3008 MB	Max Memory Used: 1326 MB	Init Duration: 135.82 ms	
+XRAY TraceId: 1-6b297bbb-6e5bd0bb34f15bd95d433220	SegmentId: f23e3a2cc75ef866	Sampled: true
+- `19:24:06` log: [WARNING]	2026-12-21T19:22:42.101Z	ffaef024-0bdc-4f55-aecc-d482e5485709	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+- `19:24:06` log: [WARNING]	2026-12-21T19:22:42.111Z	ffaef024-0bdc-4f55-aecc-d482e5485709	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+- `19:24:06` log: [WARNING]	2026-12-21T19:22:42.114Z	ffaef024-0bdc-4f55-aecc-d482e5485709	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+- `19:24:06` log: [WARNING]	2026-12-21T19:22:42.119Z	ffaef024-0bdc-4f55-aecc-d482e5485709	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+- `19:24:06` log: [WARNING]	2026-12-21T19:22:42.122Z	ffaef024-0bdc-4f55-aecc-d482e5485709	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+- `19:24:06` log: [WARNING]	2026-12-21T19:22:42.123Z	ffaef024-0bdc-4f55-aecc-d482e5485709	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+- `19:24:06` log: REPORT RequestId: ffaef024-0bdc-4f55-aecc-d482e5485709	Duration: 73382.24 ms	Billed Duration: 73383 ms	Memory Size: 3008 MB	Max Memory Used: 1417 MB	
+XRAY TraceId: 1-6b297c81-1ac3d8f91d6548a360b7b246	SegmentId: 1a4c392285ccab2a	Sampled: true
+- `19:24:06` ✅ the engine wrote data/theme-heat.json
+- `19:24:06` as of 2026-12-21, 69.6 s, coverage {"symbols": 818, "of": 833, "from_bank": [], "missing": ["AES", "ANT", "AY", "AZRE", "BITF", "CMA", "EA", "FI", "GLASF", "IRDM", "LTHM", "NERD", "PCRFY", "ROKU", "TRSSF"], "fund_files": 126, "wiki_articles": 78}
+- `19:24:06` notes {"AES": "1 bars", "ANT": "22 bars", "AY": "0 bars", "AZRE": "0 bars", "BITF": "0 bars", "CMA": "0 bars", "EA": "1 bars", "FI": "0 bars", "GLASF": "0 bars", "IRDM": "1 bars", "LTHM": "0 bars", "NERD": "1 bars", "PCRFY": "0 bars", "ROKU": "1 bars", "TRSSF": "0 bars"}
+- `19:24:06` SUMMARY: Hottest themes now: Cybersecurity (96.4), Shipping (89.6), Biotech and genomics (84.4). Rule (m6 momentum, trading volume weight 0.25) picked on 1996-2010; judged 2011-2026 the hottest five themes beat the average theme by 0.72% a month (t 2.31): edge.
+- `19:24:06` rule {"momentum": "m6", "volume_weight": 0.25, "top": 5, "set": ["1996-01", "2010-12"], "judged": ["2011-01", "2026-11"]} weights {"momentum": 0.5, "attention": 0.167, "inflows": 0.333} readership 0.0
+- `19:24:06` set {"from": "1996-01", "to": "2010-12", "months": 180, "spread_pct": 1.09, "t": 2.36, "hit_pct": 53.9, "top_ann_pct": 29.6, "all_ann_pct": 16.62, "spx_ann_pct": 4.81, "top_worst_pct": -54.6, "all_worst_pct": -48.7, "spx_worst_pct": -52.6}
+- `19:24:06` judged {"from": "2011-01", "to": "2026-10", "months": 190, "spread_pct": 0.72, "t": 2.31, "hit_pct": 56.8, "top_ann_pct": 17.07, "all_ann_pct": 8.94, "spx_ann_pct": 11.63, "top_worst_pct": -30.2, "all_worst_pct": -33.8, "spx_worst_pct": -24.8} verdict edge
+- `19:24:06` alone momentum only (no attention): set {"from": "1996-01", "to": "2010-12", "months": 180, "spread_pct": 1.36, "t": 2.95, "hit_pct": 56.1, "top_ann_pct": 33.59, "all_ann_pct": 16.62} | judged {"from": "2011-01", "to": "2026-10", "months": 190, "spread_pct": 0.39, "t": 1.27, "hit_pct": 54.2, "top_ann_pct": 12.54, "all_ann_pct": 8.94} | weak edge
+- `19:24:06` alone trading volume only: set {"from": "1996-01", "to": "2010-12", "months": 180, "spread_pct": 0.69, "t": 1.6, "hit_pct": 52.8, "top_ann_pct": 24.35, "all_ann_pct": 16.63} | judged {"from": "2011-01", "to": "2026-10", "months": 190, "spread_pct": 0.36, "t": 1.31, "hit_pct": 51.1, "top_ann_pct": 12.48, "all_ann_pct": 8.94} | weak edge
+- `19:24:06` alone 3-month momentum: set {"from": "1996-01", "to": "2010-12", "months": 180, "spread_pct": 0.48, "t": 1.15, "hit_pct": 49.4, "top_ann_pct": 21.25, "all_ann_pct": 16.63} | judged {"from": "2011-01", "to": "2026-10", "months": 190, "spread_pct": 0.34, "t": 1.11, "hit_pct": 51.6, "top_ann_pct": 12.2, "all_ann_pct": 8.94} | weak edge
+- `19:24:06` alone 6-month momentum: set {"from": "1996-01", "to": "2010-12", "months": 180, "spread_pct": 1.36, "t": 2.95, "hit_pct": 56.1, "top_ann_pct": 33.59, "all_ann_pct": 16.62} | judged {"from": "2011-01", "to": "2026-10", "months": 190, "spread_pct": 0.39, "t": 1.27, "hit_pct": 54.2, "top_ann_pct": 12.54, "all_ann_pct": 8.94} | weak edge
+- `19:24:06` alone 12-1 month momentum: set {"from": "1996-01", "to": "2010-12", "months": 180, "spread_pct": 0.9, "t": 2.01, "hit_pct": 51.7, "top_ann_pct": 26.62, "all_ann_pct": 16.63} | judged {"from": "2011-01", "to": "2026-10", "months": 190, "spread_pct": 0.73, "t": 2.53, "hit_pct": 60.0, "top_ann_pct": 17.24, "all_ann_pct": 8.94} | edge
+- `19:24:06` grid {"variant": "m3", "att_w": 0.25, "spread_pct": 0.35, "t": 0.81, "months": 180}
+- `19:24:06` grid {"variant": "m3", "att_w": 0.5, "spread_pct": 0.65, "t": 1.49, "months": 180}
+- `19:24:06` grid {"variant": "m6", "att_w": 0.25, "spread_pct": 1.09, "t": 2.36, "months": 180}
+- `19:24:06` grid {"variant": "m6", "att_w": 0.5, "spread_pct": 1.01, "t": 2.17, "months": 180}
+- `19:24:06` grid {"variant": "m12_1", "att_w": 0.25, "spread_pct": 0.65, "t": 1.47, "months": 180}
+- `19:24:06` grid {"variant": "m12_1", "att_w": 0.5, "spread_pct": 0.69, "t": 1.51, "months": 180}
+- `19:24:06` grid {"variant": "mblend", "att_w": 0.25, "spread_pct": 0.95, "t": 2.1, "months": 180}
+- `19:24:06` grid {"variant": "mblend", "att_w": 0.5, "spread_pct": 0.86, "t": 1.87, "months": 180}
+- `19:24:06` coldest {"set": {"from": "1996-01", "to": "2010-12", "months": 180, "spread_pct": -0.3, "t": -0.8, "hit_pct": 43.3, "top_ann_pct": 9.91, "all_ann_pct": 16.62}, "judged": {"from": "2011-01", "to": "2026-10", "months": 190, "spread_pct": -1.23, "t": -3.5, "hit_pct": 38.4, "top_ann_pct": -8.37, "all_ann_pct": 8.94}}
+- `19:24:06` readership {"table": [{"weight": 0.0, "set": {"from": "2016-07", "to": "2020-12", "months": 54, "spread_pct": 0.61, "t": 1.1, "hit_pct": 53.7, "top_ann_pct": 25.77, "all_ann_pct": 19.04}, "judged": {"from": "2021-01", "to": "2026-10", "months": 70, "spread_pct": -0.06, "t": -0.11, "hit_pct": 50.0, "top_ann_pct": 2.8, "all_ann_pct": 5.48}}, {"weight": 0.25, "set": {"from": "2016-07", "to": "2020-12", "months": 54, "spread_pct": 0.3, "t": 0.58, "hit_pct": 57.4, "top_ann_pct": 21.39, "all_ann_pct": 19.04}, "judged": {"from": "2021-01", "to": "2026-10", "months": 70, "spread_pct": -0.13, "t": -0.28, "hit_pct": 47.1, "top_ann_pct": 2.63, "all_ann_pct": 5.48}}, {"weight": 0.5, "set": {"from": "2016-07", "to": "2020-12", "months": 54, "spread_pct": 0.63, "t": 1.44, "hit_pct": 57.4, "top_ann_pct": 27.23, "all_ann_pct": 19.04}, "judged": {"from": "2021-01", "to": "2026-10", "months": 70, "spread_pct": 0.11, "t": 0.28, "hit_pct": 51.4, "top_ann_pct": 6.54, "all_ann_pct": 5.48}}], "picked_weight": 0.0, "verdict": "not added (no help on 2016-2020)"}
+- `19:24:06` inflows {"months": 5, "from": "2026-06", "to": "2026-10", "spread_pct": -1.36, "t": -1.48, "hit_pct": 20.0, "verdict": "too short to test", "weight": 0.333, "note": "Issuer creation history starts in 2025, so inflows carry a fixed third of the score, untested."}
+- `19:24:06` benchmark {"id": "spx", "name": "S&P 500", "t": "SPY", "funds": ["SPY", "IVV", "VOO"], "ret": {"1m": 2.22, "3m": -5.53, "12m": 8.27}, "volume_surge_pct": -0.72, "flows": {"w20": 48355475015, "w60": 96549122561, "p20": 1.8, "p60": 3.6}, "aum": 2682648570425, "close": 7335.31, "as_of": "2026-12-21"}
+- `19:24:06` theme  1 Cybersecurity                      theme   heat 96.4 (1m ago 100.0) hot | P {"momentum": 100.0, "attention": 100.0, "inflows": 89.3} | rel {"m1": 21.31, "m3": 30.47, "m6": 57.32, "m12_1": 41.12} | vol 77.76% reads 15.35% | flows {"w5": 1696504956, "w20": 2180620950, "w60": null, "p5": 5.47, "p20": 7.02, "p60": null} | aum 31042682109 | names 18
+- `19:24:06` theme  2 Shipping                           theme   heat 89.6 (1m ago 88.2) hot | P {"momentum": 92.9, "attention": 76.8, "inflows": 91.1} | rel {"m1": 3.08, "m3": 4.19, "m6": 19.47, "m12_1": 28.78} | vol 4.15% reads -27.2% | flows {"w5": 5991511, "w20": 9669656, "w60": null, "p5": 4.6, "p20": 7.42, "p60": null} | aum 130305863 | names 21
+- `19:24:06` theme  3 Biotech and genomics               theme   heat 84.4 (1m ago 84.6) hot | P {"momentum": 96.4, "attention": 98.2, "inflows": 59.3} | rel {"m1": 7.82, "m3": 1.25, "m6": 24.68, "m12_1": 18.3} | vol 21.92% reads -33.52% | flows {"w5": 189645382, "w20": -176356768, "w60": 196978204, "p5": 0.79, "p20": -0.73, "p60": 0.82} | aum 24107088117 | names 20
+- `19:24:06` theme  4 Water                              theme   heat 82.0 (1m ago 79.3) hot | P {"momentum": 82.1, "attention": 85.7, "inflows": 80.0} | rel {"m1": -3.04, "m3": 13.97, "m6": 9.04, "m12_1": -1.05} | vol 6.69% reads -28.89% | flows {"w5": 166831179, "w20": 183624484, "w60": 169556386, "p5": 3.24, "p20": 3.57, "p60": 5.14} | aum 5150639097 | names 20
+- `19:24:06` theme  5 Medical devices                    theme   heat 80.0 (1m ago 91.6) hot, cooling | P {"momentum": 89.3, "attention": 48.2, "inflows": 82.0} | rel {"m1": -1.41, "m3": 14.28, "m6": 15.43, "m12_1": -15.15} | vol -5.96% reads -25.62% | flows {"w5": 8440309, "w20": 194182651, "w60": 288112130, "p5": 0.2, "p20": 4.71, "p60": 6.99} | aum 4122031787 | names 16
+- `19:24:06` theme  6 Video games and esports            theme   heat 79.2 (1m ago 85.1) hot, cooling | P {"momentum": 94.6, "attention": 73.2, "inflows": 58.9} | rel {"m1": 4.6, "m3": 12.73, "m6": 23.38, "m12_1": -12.15} | vol 1.04% reads -1.57% | flows {"w5": 3956715, "w20": -1194154, "w60": null, "p5": 1.2, "p20": -0.36, "p60": null} | aum 330895555 | names 16
+- `19:24:06` theme  7 Retail and consumer                theme   heat 78.5 (1m ago 80.8) hot | P {"momentum": 64.3, "attention": 82.1, "inflows": 97.9} | rel {"m1": -5.4, "m3": 7.34, "m6": -0.68, "m12_1": -5.1} | vol 6.55% reads 143.06% | flows {"w5": -46092952, "w20": 159437090, "w60": 434757631, "p5": -5.99, "p20": 20.72, "p60": 56.5} | aum 769499296 | names 23
+- `19:24:06` theme  8 Pharma and weight-loss drugs       theme   heat 77.4 (1m ago 74.5) hot | P {"momentum": 85.7, "attention": 83.9, "inflows": 61.6} | rel {"m1": -3.17, "m3": 7.09, "m6": 9.48, "m12_1": 12.12} | vol 6.63% reads -28.31% | flows {"w5": -3271396, "w20": 85249676, "w60": -31713528, "p5": -0.13, "p20": 3.4, "p60": -1.95} | aum 2507053409 | names 19
+- `19:24:06` theme  9 Consumer staples sector            sector  heat 75.9 (1m ago 61.9) hot, still heating | P {"momentum": 75.0, "attention": 87.5, "inflows": 71.3} | rel {"m1": -4.72, "m3": 11.98, "m6": 4.97, "m12_1": 7.13} | vol 8.61% reads None% | flows {"w5": -490813207, "w20": 726471002, "w60": 82507254, "p5": -3.28, "p20": 4.86, "p60": 0.55} | aum 14960167523 | names 15
+- `19:24:06` theme 10 Software and cloud                 theme   heat 73.2 (1m ago 55.0) warming up | P {"momentum": 98.2, "attention": 58.0, "inflows": 43.1} | rel {"m1": 6.86, "m3": 3.02, "m6": 25.71, "m12_1": 3.57} | vol -3.38% reads -18.19% | flows {"w5": 84789883, "w20": -17691243, "w60": -744440303, "p5": 0.5, "p20": -0.1, "p60": -5.64} | aum 16866244100 | names 23
+- `19:24:06` theme 11 Health care sector                 sector  heat 72.6 (1m ago 82.7) cooling | P {"momentum": 91.1, "attention": 89.3, "inflows": 36.6} | rel {"m1": -2.06, "m3": 10.7, "m6": 17.23, "m12_1": 8.86} | vol 8.99% reads None% | flows {"w5": 114945742, "w20": -1393177999, "w60": -4583582, "p5": 0.25, "p20": -3.05, "p60": -0.01} | aum 45706974291 | names 15
+- `19:24:06` theme 12 India                              theme   heat 70.3 (1m ago 70.0) warm | P {"momentum": 76.8, "attention": 19.6, "inflows": 85.9} | rel {"m1": -2.73, "m3": 12.67, "m6": 5.02, "m12_1": -7.49} | vol -23.04% reads -35.34% | flows {"w5": 174753600, "w20": 609526071, "w60": 949912715, "p5": 1.82, "p20": 6.34, "p60": 9.89} | aum 9607226323 | names 9
+- `19:24:06` theme 13 Internet                           theme   heat 69.0 (1m ago 48.3) warming up | P {"momentum": 83.9, "attention": 58.0, "inflows": 52.0} | rel {"m1": 9.52, "m3": -0.48, "m6": 9.22, "m12_1": -16.21} | vol -3.38% reads -26.33% | flows {"w5": 66308848, "w20": 720206270, "w60": -310300213, "p5": 0.82, "p20": 8.95, "p60": -15.56} | aum 8044958800 | names 22
+- `19:24:06` theme 14 Agriculture and food               theme   heat 68.4 (1m ago 64.7) warm | P {"momentum": 66.1, "attention": 33.9, "inflows": 89.1} | rel {"m1": -4.58, "m3": -4.85, "m6": -0.34, "m12_1": 2.51} | vol -12.61% reads -25.79% | flows {"w5": 31485062, "w20": 79390407, "w60": 37796229, "p5": 2.62, "p20": 6.61, "p60": 20.25} | aum 1200655801 | names 16
+- `19:24:06` theme 15 Communication services sector      sector  heat 67.4 (1m ago 43.9) warming up | P {"momentum": 80.4, "attention": 67.9, "inflows": 47.8} | rel {"m1": 9.8, "m3": 7.54, "m6": 7.96, "m12_1": -16.7} | vol -1.08% reads None% | flows {"w5": -237836717, "w20": -376286068, "w60": 107836511, "p5": -1.02, "p20": -1.62, "p60": 0.46} | aum 23252249999 | names 15
+- `19:24:06` theme 16 Energy sector                      sector  heat 65.9 (1m ago 63.9) warm | P {"momentum": 87.5, "attention": 71.4, "inflows": 30.8} | rel {"m1": -2.7, "m3": 3.77, "m6": 11.67, "m12_1": 30.27} | vol 0.99% reads None% | flows {"w5": -782070466, "w20": -900462723, "w60": -1440622911, "p5": -2.1, "p20": -2.42, "p60": -3.87} | aum 37263953864 | names 15
+- `19:24:06` theme 17 Technology sector                  sector  heat 65.1 (1m ago 58.9) warming up | P {"momentum": 48.2, "attention": 93.8, "inflows": 76.1} | rel {"m1": 2.2, "m3": -9.46, "m6": -8.48, "m12_1": 7.18} | vol 10.7% reads None% | flows {"w5": -246107831, "w20": 1649433351, "w60": 5829594073, "p5": -0.21, "p20": 1.43, "p60": 5.07} | aum 115059539999 | names 15
+- `19:24:06` theme 18 Disruptive innovation (ARK)        theme   heat 64.9 (1m ago 62.4) warm | P {"momentum": 69.6, "attention": 35.7, "inflows": 72.3} | rel {"m1": 9.68, "m3": -10.7, "m6": 1.2, "m12_1": -17.3} | vol -12.04% reads -24.32% | flows {"w5": -87556548, "w20": -64810949, "w60": 4248137706, "p5": -1.58, "p20": -1.17, "p60": 76.71} | aum 5537801776 | names 17
+- `19:24:06` theme 19 Regional banks                     theme   heat 64.7 (1m ago 48.7) warming up | P {"momentum": 32.1, "attention": 96.4, "inflows": 97.7} | rel {"m1": -13.28, "m3": -8.86, "m6": -15.73, "m12_1": -3.98} | vol 11.04% reads -19.29% | flows {"w5": 1915661341, "w20": 1456103081, "w60": 1478205979, "p5": 32.06, "p20": 24.37, "p60": 24.74} | aum 5974820000 | names 26
+- `19:24:06` theme 20 Consumer discretionary sector      sector  heat 63.4 (1m ago 59.1) warm | P {"momentum": 73.2, "attention": 78.6, "inflows": 41.2} | rel {"m1": -0.64, "m3": 10.91, "m6": 3.89, "m12_1": -10.57} | vol 4.99% reads None% | flows {"w5": -184116909, "w20": -271188647, "w60": -756788126, "p5": -0.82, "p20": -1.21, "p60": -3.38} | aum 22385630000 | names 15
+- `19:24:06` theme 21 Real estate sector                 sector  heat 63.4 (1m ago 65.5) warm | P {"momentum": 62.5, "attention": 46.4, "inflows": 73.2} | rel {"m1": 0.4, "m3": 9.61, "m6": -1.01, "m12_1": 0.01} | vol -6.26% reads None% | flows {"w5": 1553780, "w20": 23843148, "w60": 221061043, "p5": 0.02, "p20": 0.28, "p60": 2.63} | aum 8409800000 | names 15
+- `19:24:06` theme 22 Financials sector                  sector  heat 56.8 (1m ago 55.0) warm | P {"momentum": 71.4, "attention": 55.4, "inflows": 35.7} | rel {"m1": -3.39, "m3": 6.03, "m6": 2.29, "m12_1": -3.79} | vol -3.55% reads None% | flows {"w5": -522685190, "w20": -670524117, "w60": -2197574784, "p5": -1.05, "p20": -1.35, "p60": -4.41} | aum 49783815294 | names 15
+- `19:24:06` theme 23 Utilities sector                   sector  heat 56.4 (1m ago 56.7) warm | P {"momentum": 58.9, "attention": 80.4, "inflows": 40.8} | rel {"m1": -2.62, "m3": 11.82, "m6": -4.61, "m12_1": -5.96} | vol 5.63% reads None% | flows {"w5": -326319592, "w20": -498196463, "w60": -170461538, "p5": -1.44, "p20": -2.2, "p60": -0.75} | aum 22601974231 | names 15
+- `19:24:06` theme 24 Semiconductors                     theme   heat 54.2 (1m ago 39.1) warming up | P {"momentum": 19.6, "attention": 93.8, "inflows": 86.2} | rel {"m1": 2.14, "m3": -19.62, "m6": -25.54, "m12_1": 28.65} | vol 10.7% reads -13.88% | flows {"w5": 4609284915, "w20": 6634225891, "w60": 8673913588, "p5": 4.01, "p20": 5.78, "p60": 16.39} | aum 114875323066 | names 18
+- `19:24:06` theme 25 Infrastructure and construction    theme   heat 52.3 (1m ago 53.7) neutral | P {"momentum": 46.4, "attention": 53.6, "inflows": 60.3} | rel {"m1": 0.75, "m3": 3.71, "m6": -8.84, "m12_1": -0.39} | vol -4.6% reads -21.16% | flows {"w5": -133955578, "w20": -214116030, "w60": 47615018, "p5": -0.55, "p20": -0.88, "p60": 1.16} | aum 24459729336 | names 23
+- `19:24:06` theme 26 Gold miners                        theme   heat 51.9 (1m ago 50.7) neutral | P {"momentum": 57.1, "attention": 24.1, "inflows": 57.8} | rel {"m1": 3.99, "m3": -17.18, "m6": -5.85, "m12_1": -20.65} | vol -19.28% reads -26.17% | flows {"w5": 119560924, "w20": 296642362, "w60": -43245127, "p5": 0.36, "p20": 0.89, "p60": -2.19} | aum 33366087728 | names 16
+- `19:24:06` theme 27 Airlines and transports            theme   heat 51.9 (1m ago 56.0) neutral | P {"momentum": 55.4, "attention": 44.6, "inflows": 50.2} | rel {"m1": -4.9, "m3": 3.81, "m6": -5.98, "m12_1": 1.75} | vol -6.53% reads 14.43% | flows {"w5": 66482283, "w20": 1603218, "w60": -85609996, "p5": 3.42, "p20": 0.08, "p60": -4.4} | aum 1944632058 | names 16
+- `19:24:06` theme 28 Homebuilders                       theme   heat 50.5 (1m ago 53.8) neutral | P {"momentum": 37.5, "attention": 69.6, "inflows": 60.4} | rel {"m1": -7.68, "m3": -1.03, "m6": -12.99, "m12_1": -13.65} | vol -0.33% reads -5.63% | flows {"w5": 37376776, "w20": 301498353, "w60": -185427884, "p5": 1.04, "p20": 8.39, "p60": -5.16} | aum 3593056379 | names 19
+- `19:24:06` theme 29 Materials sector                   sector  heat 50.4 (1m ago 61.1) cooling | P {"momentum": 60.7, "attention": 61.6, "inflows": 29.3} | rel {"m1": -3.48, "m3": 2.15, "m6": -3.75, "m12_1": 3.29} | vol -2.81% reads None% | flows {"w5": -33023208, "w20": -232659741, "w60": -277362667, "p5": -0.43, "p20": -3.04, "p60": -3.62} | aum 7663820000 | names 15
+- `19:24:06` theme 30 Industrials sector                 sector  heat 49.2 (1m ago 58.0) cooling | P {"momentum": 53.6, "attention": 42.9, "inflows": 45.8} | rel {"m1": 0.83, "m3": 3.4, "m6": -6.26, "m12_1": -1.42} | vol -8.43% reads None% | flows {"w5": 91990797, "w20": -537203037, "w60": 92765354, "p5": 0.31, "p20": -1.8, "p60": 0.31} | aum 29804525061 | names 15
+- `19:24:06` theme 31 Fintech and payments               theme   heat 47.5 (1m ago 46.6) neutral | P {"momentum": 78.6, "attention": 41.1, "inflows": 4.1} | rel {"m1": 0.31, "m3": -9.19, "m6": 5.75, "m12_1": -26.02} | vol -8.64% reads -27.97% | flows {"w5": -95201558, "w20": -64149100, "w60": -157444148, "p5": -10.85, "p20": -7.31, "p60": -25.17} | aum 877637967 | names 18
+- `19:24:06` theme 32 Social media                       theme   heat 47.3 (1m ago 38.9) warming up | P {"momentum": 42.9, "attention": 30.4, "inflows": 62.5} | rel {"m1": 2.85, "m3": -5.7, "m6": -10.92, "m12_1": -32.85} | vol -13.21% reads -18.45% | flows {"w5": 0, "w20": 0, "w60": null, "p5": 0.0, "p20": 0.0, "p60": null} | aum 75248655 | names 17
+- `19:24:06` theme 33 Travel and leisure                 theme   heat 45.9 (1m ago 76.0) cooling | P {"momentum": 51.8, "attention": 32.1, "inflows": 44.1} | rel {"m1": -2.78, "m3": 1.65, "m6": -6.53, "m12_1": -6.91} | vol -12.85% reads -26.12% | flows {"w5": 2596609, "w20": -40985876, "w60": 7314787, "p5": 0.22, "p20": -3.52, "p60": 1.85} | aum 1163105966 | names 20
+- `19:24:06` theme 34 Artificial intelligence            theme   heat 44.7 (1m ago 52.4) cooling | P {"momentum": 21.4, "attention": 65.2, "inflows": 69.4} | rel {"m1": 5.8, "m3": -18.03, "m6": -21.75, "m12_1": 14.06} | vol -2.23% reads 2.58% | flows {"w5": 86329581, "w20": 918148, "w60": 105079366, "p5": 0.56, "p20": 0.01, "p60": 2.45} | aum 15461725059 | names 18
+- `19:24:06` theme 35 Oil and gas                        theme   heat 44.0 (1m ago 64.9) cooling | P {"momentum": 67.9, "attention": 37.5, "inflows": 11.4} | rel {"m1": -5.01, "m3": -5.74, "m6": 0.29, "m12_1": 21.88} | vol -9.21% reads -70.75% | flows {"w5": -5841542, "w20": -585199894, "w60": -250278719, "p5": -0.08, "p20": -8.36, "p60": -7.64} | aum 7002305277 | names 22
+- `19:24:06` theme 36 Steel                              theme   heat 41.5 (1m ago 53.7) cooling | P {"momentum": 41.1, "attention": 61.6, "inflows": 32.1} | rel {"m1": -2.68, "m3": -10.49, "m6": -10.96, "m12_1": 0.93} | vol -2.81% reads -19.98% | flows {"w5": 0, "w20": -2812461, "w60": null, "p5": 0.0, "p20": -2.14, "p60": null} | aum 131167497 | names 14
+- `19:24:06` theme 37 Gold                               asset   heat 40.6 (1m ago 33.1) warming up | P {"momentum": 39.3, "attention": 10.7, "inflows": 57.5} | rel {"m1": -3.23, "m3": -12.27, "m6": -11.75, "m12_1": -20.56} | vol -27.13% reads -35.85% | flows {"w5": 610614498, "w20": 92279032, "w60": -2211962118, "p5": 0.35, "p20": 0.05, "p60": -1.27} | aum 174779184959 | names 2
+- `19:24:06` theme 38 Robotics and automation            theme   heat 40.3 (1m ago 37.0) neutral | P {"momentum": 33.9, "attention": 51.8, "inflows": 44.1} | rel {"m1": 6.64, "m3": -7.07, "m6": -13.36, "m12_1": -17.55} | vol -5.31% reads -16.78% | flows {"w5": -4930288, "w20": -61152118, "w60": -36477110, "p5": -0.08, "p20": -1.0, "p60": -2.37} | aum 6088094619 | names 23
+- `19:24:06` theme 39 Quantum computing                  theme   heat 40.3 (1m ago 24.5) warming up | P {"momentum": 26.8, "attention": 65.2, "inflows": 48.2} | rel {"m1": 8.28, "m3": -9.18, "m6": -18.55, "m12_1": 3.77} | vol -2.23% reads 41.96% | flows {"w5": -17996105, "w20": -43333917, "w60": null, "p5": -0.37, "p20": -0.9, "p60": null} | aum 4804935953 | names 21
+- `19:24:06` theme 40 Power grid and electricity for AI  theme   heat 39.6 (1m ago 56.9) cooling | P {"momentum": 35.7, "attention": 39.3, "inflows": 45.7} | rel {"m1": 0.92, "m3": -2.17, "m6": -13.19, "m12_1": -4.37} | vol -8.83% reads -22.31% | flows {"w5": -152019419, "w20": -246885362, "w60": 2719665, "p5": -1.43, "p20": -2.33, "p60": 0.62} | aum 10615895586 | names 19
+- `19:24:06` theme 41 Silver and silver miners           theme   heat 36.7 (1m ago 32.3) neutral | P {"momentum": 28.6, "attention": 16.1, "inflows": 59.2} | rel {"m1": 6.05, "m3": -27.36, "m6": -17.7, "m12_1": -32.34} | vol -25.63% reads -14.84% | flows {"w5": 9562405, "w20": -238588089, "w60": 229033953, "p5": 0.04, "p20": -0.88, "p60": 1.08} | aum 27099781624 | names 16
+- `19:24:06` theme 42 Defense and aerospace              theme   heat 36.3 (1m ago 37.9) neutral | P {"momentum": 50.0, "attention": 21.4, "inflows": 23.2} | rel {"m1": 8.43, "m3": 7.85, "m6": -7.53, "m12_1": -14.09} | vol -20.68% reads -23.71% | flows {"w5": -117050950, "w20": -859016897, "w60": -1503294416, "p5": -0.4, "p20": -2.91, "p60": -6.1} | aum 29531687388 | names 19
+- `19:24:06` theme 43 Solar                              theme   heat 33.1 (1m ago 37.3) cold | P {"momentum": 7.1, "attention": 8.9, "inflows": 84.0} | rel {"m1": 3.29, "m3": -11.96, "m6": -33.69, "m12_1": -28.44} | vol -27.37% reads -7.95% | flows {"w5": 0, "w20": 32706286, "w60": 217928814, "p5": 0.0, "p20": 3.3, "p60": 22.01} | aum 989927337 | names 16
+- `19:24:06` theme 44 Electric and self-driving cars     theme   heat 29.5 (1m ago 14.7) cold, turning | P {"momentum": 17.9, "attention": 26.8, "inflows": 48.2} | rel {"m1": 2.64, "m3": -13.33, "m6": -25.55, "m12_1": -22.99} | vol -17.28% reads -13.63% | flows {"w5": 66675992, "w20": 64967302, "w60": -84866392, "p5": 14.66, "p20": 14.28, "p60": -47.94} | aum 454905550 | names 24
+- `19:24:06` theme 45 Space and satellites               theme   heat 29.3 (1m ago 22.9) cold, turning | P {"momentum": 44.6, "attention": 12.5, "inflows": 14.7} | rel {"m1": 8.21, "m3": 0.49, "m6": -9.68, "m12_1": -1.14} | vol -26.81% reads -32.69% | flows {"w5": -17558918, "w20": -54071571, "w60": -59652283, "p5": -1.52, "p20": -4.67, "p60": -7.82} | aum 1157774748 | names 21
+- `19:24:06` theme 46 Lithium and batteries              theme   heat 28.0 (1m ago 9.1) cold, turning | P {"momentum": 16.1, "attention": 5.4, "inflows": 57.1} | rel {"m1": 1.99, "m3": -17.63, "m6": -27.25, "m12_1": -21.91} | vol -32.53% reads -20.06% | flows {"w5": -7159300, "w20": -5298923, "w60": null, "p5": -0.68, "p20": -0.51, "p60": null} | aum 1048198919 | names 17
+- `19:24:06` theme 47 Copper and metal miners            theme   heat 24.0 (1m ago 21.0) cold | P {"momentum": 23.2, "attention": 24.1, "inflows": 25.1} | rel {"m1": -0.32, "m3": -17.46, "m6": -19.42, "m12_1": -13.56} | vol -19.28% reads -19.03% | flows {"w5": 20845818, "w20": -182924722, "w60": -459737409, "p5": 0.21, "p20": -1.82, "p60": -8.2} | aum 10035762645 | names 21
+- `19:24:06` theme 48 Bitcoin                            asset   heat 23.4 (1m ago 31.9) cold | P {"momentum": 12.5, "attention": 91.1, "inflows": 5.8} | rel {"m1": -29.38, "m3": -45.1, "m6": -27.98, "m12_1": -31.0} | vol 10.0% reads 3.47% | flows {"w5": -122555783, "w20": -4366051450, "w60": -5967055129, "p5": -0.26, "p20": -9.44, "p60": -14.57} | aum 46251236745 | names 3
+- `19:24:06` theme 49 China internet and tech            theme   heat 23.3 (1m ago 13.7) cold, turning | P {"momentum": 25.0, "attention": 50.0, "inflows": 7.4} | rel {"m1": 2.51, "m3": -11.91, "m6": -18.93, "m12_1": -39.24} | vol -5.89% reads -15.7% | flows {"w5": -20465996, "w20": -251545922, "w60": -690439130, "p5": -0.35, "p20": -4.35, "p60": -46.72} | aum 5779844896 | names 23
+- `19:24:06` theme 50 Data centers                       theme   heat 22.3 (1m ago 39.2) cold | P {"momentum": 30.4, "attention": 28.6, "inflows": 7.1} | rel {"m1": 3.89, "m3": -4.32, "m6": -17.6, "m12_1": -1.25} | vol -13.66% reads -14.25% | flows {"w5": -55365459, "w20": -113545200, "w60": null, "p5": -3.01, "p20": -6.17, "p60": null} | aum 1839935537 | names 21
+- `19:24:06` theme 51 Cannabis                           theme   heat 19.9 (1m ago 18.1) cold | P {"momentum": 1.8, "attention": 3.6, "inflows": 55.4} | rel {"m1": -28.8, "m3": -51.14, "m6": -45.11, "m12_1": -34.74} | vol -40.21% reads -36.11% | flows {"w5": -3832627, "w20": -3832627, "w60": null, "p5": -0.65, "p20": -0.65, "p60": null} | aum 593847517 | names 19
+- `19:24:06` theme 52 Hydrogen and fuel cells            theme   heat 19.9 (1m ago 10.3) cold, turning | P {"momentum": 5.4, "attention": 75.0, "inflows": 14.3} | rel {"m1": 6.36, "m3": -23.79, "m6": -38.56, "m12_1": -16.21} | vol 3.21% reads -34.22% | flows {"w5": 0, "w20": -2522103, "w60": null, "p5": 0.0, "p20": -3.82, "p60": null} | aum 66016700 | names 8
+- `19:24:06` theme 53 Nuclear and uranium                theme   heat 14.0 (1m ago 9.9) cold | P {"momentum": 8.9, "attention": 7.1, "inflows": 25.0} | rel {"m1": 2.52, "m3": -22.85, "m6": -31.88, "m12_1": -37.26} | vol -29.88% reads -30.26% | flows {"w5": -54845447, "w20": -225233535, "w60": null, "p5": -0.63, "p20": -2.58, "p60": null} | aum 8735064050 | names 18
+- `19:24:06` theme 54 Clean energy                       theme   heat 13.3 (1m ago 22.7) cold | P {"momentum": 14.3, "attention": 14.3, "inflows": 11.4} | rel {"m1": 0.69, "m3": -11.45, "m6": -27.63, "m12_1": -15.54} | vol -25.99% reads -29.15% | flows {"w5": -7481473, "w20": -130223701, "w60": -206863302, "p5": -0.3, "p20": -5.3, "p60": -10.35} | aum 2457993513 | names 21
+- `19:24:06` theme 55 Crypto and blockchain stocks       theme   heat 12.5 (1m ago 4.5) cold, turning | P {"momentum": 3.6, "attention": 17.9, "inflows": 23.1} | rel {"m1": -3.88, "m3": -44.99, "m6": -44.65, "m12_1": -25.21} | vol -25.55% reads -14.87% | flows {"w5": -36913295, "w20": -15874262, "w60": -24769500, "p5": -3.46, "p20": -1.49, "p60": -17.45} | aum 1065431023 | names 19
+- `19:24:06` theme 56 Drones and modern warfare          theme   heat 7.1 (1m ago 1.8) cold, turning | P {"momentum": 10.7, "attention": 0.0, "inflows": 5.4} | rel {"m1": 10.22, "m3": -22.03, "m6": -30.1, "m12_1": -29.61} | vol -54.33% reads -33.34% | flows {"w5": -1663376, "w20": -11880415, "w60": null, "p5": -0.89, "p20": -6.35, "p60": null} | aum 187215656 | names 21
+- `19:24:06` theme 57 Rare earths and strategic metals   theme   heat 6.2 (1m ago 1.4) cold | P {"momentum": 0.0, "attention": 1.8, "inflows": 17.9} | rel {"m1": 0.82, "m3": -31.87, "m6": -50.05, "m12_1": -41.96} | vol -54.12% reads -32.6% | flows {"w5": 16749318, "w20": -39801114, "w60": null, "p5": 1.42, "p20": -3.37, "p60": null} | aum 1181202775 | names 15
+- `19:24:06` etf BUG cyber heat 98.8 {"momentum": 100.0, "attention": 99.2, "inflows": 96.7} flows {"w5": 351253693, "w20": 700830042, "w60": null, "p20": 18.35, "p60": null, "run": 4, "days20": 15}
+- `19:24:06` etf HACK cyber heat 96.8 {"momentum": 99.2, "attention": 98.3, "inflows": 92.6} flows {"w5": 455882333, "w20": 617683303, "w60": null, "p20": 12.27, "p60": null, "run": 4, "days20": 11}
+- `19:24:06` etf CIBR cyber heat 92.1 {"momentum": 97.5, "attention": 96.7, "inflows": 81.8} flows {"w5": 889368930, "w20": 862107605, "w60": null, "p20": 3.89, "p60": null, "run": 3, "days20": 15}
+- `19:24:06` etf BOAT shipping heat 90.6 {"momentum": 88.4, "attention": 100.0, "inflows": 89.3} flows {"w5": 5991511, "w20": 9669656, "w60": null, "p20": 8.47, "p60": null, "run": 0, "days20": 14}
+- `19:24:06` etf GNOM biotech heat 88.2 {"momentum": 93.4, "attention": 90.1, "inflows": 79.3} flows {"w5": 0, "w20": 2627204, "w60": null, "p20": 2.5, "p60": null, "run": 0, "days20": 15}
+- `19:24:06` etf IBB biotech heat 88.1 {"momentum": 92.6, "attention": 91.7, "inflows": 79.7} flows {"w5": 161576546, "w20": 263672226, "w60": 678814709, "p20": 2.2, "p60": 5.68, "run": 1, "days20": 20}
+- `19:24:06` etf PPH pharma heat 87.5 {"momentum": 83.5, "attention": 94.2, "inflows": 90.1} flows {"w5": 17202844, "w20": 79557569, "w60": null, "p20": 9.08, "p60": null, "run": -1, "days20": 15}
+- `19:24:06` etf PHO water heat 86.5 {"momentum": 86.0, "attention": 86.8, "inflows": 87.1} flows {"w5": 166831179, "w20": 188909452, "w60": 179782958, "p20": 8.29, "p60": 7.89, "run": 0, "days20": 20}
+- `19:24:06` etf IHI medtech heat 84.8 {"momentum": 86.8, "attention": 81.8, "inflows": 83.4} flows {"w5": 8440309, "w20": 194182651, "w60": 288112130, "p20": 4.71, "p60": 6.99, "run": 0, "days20": 20}
+- `19:24:06` etf FDN internet heat 83.3 {"momentum": 84.3, "attention": 60.3, "inflows": 93.4} flows {"w5": 53969109, "w20": 749661354, "w60": null, "p20": 12.39, "p60": null, "run": 1, "days20": 14}
+- `19:24:06` etf VEGI agri heat 80.5 {"momentum": 65.3, "attention": 97.5, "inflows": 94.8} flows {"w5": 31485062, "w20": 30843748, "w60": 37796229, "p20": 16.52, "p60": 20.25, "run": 0, "days20": 20}
+- `19:24:06` etf INDA india heat 79.6 {"momentum": 76.9, "attention": 70.2, "inflows": 88.2} flows {"w5": 174753600, "w20": 609526071, "w60": 1041238732, "p20": 7.89, "p60": 13.48, "run": 2, "days20": 20}
+- `19:24:06` etf XRT retail heat 77.1 {"momentum": 67.8, "attention": 63.6, "inflows": 98.0} flows {"w5": -46092952, "w20": 159437090, "w60": 434757631, "p20": 20.72, "p60": 56.5, "run": 1, "days20": 20}
+- `19:24:06` etf IHE pharma heat 76.8 {"momentum": 82.6, "attention": 92.6, "inflows": 60.1} flows {"w5": -20474240, "w20": 5692107, "w60": -31713528, "p20": 0.35, "p60": -1.95, "run": -1, "days20": 20}
+- `19:24:06` etf XLP s_stap heat 76.1 {"momentum": 73.6, "attention": 84.3, "inflows": 75.9} flows {"w5": -490813207, "w20": 726471002, "w60": 82507254, "p20": 4.86, "p60": 0.55, "run": -6, "days20": 20}
+- `19:24:06` etf ESPO gaming heat 75.9 {"momentum": 90.9, "attention": 55.4, "inflows": 63.6} flows {"w5": 5099514, "w20": -51355, "w60": null, "p20": -0.02, "p60": null, "run": 0, "days20": 15}
+- `19:24:06` etf FIW water heat 74.5 {"momentum": 81.0, "attention": 71.9, "inflows": 66.1} flows {"w5": 0, "w20": 0, "w60": null, "p20": 0.0, "p60": null, "run": 0, "days20": 14}
+- `19:24:06` etf PEJ travel heat 73.5 {"momentum": 75.2, "attention": 65.3, "inflows": 74.9} flows {"w5": 3401721, "w20": 4782558, "w60": 7314787, "p20": 1.21, "p60": 1.85, "run": 1, "days20": 20}
+- `19:24:06` etf SEA shipping heat 73.1 {"momentum": 89.3, "attention": 38.8, "inflows": 66.1} flows {"w5": 0, "w20": 0, "w60": null, "p20": 0.0, "p60": null, "run": 0, "days20": 12}
+- `19:24:06` etf CLOU software heat 72.9 {"momentum": 95.9, "attention": 35.5, "inflows": 57.0} flows {"w5": -1399176, "w20": -1399176, "w60": null, "p20": -0.38, "p60": null, "run": 0, "days20": 15}
+- `19:24:06` stock QLYS Qualys, Inc. heat 97.9 {"momentum": 98.8, "attention": 96.2, "inflows": 97.4} themes ['cyber', 'software'] flow_bp 30.02
+- `19:24:06` stock ANF Abercrombie & Fitch Co. heat 95.8 {"momentum": 99.0, "attention": 93.8, "inflows": 91.9} themes ['retail'] flow_bp 26.18
+- `19:24:06` stock S SentinelOne, Inc. heat 92.9 {"momentum": 99.4, "attention": 98.6, "inflows": 80.2} themes ['cyber'] flow_bp 10.58
+- `19:24:06` stock OKTA Okta, Inc. heat 92.3 {"momentum": 98.4, "attention": 96.8, "inflows": 81.0} themes ['cyber'] flow_bp 11.99
+- `19:24:06` stock PTC PTC Inc. heat 91.1 {"momentum": 97.8, "attention": 76.2, "inflows": 88.6} themes ['robotics'] flow_bp 23.68
+- `19:24:06` stock FTNT Fortinet, Inc. heat 90.0 {"momentum": 89.6, "attention": 95.5, "inflows": 88.0} themes ['cyber', 'software'] flow_bp 19.16
+- `19:24:06` stock NTSK Netskope, Inc. Class A Common Stock heat 90.0 {"momentum": 100.0, "attention": 100.0, "inflows": 70.1} themes ['cyber'] flow_bp 6.96
+- `19:24:06` stock GKOS Glaukos Corporation heat 89.6 {"momentum": 98.7, "attention": 98.3, "inflows": 71.7} themes ['medtech'] flow_bp 21.45
+- `19:24:06` stock PANW Palo Alto Networks, Inc. heat 89.1 {"momentum": 97.3, "attention": 97.7, "inflows": 72.5} themes ['cyber', 'software', 's_tech'] flow_bp 12.4
+- `19:24:06` stock CHKP Check Point Software Technologies Ltd. heat 88.0 {"momentum": 94.8, "attention": 89.7, "inflows": 77.0} themes ['cyber'] flow_bp 10.08
+- `19:24:06` stock EXEL Exelixis, Inc. heat 87.5 {"momentum": 90.3, "attention": 82.5, "inflows": 85.6} themes ['biotech'] flow_bp 20.49
+- `19:24:06` stock CRWD CrowdStrike Holdings, Inc. heat 87.4 {"momentum": 96.3, "attention": 96.5, "inflows": 69.5} themes ['cyber', 'software', 's_tech'] flow_bp 11.0
+- `19:24:06` stock AMGN Amgen Inc. heat 87.3 {"momentum": 93.8, "attention": 84.8, "inflows": 78.8} themes ['biotech', 's_health'] flow_bp 12.96
+- `19:24:06` stock INSW International Seaways, Inc. heat 86.8 {"momentum": 89.9, "attention": 81.9, "inflows": 84.6} themes ['shipping'] flow_bp 18.65
+- `19:24:06` stock IDXX IDEXX Laboratories, Inc. heat 86.6 {"momentum": 90.5, "attention": 74.5, "inflows": 87.0} themes ['water', 'medtech'] flow_bp 22.43
+- `19:24:06` stock FFIV F5, Inc. heat 86.0 {"momentum": 79.6, "attention": 97.9, "inflows": 89.5} themes ['cyber'] flow_bp 17.66
+- `19:24:06` stock REGN Regeneron Pharmaceuticals, Inc. heat 86.0 {"momentum": 97.5, "attention": 88.7, "inflows": 67.4} themes ['biotech'] flow_bp 11.41
+- `19:24:06` stock VRSN VeriSign, Inc. heat 84.8 {"momentum": 91.8, "attention": 93.1, "inflows": 70.0} themes ['cyber'] flow_bp 14.1
+- `19:24:06` stock DXCM DexCom, Inc. heat 84.8 {"momentum": 79.8, "attention": 92.9, "inflows": 88.2} themes ['medtech'] flow_bp 24.72
+- `19:24:06` stock ADP Automatic Data Processing, Inc. heat 84.7 {"momentum": 94.7, "attention": 58.7, "inflows": 82.9} themes ['s_ind'] flow_bp 14.7
+- `19:24:06` stock ABNB Airbnb, Inc. heat 84.3 {"momentum": 90.8, "attention": 90.0, "inflows": 71.6} themes ['internet', 's_disc', 'travel'] flow_bp 12.93
+- `19:24:06` stock FOXA Fox Corporation heat 84.2 {"momentum": 95.8, "attention": 81.6, "inflows": 68.1} themes ['s_comm'] flow_bp 6.37
+- `19:24:06` stock MRNA Moderna, Inc. heat 83.9 {"momentum": 99.9, "attention": 97.4, "inflows": 53.1} themes ['biotech'] flow_bp 7.41
+- `19:24:06` stock BBY Best Buy Co., Inc. heat 83.7 {"momentum": 85.0, "attention": 84.0, "inflows": 81.7} themes ['retail'] flow_bp 13.76
+- `19:24:06` stock ZS Zscaler, Inc. heat 83.6 {"momentum": 99.6, "attention": 97.0, "inflows": 53.0} themes ['cyber', 'software'] flow_bp 3.12
+- `19:24:06` history spx ['1995-01', 470.42]..['2026-11', 7344.73]; semis line 383 first ['1995-01', 2452.716, 1] fund_from 2000-07; heat points 383
+- `19:24:06` hist ai line 1995-01..2026-11 fund_from 2005-07 heat 383 vol 383 reads 125
+- `19:24:06` hist semis line 1995-01..2026-11 fund_from 2000-07 heat 383 vol 383 reads 125
+- `19:24:06` hist software line 1995-01..2026-11 fund_from 2001-08 heat 383 vol 383 reads 125
+- `19:24:06` hist cyber line 1998-01..2026-11 fund_from 2014-12 heat 335 vol 335 reads 125
+- `19:24:06` hist robotics line 1995-01..2026-11 fund_from 2013-11 heat 383 vol 383 reads 125
+- `19:24:06` hist internet line 1999-03..2026-11 fund_from 2006-07 heat 321 vol 321 reads 125
+- `19:24:06` hist fintech line 2006-05..2026-11 fund_from 2015-08 heat 235 vol 235 reads 125
+- `19:24:06` hist crypto line 2016-03..2026-11 fund_from 2018-02 heat 117 vol 117 reads 125
+- `19:24:06` hist bitcoin line 2009-10..2026-11 fund_from 2022-01 heat 194 vol 48 reads 125
+- `19:24:06` hist space line 1995-01..2026-11 fund_from 2018-11 heat 383 vol 383 reads 125
+- `19:24:06` hist defense line 1995-01..2026-11 fund_from 2005-11 heat 383 vol 383 reads 125
+- `19:24:06` hist nuclear line 1998-07..2026-11 fund_from 2007-09 heat 329 vol 329 reads 125
+- `19:24:06` hist clean line 2004-11..2026-11 fund_from 2005-04 heat 253 vol 253 reads 125
+- `19:24:06` hist solar line 2008-04..2026-11 fund_from 2008-04 heat 212 vol 187 reads 125
+- `19:24:06` hist batteries line 2004-08..2026-11 fund_from 2010-08 heat 256 vol 256 reads 125
+- `19:24:06` hist ev line 1995-01..2026-11 fund_from 2018-05 heat 383 vol 383 reads 125
+- `19:24:06` hist biotech line 1995-01..2026-11 fund_from 2001-03 heat 383 vol 383 reads 125
+- `19:24:06` hist medtech line 1995-01..2026-11 fund_from 2006-06 heat 383 vol 383 reads 125
+- `19:24:06` hist pharma line 1995-01..2026-11 fund_from 2000-03 heat 383 vol 383 reads 125
+- `19:24:06` hist cannabis line 2018-02..2026-11 fund_from 2020-10 heat 94 vol 94 reads 125
+- `19:24:06` hist gaming line 1997-04..2026-11 fund_from 2018-11 heat 344 vol 344 reads 125
+- `19:24:06` hist travel line 1995-01..2026-11 fund_from 2005-07 heat 383 vol 383 reads 125
+- `19:24:06` hist goldminers line 1995-01..2026-11 fund_from 2006-06 heat 383 vol 383 reads 125
+- `19:24:06` hist gold line 2000-08..2026-11 fund_from 2004-12 heat 304 vol 253 reads 125
+- `19:24:06` hist silver line 1995-06..2026-11 fund_from 2006-05 heat 366 vol 366 reads 125
+- `19:24:06` hist copper line 1995-01..2026-11 fund_from 2006-07 heat 383 vol 383 reads 125
+- `19:24:06` hist rareearth line 2000-02..2026-11 fund_from 2010-11 heat 310 vol 310 reads 125
+- `19:24:06` hist oil line 1995-01..2026-11 fund_from 2001-03 heat 383 vol 383 reads 125
+- `19:24:06` hist infra line 1995-01..2026-11 fund_from 2014-04 heat 383 vol 383 reads 125
+- `19:24:06` hist grid line 1995-01..2026-11 fund_from 2009-12 heat 383 vol 383 reads 125
+- `19:24:06` hist datacenter line 1997-02..2026-11 fund_from 2018-06 heat 346 vol 346 reads 125
+- `19:24:06` hist quantum line 2004-08..2026-11 fund_from 2018-10 heat 256 vol 256 reads 125
+- `19:24:06` hist homebuild line 1995-01..2026-11 fund_from 2006-03 heat 383 vol 383 reads 125
+- `19:24:06` hist regbanks line 1995-01..2026-11 fund_from 2005-12 heat 383 vol 383 reads 125
+- `19:24:06` hist transport line 1995-01..2026-11 fund_from 2004-02 heat 383 vol 383 reads 125
+- `19:24:06` hist retail line 1995-01..2026-11 fund_from 2006-07 heat 383 vol 383 reads 125
+- `19:24:06` hist water line 1995-01..2026-11 fund_from 2006-01 heat 383 vol 383 reads 125
+- `19:24:06` hist agri line 1995-01..2026-11 fund_from 2007-10 heat 383 vol 383 reads 125
+- `19:24:06` hist shipping line 1995-01..2026-11 fund_from 2021-09 heat 371 vol 363 reads 125
+- `19:24:06` hist steel line 1995-01..2026-11 fund_from 2006-11 heat 383 vol 383 reads 125
+- `19:24:06` hist chinatech line 2005-08..2026-11 fund_from 2010-01 heat 244 vol 244 reads 125
+- `19:24:06` hist india line 2000-03..2026-11 fund_from 2008-03 heat 309 vol 309 reads 125
+- `19:24:06` hist innovation line 2014-10..2026-11 fund_from 2014-10 heat 134 vol 110 reads 125
+- `19:24:06` hist social line 2010-01..2026-11 fund_from 2011-12 heat 191 vol 191 reads 125
+- `19:24:06` hist drones line 1995-01..2026-11 fund_from 2025-10 heat 383 vol 383 reads 125
+- `19:24:06` hist hydrogen line 1995-01..2026-11 fund_from 2021-08 heat 383 vol 383 reads 125
+- `19:24:06` hist s_tech line 1998-12..2026-11 fund_from 1998-12 heat 324 vol 324 reads 0
+- `19:24:06` hist s_fin line 1998-12..2026-11 fund_from 1998-12 heat 324 vol 324 reads 0
+- `19:24:06` hist s_health line 1998-12..2026-11 fund_from 1998-12 heat 324 vol 324 reads 0
+- `19:24:06` hist s_ind line 1998-12..2026-11 fund_from 1998-12 heat 324 vol 324 reads 0
+- `19:24:06` hist s_disc line 1998-12..2026-11 fund_from 1998-12 heat 324 vol 324 reads 0
+- `19:24:06` hist s_stap line 1998-12..2026-11 fund_from 1998-12 heat 324 vol 324 reads 0
+- `19:24:06` hist s_energy line 1998-12..2026-11 fund_from 1998-12 heat 324 vol 324 reads 0
+- `19:24:06` hist s_mat line 1998-12..2026-11 fund_from 1998-12 heat 324 vol 324 reads 0
+- `19:24:06` hist s_util line 1998-12..2026-11 fund_from 1998-12 heat 324 vol 324 reads 0
+- `19:24:06` hist s_comm line 2018-06..2026-11 fund_from 2018-06 heat 90 vol 90 reads 0
+- `19:24:06` hist s_re line 2015-10..2026-11 fund_from 2015-10 heat 122 vol 122 reads 0
+- `19:24:06` ✅ 57 themes ranked
+- `19:24:06` ✅ heat on most themes
+- `19:24:06` ✅ S&P history from 1995-01
+- `19:24:06` ✅ no theme with 20-day flows beyond 60% of its funds (flow jump guard)
+- `19:24:06` ✅ run took 69.6 s
+- `19:24:06` ✅ attention is in the score (volume weight 0.25)
+- `19:24:06` ✅ Wikipedia readership on most themes
+- `19:24:06` ✅ inflows on most themes
+- `19:24:06` ✅ no theme with a month move against the S&P beyond 45 points (split guard)
+- `19:24:06` ✅ set years tested on 180 months
+- `19:24:06` ✅ 40 stocks ranked on top board
+- `19:24:06` ✅ justhodl-theme-heat 1.0.2 published

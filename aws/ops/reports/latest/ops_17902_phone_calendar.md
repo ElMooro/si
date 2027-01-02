@@ -1,0 +1,284 @@
+- `01:29:23` ✅ role: the calendar key and one file more, nothing else
+- `01:29:26` ✅ history: 156 months read, 252 releases, 38008 readings
+**Status:** success  
+**Duration:** 3.3s  
+**Finished:** 2026-12-25T01:29:26+00:00  
+
+## Log
+- `01:29:26` ✅ history: closed to strangers (403)
+- `01:29:26` calendar now 2026-12-25 01:29 UTC: 435 rows, {'DE': 29, 'EA': 23, 'GB': 33, 'US': 295, 'JP': 18, 'CA': 21, 'CN': 16}, no hour given: 0
+- `01:29:26` US rows with a forecast whose hour has passed: 57, with their figure: 57; latest without: []
+- `01:29:26` 3  19 K  ADP Employment Change
+- `01:29:26` 3  19 M  Building Permits
+- `01:29:26` 3  19 None  CB Consumer Confidence
+- `01:29:26` 3   6 Index  CPI
+- `01:29:26` 3  19 None  CPI s.a
+- `01:29:26` 3  19 %  Cleveland CPI MoM
+- `01:29:26` 3  83 K/None  Continuing Jobless Claims
+- `01:29:26` 3   6 Index  Core CPI
+- `01:29:26` 3  19 %  Core Inflation Rate MoM
+- `01:29:26` 3  19 %  Core Inflation Rate YoY
+- `01:29:26` 3  19 %  Core PCE Price Index MoM
+- `01:29:26` 3  19 %  Core PCE Price Index YoY
+- `01:29:26` 3  19 %  Durable Goods Orders Ex Defense MoM
+- `01:29:26` 3  19 %  Durable Goods Orders Ex Transp MoM
+- `01:29:26` 3  20 %  Durable Goods Orders MoM
+- `01:29:26` 3  19 M  Existing Home Sales
+- `01:29:26` 3  19 %  Existing Home Sales MoM
+- `01:29:26` 3   7 None  FOMC Economic Projections
+- `01:29:26` 3  13 None  FOMC Minutes
+- `01:29:26` 3  13 None  FOMC Statement
+- `01:29:26` 3  10 None  Fed Chair Powell Speech
+- `01:29:26` 3   1 None  Fed Chair Powell Testimony
+- `01:29:26` 3  13 %  Fed Interest Rate Decision
+- `01:29:26` 3   1 None  G20 Meeting
+- `01:29:26` 3   6 %  GDP Growth Rate QoQ
+- `01:29:26` 3  19 B  Goods Trade Balance
+- `01:29:26` 3  19 M  Housing Starts
+- `01:29:26` 3  19 None  ISM Manufacturing PMI
+- `01:29:26` 3  19 None  ISM Services PMI
+- `01:29:26` 3  19 %  Inflation Rate MoM
+- `01:29:26` 3  19 %  Inflation Rate YoY
+- `01:29:26` 3  83 K  Initial Jobless Claims
+- `01:29:26` 3  19 M  JOLTs Job Openings
+- `01:29:26` 3   2 None  Jackson Hole Symposium
+- `01:29:26` 3  83 K  Jobless Claims 4-Week Average
+- `01:29:26` 3  19 None  Michigan Consumer Sentiment
+- `01:29:26` 3   1 None  Midterm Elections
+- `01:29:26` 3   2 None  Monetary Policy Report
+- `01:29:26` 3  19 None  NY Empire State Manufacturing Index
+- `01:29:26` 3  19 M  New Home Sales
+- `01:29:26` 3  19 %  New Home Sales MoM
+- `01:29:26` 3  19 K  Non Farm Payrolls
+- `01:29:26` 3  19 K  Nonfarm Payrolls Private
+- `01:29:26` 3  19 %  Personal Income MoM
+- `01:29:26` 3  19 %  Personal Spending MoM
+- `01:29:26` 3  13 None  Press Conference
+- `01:29:26` 3  19 %  Producer Price Index MoM
+- `01:29:26` 3  18 %  Retail Sales Control Group MoM
+- `01:29:26` 3  19 %  Retail Sales Ex Autos MoM
+- `01:29:26` 3  19 %  Retail Sales Ex Gas/Autos MoM
+- `01:29:26` 3  19 %  Retail Sales MoM
+- `01:29:26` 3  19 %  Retail Sales YoY
+- `01:29:26` 3  20 Points  S&P Global Manufacturing PMI
+- `01:29:26` 3  20 Points  S&P Global Services PMI
+- `01:29:26` 3  19 %  U-6 Unemployment Rate
+- `01:29:26` 3   2 None  US President Trump Speech
+- `01:29:26` 3  19 %  Unemployment Rate
+- `01:29:26` 2  83 M/None  API Crude Oil Stock Change
+- `01:29:26` 2   7 %  Atlanta Fed GDPNow
+- `01:29:26` 2  19 %  Average Hourly Earnings MoM
+- `01:29:26` 2  19 %  Average Hourly Earnings YoY
+- `01:29:26` 2  22 B  Balance of Trade
+- `01:29:26` 2  13 None  Beige Book
+- `01:29:26` 2  19 B  Budget Balance
+- `01:29:26` 2  19 %  Building Permits MoM
+- `01:29:26` 2  19 %  Business Inventories MoM
+- `01:29:26` 2  85 K  CFTC Crude Oil speculative net positions
+- `01:29:26` 2  93 K  CFTC Gold Speculative net positions
+- `01:29:26` 2  84 K  CFTC Nasdaq 100 speculative net positions
+- `01:29:26` 2  84 K  CFTC S&P 500 speculative net positions
+- `01:29:26` 2  19 None  Chicago Fed National Activity Index
+- `01:29:26` 2  19 None  Chicago PMI
+- `01:29:26` 2  19 %  Core PPI MoM
+- `01:29:26` 2   6 %  Corporate Profits QoQ
+- `01:29:26` 2   7 B  Current Account
+- `01:29:26` 2  19 None  Dallas Fed Manufacturing Index
+- `01:29:26` 2  83 M/None  EIA Crude Oil Stocks Change
+- `01:29:26` 2  83 M/None  EIA Gasoline Stocks Change
+- `01:29:26` 2   6 %  Employment Cost - Benefits QoQ
+- `01:29:26` 2   6 %  Employment Cost - Wages QoQ
+- `01:29:26` 2   6 %  Employment Cost Index QoQ
+- `01:29:26` 2  19 %  Export Prices MoM
+- `01:29:26` 2  19 B  Exports
+- `01:29:26` 2  19 %  Factory Orders MoM
+- `01:29:26` 2   2 None  Fed Bank Stress Test Results
+- `01:29:26` 2  39 None  Fed Barkin Speech
+- `01:29:26` 2  28 None  Fed Barr Speech
+- `01:29:26` 2  23 None  Fed Bostic Speech
+- `01:29:26` 2  55 None  Fed Bowman Speech
+- `01:29:26` 2   1 None  Fed Bowman Testimony
+- `01:29:26` 2  17 None  Fed Collins Speech
+- `01:29:26` 2  17 None  Fed Cook Speech
+- `01:29:26` 2  16 None  Fed Daly Speech
+- `01:29:26` 2  30 None  Fed Goolsbee Speech
+- `01:29:26` 2  29 None  Fed Hammack Speech
+- `01:29:26` 2   1 None  Fed Harker Speech
+- `01:29:26` 2  14 None  Fed Jefferson Speech
+- `01:29:26` 2  19 None  Fed Kashkari Speech
+- `01:29:26` 2   3 None  Fed Kugler Speech
+- `01:29:26` 2  26 None  Fed Logan Speech
+- `01:29:26` 2  25 None  Fed Musalem Speech
+- `01:29:26` 2   1 None  Fed Powell Speech
+- `01:29:26` 2  23 None  Fed Schmid Speech
+- `01:29:26` 2  36 None  Fed Waller Speech
+- `01:29:26` 2  43 None  Fed Williams Speech
+- `01:29:26` 2   1 B  Federal Budget
+- `01:29:26` 2   6 %  GDP Price Index QoQ
+- `01:29:26` 2  19 %  Housing Starts MoM
+- `01:29:26` 2  19 None  ISM Manufacturing Employment
+- `01:29:26` 2  19 %  Import Prices MoM
+- `01:29:26` 2  23 B  Imports
+- `01:29:26` 2  19 %  Industrial Production MoM
+- `01:29:26` 2  13 None  Inflation Rate
+- `01:29:26` 2  19 %  Leading Index MoM
+- `01:29:26` 2  83 %  MBA 30-Year Mortgage Rate
+- `01:29:26` 2  19 None  NAHB Housing Market Index
+- `01:29:26` 2  19 B  Net Long-Term TIC Flows
+- `01:29:26` 2   7 %  Nonfarm Productivity QoQ
+- `01:29:26` 2  16 None  OPEC Meeting
+- `01:29:26` 2  16 None  OPEC Monthly Report
+- `01:29:26` 2  19 %  PCE Price Index MoM
+- `01:29:26` 2  19 %  PCE Price Index YoY
+- `01:29:26` 2  19 %  Participation Rate
+- `01:29:26` 2  19 %  Pending Home Sales MoM
+- `01:29:26` 2  19 %  Pending Home Sales YoY
+- `01:29:26` 2  19 None  Philadelphia Fed Manufacturing Index
+- `01:29:26` 2  20 %  Retail Inventories Ex Autos MoM
+- `01:29:26` 2  20 Points  S&P Global Composite PMI
+- `01:29:26` 2  19 %  S&P/Case-Shiller Home Price YoY
+- `01:29:26` 2   2 None  UN General Assembly
+- `01:29:26` 2   7 %  Unit Labour Costs QoQ
+- `01:29:26` 2  16 None  WASDE Report
+- `01:29:26` 2  20 %  Wholesale Inventories MoM
+- `01:29:26` 1  19 %  10-Year Note Auction
+- `01:29:26` 1   9 %  10-Year TIPS Auction
+- `01:29:26` 1  84 %  15-Year Mortgage Rate
+- `01:29:26` 1  83 %  17-Week Bill Auction
+- `01:29:26` 1  14 %  2-Year FRN Auction
+- `01:29:26` 1  19 %  2-Year Note Auction
+- `01:29:26` 1  19 %  20-Year Bond Auction
+- `01:29:26` 1  83 %  3-Month Bill Auction
+- `01:29:26` 1  19 %  3-Year Note Auction
+- `01:29:26` 1  19 %  30-Year Bond Auction
+- `01:29:26` 1  84 %  30-Year Mortgage Rate
+- `01:29:26` 1   4 %  30-Year TIPS Auction
+- `01:29:26` 1  85 %  4-Week Bill Auction
+- `01:29:26` 1  19 %  5-Year Note Auction
+- `01:29:26` 1   7 %  5-Year TIPS Auction
+- `01:29:26` 1  21 %  52-Week Bill Auction
+- `01:29:26` 1  83 %  6-Month Bill Auction
+- `01:29:26` 1  19 %  7-Year Note Auction
+- `01:29:26` 1  84 %  8-Week Bill Auction
+- `01:29:26` 1  16 M  All Car Sales
+- `01:29:26` 1  17 M  All Truck Sales
+- `01:29:26` 1  19 None  Average Weekly Hours
+- `01:29:26` 1  87 None  Baker Hughes Oil Rig Count
+- `01:29:26` 1  19 None  CB Employment Trends Index
+- `01:29:26` 1  93 K  CFTC Aluminium Speculative net positions
+- `01:29:26` 1  93 K  CFTC Copper Speculative net positions
+- `01:29:26` 1  85 K  CFTC Corn speculative net positions
+- `01:29:26` 1  85 K  CFTC Natural Gas speculative net positions
+- `01:29:26` 1  93 K  CFTC Silver Speculative net positions
+- `01:29:26` 1  85 K  CFTC Soybeans speculative net positions
+- `01:29:26` 1  85 K  CFTC Wheat speculative net positions
+- `01:29:26` 1  19 %  CPI n.s.a MoM
+- `01:29:26` 1  19 %  Capacity Utilization
+- `01:29:26` 1  82 None/T  Central Bank Balance Sheet
+- `01:29:26` 1  19 K  Challenger Job Cuts
+- `01:29:26` 1  19 %  Construction Spending MoM
+- `01:29:26` 1  19 B  Consumer Credit Change
+- `01:29:26` 1  19 %  Consumer Inflation Expectation
+- `01:29:26` 1  13 None  Core Inflation Rate
+- `01:29:26` 1   6 %  Core PCE Prices QoQ
+- `01:29:26` 1  19 %  Core PPI YoY
+- `01:29:26` 1  82 M  Crude Oil Imports
+- `01:29:26` 1  19 None  Dallas Fed Services Index
+- `01:29:26` 1  19 None  Dallas Fed Services Revenues Index
+- `01:29:26` 1  83 M  EIA Crude Oil Imports Change
+- `01:29:26` 1  83 M  EIA Cushing Crude Oil Stocks Change
+- `01:29:26` 1  83 M  EIA Distillate Fuel Production Change
+- `01:29:26` 1  83 M  EIA Distillate Stocks Change
+- `01:29:26` 1  83 M  EIA Gasoline Production Change
+- `01:29:26` 1  83 M/None  EIA Heating Oil Stocks Change
+- `01:29:26` 1  83 B/None  EIA Natural Gas Stocks Change
+- `01:29:26` 1  83 M  EIA Refinery Crude Runs Change
+- `01:29:26` 1  81 %  EIA Weekly Refinery Utilization Rates WoW
+- `01:29:26` 1  19 None  Economic Optimism Index
+- `01:29:26` 1  19 %  Export Prices YoY
+- `01:29:26` 1  19 %  Factory Orders ex Transportation
+- `01:29:26` 1  19 B  Foreign Bond Investment
+- `01:29:26` 1   6 %  GDP Sales QoQ
+- `01:29:26` 1  19 K  Government Payrolls
+- `01:29:26` 1  19 None  House Price Index
+- `01:29:26` 1  19 %  House Price Index MoM
+- `01:29:26` 1  19 %  House Price Index YoY
+- `01:29:26` 1   3 None  IMF Meeting
+- `01:29:26` 1  19 None  ISM Manufacturing New Orders
+- `01:29:26` 1  19 None  ISM Manufacturing Prices
+- `01:29:26` 1  19 None  ISM Services Business Activity
+- `01:29:26` 1  19 None  ISM Services Employment
+- `01:29:26` 1  19 None  ISM Services New Orders
+- `01:29:26` 1  19 None  ISM Services Prices
+- `01:29:26` 1  19 %  Import Prices YoY
+- `01:29:26` 1  19 %  Industrial Production YoY
+- `01:29:26` 1   7 %  Interest Rate Projection - 1st Yr
+- `01:29:26` 1   7 %  Interest Rate Projection - 2nd Yr
+- `01:29:26` 1   4 %  Interest Rate Projection - 3rd Yr
+- `01:29:26` 1   7 %  Interest Rate Projection - Current
+- `01:29:26` 1   7 %  Interest Rate Projection - Longer
+- `01:29:26` 1   3 None  International Monetary Market (IMM) Date
+- `01:29:26` 1  19 M  JOLTs Job Quits
+- `01:29:26` 1  19 None  Kansas Fed Composite Index
+- `01:29:26` 1  19 None  Kansas Fed Manufacturing Index
+- `01:29:26` 1  19 None  LMI Logistics Managers Index
+- `01:29:26` 1   6 None  Loan Officer Survey
+- `01:29:26` 1  18 T  M2 Money Supply MoM
+- `01:29:26` 1  83 %  MBA Mortgage Applications
+- `01:29:26` 1  83 Points  MBA Mortgage Market Index
+- `01:29:26` 1  83 Points  MBA Mortgage Refinance Index
+- `01:29:26` 1  83 Points  MBA Purchase Index
+- `01:29:26` 1  19 K  Manufacturing Payrolls
+- `01:29:26` 1  19 %  Manufacturing Production MoM
+- `01:29:26` 1  19 %  Manufacturing Production YoY
+- `01:29:26` 1  19 %  Michigan 1 Year Inflation Expectations
+- `01:29:26` 1  19 %  Michigan 5 Year Inflation Expectations
+- `01:29:26` 1  19 None  Michigan Consumer Expectations
+- `01:29:26` 1  19 None  Michigan Current Conditions
+- `01:29:26` 1  19 None/T  Money Supply
+- `01:29:26` 1  19 None  NFIB Business Optimism Index
+- `01:29:26` 1  13 None  NOPA Crush Report
+- `01:29:26` 1   1 None  NY Fed Treasury Purchases 1 to 2.5 yrs
+- `01:29:26` 1   2 None  NY Fed Treasury Purchases 10 to 22.5 yrs
+- `01:29:26` 1   1 None  NY Fed Treasury Purchases 22.5 to 30 yrs
+- `01:29:26` 1   1 None  NY Fed Treasury Purchases Bill
+- `01:29:26` 1   2 None  NY Fed Treasury Purchases TIPS 7.5 to 30 yrs
+- `01:29:26` 1  19 %  Non Defense Goods Orders Ex Air
+- `01:29:26` 1  19 B  Overall Net Capital Flows
+- `01:29:26` 1   6 %  PCE Prices QoQ
+- `01:29:26` 1  19 %  PPI Ex Food, Energy and Trade MoM
+- `01:29:26` 1  19 %  PPI Ex Food, Energy and Trade YoY
+- `01:29:26` 1  19 None  Philly Fed Business Conditions
+- `01:29:26` 1  19 None  Philly Fed CAPEX Index
+- `01:29:26` 1  19 None  Philly Fed Employment
+- `01:29:26` 1  19 None  Philly Fed New Orders
+- `01:29:26` 1  19 None  Philly Fed Prices Paid
+- `01:29:26` 1  19 None  Producer Price Index
+- `01:29:26` 1  19 %  Producer Price Index YoY
+- `01:29:26` 1   6 B  Quarterly Grain Stocks - Corn
+- `01:29:26` 1   6 B  Quarterly Grain Stocks - Soy
+- `01:29:26` 1   6 B  Quarterly Grain Stocks - Wheat
+- `01:29:26` 1   6 %  Real Consumer Spending QoQ
+- `01:29:26` 1  19 %  Real Earnings MoM
+- `01:29:26` 1  83 %  Redbook YoY
+- `01:29:26` 1  19 None  Richmond Fed Manufacturing Index
+- `01:29:26` 1  19 None  Richmond Fed Manufacturing Shipments Index
+- `01:29:26` 1  19 None  Richmond Fed Services Index
+- `01:29:26` 1  19 %  S&P/Case-Shiller Home Price MoM
+- `01:29:26` 1  19 None  Thomson Reuters IPSOS PCSI
+- `01:29:26` 1   6 T  Total Household Debt
+- `01:29:26` 1  19 M/None  Total Vehicle Sales
+- `01:29:26` 1   6 None  Treasury Refunding Announcement
+- `01:29:26` 1   4 None  Treasury Refunding Financingimates
+- `01:29:26` 1  19 %/None  Used Car Prices MoM
+- `01:29:26` 1  19 %/None  Used Car Prices YoY
+- `01:29:26` 1  19 %  Wholesale Sales MoM
+- `01:29:26` 0   2 None  Christmas Day
+- `01:29:26` 0   2 None  Columbus Day
+- `01:29:26` 0   1 None  Independence Day
+- `01:29:26` 0   1 None  Juneteenth
+- `01:29:26` 0   2 None  Labour Day
+- `01:29:26` 0   1 None  Martin L. King's Birthday
+- `01:29:26` 0   1 None  New Year's Day
+- `01:29:26` 0   2 None  Thanksgiving Day
+- `01:29:26` 0   2 None  Veterans Day

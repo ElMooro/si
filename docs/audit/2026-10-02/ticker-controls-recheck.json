@@ -1,0 +1,17 @@
+{
+  "status": "read_only_native_census_verified",
+  "acceptance": "docs/audit/2026-10-02/ticker-controls-baseline.json",
+  "run_id": 36973198145,
+  "finding": "Two enabled bindings target Ticker 360 at cron(20 6,18 * * ? *): one classic EventBridge rule and one EventBridge Scheduler. Both were observed twice and preserved. Duplicate invocation risk remains unresolved; this release does not change scheduling.",
+  "operation": "aws/ops/staged/ops_6448_ticker_controls.py",
+  "functions": [
+    "justhodl-ticker-360"
+  ],
+  "reason": "Peer 1108 attempts a Scheduler creation although own 6446 baseline already observed a classic EventBridge rule. Source inspection does not establish whether the attempted creation succeeded. Reinspect both native services before engine release; preserve all observed controls.",
+  "peer_report_reads": 0,
+  "producer_invocations": 0,
+  "schedule_changes": 0,
+  "application_packet_reads": 0,
+  "private_reads": 0,
+  "investment_authority": false
+}

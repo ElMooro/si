@@ -1,0 +1,16 @@
+{
+  "runtime": "python3.12",
+  "memory": 256,
+  "timeout": 60,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Redacted source evidence summary with explicit WAIT abstention, private complete context and no portfolio fallback. Original twice-hourly schedule.",
+  "environment": {},
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-prepump-summary-30min",
+    "cron": "cron(12 2 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Pre-pump summary builder twice per hour (after positioning at :10)"
+  }
+}

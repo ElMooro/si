@@ -1,0 +1,27 @@
+{
+ "why": "Khalid 2026-12-14: 'Sp 500 market cap heatmap is wrong so check the accuracy of all heatmaps'. crypto-intel's Top 25 heat map and global block fall back to the banked CoinMarketCap listing when the free CoinGecko call fails.",
+ "sources": {
+  "aws/lambdas/justhodl-crypto-intel/source/lambda_function.py": {
+   "before_sha256": "ec3467b2237725d32551a2a7a43a3ab82ff6dbc694fac2500920cab8be9f1432",
+   "after_sha256": "1dcd15c2fd235ab188ad61efedec7a857f48b494bf257066db8225b18a696c8b",
+   "edits": [
+    [
+     "def fetch_top_coins():",
+     "def cmc_bank_listing():\n    \"\"\"The newest CoinMarketCap listing the provider bank keeps (data/warm/provider-bank/cmc/listings-latest/daily/<day>.json.gz),\n    looking back 3 days: (rows, day) or (None, None). 2026-12-14: the free CoinGecko markets/global calls fail from Lambda,\n    so the Top 25 heat map came out empty; the banked CMC listing has the same fields.\"\"\"\n    from datetime import datetime as _dt, timedelta as _td, timezone as _tz\n    import gzip as _gz\n    for back in range(0, 4):\n        day = (_dt.now(_tz.utc) - _td(days=back)).date().isoformat()\n        try:\n            raw = s3.get_object(Bucket=S3_BUCKET, Key='data/warm/provider-bank/cmc/listings-latest/daily/%s.json.gz' % day)['Body'].read()\n            doc = json.loads(_gz.decompress(raw))\n            rows = doc.get('data') if isinstance(doc, dict) else doc\n            if isinstance(rows, list) and rows:\n                return rows, day\n        except Exception:\n            continue\n    return None, None\n\n\ndef cmc_bank_top_coins():\n    rows, day = cmc_bank_listing()\n    if not rows: return {'status':'error'}\n    rows = sorted([r for r in rows if r.get('cmc_rank')], key=lambda r: r['cmc_rank'])[:25]\n    out = []\n    for c in rows:\n        q = (c.get('quote') or {}).get('USD') or {}\n        px = q.get('price') or 0\n        out.append({'rank': c.get('cmc_rank'), 'name': c.get('name', '?'), 'symbol': (c.get('symbol') or '?').upper(), 'price': px,\n                    'price_fmt': f\"${px:,.2f}\" if px >= 1 else f\"${px:.6f}\", 'change_1h': sr(q.get('percent_change_1h') or 0),\n                    'change_24h': sr(q.get('percent_change_24h') or 0), 'change_7d': sr(q.get('percent_change_7d') or 0),\n                    'change_30d': sr(q.get('percent_change_30d') or 0), 'mcap': q.get('market_cap') or 0, 'mcap_fmt': fmt(q.get('market_cap') or 0),\n                    'ath': None, 'ath_change': None})\n    return {'status': 'ok', 'coins': out, 'source': 'CoinMarketCap listing (bank, %s)' % day}\n\n\ndef fetch_top_coins():"
+    ],
+    [
+     "    if not d: return {'status':'error'}\n\n\n\n\n\n    return {'status':'ok','coins':",
+     "    if not d: return cmc_bank_top_coins()\n\n\n\n\n\n    return {'status':'ok','coins':"
+    ],
+    [
+     "def fetch_global():",
+     "def cmc_bank_global():\n    rows, day = cmc_bank_listing()\n    if not rows: return {'status':'error'}\n    q = lambda r: (r.get('quote') or {}).get('USD') or {}\n    mc = sum((q(r).get('market_cap') or 0) for r in rows); vol = sum((q(r).get('volume_24h') or 0) for r in rows)\n    pick = lambda sym: next((q(r).get('market_cap') or 0 for r in rows if r.get('symbol') == sym), 0)\n    return {'status':'ok','total_mcap':round(mc),'total_mcap_fmt':fmt(mc),'total_volume':round(vol),'total_volume_fmt':fmt(vol),\n            'btc_dominance':sr(100*pick('BTC')/mc,1) if mc else None,'eth_dominance':sr(100*pick('ETH')/mc,1) if mc else None,\n            'mcap_change_24h':None,'active_coins':len(rows),'source':'CoinMarketCap listing (bank, %s): sum of %d listed coins' % (day, len(rows))}\n\n\ndef fetch_global():"
+    ],
+    [
+     "    d=http_get(\"https://api.coingecko.com/api/v3/global\")\n\n\n\n\n\n    if not d or 'data' not in d: return {'status':'error'}",
+     "    d=http_get(\"https://api.coingecko.com/api/v3/global\")\n\n\n\n\n\n    if not d or 'data' not in d: return cmc_bank_global()"
+    ]
+   ]
+  }
+ }
+}

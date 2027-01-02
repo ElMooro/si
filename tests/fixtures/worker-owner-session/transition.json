@@ -1,0 +1,16 @@
+{
+ "path": "cloudflare/workers/justhodl-data-proxy/src/index.js",
+ "why": "2026-12-25 (Khalid: \"The desktop app shouldnt have no sign in\"): one route, /owner-session, by which the door Worker alone gets a sign-in for the owner's computer once his phone has allowed it.",
+ "before_sha256": "1114f53390a09e00c721add6e377a24faefb25dfae1e9c83eab8512b8e2bd790",
+ "after_sha256": "e7056b2fd78aaccb162b665a9b3f1e8140936991c1252e95301298c660f2955f",
+ "replacements": [
+  {
+   "before": "import { doorCheck, openBucket } from \"./door-pass.js\";\n",
+   "after": "import { doorCheck, doorKeys, openBucket } from \"./door-pass.js\";\nimport { ownerSession } from \"./owner-session.js\";\n"
+  },
+  {
+   "before": "    // 2026-12-24: his Sharadar data, for his own signed-in account only (sharadar-desk.js)\n",
+   "after": "    // 2026-12-25: a sign-in for the owner's allowed computer, asked for by the door Worker alone (owner-session.js)\n    if (url.pathname === '/owner-session') return ownerSession(request, env, { same: timingSafeEqual, key: (await doorKeys(env)).key, ownerBinding });\n    // 2026-12-24: his Sharadar data, for his own signed-in account only (sharadar-desk.js)\n"
+  }
+ ]
+}

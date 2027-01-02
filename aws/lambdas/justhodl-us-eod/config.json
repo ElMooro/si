@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 1024,
+  "timeout": 300,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "The whole US market's end-of-day session from FMP's whole-market file, kept beside Massive's and measured against it; written in its place only where Massive's file is missing. One FMP file a session; once a day.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-us-eod-daily",
+    "cron": "cron(44 2 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "US end-of-day session from FMP, daily 02:44 UTC (after justhodl-polygon-full 02:29, before the per-ticker fold 03:10)"
+  }
+}

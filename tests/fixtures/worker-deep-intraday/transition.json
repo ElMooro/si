@@ -1,0 +1,12 @@
+{
+ "path": "cloudflare/workers/justhodl-data-proxy/src/index.js",
+ "why": "2026-12-16 (Khalid: \"4h time frame doesnt show full history it stops at 27 oct 26 ...\"): /ohlc names the FMP bars put in front of a Massive answer that was cut at 50,000 base bars (massive-standin.js olderFromFmp) in its source line and an older field. One hunk; nothing else in the Worker changes.",
+ "before_sha256": "c91251acd9dc2bbf292afd637d4c22ff7dce1b3b45ac3061622bf728ce3f4087",
+ "after_sha256": "159fce56b0961643d1408ed78ff97d5c16e3a86b0f862ed096ccbd94851424b1",
+ "replacements": [
+  {
+   "before": "(data.stand_in ? \"polygon stand-in: fmp (warehouse empty)\" : \"polygon (warehouse empty)\")   /* the chart reads volume only from a source it knows; the stand-in keeps the polygon path's handling and says what it is */ });",
+   "after": "(data.stand_in ? \"polygon stand-in: fmp (warehouse empty)\" : data.older ? \"polygon (warehouse empty) + \" + data.older.source + \" \" + data.older.from + \" to \" + data.older.to : \"polygon (warehouse empty)\"), older: data.older   /* the chart reads volume only from a source it knows; the stand-in keeps the polygon path's handling and says what it is. 2026-12-16: older = FMP's bars put in front of a cut Massive answer (massive-standin.js olderFromFmp) */ });"
+  }
+ ]
+}

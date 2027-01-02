@@ -1,0 +1,45 @@
+{
+  "name": "justhodl-aaii-sentiment",
+  "function_name": "justhodl-aaii-sentiment",
+  "region": "us-east-1",
+  "runtime": "python3.12",
+  "handler": "lambda_function.lambda_handler",
+  "memory_mb": 512,
+  "timeout": 180,
+  "timeout_s": 180,
+  "architectures": [
+    "x86_64"
+  ],
+  "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "environment_keys": [
+    "S3_BUCKET"
+  ],
+  "layers": [],
+  "reserved_concurrency": 1,
+  "function_url": {
+    "auth_type": "NONE",
+    "cors": {
+      "AllowCredentials": false,
+      "AllowHeaders": [
+        "content-type"
+      ],
+      "AllowMethods": [
+        "*"
+      ],
+      "AllowOrigins": [
+        "*"
+      ],
+      "MaxAge": 86400
+    }
+  },
+  "eventbridge_rules": [
+    "justhodl-aaii-sentiment-daily"
+  ],
+  "description": "AAII public weekly survey: explicit source dates, labelled sections, percentage-point units, original-source replay; descriptive only.",
+  "memory": 512,
+  "schedule": {
+    "name": "justhodl-aaii-weekly",
+    "expression": "cron(0 18 ? * THU,FRI *)",
+    "description": "AAII survey drops Thu ~10am ET; Fri retry, upsert-idempotent"
+  }
+}

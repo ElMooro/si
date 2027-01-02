@@ -1,0 +1,162 @@
+- `16:54:47` chart ^GSPC: 24864 days, weekend 0, doubled 0, last 2026-12-24, warehouse+yahoo, data/warm/tv-bars/universe/I__SPX.json.gz
+- `16:54:48` chart AAPL: 11602 days, weekend 0, doubled 0, last 2026-12-24, warehouse, data/warm/tv-bars/universe/US__AAPL.json.gz
+**Status:** success  
+**Duration:** 75.9s  
+**Finished:** 2026-12-24T16:56:02+00:00  
+
+## Log
+- `16:54:48` chart NVDA: 7025 days, weekend 0, doubled 0, last 2026-12-24, warehouse, data/warm/tv-bars/universe/US__NVDA.json.gz
+- `16:54:49` chart BRK.B: 7707 days, weekend 0, doubled 0, last 2026-12-24, warehouse, data/warm/tv-bars/universe/US__BRK.B.json.gz
+- `16:54:50` chart SPY: 8535 days, weekend 0, doubled 0, last 2026-12-24, warehouse, data/warm/tv-bars/universe/US__SPY.json.gz
+- `16:54:50` chart ES=F: 6633 days, weekend 0, doubled 0, last 2026-12-24, warehouse+yahoo, data/series-cache/c2/c20f184ecf62f82cf6cdc8be6dd209f7ac3db656.json
+- `16:54:51` chart ^GDAXI: 9860 days, weekend 0, doubled 0, last 2026-12-23, warehouse+yahoo, data/series-cache/fb/fbf2e799e99e533904187f543f354b7b1cede37c.json
+- `16:54:52` chart ^NZ50: 5921 days, weekend 0, doubled 0, last 2026-12-24, yahoo, None
+- `16:54:53` chart BTC-USD: 6194 days, weekend 1768, doubled 0, last 2026-12-24, warehouse+yahoo+deep+coinbase, data/warm/katlin/crypto-bars/BTC.json.gz
+- `16:54:54` chart EURUSD=X: 12133 days, weekend 0, doubled 0, last 2026-12-24, warehouse+yahoo, data/warm/tv-bars/universe/FX__EURUSD.json.gz
+- `16:54:54`    middle body of the last year's candles: 48% of the day's range; last three [[1.07014, 1.07197, 1.0675, 1.06973], [1.07032, 1.07055, 1.06646, 1.06792], [1.06792, 1.07193, 1.06758, 1.07101]]
+- `16:54:55` chart USDJPY=X: 12298 days, weekend 97, doubled 0, last 2026-12-24, warehouse+yahoo, data/series-cache/0c/0c7a99ae985582a54b1104775c6779b5c13410c7.json
+- `16:54:55`    middle body of the last year's candles: 41% of the day's range; last three [[161.701, 161.79401, 161.383, 161.60001], [161.60001, 161.94501, 161.51401, 161.767], [161.767, 162.034, 161.705, 161.84]]
+- `16:54:56` chart GBPUSD=X: 12260 days, weekend 90, doubled 0, last 2026-12-24, warehouse+yahoo, data/series-cache/c0/c0bb240e904f44a5da3e29361d56264a89454a08.json
+- `16:54:56`    middle body of the last year's candles: 46% of the day's range; last three [[1.27773, 1.2811, 1.27442, 1.27969], [1.27969, 1.27975, 1.27319, 1.27577], [1.27577, 1.28227, 1.27488, 1.27966]]
+- `16:54:57` chart BRLUSD=X: 6189 days, weekend 0, doubled 0, last 2026-12-24, warehouse+yahoo, data/warm/tv-bars/universe/C__BRLUSD.json.gz
+- `16:54:57`    middle body of the last year's candles: 56% of the day's range; last three [[0.17728, 0.17749, 0.17618, 0.17673], [0.17673, 0.17745, 0.17648, 0.17724], [0.17724, 0.17765, 0.1768, 0.17707]]
+- `16:54:57` chart AUDUSD=X: 12257 days, weekend 90, doubled 0, last 2026-12-24, warehouse+yahoo, data/series-cache/5e/5e5a566ade5d52c089077335bf979341a138c8b6.json
+- `16:54:57`    middle body of the last year's candles: 47% of the day's range; last three [[0.64925, 0.6513, 0.64775, 0.65053], [0.65053, 0.65091, 0.64815, 0.6507], [0.6507, 0.65385, 0.65024, 0.65236]]
+- `16:54:58` series AMEX:SPY: 8533 days, weekend 0, doubled 0, last 2026-12-23
+- `16:54:59` series NASDAQ:AAPL: 11600 days, weekend 0, doubled 0, last 2026-12-23
+- `16:55:00` series NASDAQ:NVDA: 7023 days, weekend 0, doubled 0, last 2026-12-23
+- `16:55:01` series NYSE:BRK.B: 7705 days, weekend 0, doubled 0, last 2026-12-23
+- `16:55:11` series I:SPX: 24856 days, weekend 0, doubled 0, last 2026-12-15
+- `16:55:13` series CME_MINI:ES1!: 6634 days, weekend 0, doubled 0, last 2026-12-24
+- `16:55:14` series XETR:DAX: 9860 days, weekend 0, doubled 0, last 2026-12-23
+- `16:55:15` series HKEX:700: 5646 days, weekend 76, doubled 186, last 2026-12-24
+- `16:55:17` series SSE:000001: 7262 days, weekend 101, doubled 232, last 2026-12-24
+- `16:55:18` series FX:EURUSD: 12131 days, weekend 0, doubled 0, last 2026-12-22
+- `16:55:19` series EURUSD: 12131 days, weekend 0, doubled 0, last 2026-12-22
+- `16:55:19` series C:JPYUSD: 7815 days, weekend 30, doubled 0, last 2026-12-18
+- `16:55:20` series COINBASE:BTCUSD: 4401 days, weekend 1258, doubled 0, last 2026-10-04
+- `16:55:52` scorecard inputs: 38 series, 9313 index days, errors {}; copy True
+- `16:56:01` card: 3168 figures, 114 differ
+- `16:56:01`    /benchmarks/0/auc_all_weeks: 0.712 -> 0.717
+- `16:56:01`    /benchmarks/0/auc_early: 0.638 -> 0.656
+- `16:56:01`    /benchmarks/0/early_weeks: 838 -> 867
+- `16:56:01`    /benchmarks/1/auc_all_weeks: 0.727 -> 0.732
+- `16:56:01`    /benchmarks/1/auc_early: 0.658 -> 0.675
+- `16:56:01`    /benchmarks/1/early_weeks: 838 -> 867
+- `16:56:01`    /benchmarks/10/auc_all_weeks: 0.654 -> 0.655
+- `16:56:01`    /benchmarks/10/auc_early: 0.601 -> 0.599
+- `16:56:01`    /benchmarks/10/early_weeks: 838 -> 867
+- `16:56:01`    /benchmarks/11/auc_all_weeks: 0.648 -> 0.653
+- `16:56:01`    /benchmarks/11/auc_early: 0.537 -> 0.555
+- `16:56:01`    /benchmarks/11/early_weeks: 838 -> 867
+- `16:56:01`    /benchmarks/12/auc_all_weeks: 0.499 -> 0.512
+- `16:56:01`    /benchmarks/12/auc_early: 0.426 -> 0.438
+- `16:56:01`    /benchmarks/12/early_weeks: 814 -> 843
+- `16:56:01`    /benchmarks/13/auc_all_weeks: 0.637 -> 0.628
+- `16:56:01`    /benchmarks/13/auc_early: 0.612 -> 0.609
+- `16:56:01`    /benchmarks/13/early_weeks: 837 -> 866
+- `16:56:01`    /benchmarks/14/auc_all_weeks: 0.602 -> 0.592
+- `16:56:01`    /benchmarks/14/auc_early: 0.541 -> 0.53
+- `16:56:01`    /benchmarks/14/early_falls: 141 -> 140
+- `16:56:01`    /benchmarks/14/early_weeks: 711 -> 726
+- `16:56:01`    /benchmarks/15/auc_all_weeks: 0.59 -> 0.6
+- `16:56:01`    /benchmarks/15/auc_early: 0.593 -> 0.619
+- `16:56:01`    /benchmarks/15/early_weeks: 830 -> 859
+- `16:56:01`    /benchmarks/16/auc_all_weeks: 0.539 -> 0.529
+- `16:56:01`    /benchmarks/16/auc_early: 0.462 -> 0.45
+- `16:56:01`    /benchmarks/16/early_weeks: 814 -> 843
+- `16:56:01`    /benchmarks/2/auc_all_weeks: 0.667 -> 0.67
+- `16:56:01`    /benchmarks/2/auc_early: 0.582 -> 0.586
+- `16:56:01`    /benchmarks/2/early_weeks: 838 -> 867
+- `16:56:01`    /benchmarks/3/auc_all_weeks: 0.647 -> 0.65
+- `16:56:01`    /benchmarks/3/auc_early: 0.582 -> 0.591
+- `16:56:01`    /benchmarks/3/early_weeks: 838 -> 867
+- `16:56:01`    /benchmarks/4/auc_all_weeks: 0.699 -> 0.703
+- `16:56:01`    /benchmarks/4/auc_early: 0.645 -> 0.664
+- `16:56:01`    /benchmarks/4/early_weeks: 838 -> 867
+- `16:56:01`    /benchmarks/5/auc_all_weeks: 0.672 -> 0.671
+- `16:56:01`    /benchmarks/5/auc_early: 0.686 -> 0.685
+- `16:56:01`    /benchmarks/5/early_weeks: 838 -> 867
+- `16:56:01` score: 321 figures, 80 differ
+- `16:56:01`    /alarm_lines/0/median_lead_days: 62 -> 55
+- `16:56:01`    /alarm_lines/2/time_in_alarm_pct: 22.7 -> 22.8
+- `16:56:01`    /alarm_lines/4/time_in_alarm_pct: 13.4 -> 13.6
+- `16:56:01`    /leave_one_out/2008/weights/credit: 0.1639 -> 0.1663
+- `16:56:01`    /leave_one_out/2008/weights/early warning: 0.1241 -> 0.1252
+- `16:56:01`    /leave_one_out/2008/weights/euro area: 0.1876 -> 0.1896
+- `16:56:01`    /leave_one_out/2008/weights/funding and dollar: 0.1976 -> 0.2
+- `16:56:01`    /leave_one_out/2008/weights/official conditions: 0.1545 -> 0.1547
+- `16:56:01`    /leave_one_out/2008/weights/volatility: 0.1724 -> 0.1642
+- `16:56:01`    /leave_one_out/2011 euro crisis/weights/credit: 0.1528 -> 0.1551
+- `16:56:01`    /leave_one_out/2011 euro crisis/weights/early warning: 0.1411 -> 0.1417
+- `16:56:01`    /leave_one_out/2011 euro crisis/weights/euro area: 0.168 -> 0.1701
+- `16:56:01`    /leave_one_out/2011 euro crisis/weights/funding and dollar: 0.1938 -> 0.196
+- `16:56:01`    /leave_one_out/2011 euro crisis/weights/official conditions: 0.1742 -> 0.1741
+- `16:56:01`    /leave_one_out/2011 euro crisis/weights/volatility: 0.1702 -> 0.1629
+- `16:56:01`    /leave_one_out/2015-16/peak: 86.86 -> 86.79
+- `16:56:01`    /leave_one_out/2015-16/weights/credit: 0.1552 -> 0.1576
+- `16:56:01`    /leave_one_out/2015-16/weights/early warning: 0.1532 -> 0.1538
+- `16:56:01`    /leave_one_out/2015-16/weights/euro area: 0.1784 -> 0.1805
+- `16:56:01`    /leave_one_out/2015-16/weights/funding and dollar: 0.1804 -> 0.183
+- `16:56:01`    /leave_one_out/2015-16/weights/official conditions: 0.1665 -> 0.1666
+- `16:56:01`    /leave_one_out/2015-16/weights/volatility: 0.1663 -> 0.1584
+- `16:56:01`    /leave_one_out/2022 UK gilt/weights/credit: 0.1715 -> 0.1738
+- `16:56:01`    /leave_one_out/2022 UK gilt/weights/early warning: 0.1209 -> 0.122
+- `16:56:01`    /leave_one_out/2022 UK gilt/weights/euro area: 0.1824 -> 0.1845
+- `16:56:01`    /leave_one_out/2022 UK gilt/weights/funding and dollar: 0.1996 -> 0.202
+- `16:56:01`    /leave_one_out/2022 UK gilt/weights/official conditions: 0.1548 -> 0.155
+- `16:56:01`    /leave_one_out/2022 UK gilt/weights/volatility: 0.1709 -> 0.1627
+- `16:56:01`    /leave_one_out/March 2020/weights/credit: 0.1675 -> 0.1694
+- `16:56:01`    /leave_one_out/March 2020/weights/early warning: 0.1409 -> 0.1414
+- `16:56:01`    /leave_one_out/March 2020/weights/euro area: 0.1871 -> 0.1888
+- `16:56:01`    /leave_one_out/March 2020/weights/funding and dollar: 0.1843 -> 0.1865
+- `16:56:01`    /leave_one_out/March 2020/weights/official conditions: 0.1538 -> 0.1539
+- `16:56:01`    /leave_one_out/March 2020/weights/volatility: 0.1665 -> 0.16
+- `16:56:01`    /leave_one_out/March 2023 banks/weights/credit: 0.1732 -> 0.175
+- `16:56:01`    /leave_one_out/March 2023 banks/weights/early warning: 0.1108 -> 0.1118
+- `16:56:01`    /leave_one_out/March 2023 banks/weights/euro area: 0.185 -> 0.1866
+- `16:56:01`    /leave_one_out/March 2023 banks/weights/funding and dollar: 0.196 -> 0.1979
+- `16:56:01`    /leave_one_out/March 2023 banks/weights/official conditions: 0.1516 -> 0.1541
+- `16:56:01`    /leave_one_out/March 2023 banks/weights/volatility: 0.1833 -> 0.1747
+- `16:56:02` history: 46434 figures, 1245 differ
+- `16:56:02`    /crisis_score/1000: 60.38 -> 61.35
+- `16:56:02`    /crisis_score/1002: 48.4 -> 49.49
+- `16:56:02`    /crisis_score/1003: 52.05 -> 52.82
+- `16:56:02`    /crisis_score/1004: 49.42 -> 50.38
+- `16:56:02`    /crisis_score/1009: 65.71 -> 66.35
+- `16:56:02`    /crisis_score/1010: 63.21 -> 64.04
+- `16:56:02`    /crisis_score/1011: 66.67 -> 67.18
+- `16:56:02`    /crisis_score/1012: 69.42 -> 69.87
+- `16:56:02`    /crisis_score/1013: 74.17 -> 73.01
+- `16:56:02`    /crisis_score/1014: 66.35 -> 65.13
+- `16:56:02`    /crisis_score/1015: 56.6 -> 54.55
+- `16:56:02`    /crisis_score/1016: 66.86 -> 65.13
+- `16:56:02`    /crisis_score/1019: 52.88 -> 53.72
+- `16:56:02`    /crisis_score/1021: 69.49 -> 70.19
+- `16:56:02`    /crisis_score/1022: 69.29 -> 70.0
+- `16:56:02`    /crisis_score/1023: 86.47 -> 86.67
+- `16:56:02`    /crisis_score/1024: 74.04 -> 74.68
+- `16:56:02`    /crisis_score/1025: 77.5 -> 78.08
+- `16:56:02`    /crisis_score/1026: 77.82 -> 75.51
+- `16:56:02`    /crisis_score/1029: 76.67 -> 74.49
+- `16:56:02`    /crisis_score/1030: 83.59 -> 82.5
+- `16:56:02`    /crisis_score/1039: 55.83 -> 50.83
+- `16:56:02`    /crisis_score/1040: 46.28 -> 43.59
+- `16:56:02`    /crisis_score/1041: 35.64 -> 34.49
+- `16:56:02`    /crisis_score/1042: 34.81 -> 33.91
+- `16:56:02`    /crisis_score/1047: 50.77 -> 51.79
+- `16:56:02`    /crisis_score/1048: 50.71 -> 52.24
+- `16:56:02`    /crisis_score/1049: 41.15 -> 43.08
+- `16:56:02`    /crisis_score/1050: 51.03 -> 52.63
+- `16:56:02`    /crisis_score/1051: 91.73 -> 92.05
+- `16:56:02`    /crisis_score/1052: 97.69 -> 97.76
+- `16:56:02`    /crisis_score/1081: 87.56 -> 87.44
+- `16:56:02`    /crisis_score/1089: 75.13 -> 75.83
+- `16:56:02`    /crisis_score/1100: 38.72 -> 38.78
+- `16:56:02`    /crisis_score/1102: 35.9 -> 36.28
+- `16:56:02`    /crisis_score/1103: 54.68 -> 54.94
+- `16:56:02`    /crisis_score/1104: 59.55 -> 59.29
+- `16:56:02`    /crisis_score/1105: 42.5 -> 43.01
+- `16:56:02`    /crisis_score/1106: 41.15 -> 41.35
+- `16:56:02`    /crisis_score/1107: 33.4 -> 33.65
+- `16:56:02` score 81.6 ELEVATED -> 81.86 ELEVATED

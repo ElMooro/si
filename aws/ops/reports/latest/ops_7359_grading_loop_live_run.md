@@ -1,0 +1,218 @@
+# Grading loop v5.1: second live run
+
+**Status:** success  
+**Duration:** 333.7s  
+**Finished:** 2026-12-11T03:28:42+00:00  
+
+## Log
+## Function settings and schedules
+
+- `03:23:08` justhodl-outcome-checker mem=3008 timeout=900 modified=2026-12-11T03:20:55.000+0000 sha=UfUzRIi/xm9qOwKEgHYOCpWU/FvVH6oGMX2CztcpPuk=
+- `03:23:08`   rule justhodl-outcome-checker-4h: ENABLED cron(29 21 * * ? *)
+- `03:23:08`   rule justhodl-outcome-checker-daily: DISABLED cron(0 23 * * ? *)
+- `03:23:09` justhodl-signal-scorecard mem=3008 timeout=900 modified=2026-12-11T03:21:52.000+0000 sha=DkRcKt7YjgtJPpZFniUaEnm+Pa0GeAcP9vEK+4D3zu8=
+- `03:23:09`   rule signal-scorecard-daily: ENABLED cron(30 10 * * ? *)
+- `03:23:09` justhodl-calibrator mem=3008 timeout=900 modified=2026-12-11T03:20:26.000+0000 sha=r71CkzsVSreu5o7Wk3GcNLej+pnjk/AJddPWUTLvRLw=
+## Outcome checker
+
+- `03:26:48` justhodl-outcome-checker: 220s, error=None
+- `03:26:48` `REPORT RequestId: af039d95-bd4c-430f-97ee-c56da3132a5e	Duration: 218634.28 ms	Billed Duration: 219322 ms	Memory Size: 3008 MB	Max Memory Used: 1608 MB	Init Duration: 687.13 ms	`
+- `03:26:48` response: `{"statusCode": 200, "body": "{\"rows\": 382131, \"by_status\": {\"graded\": 369504, \"unscoreable\": 12627}, \"write_back\": {\"outcome_rows_written\": 1807, \"outcome_rows_already_present\": 0, \"signals_updated\": 2520, \"entry_marks_saved\": 713, \"graded_windows\": 1802, \"unscoreable_windows\": 5, \"errors\": 0, \"deferred\": 0}, \"timings_s\": {\"scan\": 73.8, \"bank\": 38.4, \"grade\": 76.9, \"total\": 217.5}}"}`
+- `03:26:48` summary: `{"rows": 382131, "by_status": {"graded": 369504, "unscoreable": 12627}, "signals_scanned": 207768, "windows_waiting_for_a_close": 154445, "rows_carried_from_expired_signals": 0, "open_signals_to_update": 2520, "write_back": {"outcome_rows_written": 1807, "outcome_rows_already_present": 0, "signals_updated": 2520, "entry_marks_saved": 713, "graded_windows": 1802, "unscoreable_windows": 5, "errors": 0, "deferred": 0}, "timings_s": {"scan": 73.8, "bank": 38.4, "grade": 76.9, "total": 217.5}, "ledger_bytes": 26517853, "bank_stats": {"equity_read": 5475, "equity_missing": 321, "crypto_read": 10, "crypto_missing": 0, "split_months_read": 10, "fetch_heads": 162, "errors": 0}}`
+- `03:26:48` unscoreable reasons: `{"no_close_after_signal": 4267, "no_price_history": 4023, "no_price_bank_for_instrument": 1827, "no_close_near_window_end": 725, "no_direction_recorded": 684, "basket_not_a_single_instrument": 560, "unexplained_price_jump": 318, "split_basis_ambiguous": 165, "history_gap": 58}`
+- `03:26:48` signal types with explicit directional grades: 419
+- `03:26:48` | signal type | grades | signals | hit rate | Wilson low | avg signed return % | alpha vs SPY % (n) | rank-obs rows |
+- `03:26:48` |---|---|---|---|---|---|---|---|
+- `03:26:48` | screener_top_pick | 22282 | 7933 | 0.4372 | 0.4307 | 0.337 | 0.337 (22282) | 0 |
+- `03:26:48` | compound | 9157 | 9157 | 0.4766 | 0.4664 | -1.477 | -2.261 (9157) | 0 |
+- `03:26:48` | eps_velocity | 7875 | 7875 | 0.4582 | 0.4472 | -0.432 | -2.759 (7875) | 0 |
+- `03:26:48` | best-setup-stack | 6708 | 2604 | 0.4553 | 0.4434 | -1.159 | -0.736 (6708) | 0 |
+- `03:26:48` | alpha_scoreboard | 5654 | 1970 | 0.4524 | 0.4395 | -1.719 | -1.994 (5654) | 0 |
+- `03:26:48` | attention_igniting | 4926 | 1765 | 0.3928 | 0.3793 | -4.456 | -4.456 (4926) | 0 |
+- `03:26:48` | earnings_pead | 4245 | 1491 | 0.5114 | 0.4964 | 0.43 | 0.235 (4245) | 0 |
+- `03:26:48` | attention_distribution | 4195 | 1500 | 0.6675 | 0.6531 | 4.857 | 4.857 (4195) | 0 |
+- `03:26:48` | ma200_retest | 4169 | 1642 | 0.4615 | 0.4464 | -1.035 | -0.894 (4169) | 0 |
+- `03:26:48` | correlation_break | 3817 | 1323 | 0.3904 | 0.375 | -0.695 | -0.968 (3817) | 0 |
+- `03:26:48` | ignition | 3605 | 1381 | 0.3753 | 0.3596 | -4.338 | -4.234 (3605) | 0 |
+- `03:26:48` | apex_fusion | 3452 | 863 | 0.4875 | 0.4709 | 0.23 | -0.149 (3452) | 0 |
+- `03:26:48` | etf_rotation | 3434 | 1186 | 0.5096 | 0.4929 | -0.109 | -0.143 (3434) | 0 |
+- `03:26:48` | buyback_net_shrinker | 3180 | 1128 | 0.3792 | 0.3625 | -2.11 | -2.11 (3180) | 0 |
+- `03:26:48` | attention_crowded | 3027 | 1045 | 0.6369 | 0.6196 | 4.659 | 4.659 (3027) | 0 |
+- `03:26:48` | bottleneck_boom | 2920 | 1083 | 0.564 | 0.546 | 2.018 | 1.707 (2920) | 0 |
+- `03:26:48` | ma200_breakdown | 2883 | 1122 | 0.5075 | 0.4892 | 0.907 | 0.69 (2883) | 0 |
+- `03:26:48` | eng:finviz-news | 2715 | 907 | 0.5042 | 0.4854 | -0.114 | -1.099 (2715) | 0 |
+- `03:26:48` | eng:stocktwits | 2353 | 785 | 0.4475 | 0.4275 | -1.28 | -2.305 (2353) | 0 |
+- `03:26:48` | eng:finviz-signals | 2220 | 791 | 0.5509 | 0.5301 | -1.255 | -1.374 (2220) | 0 |
+- `03:26:48` | insider_cluster | 2108 | 1224 | 0.4213 | 0.4003 | -7.038 | -7.944 (2108) | 0 |
+- `03:26:48` | eng:chart-patterns | 2087 | 726 | 0.5328 | 0.5114 | 0.528 | 0.125 (2087) | 0 |
+- `03:26:48` | eng:narrative-vs-tape | 2004 | 671 | 0.519 | 0.4971 | 0.831 | -0.104 (2004) | 0 |
+- `03:26:48` | eng:insider-radar | 1890 | 637 | 0.4561 | 0.4337 | -0.991 | -1.961 (1890) | 0 |
+- `03:26:48` | buyback_pump | 1849 | 640 | 0.4976 | 0.4748 | 0.419 | 0.419 (1849) | 0 |
+- `03:26:48` | congress-buy | 1841 | 984 | 0.4449 | 0.4223 | -0.664 | -0.158 (1841) | 0 |
+- `03:26:48` | shadow-adx-trend | 1812 | 983 | 0.4917 | 0.4687 | -0.206 | -0.145 (1812) | 0 |
+- `03:26:48` | cycle_top | 1789 | 688 | 0.649 | 0.6266 | 3.558 | 3.017 (1711) | 0 |
+- `03:26:48` | eng:early-movers | 1715 | 572 | 0.5055 | 0.4819 | 0.265 | -0.602 (1715) | 0 |
+- `03:26:48` | cycle_bottom | 1622 | 668 | 0.4309 | 0.407 | -3.211 | -2.576 (1520) | 0 |
+- `03:26:48` | eng:finra-short | 1607 | 537 | 0.519 | 0.4945 | 1.005 | -0.144 (1607) | 0 |
+- `03:26:48` | retail_momentum | 1537 | 513 | 0.3904 | 0.3663 | -4.708 | -5.207 (1537) | 0 |
+- `03:26:48` | eng:tape-reader | 1532 | 515 | 0.5137 | 0.4887 | 1.101 | -0.265 (1532) | 0 |
+- `03:26:48` | crypto_fear_greed | 1517 | 422 | 0.532 | 0.5068 | -0.076 | None (0) | 0 |
+- `03:26:48` | retail_divergence | 1490 | 497 | 0.4966 | 0.4713 | -0.435 | 0.293 (1490) | 0 |
+- `03:26:48` | market_phase | 1467 | 489 | 0.2338 | 0.2129 | -3.34 | 0.0 (1467) | 0 |
+- `03:26:48` | smart_money | 1461 | 1461 | 0.6605 | 0.6358 | 9.671 | 11.022 (1461) | 0 |
+- `03:26:48` | eng:executive-intel | 1431 | 477 | 0.5611 | 0.5353 | 1.032 | 0.031 (1431) | 0 |
+- `03:26:48` | cannibals | 1383 | 692 | 0.4685 | 0.4424 | -1.036 | -1.163 (1383) | 0 |
+- `03:26:48` | short-book | 1377 | 467 | 0.4808 | 0.4545 | -0.667 | -0.443 (1377) | 0 |
+- `03:26:48` | eng:earnings-tracker | 1333 | 445 | 0.4929 | 0.4661 | 0.818 | -0.254 (1333) | 0 |
+- `03:26:48` | eng:retail-alerts | 1326 | 442 | 0.4789 | 0.4521 | -0.022 | -1.137 (1326) | 0 |
+- `03:26:48` | eng:options-analytics | 1299 | 462 | 0.4657 | 0.4388 | -0.426 | -0.58 (1299) | 0 |
+- `03:26:48` | eng:resilience | 1281 | 451 | 0.4699 | 0.4427 | -0.339 | -0.571 (1281) | 0 |
+- `03:26:48` | eng:index-recon | 1248 | 434 | 0.4543 | 0.4269 | -1.578 | -2.087 (1248) | 0 |
+- `03:26:48` | eng:talent-migration | 1212 | 409 | 0.4884 | 0.4604 | -0.454 | -1.446 (1212) | 0 |
+- `03:26:48` | shadow-atr-squeeze | 1201 | 608 | 0.4829 | 0.4548 | -1.168 | -0.925 (1201) | 0 |
+- `03:26:48` | eng:liquidity-capacity | 1179 | 413 | 0.4614 | 0.4331 | -0.815 | -1.517 (1179) | 0 |
+- `03:26:48` | divergence_extreme | 1163 | 413 | 0.417 | 0.389 | -1.308 | -1.255 (1163) | 0 |
+- `03:26:48` | eng:flow-lookthrough | 1154 | 385 | 0.4411 | 0.4127 | -0.631 | -1.706 (1154) | 0 |
+- `03:26:48` | eng:ipo-pipeline | 1143 | 400 | 0.5284 | 0.4994 | -2.519 | -3.527 (1143) | 0 |
+- `03:26:48` | momentum_uso | 1140 | 384 | 0.4982 | 0.4693 | 0.178 | 0.367 (1140) | 0 |
+- `03:26:48` | eng:sizing | 1127 | 389 | 0.5129 | 0.4837 | 0.717 | 0.324 (1127) | 0 |
+- `03:26:48` | eng:apex-fusion | 1125 | 375 | 0.4791 | 0.45 | -0.183 | -1.186 (1125) | 0 |
+- `03:26:48` | eng:pump-mechanics | 1113 | 371 | 0.5076 | 0.4783 | 0.603 | -0.411 (1113) | 0 |
+- `03:26:48` | eng:pump-positioning | 1095 | 365 | 0.5406 | 0.511 | 1.436 | 0.391 (1095) | 0 |
+- `03:26:48` | squeeze_risk | 1091 | 364 | 0.6324 | 0.6034 | 3.184 | 2.601 (1091) | 0 |
+- `03:26:48` | eng:microcap-float-squeeze | 1078 | 360 | 0.5139 | 0.4841 | 0.493 | -0.685 (1078) | 0 |
+- `03:26:48` | earnings_confluence | 1076 | 380 | 0.5037 | 0.4739 | 0.956 | 0.956 (1076) | 0 |
+- `03:26:48` | crypto_confluence | 1065 | 375 | 0.416 | 0.3867 | 0.076 | None (0) | 0 |
+- `03:26:48` | eng:theme-cascade-backtest | 1019 | 340 | 0.4573 | 0.4269 | -1.092 | -2.257 (1019) | 0 |
+- `03:26:48` | eng:liquidity-profile | 1002 | 334 | 0.6158 | 0.5853 | 1.597 | 0.408 (1002) | 0 |
+- `03:26:48` | eng:ma200-reclaim | 984 | 328 | 0.565 | 0.5339 | 1.68 | 0.566 (984) | 0 |
+- `03:26:48` | carry_risk | 978 | 489 | 0.729 | 0.7003 | 2.532 | 0.0 (978) | 0 |
+- `03:26:48` | eng:momentum-breakout | 978 | 326 | 0.4438 | 0.4129 | -1.073 | -2.253 (978) | 0 |
+- `03:26:48` | plumbing_stress | 969 | 281 | 0.6956 | 0.6659 | 2.052 | 0.0 (969) | 0 |
+- `03:26:48` | ma_cross | 963 | 373 | 0.4102 | 0.3795 | -1.721 | -1.153 (963) | 0 |
+- `03:26:48` | eng:equity-confluence | 957 | 319 | 0.5455 | 0.5138 | 1.199 | 0.19 (957) | 0 |
+- `03:26:48` | eng:polygon-options-flow | 939 | 313 | 0.5272 | 0.4952 | 0.639 | -0.38 (939) | 0 |
+- `03:26:48` | eng:trade-journal | 929 | 310 | 0.4801 | 0.4481 | 0.171 | -0.867 (929) | 0 |
+- `03:26:48` | dist_composite | 922 | 461 | 0.6063 | 0.5744 | 2.761 | 1.751 (922) | 0 |
+- `03:26:48` | eng:fundamentals | 921 | 307 | 0.5928 | 0.5608 | 2.41 | 1.343 (921) | 0 |
+- `03:26:48` | eng:short-pressure | 910 | 304 | 0.5099 | 0.4774 | 1.148 | 0.049 (910) | 0 |
+- `03:26:48` | eng:massive-signals | 909 | 303 | 0.5754 | 0.543 | 1.372 | 0.268 (909) | 0 |
+- `03:26:48` | eng:deal-scanner | 898 | 302 | 0.4053 | 0.3737 | -2.184 | -2.872 (898) | 0 |
+- `03:26:48` | eng:momentum-leaders | 879 | 293 | 0.405 | 0.373 | -2.474 | -3.487 (879) | 0 |
+- `03:26:48` | momentum_gld | 872 | 292 | 0.4278 | 0.3953 | -0.178 | -0.405 (872) | 0 |
+- `03:26:48` | eng:buzz-velocity | 870 | 290 | 0.5276 | 0.4944 | 0.409 | -0.588 (870) | 0 |
+- `03:26:48` | crisis_dfii10_vs_spy | 867 | 289 | 0.3483 | 0.3173 | -0.989 | 0.0 (867) | 0 |
+- `03:26:48` | crisis_dfii10_vs_gld | 867 | 289 | 0.7566 | 0.727 | 3.588 | 4.577 (867) | 0 |
+## Signal scorecard
+
+- `03:28:30` justhodl-signal-scorecard: 102s, error=None
+- `03:28:30` `REPORT RequestId: ef2ffe38-6bf3-43bc-9fff-5d8daea81397	Duration: 100859.09 ms	Billed Duration: 101379 ms	Memory Size: 3008 MB	Max Memory Used: 914 MB	Init Duration: 519.13 ms	`
+- `03:28:30` response: `{"statusCode": 200, "body": "{\"ok\": true, \"n_signals_tracked\": 462, \"n_signals_graded\": 401, \"n_promoted\": 0, \"n_deprecated\": 0, \"n_insufficient\": 61, \"avg_graded_wilson_lb\": 0.435, \"n_outcomes_scored\": 292208, \"n_outcomes_legacy\": 0, \"n_outcomes_unresolved\": 480}"}`
+- `03:28:30` totals: `{"n_outcomes_scanned": 382131, "outcome_source": {"ledger": "data/signal-grades/ledger.json.gz", "generated_at": "2026-12-11T03:23:10.187172+00:00", "calendar_last_session": "2026-12-10", "signals_scanned": 207768, "contract": "signal-grade-ledger.v1", "n_rows": 382131}, "n_outcomes_scored": 292208, "n_outcomes_neutral": 79492, "n_outcomes_legacy": 0, "n_outcomes_unresolved": 480, "n_outcomes_quarantined": 9951, "n_signals_tracked": 462, "n_signals_graded": 401, "n_promoted": 0, "n_deprecated": 0, "n_insufficient": 61}`
+- `03:28:30` - screener_top_pick: scored 22282, hit 0.437, LB 0.431, alpha 0.337% (n 22282, t 1.92, NO_ALPHA), quarantined 728 {"ungraded_no_close_near_window_end": 608, "ungraded_no_close_after_signal": 120}
+- `03:28:30` - compound: scored 9157, hit 0.477, LB 0.466, alpha -2.261% (n 9157, t -10.87, ALPHA_NEGATIVE), quarantined 100 {"ungraded_no_close_after_signal": 79, "ungraded_split_basis_ambiguous": 21}
+- `03:28:30` - eps_velocity: scored 7875, hit 0.458, LB 0.447, alpha -2.759% (n 7875, t -8.34, ALPHA_NEGATIVE), quarantined 30 {"ungraded_split_basis_ambiguous": 19, "ungraded_no_close_after_signal": 11}
+- `03:28:30` - best-setup-stack: scored 6708, hit 0.455, LB 0.443, alpha -0.736% (n 6708, t -4.92, ALPHA_NEGATIVE), quarantined 28 {"ungraded_split_basis_ambiguous": 19, "ungraded_unexplained_price_jump": 8, "ungraded_no_close_after_signal": 1}
+- `03:28:30` - alpha_scoreboard: scored 5654, hit 0.452, LB 0.439, alpha -1.994% (n 5654, t -12.34, ALPHA_NEGATIVE), quarantined 5 {"ungraded_split_basis_ambiguous": 5}
+- `03:28:30` - attention_igniting: scored 4926, hit 0.393, LB 0.379, alpha -4.456% (n 4926, t -19.53, ALPHA_NEGATIVE), quarantined 127 {"ungraded_no_close_after_signal": 93, "ungraded_unexplained_price_jump": 34}
+- `03:28:30` - earnings_pead: scored 4245, hit 0.511, LB 0.496, alpha 0.235% (n 4245, t 1.86, NO_ALPHA), quarantined 3 {"ungraded_no_close_near_window_end": 3}
+- `03:28:30` - attention_distribution: scored 4195, hit 0.667, LB 0.653, alpha 4.857% (n 4195, t 24.3, ALPHA_PROVEN), quarantined 5 {"ungraded_split_basis_ambiguous": 5}
+- `03:28:30` - ma200_retest: scored 4169, hit 0.462, LB 0.446, alpha -0.894% (n 4169, t -6.55, ALPHA_NEGATIVE), quarantined 36 {"ungraded_unexplained_price_jump": 36}
+- `03:28:30` - correlation_break: scored 3817, hit 0.39, LB 0.375, alpha -0.968% (n 3817, t -14.89, ALPHA_NEGATIVE), quarantined 0 {}
+- `03:28:30` - ignition: scored 3605, hit 0.375, LB 0.36, alpha -4.234% (n 3605, t -20.24, ALPHA_NEGATIVE), quarantined 0 {}
+- `03:28:30` - apex_fusion: scored 3452, hit 0.488, LB 0.471, alpha -0.149% (n 3452, t -1.15, ALPHA_NEGATIVE), quarantined 0 {}
+- `03:28:30` - etf_rotation: scored 3434, hit 0.51, LB 0.493, alpha -0.143% (n 3434, t -1.78, ALPHA_NEGATIVE), quarantined 0 {}
+- `03:28:30` - buyback_net_shrinker: scored 3180, hit 0.379, LB 0.363, alpha -2.11% (n 3180, t -8.97, ALPHA_NEGATIVE), quarantined 0 {}
+- `03:28:30` - attention_crowded: scored 3027, hit 0.637, LB 0.62, alpha 4.659% (n 3027, t 18.51, ALPHA_PROVEN), quarantined 687 {"ungraded_no_close_after_signal": 669, "ungraded_unexplained_price_jump": 15, "ungraded_no_price_history": 3}
+- `03:28:30` - bottleneck_boom: scored 2920, hit 0.564, LB 0.546, alpha 1.707% (n 2920, t 7.69, ALPHA_PROVEN), quarantined 0 {}
+- `03:28:30` - ma200_breakdown: scored 2883, hit 0.507, LB 0.489, alpha 0.69% (n 2883, t 2.79, NO_ALPHA), quarantined 0 {}
+- `03:28:30` - eng:finviz-news: scored 2715, hit 0.504, LB 0.485, alpha -1.099% (n 2715, t -5.84, ALPHA_NEGATIVE), quarantined 6 {"ungraded_no_close_after_signal": 6}
+- `03:28:30` - eng:stocktwits: scored 2353, hit 0.448, LB 0.428, alpha -2.305% (n 2353, t -8.36, ALPHA_NEGATIVE), quarantined 117 {"ungraded_no_price_history": 111, "ungraded_unexplained_price_jump": 6}
+- `03:28:30` - eng:finviz-signals: scored 2220, hit 0.551, LB 0.53, alpha -1.374% (n 2220, t -6.22, ALPHA_NEGATIVE), quarantined 33 {"ungraded_no_close_after_signal": 10, "ungraded_history_gap": 7, "ungraded_no_close_near_window_end": 6}
+- `03:28:30` - insider_cluster: scored 2108, hit 0.421, LB 0.4, alpha -7.944% (n 2108, t -11.22, ALPHA_NEGATIVE), quarantined 64 {"ungraded_no_price_history": 45, "ungraded_history_gap": 8, "ungraded_unexplained_price_jump": 8}
+- `03:28:30` - eng:chart-patterns: scored 2087, hit 0.533, LB 0.511, alpha 0.125% (n 2087, t 0.75, NO_ALPHA), quarantined 12 {"ungraded_no_close_after_signal": 9, "ungraded_unexplained_price_jump": 3}
+- `03:28:30` - eng:narrative-vs-tape: scored 2004, hit 0.519, LB 0.497, alpha -0.104% (n 2004, t -0.52, ALPHA_NEGATIVE), quarantined 10 {"ungraded_unexplained_price_jump": 4, "ungraded_no_close_after_signal": 3, "ungraded_no_close_near_window_end": 2}
+- `03:28:30` - eng:insider-radar: scored 1890, hit 0.456, LB 0.434, alpha -1.961% (n 1890, t -5.99, ALPHA_NEGATIVE), quarantined 16 {"ungraded_no_close_after_signal": 9, "ungraded_unexplained_price_jump": 5, "ungraded_split_basis_ambiguous": 2}
+- `03:28:30` - buyback_pump: scored 1849, hit 0.498, LB 0.475, alpha 0.419% (n 1849, t 1.04, NO_ALPHA), quarantined 0 {}
+- `03:28:30` - congress-buy: scored 1841, hit 0.445, LB 0.422, alpha -0.158% (n 1841, t -0.72, ALPHA_NEGATIVE), quarantined 236 {"ungraded_no_price_history": 236}
+- `03:28:30` - shadow-adx-trend: scored 1812, hit 0.492, LB 0.469, alpha -0.145% (n 1812, t -0.47, NO_ALPHA), quarantined 88 {"ungraded_no_close_after_signal": 46, "ungraded_no_price_history": 42}
+- `03:28:30` - cycle_top: scored 1789, hit 0.649, LB 0.627, alpha 3.017% (n 1711, t 12.84, ALPHA_PROVEN), quarantined 0 {}
+- `03:28:30` - eng:early-movers: scored 1715, hit 0.506, LB 0.482, alpha -0.602% (n 1715, t -2.6, ALPHA_NEGATIVE), quarantined 6 {"ungraded_no_price_history": 6}
+- `03:28:30` - cycle_bottom: scored 1622, hit 0.431, LB 0.407, alpha -2.576% (n 1520, t -3.77, ALPHA_NEGATIVE), quarantined 3 {"ungraded_unexplained_price_jump": 3}
+- `03:28:30` - eng:finra-short: scored 1607, hit 0.519, LB 0.495, alpha -0.144% (n 1607, t -0.72, ALPHA_NEGATIVE), quarantined 0 {}
+- `03:28:30` - retail_momentum: scored 1537, hit 0.39, LB 0.366, alpha -5.207% (n 1537, t -11.8, ALPHA_NEGATIVE), quarantined 4 {"ungraded_no_close_after_signal": 3, "ungraded_split_basis_ambiguous": 1}
+- `03:28:30` - eng:tape-reader: scored 1532, hit 0.514, LB 0.489, alpha -0.265% (n 1532, t -0.7, NO_ALPHA), quarantined 63 {"ungraded_no_close_after_signal": 45, "ungraded_no_close_near_window_end": 18}
+- `03:28:30` - crypto_fear_greed: scored 1517, hit 0.532, LB 0.507, alpha None% (n 0, t None, INSUFFICIENT), quarantined 0 {}
+- `03:28:30` - retail_divergence: scored 1490, hit 0.497, LB 0.471, alpha 0.293% (n 1490, t 0.69, NO_ALPHA), quarantined 3 {"ungraded_no_close_after_signal": 3}
+- `03:28:30` - market_phase: scored 1467, hit 0.234, LB 0.213, alpha 0.0% (n 1467, t 0.0, NO_ALPHA), quarantined 0 {}
+- `03:28:30` - smart_money: scored 1461, hit 0.661, LB 0.636, alpha 11.022% (n 1461, t 23.32, ALPHA_PROVEN), quarantined 81 {"ungraded_no_close_after_signal": 81}
+- `03:28:30` - eng:executive-intel: scored 1431, hit 0.561, LB 0.535, alpha 0.031% (n 1431, t 0.13, NO_ALPHA), quarantined 300 {"ungraded_no_price_history": 207, "ungraded_no_close_after_signal": 93}
+- `03:28:30` - cannibals: scored 1383, hit 0.469, LB 0.442, alpha -1.163% (n 1383, t -3.82, ALPHA_NEGATIVE), quarantined 0 {}
+- `03:28:30` - short-book: scored 1377, hit 0.481, LB 0.454, alpha -0.443% (n 1377, t -1.27, ALPHA_NEGATIVE), quarantined 0 {}
+## Calibrator
+
+- `03:28:42` justhodl-calibrator: 12s, error=None
+- `03:28:42` `REPORT RequestId: f9be285a-140c-4e94-b02d-a90645cebfcd	Duration: 10818.95 ms	Billed Duration: 11407 ms	Memory Size: 3008 MB	Max Memory Used: 915 MB	Init Duration: 587.36 ms	`
+- `03:28:42` response: `{"statusCode": 200, "body": "{\"success\": true, \"total_outcomes\": 288563, \"weights_updated\": {\"eng:ticker-trends\": 0.6594, \"etf_rotation\": 0.692, \"buyback_net_shrinker\": 0.4752, \"eng:prospective-research\": 0.9127, \"eng:executive-intel\": 0.8074, \"eng:best-setups\": 0.8309, \"eng:dark-pool\": 0.834, \"eng:etf-true-flows\": 0.7082, \"screener_top_pick\": 0.5565, \"eng:liquidity-profile\": 0.9379, \"eng:predictability\": 0.8712, \"nobrainer_SOXX\": 0.4795, \"eng:retail-sentiment\": 0.6473, \"eng:convexity-scores\": 0.8137, \"eng:asymmetric-scorer\": 0.9029, \"eng:master-ranker\": 0.672, \"squeeze_risk\": 0.9773, \"eng:benzinga-earnings\": 0.6108, \"earnings_pead\": 0.6958, \"eng:insider-clusters\": 0.754, \"eng:accumulation-radar\": 0.48, \"buyback_pump\": 0.6671, \"eng:estimate-revisions\": 0.565, \"eng:position-sizing\": 0.8504, \"eng:narrative-vs-tape\": 0.7121, \"eng:chart-patterns\": 0.7425, \"momentum_spy\": 0.8419, \"divergence_extreme\": 0.5254, \"eng:political-trades\": 0.7176, \"macro_frontrun_sniffer_setup\": 0.4747, \"attention_igniting\": 0.4921, \"eng:insider-radar\": 0.5883, \"eng:risk-radar-decisive-call\": 0.5331, \"sustained_target_equity\": 0.634, \"eng:capital-return\": 1.08, \"eng:market-map\": 0.5485, \"eng:apex-fusion\": 0.6305, \"eng:dislocations\": 0.7512, \"correlation_break\": 0.489, \"eng:squeeze-fuel\": 0.5232, \"eng:asset-compass\": 0.3661, \"eng:finra-short\": 0.7121, \"eng:short-pressure\": 0.6927, \"eng:ipo-pipeline\": 0.7327, \"en`
+- `03:28:42` input: `{"ledger": "data/signal-grades/ledger.json.gz", "generated_at": "2026-12-11T03:23:10.187172+00:00", "calendar_last_session": "2026-12-10", "ledger_rows": 382131, "clean_directional_grades": 292208}`; total_outcomes=288563 types=411
+- `03:28:42` weights changed: 518
+- `03:28:42` - screener_top_pick: 0.5383 -> 0.5565 (n=22282, accuracy=0.4372)
+- `03:28:42` - compound: None -> 0.6258 (n=9157, accuracy=0.4766)
+- `03:28:42` - eps_velocity: None -> 0.592 (n=7875, accuracy=0.4582)
+- `03:28:42` - best-setup-stack: 0.7678 -> 0.5869 (n=6708, accuracy=0.4553)
+- `03:28:42` - alpha_scoreboard: 0.5124 -> 0.5819 (n=5654, accuracy=0.4524)
+- `03:28:42` - attention_igniting: 0.6353 -> 0.4921 (n=4926, accuracy=0.3928)
+- `03:28:42` - earnings_pead: 0.6651 -> 0.6958 (n=4245, accuracy=0.5114)
+- `03:28:42` - attention_distribution: 1.0212 -> 1.0582 (n=4195, accuracy=0.6675)
+- `03:28:42` - ma200_retest: 0.6106 -> 0.5979 (n=4169, accuracy=0.4615)
+- `03:28:42` - correlation_break: 0.3741 -> 0.489 (n=3817, accuracy=0.3904)
+- `03:28:42` - ignition: 0.4236 -> 0.4706 (n=3605, accuracy=0.3753)
+- `03:28:42` - apex_fusion: 0.5725 -> 0.6469 (n=3452, accuracy=0.4875)
+- `03:28:42` - etf_rotation: 0.4774 -> 0.692 (n=3434, accuracy=0.5096)
+- `03:28:42` - buyback_net_shrinker: 0.443 -> 0.4752 (n=3180, accuracy=0.3792)
+- `03:28:42` - attention_crowded: 0.8569 -> 0.9879 (n=3027, accuracy=0.6369)
+- `03:28:42` - bottleneck_boom: 0.7438 -> 0.8142 (n=2920, accuracy=0.564)
+- `03:28:42` - ma200_breakdown: 0.5285 -> 0.6876 (n=2883, accuracy=0.5075)
+- `03:28:42` - eng:finviz-news: 0.6784 -> 0.6807 (n=2715, accuracy=0.5042)
+- `03:28:42` - eng:stocktwits: 0.557 -> 0.5735 (n=2353, accuracy=0.4475)
+- `03:28:42` - eng:finviz-signals: 0.6024 -> 0.7837 (n=2220, accuracy=0.5509)
+- `03:28:42` - insider_cluster: None -> 0.5318 (n=2108, accuracy=0.4213)
+- `03:28:42` - eng:chart-patterns: 0.7582 -> 0.7425 (n=2087, accuracy=0.5328)
+- `03:28:42` - eng:narrative-vs-tape: 0.688 -> 0.7121 (n=2004, accuracy=0.519)
+- `03:28:42` - eng:insider-radar: 0.6294 -> 0.5883 (n=1890, accuracy=0.4561)
+- `03:28:42` - buyback_pump: 0.8574 -> 0.6671 (n=1849, accuracy=0.4976)
+- `03:28:42` - congress-buy: 0.6203 -> 0.5692 (n=1841, accuracy=0.4449)
+- `03:28:42` - shadow-adx-trend: 0.6242 -> 0.6552 (n=1812, accuracy=0.4917)
+- `03:28:42` - cycle_top: 0.8067 -> 1.0161 (n=1789, accuracy=0.649)
+- `03:28:42` - eng:early-movers: 0.6805 -> 0.6834 (n=1715, accuracy=0.5055)
+- `03:28:42` - cycle_bottom: 0.9038 -> 0.5465 (n=1622, accuracy=0.4309)
+- `03:28:42` - eng:finra-short: 0.7219 -> 0.7121 (n=1607, accuracy=0.519)
+- `03:28:42` - retail_momentum: 0.4274 -> 0.489 (n=1537, accuracy=0.3904)
+- `03:28:42` - eng:tape-reader: 0.6296 -> 0.7007 (n=1532, accuracy=0.5137)
+- `03:28:42` - crypto_fear_greed: 0.4526 -> 0.7407 (n=1517, accuracy=0.532)
+- `03:28:42` - retail_divergence: 0.6516 -> 0.6651 (n=1490, accuracy=0.4966)
+- `03:28:42` - market_phase: 0.3597 -> 0.3609 (n=1467, accuracy=0.2338)
+- `03:28:42` - smart_money: None -> 1.0424 (n=1461, accuracy=0.6605)
+- `03:28:42` - eng:executive-intel: 0.7121 -> 0.8074 (n=1431, accuracy=0.5611)
+- `03:28:42` - cannibals: 1.2032 -> 0.6106 (n=1383, accuracy=0.4685)
+- `03:28:42` - short-book: 0.5535 -> 0.6338 (n=1377, accuracy=0.4808)
+- `03:28:42` - eng:earnings-tracker: 0.7139 -> 0.6576 (n=1333, accuracy=0.4929)
+- `03:28:42` - eng:retail-alerts: 0.6425 -> 0.6301 (n=1326, accuracy=0.4789)
+- `03:28:42` - eng:options-analytics: 0.7316 -> 0.6055 (n=1299, accuracy=0.4657)
+- `03:28:42` - eng:resilience: 0.5602 -> 0.6132 (n=1281, accuracy=0.4699)
+- `03:28:42` - eng:index-recon: 0.5275 -> 0.5852 (n=1248, accuracy=0.4543)
+- `03:28:42` - eng:talent-migration: 0.5446 -> 0.6486 (n=1212, accuracy=0.4884)
+- `03:28:42` - shadow-atr-squeeze: 0.6469 -> 0.6379 (n=1201, accuracy=0.4829)
+- `03:28:42` - eng:liquidity-capacity: 0.5234 -> 0.5977 (n=1179, accuracy=0.4614)
+- `03:28:42` - divergence_extreme: 0.4859 -> 0.5254 (n=1163, accuracy=0.417)
+- `03:28:42` - eng:flow-lookthrough: 0.5997 -> 0.5629 (n=1154, accuracy=0.4411)
+- `03:28:42` - eng:ipo-pipeline: 0.4746 -> 0.7327 (n=1143, accuracy=0.5284)
+- `03:28:42` - momentum_uso: 0.556 -> 0.6683 (n=1140, accuracy=0.4982)
+- `03:28:42` - eng:sizing: 0.7126 -> 0.699 (n=1127, accuracy=0.5129)
+- `03:28:42` - eng:apex-fusion: 0.5415 -> 0.6305 (n=1125, accuracy=0.4791)
+- `03:28:42` - eng:pump-mechanics: 0.6514 -> 0.6878 (n=1113, accuracy=0.5076)
+- `03:28:42` - eng:pump-positioning: 0.7224 -> 0.7601 (n=1095, accuracy=0.5406)
+- `03:28:42` - squeeze_risk: 0.7102 -> 0.9773 (n=1091, accuracy=0.6324)
+- `03:28:42` - eng:microcap-float-squeeze: 0.6999 -> 0.7012 (n=1078, accuracy=0.5139)
+- `03:28:42` - earnings_confluence: None -> 0.6797 (n=1076, accuracy=0.5037)
+- `03:28:42` - crypto_confluence: None -> 0.524 (n=1065, accuracy=0.416)

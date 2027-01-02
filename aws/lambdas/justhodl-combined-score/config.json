@@ -1,0 +1,20 @@
+{
+ "runtime": "python3.12",
+ "memory": 2048,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Combined score (data/combined-score.json): one buy/hold/sell read per market from the tested tools, trend-fund replica, earnings drift test, alerts when a tested signal flips",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live",
+  "ALERT_TOPIC_ARN": "arn:aws:sns:us-east-1:857687956942:justhodl-fleet-alerts",
+  "ALERT_EMAIL": "1"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-combined-score-daily",
+  "cron": "cron(5 4 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Combined score, daily 04:05 UTC: after quant tools (23:15), picking models (01:25) and beta vs leaders (03:35)"
+ }
+}

@@ -1,0 +1,15 @@
+{
+  "function_name": "justhodl-foreign-flows",
+  "runtime": "python3.12",
+  "timeout": 600,
+  "memory": 2048,
+  "description": "Original Treasury foreign securities research: complete CSLT histories, dated stock/transaction/valuation reconciliation, Table5 comparison and fiscal/auction context. Replayable, research only; daily21:30UTC.",
+  "inherit_env": [
+    {
+      "from_function": "dollar-strength-agent",
+      "keys": [
+        "FRED_KEY"
+      ]
+    }
+  ]
+}

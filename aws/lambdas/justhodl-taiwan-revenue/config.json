@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 1024,
+  "timeout": 900,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Bank of every Taiwan-listed company's monthly revenue as filed (the exchanges' open data, history from 2013) and the reading of the hardware chain: data/taiwan-revenue.json. Writes only what changed.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-taiwan-revenue-daily",
+    "cron": "cron(30 10 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Taiwan monthly revenue bank, daily 10:30 UTC (18:30 in Taipei): companies file by the 10th, the month fills in day by day"
+  }
+}

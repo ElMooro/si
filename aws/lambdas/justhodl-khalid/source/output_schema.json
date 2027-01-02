@@ -1,0 +1,57 @@
+{
+  "schema_version": "3.0.0",
+  "required": [
+    "engine",
+    "schema_version",
+    "generated_at",
+    "as_of",
+    "status",
+    "score",
+    "stance",
+    "risk_score",
+    "confidence",
+    "coverage",
+    "domains",
+    "asset_views",
+    "top_signals",
+    "biggest_opportunities",
+    "opportunity_radar",
+    "opportunity_changes",
+    "risk_board",
+    "risk_artifact",
+    "breadth_clusters",
+    "queues",
+    "near_misses",
+    "contradictions",
+    "catalysts",
+    "risks",
+    "inputs",
+    "missing_inputs",
+    "methodology",
+    "panels"
+  ],
+  "score_bounds": [0, 100],
+  "confidence_bounds": [0, 1],
+  "statuses": ["OK", "DEGRADED", "NO_DATA"],
+  "actions": ["READY_TO_SNIPE", "ARMED", "BUILDING_BASE", "WATCH_RECLAIM", "TRACKING", "REJECTED"],
+  "discovery_stages": ["ENTRY_READY", "HIGH_CONVICTION", "UNDERAPPRECIATED", "RISK_BLOCKED", "EARLY_SIGNAL", "EVIDENCE_HOLD"],
+  "optional_informational_outputs": {
+    "provider_flow_research": {
+      "contract": "khalid-provider-flow-evidence.v1",
+      "statuses": [
+        "available",
+        "partial",
+        "unavailable"
+      ],
+      "independent_investment_votes": 0,
+      "informational_only": true,
+      "scope": "Dated ETF fund observations and configured baskets only; does not change decision fields. Older outputs may omit this section."
+    },
+    "user_scope_evidence": {
+      "contract": "khalid-user-scope.v1",
+      "informational_only": true,
+      "independent_investment_votes": 0,
+      "scope": "Source-snapshot instrument, industry exclusion and existing stock-cap convention observations; no full strategy qualification, current eligibility certification or decision changes. Legacy qualification remains byte-identical."
+    }
+  }
+}

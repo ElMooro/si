@@ -1,0 +1,39 @@
+# New orders (Khalid, 2026-12-31: "The next engine and page i want you to build is New orders. My tradingview has a list of New orders tickers that
+# you can add to my engine and page").  Every day: reads the order figures of the US, 43 countries and every ticker of his New orders lists from the
+# offices that publish them, holds them against history and writes data/new-orders*.json, which new-orders.html reads.  It runs on GitHub's own
+# machine, about three minutes, starts no engine and asks no paid source; on AWS it only reads and writes a few files (cents a month).
+# Prints counts only.  A source that doesn't answer keeps its last good copy, and a failed run changes nothing: yesterday's page stays.
+# Since Jan 2 2027 its AWS engine justhodl-new-orders starts it on time; this timer is only the spare and does nothing when that engine has finished.
+name: New orders
+on:
+  schedule:
+    - cron: '20 19 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: new-orders
+  cancel-in-progress: false
+jobs:
+  run:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q boto3 numpy==2.6.0 openpyxl==3.1.5
+      - run: python3 scripts/new_orders/run_tests.py
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - run: |
+          if [ "${{ github.event_name }}" = schedule ] && python3 scripts/daily_parcel/fresh.py new-orders; then exit 0; fi
+          python3 scripts/new_orders/run.py

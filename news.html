@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0d12">
+<title>News Flow · JustHodl</title>
+<meta name="description" content="Unified what's-happening feed: alerts, insider buys, earnings, macro surprises, divergences, correlation breaks. One timeline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0d12; --bg1:#0f131a; --bg2:#141a23; --bg3:#1a2230;
+  --brd:#1c2433; --brd2:#2a3548;
+  --t1:#e9eef7; --t2:#a8b3c7; --t3:#6f7b91; --t4:#475064;
+  --green:#00e676; --green-bg:rgba(0,230,118,.08);
+  --red:#ff174a; --red-bg:rgba(255,23,74,.1);
+  --yellow:#ffc400; --yellow-bg:rgba(255,196,0,.1);
+  --orange:#ff7a18; --orange-bg:rgba(255,122,24,.1);
+  --cyan:#00d4ff; --cyan-bg:rgba(0,212,255,.1);
+  --purple:#b56bff; --purple-bg:rgba(181,107,255,.12);
+  --display:'Fraunces',Georgia,serif;
+  --sans:'IBM Plex Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{background-image:radial-gradient(ellipse at 90% -5%,rgba(255,196,0,.04),transparent 60%),radial-gradient(ellipse at 0% 110%,rgba(0,212,255,.04),transparent 60%);min-height:100vh}
+a{color:inherit;text-decoration:none}
+nav.tabs{background:var(--bg1);border-bottom:1px solid var(--brd);padding:0 24px;position:sticky;top:0;z-index:10;backdrop-filter:blur(8px)}
+nav.tabs .tabs-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:24px;height:56px;overflow-x:auto;white-space:nowrap}
+nav.tabs .brand{font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:-.5px}
+nav.tabs .brand i{color:var(--cyan);font-style:italic}
+nav.tabs .tab{font-family:var(--mono);font-size:12px;color:var(--t3);text-transform:uppercase;letter-spacing:1px;padding:6px 0;border-bottom:2px solid transparent;transition:all .2s}
+nav.tabs .tab:hover{color:var(--t1)}
+nav.tabs .tab.active{color:var(--orange);border-bottom-color:var(--orange)}
+
+main{max-width:1100px;margin:0 auto;padding:32px 24px 60px}
+header.hero{margin-bottom:28px}
+header.hero h1{font-family:var(--display);font-size:42px;font-weight:700;letter-spacing:-1px;line-height:1.1;margin-bottom:8px}
+header.hero .lede{color:var(--t2);font-size:16px;max-width:740px}
+header.hero .meta{margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--t3);display:flex;gap:24px;flex-wrap:wrap}
+header.hero .meta b{color:var(--t2);font-weight:500}
+
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px}
+.filter-btn{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:1px;padding:6px 12px;border:1px solid var(--brd2);background:var(--bg1);color:var(--t3);border-radius:4px;cursor:pointer;transition:all .15s}
+.filter-btn:hover{border-color:var(--brd);color:var(--t1)}
+.filter-btn.active{background:var(--bg3);color:var(--cyan);border-color:var(--cyan)}
+
+.timeline{position:relative;padding-left:30px}
+.timeline:before{content:'';position:absolute;top:0;bottom:0;left:8px;width:1px;background:var(--brd2)}
+.event{position:relative;margin-bottom:18px}
+.event:before{content:'';position:absolute;left:-29px;top:14px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--cyan)}
+.event.HIGH:before{border-color:var(--red);box-shadow:0 0 0 4px var(--red-bg)}
+.event.MED:before{border-color:var(--yellow);box-shadow:0 0 0 4px var(--yellow-bg)}
+.event.LOW:before{border-color:var(--cyan);box-shadow:0 0 0 4px var(--cyan-bg)}
+.event.INFO:before{border-color:var(--t3)}
+
+.event-card{background:var(--bg1);border:1px solid var(--brd);border-radius:8px;padding:14px 18px;transition:all .15s}
+.event-card:hover{border-color:var(--brd2)}
+.event-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+.event-cat{font-family:var(--mono);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;padding:3px 8px;border-radius:3px;flex-shrink:0;white-space:nowrap}
+.event-cat.ALERT{background:var(--red-bg);color:var(--red)}
+.event-cat.INSIDER{background:var(--green-bg);color:var(--green)}
+.event-cat.EARNINGS{background:var(--purple-bg);color:var(--purple)}
+.event-cat.MACRO{background:var(--cyan-bg);color:var(--cyan)}
+.event-cat.DIVERGENCE{background:var(--yellow-bg);color:var(--yellow)}
+.event-cat.CORRELATION{background:var(--orange-bg);color:var(--orange)}
+.event-cat.AUCTION{background:var(--red-bg);color:var(--red)}
+.event-cat.WHATS_CHANGED{background:var(--cyan-bg);color:var(--cyan)}
+
+.event-time{font-family:var(--mono);font-size:11px;color:var(--t3);text-align:right}
+.event-title{color:var(--t1);font-weight:600;font-size:15px;margin-bottom:4px}
+.event-title,.event-detail,.source-status{overflow-wrap:anywhere}
+.source-status{color:var(--t2);font-size:13px;margin:8px 0 4px}
+.source-box{margin-bottom:20px;color:var(--t2);font-size:13px}.source-box summary{cursor:pointer;color:var(--t2)}
+.filter-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.event-detail{color:var(--t2);font-size:13px;line-height:1.5}
+.event-detail .pill{display:inline-block;font-family:var(--mono);font-size:11px;background:var(--bg3);padding:1px 6px;border-radius:3px;margin-right:4px;color:var(--t1)}
+.event-up{color:var(--green)}
+.event-down{color:var(--red)}
+
+.empty-feed{padding:60px;text-align:center;color:var(--t3);font-style:italic}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+@media (max-width:700px){.kpi-grid{grid-template-columns:1fr 1fr}.kpi .val{font-size:16px!important}}
+.kpi{background:var(--bg1);border:1px solid var(--brd);border-radius:8px;padding:14px;text-align:center}
+.kpi .lbl{font-family:var(--mono);font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.kpi .val{overflow-wrap:anywhere;font-family:var(--mono);font-size:24px;font-weight:600}
+
+footer{margin-top:60px;padding:28px 24px;color:var(--t3);font-size:12px;text-align:center;border-top:1px solid var(--brd)}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <div class="tabs-inner">
+    <span class="brand"><i>just</i>hodl</span>
+    <a class="tab" href="/today.html">Today</a>
+    <a class="tab" href="/brief.html">Brief</a>
+    <a class="tab" href="/calls.html">Calls</a>
+    <a class="tab" href="/performance.html">Performance</a>
+    <a class="tab" href="/sizing.html">Sizing</a>
+    <a class="tab" href="/backtest.html">Backtest</a>
+    <a class="tab" href="/weights.html">Weights</a>
+    <a class="tab" href="/horizons.html">Horizons</a>
+    <a class="tab" href="/themes.html">Themes</a>
+    <a class="tab" href="/nobrainers.html">Nobrainers</a>
+    <a class="tab" href="/defcon.html">DEFCON</a>
+    <a class="tab" href="/baggers.html">Baggers</a>
+    <a class="tab" href="/insider-clusters.html">Clusters</a>
+    <a class="tab" href="/eps-velocity.html">EPS Velocity</a>
+    <a class="tab" href="/deep-value.html">Deep Value</a>
+    <a class="tab" href="/compound-signals.html">Compound</a>
+    <a class="tab" href="/smart-money.html">SMART MONEY</a>
+    <a class="tab" href="/read.html">Read</a>
+    <a class="tab" href="/signals.html">Signals</a>
+    <a class="tab active" href="/news.html">News Flow</a>
+    <a class="tab" href="/momentum.html">Momentum</a>
+    <a class="tab" href="/research.html">Research</a>
+    <a class="tab" href="/allocator.html">Allocator</a>
+    <a class="tab" href="/sectors.html">Sectors</a>
+    <a class="tab" href="/vol.html">Vol</a>
+    <a class="tab" href="/intelligence.html">Intel</a>
+  </div>
+</nav>
+
+<main>
+  <header class="hero">
+    <h1>News Flow</h1>
+    <p class="lede">Everything happening across the system in one timeline — alerts, insider buys, earnings PEAD, macro surprises, divergences, correlation breaks, auction stress, what changed today.</p>
+    <div class="meta">
+      <span><b>Sources</b> 8 systems aggregated</span>
+      <span><b>Refresh</b> every 5 min</span>
+      <span id="meta-updated"><b>Page retrieved (UTC)</b> —</span>
+    </div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="lbl">Loaded events</div><div class="val" id="kpi-events">—</div></div>
+    <div class="kpi"><div class="lbl">Loaded high severity</div><div class="val" id="kpi-high" style="color:var(--red)">—</div></div>
+    <div class="kpi"><div class="lbl">Insider buys</div><div class="val" id="kpi-insider" style="color:var(--green)">—</div></div>
+    <div class="kpi"><div class="lbl">Published alerts</div><div class="val" id="kpi-alerts" style="color:var(--orange)">—</div></div>
+  </div>
+
+  <details class="source-box"><summary>Sources and their times</summary>
+  <div id="source-status" class="source-status" role="status" aria-live="polite">Loading source availability…</div>
+  </details>
+
+  <div class="filters" aria-label="Filter events">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="ALERT">🔴 Alerts</button>
+    <button class="filter-btn" data-filter="INSIDER">💼 Insider</button>
+    <button class="filter-btn" data-filter="EARNINGS">📊 Earnings</button>
+    <button class="filter-btn" data-filter="MACRO">🌍 Macro</button>
+    <button class="filter-btn" data-filter="DIVERGENCE">🔀 Divergence</button>
+    <button class="filter-btn" data-filter="CORRELATION">🔁 Correlation</button>
+    <button class="filter-btn" data-filter="AUCTION">🏛️ Auction</button>
+    <button class="filter-btn" data-filter="WHATS_CHANGED">📅 Daily diff</button>
+  </div>
+
+  <div class="timeline" id="feed"><div class="empty-feed">Loading…</div></div>
+
+</main>
+
+<footer>
+  Aggregated from 8 systems · Refreshed every 5 min on this page
+</footer>
+
+<script>
+const BUCKET = "https://justhodl-dashboard-live.s3.amazonaws.com";
+let _events = [];
+let _filter = "all";
+let _loading = false;
+let _sources = [];
+const SOURCE_NAMES = ['ALERT','INSIDER','EARNINGS','MACRO','DIVERGENCE','CORRELATION','AUCTION','WHATS_CHANGED'];
+const text = (v, fallback = '') => typeof v === 'string' ? v : typeof v === 'number' && Number.isFinite(v) ? String(v) : fallback;
+const esc = v => text(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const number = v => typeof v === 'number' && Number.isFinite(v) ? v : null;
+const fixed = (v, n) => number(v) === null ? 'Unavailable' : v.toFixed(n);
+const severity = (v, fallback) => ['HIGH','MED','LOW','INFO'].includes(v) ? v : fallback;
+const record = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const rows = v => { if (!Array.isArray(v) || !v.every(record)) throw Error('Invalid rows'); return v; };
+function sourceClock(v){ const t = parseTime(v); return t ? t.toISOString() : 'Unavailable'; }
+
+
+async function fetchJson(key){
+  // Only history changes route. Companion sources keep their existing normal reads.
+  const url = key === 'data/alert-history.json' ? '/data/alert-history.json' : `${BUCKET}/${key}`;
+  try{
+    const r = await fetch(`${url}?t=${Date.now()}`);
+    if(!r.ok) return {data:null, state:r.status === 503 ? 'Unavailable or withheld (HTTP 503; cause unverified)' : `Unavailable (HTTP ${r.status})`};
+    let data;
+    try { data = await r.json(); } catch { return {data:null, state:'Unavailable (invalid JSON)'}; }
+    if(!record(data)) return {data:null, state:'Unavailable (invalid packet)'};
+    if(key === 'data/alert-history.json' && (data.public_alert_schema !== 'alert-history-public.v1' ||
+      !Array.isArray(data.alerts) || !data.alerts.every(a => record(a) &&
+        ['title','detail','severity','sent_at'].every(k => a[k] == null || typeof a[k] === 'string')))) {
+      return {data:null, state:'Unavailable (invalid public alert contract)'};
+    }
+    return {data, state:'Received'};
+  }catch { return {data:null, state:'Unavailable (fetch failed)'}; }
+}
+
+function parseTime(s){
+  if(typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$/.test(s)) return null;
+  // Date normalizes impossible days; validate the source calendar before parsing offsets.
+  const [year, month, day] = s.slice(0, 10).split('-').map(Number);
+  const monthDays = [31, year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if(month < 1 || month > 12 || day < 1 || day > monthDays[month - 1]) return null;
+  const t = new Date(s);
+  return Number.isFinite(t.getTime()) ? t : null;
+}
+
+function fmtTime(t){
+  if(!t) return "time unavailable";
+  const now = new Date();
+  const diff = (now - t) / 1000;
+  if(diff < 0) return t.toISOString();
+  if(diff < 60) return "just now";
+  if(diff < 3600) return Math.floor(diff/60) + "m ago";
+  if(diff < 86400) return Math.floor(diff/3600) + "h ago";
+  return Math.floor(diff/86400) + "d ago";
+}
+
+async function load(){
+  if(_loading) return;
+  _loading = true;
+  try {
+  _sources = await Promise.all([
+    fetchJson("data/alert-history.json"),
+    fetchJson("data/insider-trades.json"),
+    fetchJson("data/earnings-tracker.json"),
+    fetchJson("data/macro-surprise.json"),
+    fetchJson("divergence/current.json"),
+    fetchJson("data/correlation-surface.json"),
+    fetchJson("data/auction-crisis.json"),
+    fetchJson("data/whats-changed.json"),
+  ]);
+
+  const [alerts, insider, earnings, macro, divergence, correl, auction, whatsChanged] = _sources.map(s => s.data);
+  document.getElementById("meta-updated").innerHTML = `<b>Page retrieved (UTC)</b> ${new Date().toISOString()}`;
+
+  const events = [];
+  function section(index, build){
+    const start = events.length;
+    try { build(); } catch {
+      events.splice(start);
+      _sources[index] = {data:null, state:'Unavailable (invalid source values)'};
+      if(index === 1) insiderBuys = null;
+    }
+  }
+
+  // 1. ALERTS (with timestamps)
+  let activeAlerts = alerts ? alerts.alerts.length : null;
+  if(alerts && alerts.alerts){
+    for(const a of alerts.alerts){
+      const t = parseTime(a.sent_at);
+
+      events.push({
+        cat: "ALERT",
+        sev: severity(a.severity, "MED"),
+        time: t, timeKind: "Sent",
+        title: text(a.title, "Alert"),
+        detail: text(a.detail),
+        sortKey: t ? t.getTime() : 0,
+      });
+    }
+  }
+
+  let insiderBuys = insider ? 0 : null;
+  section(1, () => {
+  // 2. INSIDER (recent buys)
+  if(insider){
+    const trades = insider.recent_buys || insider.buys || insider.transactions || [];
+    {
+      for(const tr of rows(trades).slice(0, 50)){
+        const ttime = parseTime(tr.transaction_date || tr.txn_date || tr.filing_date || tr.date || tr.filed_at);
+        const ticker = tr.ticker || tr.symbol;
+        const insider_name = [text(tr.name || tr.insider_name || tr.officer || tr.insider), text(tr.role)].filter(Boolean).join(", ");
+        const value = number(tr.value ?? tr.transaction_value ?? tr.total_value);
+        const action = text(tr.transaction_type || tr.acquired_disposed || tr.code, "BUY");
+        if(tr.side === "sell") continue;
+        if(action === "P" || action === "BUY" || (action || "").toLowerCase().includes("buy") || (action || "").toLowerCase().includes("acquir")){
+          insiderBuys++;
+          events.push({
+            cat: "INSIDER",
+            sev: value > 1e6 ? "HIGH" : value > 100000 ? "MED" : "LOW",
+            time: ttime, timeKind: "Observation",
+            title: `Insider buy: ${text(ticker)}`,
+            detail: `${text(insider_name) ? text(insider_name) + ' · ' : ''}${text(tr.company) ? text(tr.company) + ' · ' : ''}${value !== null ? (value >= 1e6 ? '$' + (value/1e6).toFixed(1) + 'M' : '$' + (value/1000).toFixed(0) + 'K') : 'amount n/a'}`,
+            sortKey: ttime ? ttime.getTime() : 0,
+          });
+        }
+      }
+    }
+    // Several insiders buying the same stock (cluster buys)
+    for(const c of rows(insider.clusters || []).slice(0, 10)){
+      const n = number(c.insider_count), v = number(c.total_value);
+      const ctime = parseTime(c.last_filing || c.first_filing);
+      if(n === null || n < 2) continue;
+      events.push({
+        cat: "INSIDER",
+        sev: "HIGH",
+        time: ctime, timeKind: "Filed",
+        title: `Cluster buy: ${text(c.ticker)} · ${n} insiders`,
+        detail: `${text(c.company) ? text(c.company) + ' · ' : ''}${v !== null ? (v >= 1e6 ? '$' + (v/1e6).toFixed(1) + 'M' : '$' + (v/1000).toFixed(0) + 'K') : 'amount n/a'} bought together`,
+        sortKey: ctime ? ctime.getTime() : 0,
+      });
+    }
+  }
+
+  });
+
+  section(2, () => {
+
+  // 3. EARNINGS (PEAD signals)
+  if(earnings){
+    const pead = earnings.pead_signals || [];
+    for(const p of rows(pead).slice(0, 15)){
+      const ticker = p.ticker;
+      const sig = text(p.signal || p.pead_label);
+      if(!sig || sig === "INSUFFICIENT_DATA") continue;
+      const yoyOnly = p.eps_surprise_pct == null && p.eps_yoy_pct != null;
+      const eps = yoyOnly ? p.eps_yoy_pct : p.eps_surprise_pct;
+      const ret1d = p.price_return_1d_pct ?? (record(p.returns) ? p.returns['1d'] : null);
+      events.push({
+        cat: "EARNINGS",
+        sev: sig.includes("STRONG") ? "MED" : "INFO",
+        time: parseTime(p.report_date || p.filing_date), timeKind: "Report",
+        title: `${text(ticker)} · ${sig.replace(/_/g,' ').toLowerCase()}`,
+        detailHtml: `${yoyOnly ? 'EPS vs a year ago' : 'EPS surprise'} <span class="pill">${number(eps) === null ? "Unavailable" : fixed(eps,1) + "%"}</span> · 1d return <span class="${ret1d>0?'event-up':'event-down'}">${number(ret1d) === null ? "Unavailable" : fixed(ret1d,2) + "%"}</span>`,
+        sortKey: 0,
+      });
+    }
+  }
+
+  });
+
+  section(3, () => {
+
+  // 4. MACRO (surprise composite)
+  if(macro){
+    const composite = number(macro.composite ?? macro.composite_z);
+    const regime = macro.regime;
+    if(composite != null){
+      const sev = Math.abs(composite) >= 3 ? "HIGH" : Math.abs(composite) >= 2 ? "MED" : "LOW";
+      events.push({
+        cat: "MACRO",
+        sev,
+        time: parseTime(macro.as_of || macro.generated_at), timeKind: macro.as_of ? "Observation" : "Publication",
+        title: `Macro surprise composite: ${composite >= 0 ? '+' : ''}${composite.toFixed(2)}σ`,
+        detail: `Regime: ${text(regime)} · ${text(macro.regime_description)}`,
+        sortKey: 0,
+      });
+    }
+  }
+
+  });
+
+  section(4, () => {
+
+  // 5. DIVERGENCES
+  if(divergence){
+    const rel = Array.isArray(divergence.relationships) ? divergence.relationships.filter(r => record(r) && r.status === "ok" && Math.abs(number(r.z_score) ?? 0) >= 1) : [];
+    rel.sort((a, b) => Math.abs(number(b.z_score)) - Math.abs(number(a.z_score)));
+    const divs = divergence.divergences || divergence.active_divergences || rel;
+    for(const d of rows(divs).slice(0, 10)){
+      const z = number(d.residual_z ?? d.z_score);
+      const pair = d.pair || text(d.name) || `${text(d.asset_y)} vs ${text(d.asset_x)}`;
+      events.push({
+        cat: "DIVERGENCE",
+        sev: Math.abs(z) >= 2.5 ? "MED" : "LOW",
+        time: parseTime(divergence.generated_at || divergence.as_of),
+        title: `Divergence: ${text(pair)}`,
+        detailHtml: `Residual z = <span class="pill">${z !== null && z >= 0 ? '+' : ''}${fixed(z,2)}</span>${text(d.mispricing) ? ' · ' + esc(text(d.mispricing)) : ''}`,
+        sortKey: 0,
+      });
+    }
+  }
+
+  });
+
+  section(5, () => {
+
+  // 6. CORRELATION
+  if(correl){
+    const breaks = rows(correl.regime_breaks || []).slice(0, 10).concat(Array.isArray(correl.decouplings) ? correl.decouplings.slice(0, 6).map(b => record(b) ? {...b, _decouple: true} : b) : []);
+    for(const b of rows(breaks)){
+      const ta = b.ticker_a, tb = b.ticker_b;
+      const delta = number(b.delta_30d_vs_90d);
+      const names = text(b.name_a) && text(b.name_b) ? ` (${text(b.name_a)} vs ${text(b.name_b)})` : '';
+      events.push({
+        cat: "CORRELATION",
+        sev: Math.abs(delta || 0) >= 0.4 ? "HIGH" : "MED",
+        time: parseTime(correl.generated_at),
+        title: `${b._decouple ? 'Decoupling' : 'Correlation regime break'}: ${text(ta)}↔${text(tb)}${names}`,
+        detailHtml: `30d-vs-90d Δ = <span class="pill">${delta !== null && delta >= 0 ? '+' : ''}${fixed(delta,2)}</span>`,
+        sortKey: 0,
+      });
+    }
+  }
+
+  });
+
+  section(6, () => {
+
+  // 7. AUCTION
+  if(auction){
+    const score = number(auction.composite_score);
+    const regime = auction.regime;
+    if(score != null){
+      events.push({
+        cat: "AUCTION",
+        sev: score >= 60 ? "HIGH" : score >= 30 ? "MED" : "LOW",
+        time: parseTime(auction.generated_at),
+        title: `Treasury auction stress: ${score}/100`,
+        detail: `Regime: ${text(regime)} · ${text(auction.interpretation)}`,
+        sortKey: 0,
+      });
+    }
+  }
+
+  });
+
+  section(7, () => {
+
+  // 8. WHATS CHANGED
+  if(whatsChanged){
+    const changes = whatsChanged.changes || whatsChanged.diff || [];
+    if(Array.isArray(changes)){
+      for(const c of rows(changes).slice(0, 8)){
+        events.push({
+          cat: "WHATS_CHANGED",
+          sev: severity(c.severity, "INFO"),
+          time: parseTime(whatsChanged.generated_at || whatsChanged.as_of),
+          title: text(c.title) || text(c.summary) || text(c.field) || "What changed",
+          detail: text(c.detail) || text(c.description) || (text(c.category) ? text(c.category).replace(/_/g, ' ') : ''),
+          sortKey: 0,
+        });
+      }
+    } else if(typeof whatsChanged === 'object'){
+      // dump the structure as one event
+      const summary = whatsChanged.summary || whatsChanged.headline;
+      if(summary){
+        events.push({
+          cat: "WHATS_CHANGED",
+          sev: "INFO",
+          time: parseTime(whatsChanged.generated_at),
+          title: "What changed today",
+          detail: text(summary),
+          sortKey: 0,
+        });
+      }
+    }
+  }
+
+  });
+
+  // Sort newest first: every event with a source time sorts by it
+  for(const e of events) if(!e.sortKey && e.time) e.sortKey = e.time.getTime();
+  events.sort((a, b) => {
+    if(a.sortKey && b.sortKey) return b.sortKey - a.sortKey;
+    if(a.sortKey) return -1;
+    if(b.sortKey) return 1;
+    const sevOrder = {HIGH:0, MED:1, LOW:2, INFO:3};
+    return (sevOrder[a.sev] ?? 9) - (sevOrder[b.sev] ?? 9);
+  });
+
+  _events = events;
+  const incomplete = _sources.some(s => !s.data);
+  const countLabel = n => incomplete ? n ? `${n} (partial)` : 'Unavailable' : n;
+  document.getElementById("kpi-events").textContent = countLabel(events.length);
+  document.getElementById("kpi-high").textContent = countLabel(events.filter(e => e.sev === "HIGH").length);
+  document.getElementById("kpi-insider").textContent = insiderBuys ?? "Unavailable";
+  document.getElementById("kpi-alerts").textContent = activeAlerts ?? "Unavailable";
+
+  document.getElementById('source-status').innerHTML = _sources.map((s,i) =>
+    `<div><b>${SOURCE_NAMES[i].replace('_',' ')}</b>: ${esc(s.state)} · Source publication: ${sourceClock(s.data?.generated_at)} · Source observation: ${sourceClock(s.data?.as_of)}</div>`).join('');
+  render();
+  } finally { _loading = false; }
+}
+
+function render(){
+  const feed = document.getElementById("feed");
+  let list = _filter === "all" ? _events : _events.filter(e => e.cat === _filter);
+  if(!list.length){
+    const relevant = _filter === 'all' ? _sources : [_sources[SOURCE_NAMES.indexOf(_filter)]];
+    const unavailable = relevant.some(s => !s || !s.data);
+    feed.innerHTML = `<div class="empty-feed">${unavailable ? 'Source data unavailable; no complete event count.' : 'No events reported in the received feed for this filter.'}</div>`;
+    return;
+  }
+  feed.innerHTML = list.slice(0, 200).map(e => `
+    <div class="event ${e.sev}">
+      <div class="event-card">
+        <div class="event-head">
+          <span class="event-cat ${e.cat}">${e.cat.replace('_',' ')}</span>
+          <span class="event-time">${e.timeKind || "Publication"}: ${esc(fmtTime(e.time))}</span>
+        </div>
+        <div class="event-title">${esc(e.title)}</div>
+        <div class="event-detail">${e.detailHtml || esc(e.detail)}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+document.querySelectorAll(".filter-btn").forEach(b => {
+  b.setAttribute('aria-pressed', String(b.getAttribute('data-filter') === _filter));
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    _filter = b.getAttribute("data-filter");
+    document.querySelectorAll('.filter-btn').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    render();
+  });
+});
+
+load();
+setInterval(load, 5 * 60 * 1000);
+</script>
+  <script src="/jh-page-ai.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

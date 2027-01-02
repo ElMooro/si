@@ -1,0 +1,58 @@
+- `22:24:48` account ends 6942, 35 regions
+- af-south-1 Parameter Store: UnrecognizedClientException
+**Status:** success  
+**Duration:** 99.4s  
+**Finished:** 2026-12-25T22:26:27+00:00  
+
+## Log
+- ap-east-1 Parameter Store: UnrecognizedClientException
+- ap-east-2 Parameter Store: UnrecognizedClientException
+- ap-south-2 Parameter Store: UnrecognizedClientException
+- ap-southeast-3 Parameter Store: UnrecognizedClientException
+- ap-southeast-4 Parameter Store: UnrecognizedClientException
+- ap-southeast-5 Parameter Store: UnrecognizedClientException
+- ap-southeast-6 Parameter Store: UnrecognizedClientException
+- ap-southeast-7 Parameter Store: UnrecognizedClientException
+- ca-west-1 Parameter Store: UnrecognizedClientException
+- eu-central-2 Parameter Store: UnrecognizedClientException
+- eu-south-1 Parameter Store: UnrecognizedClientException
+- eu-south-2 Parameter Store: UnrecognizedClientException
+- il-central-1 Parameter Store: UnrecognizedClientException
+- me-central-1 Parameter Store: UnrecognizedClientException
+- me-south-1 Parameter Store: ConnectTimeoutError
+- mx-central-1 Parameter Store: UnrecognizedClientException
+- sa-west-1 Parameter Store: UnrecognizedClientException
+- us-east-1 Parameter Store '/justhodl/13f-price-divergence/state' String v154 12-25 21:20
+- us-east-1 Parameter Store '/justhodl/52wk-quality-breakout/state' String v213 12-25 22:02
+- us-east-1 Parameter Store '/justhodl/api-admin/token' SecureString v2 12-25 22:09
+- us-east-1 Parameter Store '/justhodl/api-admin/token-2' SecureString v2 12-25 22:09
+- us-east-1 Parameter Store '/justhodl/breadth-divergence/state' String v94 12-25 22:02
+- us-east-1 Parameter Store '/justhodl/breadth-thrust/state' String v318 12-25 21:47
+- us-east-1 Parameter Store '/justhodl/calibration/report' String v346 12-25 22:06
+- us-east-1 Parameter Store '/justhodl/calibration/weights/day_120' String v17 12-25 22:06
+- us-east-1 Parameter Store '/justhodl/calibration/weights/day_126' String v17 12-25 22:06
+- us-east-1 Parameter Store '/justhodl/calibration/weights/day_180' String v17 12-25 22:06
+- us-east-1 Parameter Store '/justhodl/calibration/weights/day_28' String v238 12-25 22:06
+- us-east-1 Parameter Store '/justhodl/calibration/weights/day_3' String v335 12-25 22:05
+- us-east-1 Parameter Store '/justhodl/calibration/weights/day_5' String v335 12-25 22:06
+- us-east-1 Parameter Store '/justhodl/calibration/weights/day_63' String v121 12-25 22:06
+- us-east-1 Parameter Store '/justhodl/calibration/weights/day_1' String v335 12-25 22:06
+- us-east-1 Parameter Store '/justhodl/calibration/weights/day_10' String v222 12-25 22:06
+- us-east-1 Parameter Store '/justhodl/calibration/weights/day_20' String v193 12-25 22:06
+- us-east-1 Parameter Store '/justhodl/calibration/weights/day_21' String v329 12-25 22:05
+- us-east-1 Parameter Store '/justhodl/calibration/weights/day_42' String v212 12-25 22:06
+- us-east-1 Parameter Store '/justhodl/calibration/weights/day_56' String v167 12-25 22:06
+- us-east-1 Parameter Store '/justhodl/calibration/weights/day_60' String v331 12-25 22:06
+- us-east-1 Parameter Store '/justhodl/calibration/weights/day_90' String v321 12-25 22:06
+- us-east-1 Parameter Store '/justhodl/credit-equity-divergence/state' String v193 12-25 21:00
+- us-east-1 Parameter Store '/justhodl/dol/api-key' SecureString v1 12-25 22:20
+- us-east-1 Parameter Store '/justhodl/door/mode' String v5 12-25 19:29
+- us-east-1 Parameter Store '/justhodl/dxy-equity-divergence/state' String v191 12-25 21:00
+- us-east-1 Parameter Store '/justhodl/finnhub/api-key' SecureString v1 12-25 21:50
+- us-east-1 Parameter Store '/justhodl/finra/access_token' SecureString v59 12-25 20:16
+- us-east-1 Parameter Store '/justhodl/master-allocation/target' String v1235 12-25 21:53
+- us-east-1 Parameter Store '/justhodl/ndx-spx-spread/state' String v190 12-25 21:45
+- us-east-1 Parameter Store '/justhodl/opex-calendar/state' String v4847 12-25 21:55
+- us-east-1 Parameter Store a name of 41 characters, not a path of ours, holding ['justhodl'], slashes 3, spaces 0 String v214 12-25 21:30
+- us-east-1 Parameter Store '/justhodl/put-call-extreme/state' String v216 12-25 21:52
+- us-east-1 Parameter Store '/justhodl/vix9d-vix-inversion/state' String v191 12-25 21:31

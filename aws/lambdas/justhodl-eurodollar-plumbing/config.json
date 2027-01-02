@@ -1,0 +1,18 @@
+{
+  "function_name": "justhodl-eurodollar-plumbing",
+  "region": "us-east-1",
+  "runtime": "python3.12",
+  "handler": "lambda_function.lambda_handler",
+  "memory": 512,
+  "timeout": 300,
+  "architectures": [
+    "x86_64"
+  ],
+  "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Offshore dollar funding monitor covering money markets, bank funding, credit, swap backstops, settlement fails, FX strain and country hubs; publishes plumbing health and research posture.",
+  "schedule": {
+    "rule_name": "eurodollar-plumbing-daily",
+    "cron": "cron(2 12 * * ? *)",
+    "description": "Eurodollar funding plumbing daily 12:00 UTC"
+  }
+}

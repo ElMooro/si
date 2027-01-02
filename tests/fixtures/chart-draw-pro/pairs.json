@@ -1,0 +1,39 @@
+{
+ "$comment": "Dec 17 drawing tools rebuilt like TradingView (Khalid 18:02-18:04 UTC: fib, price/date ranges and measure hard to see and place; 'all the current tools you have in my chart arent easy to use'; add Bloomberg's missing tools): engine hooks jhDrawPaint / jhDrawOverlay / jhDrawHit / jhDrawCore for jh-chart-drawpro.js; chart.html loads it after jh-chart-railkit.js, &dpro=20261217.",
+ "jh-chart-engine.js": {
+  "after": "8982459a1e78a6c3f587dd10d33d1cac139a756b6998784c7e69959f45a10f43",
+  "before": "d2232f84fd2d330dee9d7917a5cbb287d38772ff8e975b651e6e38e2e9789a76",
+  "pairs": [
+   [
+    "      var hk=null; try{ hk=window.jhDrawPaint?window.jhDrawPaint(d,{w:w,h:h,sel:selDraw===d.id}):null; }catch(eHk){ hk=null; } /* 2026-12-17 jh-chart-drawpro.js paints the tools it owns */\n      var c=d.color||drawColor, sw=selDraw===d.id?2.4:(d.w||drawW);\n      var k=d.kind;\n      if(hk!=null){ parts.push(hk); continue; }\n",
+    "      var c=d.color||drawColor, sw=selDraw===d.id?2.4:(d.w||drawW);\n      var k=d.kind;\n"
+   ],
+   [
+    "      parts.push(ln(xs,0,xs,h, sv.color||\"rgba(240,180,41,.85)\", 1, \"2 3\"));\n    });\n    if(window.jhDrawOverlay){ try{ var ov=window.jhDrawOverlay(w,h); if(ov) parts.push(ov); }catch(eOv){} } /* 2026-12-17 live preview + snap dot of jh-chart-drawpro.js */\n        svg.innerHTML=parts.join(\"\");\n",
+    "      parts.push(ln(xs,0,xs,h, sv.color||\"rgba(240,180,41,.85)\", 1, \"2 3\"));\n    });\n        svg.innerHTML=parts.join(\"\");\n"
+   ],
+   [
+    "  function nearestDraw(x,y){\n    if(window.jhDrawHit){ var hh; try{ hh=window.jhDrawHit(x,y); }catch(eHh){} if(hh!==undefined) return hh; } /* 2026-12-17 hit on a drawing's line or body */\n    var best=null, bd=24, i, d;\n",
+    "  function nearestDraw(x,y){\n    var best=null, bd=24, i, d;\n"
+   ],
+   [
+    "  window.jhDrawCore={ /* 2026-12-17 jh-chart-drawpro.js places, paints and edits drawings through this */\n    chart:function(){ return chart; }, series:function(){ return mainSeries; }, bars:function(){ return lastBars; },\n    drawings:function(){ return drawings; }, tool:function(){ return tool; }, setTool:function(t){ return window.jhSetTool(t); }, finish:function(){ finishTool(); },\n    sel:function(id){ if(arguments.length){ selDraw=id||null; renderProps(); drawSVG(); } return selDraw; },\n    add:function(d){ drawings.push(d); undo.push({op:\"add\",id:d.id,item:d}); redo=[]; saveDraw(); drawSVG(); return d; },\n    remove:function(id){ var g=drawings.find(function(x){ return x.id===id; }); if(!g) return false; drawings=drawings.filter(function(x){ return x.id!==id; }); undo.push({op:\"del\",item:g}); if(selDraw===id) selDraw=null; saveDraw(); drawSVG(); renderProps(); return true; },\n    save:function(){ saveDraw(); }, redraw:function(){ drawSVG(); },\n    opts:function(){ return {dark:dark, lock:lockDraw, hide:hideDraw, magnetMode:magnetMode, stay:stayTool, color:drawColor, w:drawW, symbol:active}; },\n    need:needPts, name:toolName, fmt:fmt, uid:uid, toast:toast, alert:function(p){ addAlert(active, p); },\n    groups:function(){ return GROUPS; }, rail:function(){ renderRail(); }\n  };\n  window.jhGetTool=function(){ return tool; };",
+    "  window.jhGetTool=function(){ return tool; };"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "016ff8f47ed168628ec5669778c737064ee38b7ef2bf940d6a79cbb7925bc230",
+  "before": "2f40242a493531dfd0d727ca38c9a59ce14c497ca3c40c4cd7324c806ec17897",
+  "pairs": [
+   [
+    "&rk=20261217&dpro=20261217&fit=",
+    "&rk=20261217&fit="
+   ],
+   [
+    "<script src=\"/jh-chart-railkit.js?v=20261217\"></script>\n<script src=\"/jh-chart-drawpro.js?v=20261217\"></script>\n",
+    "<script src=\"/jh-chart-railkit.js?v=20261217\"></script>\n"
+   ]
+  ]
+ }
+}

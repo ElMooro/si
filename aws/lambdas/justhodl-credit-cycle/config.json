@@ -1,0 +1,22 @@
+{
+ "runtime": "python3.12",
+ "architectures": [
+  "arm64"
+ ],
+ "update_architecture": true,
+ "memory": 2048,
+ "timeout": 300,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Credit cycle (data/credit-cycle.json): every country's BIS credit-to-GDP gap, debt service, real house prices and debt, quarterly, tested; brings the BIS bank files up to date",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-credit-cycle-daily",
+  "cron": "cron(5 7 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Credit cycle, daily 07:05 UTC: reads the BIS bulk files; writes only when a file changed (the BIS updates them quarterly)"
+ }
+}

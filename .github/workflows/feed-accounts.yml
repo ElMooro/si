@@ -1,0 +1,31 @@
+# People who delete their account on the phone app's chart feed: the feed removes what they wrote at once; the sign-in itself
+# goes here, once a night, because the key for that never leaves this place (scripts/feed_accounts.py).
+name: Feed accounts
+on:
+  schedule:
+    - cron: "25 7 * * *"
+  workflow_dispatch:
+    inputs:
+      what: { description: "nightly, settings or check (a made-up member goes the whole way in the test room)", default: nightly }
+permissions:
+  contents: read
+concurrency: { group: feed-accounts, cancel-in-progress: false }
+jobs:
+  accounts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "scripts\naws/lambdas/justhodl-community" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - run: python3 -m pip install -q boto3
+      - run: python3 scripts/feed_accounts.py "$WHAT"
+        env:
+          WHAT: ${{ inputs.what || 'nightly' }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}

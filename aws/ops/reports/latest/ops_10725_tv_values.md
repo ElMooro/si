@@ -1,0 +1,342 @@
+- `03:59:36` TV|AMEX:ISCB|None||
+- `03:59:36` TV|BINANCE:ETHUSDT|1565.33|Ethereum / TetherUS|USDT
+**Status:** success  
+**Duration:** 0.9s  
+**Finished:** 2026-12-28T03:59:36+00:00  
+
+## Data
+
+| ids | with_value |
+|---|---|
+| 330 | 205 |
+
+## Log
+- `03:59:36` TV|BINANCE:MATICBTC|None||
+- `03:59:36` TV|BITFINEX:BTCUSDSHORTS|148.66186358|BTCUSD Shorts|USD
+- `03:59:36` TV|BITFINEX:MATICF0USTF0LONGS|None||
+- `03:59:36` TV|BITFINEX:MATICF0USTF0SHORTS|None||
+- `03:59:36` TV|BITMEX:BVOL|None||
+- `03:59:36` TV|CBOE:AVT5EQTB|None||
+- `03:59:36` TV|CBOE:COR10D|None||
+- `03:59:36` TV|CBOE:SISB|None||
+- `03:59:36` TV|CRYPTO:POLYGUSD|0.05573|Polygon (prev. MATIC)|USD
+- `03:59:36` TV|CRYPTOCAP:ETH|191351989465|Market Cap ETH, $|USD
+- `03:59:36` TV|CSELK:ASI|20790.95|CSE All Share Price Index|None
+- `03:59:36` TV|CSEMA:AGRO|None||
+- `03:59:36` TV|CSEMA:ASSUR|None||
+- `03:59:36` TV|CSEMA:B&MC|None||
+- `03:59:36` TV|CSEMA:BANK|16994.2|MASI Banks Index|None
+- `03:59:36` TV|CSEMA:BOISS|None||
+- `03:59:36` TV|CSEMA:CHIM|None||
+- `03:59:36` TV|CSEMA:DISTR|None||
+- `03:59:36` TV|CSEMA:ELEC|None||
+- `03:59:36` TV|CSEMA:I&BEI|None||
+- `03:59:36` TV|CSEMA:IMMOB|None||
+- `03:59:36` TV|CSEMA:L&H|None||
+- `03:59:36` TV|CSEMA:L&SI|None||
+- `03:59:36` TV|CSEMA:MASI|16147.27|MASI Index|None
+- `03:59:36` TV|CSEMA:MASID|12769.05|MASI (USD) Index|None
+- `03:59:36` TV|CSEMA:MASIE|15100.49|MASI (EURO) Index|None
+- `03:59:36` TV|CSEMA:MASIR|54386.33|MASI Return Gross Index|None
+- `03:59:36` TV|CSEMA:MASRN|47194.79|MASI Return Net Index|None
+- `03:59:36` TV|CSEMA:MINES|131975.24|MASI Mining Index|None
+- `03:59:36` TV|CSEMA:MSI20|1198.79|MASI 20 Index|None
+- `03:59:36` TV|CSEMA:P&G|None||
+- `03:59:36` TV|CSEMA:PHARM|8760.29|MASI Pharmaceutical Industry Index|None
+- `03:59:36` TV|CSEMA:SANTE|3449.23|MASI Health Index|None
+- `03:59:36` TV|CSEMA:SDT|11727.69|MASI Transportation Services Index|None
+- `03:59:36` TV|CSEMA:SF&AF|8158.9|MASI Investment Companies & Other Finance Index|None
+- `03:59:36` TV|CSEMA:SNA|43.4|Stokvis Nord Afrique (Ste) SA|MAD
+- `03:59:36` TV|CSEMA:SP&H|None||
+- `03:59:36` TV|CSEMA:SPI|994.71|MASI Real Estate Investment Companies Index|None
+- `03:59:36` TV|CSEMA:TCOM|None||
+- `03:59:36` TV|CSEMA:TRANS|None||
+- `03:59:36` TV|ECONOMICS:AECOP|4008000|United Arab Emirates Crude Oil Production|None
+- `03:59:36` TV|ECONOMICS:ALBCOI|-3.5|Albania Business Confidence Index|None
+- `03:59:36` TV|ECONOMICS:ARCU|58.5|Argentina Capacity Utilization|None
+- `03:59:36` TV|ECONOMICS:ATFER|45890000000|Austria Foreign Exchange Reserves|EUR
+- `03:59:36` TV|ECONOMICS:ATM2|454065000000|Austria Money Supply M2|EUR
+- `03:59:36` TV|ECONOMICS:AUBR|1222|Australia Bankruptcies|None
+- `03:59:36` TV|ECONOMICS:AZRSYY|3.8|Azerbaijan Retail Sales YoY|None
+- `03:59:36` TV|ECONOMICS:BFCU|67.8|Burkina Faso Capacity Utilization|None
+- `03:59:36` TV|ECONOMICS:BHCBBS|7637900000|Bahrain Central Bank Balance Sheet|BHD
+- `03:59:36` TV|ECONOMICS:BHLG|6.95|Bahrain Loan Growth YoY|None
+- `03:59:36` TV|ECONOMICS:BHM0|551300000|Bahrain Money Supply M0|BHD
+- `03:59:36` TV|ECONOMICS:BJCU|60.8|Benin Capacity Utilization|None
+- `03:59:36` TV|ECONOMICS:BMFI|4|Bermuda Food Inflation YoY|None
+- `03:59:36` TV|ECONOMICS:CABR|261|Canada Bankruptcies|None
+- `03:59:36` TV|ECONOMICS:CACPR|162059000000|Canada Corporate Profits|CAD
+- `03:59:36` TV|ECONOMICS:CHINBR|-0.753|Switzerland Interbank Rate|None
+- `03:59:36` TV|ECONOMICS:CICU|71.5|Ivory Coast Capacity Utilization|None
+- `03:59:36` TV|ECONOMICS:CLBBS|222138000000|Chile Banks Balance Sheet|CLP
+- `03:59:36` TV|ECONOMICS:CLCP|387870|Chile Copper Production|None
+- `03:59:36` TV|ECONOMICS:CLEDTGDP|14.8|Chile External Debt to GDP|None
+- `03:59:36` TV|ECONOMICS:CLJV|8.7|Chile Job Vacancies|None
+- `03:59:36` TV|ECONOMICS:CLMIP|-8.7|Chile Mining Production YoY|None
+- `03:59:36` TV|ECONOMICS:CMINTR|4.5|Cameroon Interest Rate|None
+- `03:59:36` TV|ECONOMICS:CNCCR|55960597000000|China Consumer Credit|CNY
+- `03:59:36` TV|ECONOMICS:CNCPR|6737360000000|China Corporate Profits|CNY
+- `03:59:36` TV|ECONOMICS:CNCU|73.1|China Capacity Utilization|None
+- `03:59:36` TV|ECONOMICS:CNGDPMAN|38382230000000|China GDP From Manufacturing|CNY
+- `03:59:36` TV|ECONOMICS:CNHST|401252000|China Housing Starts|None
+- `03:59:36` TV|ECONOMICS:CNLB|280310885000000|China Loans To Banks|CNY
+- `03:59:36` TV|ECONOMICS:CNLPS|82236911000000|China Loans to Households|CNY
+- `03:59:36` TV|ECONOMICS:CNM2|361043985000000|China Money Supply M2|CNY
+- `03:59:36` TV|ECONOMICS:CNMPRYY|4.8|China Manufacturing Production YoY|None
+- `03:59:36` TV|ECONOMICS:CNNBSGPMI|None||
+- `03:59:36` TV|ECONOMICS:CVBCOI|21|Cape Verde Business Confidence Index|None
+- `03:59:36` TV|ECONOMICS:CYBCOI|-5.3|Cyprus Business Confidence Index|None
+- `03:59:36` TV|ECONOMICS:DECORD|17.3|Germany Construction Orders YoY|None
+- `03:59:36` TV|ECONOMICS:DEIFOCC|89.9|Germany Ifo Assessment Of The Business Situation|None
+- `03:59:36` TV|ECONOMICS:DELPS|2016800000000|Germany Loans To Private Sector|EUR
+- `03:59:36` TV|ECONOMICS:DEWG|1.5|Germany Wage Growth YoY|None
+- `03:59:36` TV|ECONOMICS:DKDIR|2.35|Denmark Deposit Interest Rate|None
+- `03:59:36` TV|ECONOMICS:DOBCOI|56|Dominican Republic Business Confidence Index|None
+- `03:59:36` TV|ECONOMICS:ECINTR|6.96|Ecuador Interest Rate|None
+- `03:59:36` TV|ECONOMICS:ESED|2925535000000|Spain External Debt|EUR
+- `03:59:36` TV|ECONOMICS:ESFER|1105478870000|Spain Foreign Exchange Reserves|EUR
+- `03:59:36` TV|ECONOMICS:ESGDP|1909685061758.43|Spain GDP|USD
+- `03:59:36` TV|ECONOMICS:ESHST|41640|Spain Housing Starts|None
+- `03:59:36` TV|ECONOMICS:ESM3|1790915000000|Spain Money Supply M3|EUR
+- `03:59:36` TV|ECONOMICS:ETINTR|16|Ethiopia Interest Rate|None
+- `03:59:36` TV|ECONOMICS:EUCAR|841158.4|Euro Area Car Registrations|None
+- `03:59:36` TV|ECONOMICS:EUCCR|851236000000|Euro Area Consumer Credit|EUR
+- `03:59:36` TV|ECONOMICS:EUCF|50280000000|Euro Area Capital Flows|EUR
+- `03:59:36` TV|ECONOMICS:EUCU|77.9|Euro Area Capacity Utilization|None
+- `03:59:36` TV|ECONOMICS:EUED|18049238000000|Euro Area External Debt|EUR
+- `03:59:36` TV|ECONOMICS:EUM2|16540653000000|Euro Area Money Supply M2|EUR
+- `03:59:36` TV|ECONOMICS:EUNGIR|67639780000000000|Euro Area Natural Gas Imports from Russia|None
+- `03:59:36` TV|ECONOMICS:FIBBS|165093000000|Finland Banks Balance Sheet|EUR
+- `03:59:36` TV|ECONOMICS:FIBLR|7.3|Finland Bank Lending Rate|None
+- `03:59:36` TV|ECONOMICS:FIBP|805|Finland Building Permits|None
+- `03:59:36` TV|ECONOMICS:FIM1|143409000000|Finland Money Supply M1|EUR
+- `03:59:36` TV|ECONOMICS:FIM2|167214000000|Finland Money Supply M2|EUR
+- `03:59:36` TV|ECONOMICS:FIM3|215994000000|Finland Money Supply M3|EUR
+- `03:59:36` TV|ECONOMICS:FIWG|2|Finland Wage Growth YoY|None
+- `03:59:36` TV|ECONOMICS:FOFI|0.8|Faroe Islands Food Inflation YoY|None
+- `03:59:36` TV|ECONOMICS:FOIRYY|2.5|Faroe Islands Inflation Rate YoY|None
+- `03:59:36` TV|ECONOMICS:FOUP|258|Faroe Islands Unemployed Persons|None
+- `03:59:36` TV|ECONOMICS:FRED|8362359000000|France External Debt|EUR
+- `03:59:36` TV|ECONOMICS:FRFER|346987000000|France Foreign Exchange Reserves|EUR
+- `03:59:36` TV|ECONOMICS:FRGDP|3379842729586.78|France GDP|USD
+- `03:59:36` TV|ECONOMICS:FRM3|3673040000000|France Money Supply M3|EUR
+- `03:59:36` TV|ECONOMICS:GAINTR|4.5|Gabon Interest Rate|None
+- `03:59:36` TV|ECONOMICS:GBBR|1882|United Kingdom Bankruptcies|None
+- `03:59:36` TV|ECONOMICS:GBCPR|170760000000|United Kingdom Corporate Profits|GBP
+- `03:59:36` TV|ECONOMICS:GBED|8793512000000|United Kingdom External Debt|GBP
+- `03:59:36` TV|ECONOMICS:GBFER|214857820000|United Kingdom Foreign Exchange Reserves|USD
+- `03:59:36` TV|ECONOMICS:GBHS|3987000000|United Kingdom Home Loans|GBP
+- `03:59:36` TV|ECONOMICS:GBHST|35910|United Kingdom Housing Starts|None
+- `03:59:36` TV|ECONOMICS:GBINBR|5.3037|United Kingdom Interbank Rate|None
+- `03:59:36` TV|ECONOMICS:GEBCOI|9.2|Georgia Business Confidence Index|None
+- `03:59:36` TV|ECONOMICS:GRFER|19133000000|Greece Foreign Exchange Reserves|EUR
+- `03:59:36` TV|ECONOMICS:GRGDP|280635521324.441|Greece GDP|USD
+- `03:59:36` TV|ECONOMICS:GRM2|277287000000|Greece Money Supply M2|EUR
+- `03:59:36` TV|ECONOMICS:GRM3|279459000000|Greece Money Supply M3|EUR
+- `03:59:36` TV|ECONOMICS:GWCU|67.9|Guinea Bissau Capacity Utilization|None
+- `03:59:36` TV|ECONOMICS:HKBCOI|5|Hong Kong Business Confidence Index|None
+- `03:59:36` TV|ECONOMICS:IQCOP|4888000|Iraq Crude Oil Production|None
+- `03:59:36` TV|ECONOMICS:IRCOP|1914000|Iran Crude Oil Production|None
+- `03:59:36` TV|ECONOMICS:ISDIR|4.85|Iceland Deposit Interest Rate|None
+- `03:59:36` TV|ECONOMICS:ITED|2923600000000|Italy External Debt|EUR
+- `03:59:36` TV|ECONOMICS:ITFER|363726680000|Italy Foreign Exchange Reserves|EUR
+- `03:59:36` TV|ECONOMICS:ITLPS|617564000000|Italy Loans To Private Sector|EUR
+- `03:59:36` TV|ECONOMICS:ITM1|1513166240000|Italy Money Supply M1|EUR
+- `03:59:36` TV|ECONOMICS:JPBSILMF|7.5|Japan Business Survey Index Large Manufacturing Firms|None
+- `03:59:36` TV|ECONOMICS:JPCPR|44666750000000|Japan Corporate Profits|JPY
+- `03:59:36` TV|ECONOMICS:JPINBR|1.79|Japan Interbank Rate|None
+- `03:59:36` TV|ECONOMICS:JPJV|799000|Japan Job Vacancies|None
+- `03:59:36` TV|ECONOMICS:KRBR|13|South Korea Bankruptcies|None
+- `03:59:36` TV|ECONOMICS:KRINBR|3.44|South Korea Interbank Rate|None
+- `03:59:36` TV|ECONOMICS:KZMGDPYY|4.8|Kazakhstan Monthly GDP YoY|None
+- `03:59:36` TV|ECONOMICS:LBCBBS|8347983300000000|Lebanon Central Bank Balance Sheet|LBP
+- `03:59:36` TV|ECONOMICS:LBM0|51750500000000|Lebanon Money Supply M0|LBP
+- `03:59:36` TV|ECONOMICS:LIUR|2|Liechtenstein Unemployment Rate|None
+- `03:59:36` TV|ECONOMICS:LKBCOI|101|Sri Lanka Business Confidence Index|None
+- `03:59:36` TV|ECONOMICS:LKCBBS|4432289200000|Sri Lanka Central Bank Balance Sheet|LKR
+- `03:59:36` TV|ECONOMICS:LKCU|62|Sri Lanka Capacity Utilization|None
+- `03:59:36` TV|ECONOMICS:LKFER|6867000000|Sri Lanka Foreign Exchange Reserves|USD
+- `03:59:36` TV|ECONOMICS:LKM0|1664835200000|Sri Lanka Money Supply M0|LKR
+- `03:59:36` TV|ECONOMICS:LKM2|15036777000000|Sri Lanka Money Supply M2|LKR
+- `03:59:36` TV|ECONOMICS:MAGDPMIN|4728000000|Morocco GDP From Mining|MAD
+- `03:59:36` TV|ECONOMICS:MKBCOI|24.4|Macedonia Business Confidence Index|None
+- `03:59:36` TV|ECONOMICS:MLCU|80.7|Mali Capacity Utilization|None
+- `03:59:36` TV|ECONOMICS:MXMGDPYY|2.6|Mexico Monthly GDP YoY|None
+- `03:59:36` TV|ECONOMICS:MYBCOI|5.86|Malaysia Business Confidence Index|None
+- `03:59:36` TV|ECONOMICS:MYOIAR|2.9|Malaysia Overnight Interbank Average Rate|None
+- `03:59:36` TV|ECONOMICS:MZBCOI|87.2|Mozambique Business Confidence Index|None
+- `03:59:36` TV|ECONOMICS:NCIRYY|0.9|New Caledonia Inflation Rate YoY|None
+- `03:59:36` TV|ECONOMICS:NECU|91.4|Niger Capacity Utilization|None
+- `03:59:36` TV|ECONOMICS:NLPSP|2.1|Netherlands Personal Spending YoY|None
+- `03:59:36` TV|ECONOMICS:NPDIR|3.63|Nepal Deposit Interest Rate|None
+- `03:59:36` TV|ECONOMICS:NZBR|59|New Zealand Bankruptcies|None
+- `03:59:36` TV|ECONOMICS:PEINBR|0.8076|Peru Interbank Rate|None
+- `03:59:36` TV|ECONOMICS:PHBCOI|-10.9|Philippines Business Confidence Index|None
+- `03:59:36` TV|ECONOMICS:PHLEI|0.037|Philippines Leading Economic Index|None
+- `03:59:36` TV|ECONOMICS:PLDIR|3.25|Poland Deposit Interest Rate|None
+- `03:59:36` TV|ECONOMICS:PRFI|2.5|Puerto Rico Food Inflation YoY|None
+- `03:59:36` TV|ECONOMICS:PRIRYY|3.8|Puerto Rico Inflation Rate YoY|None
+- `03:59:36` TV|ECONOMICS:RUCBBS|77080203000000|Russia Central Bank Balance Sheet|RUB
+- `03:59:36` TV|ECONOMICS:RUCU|63|Russia Capacity Utilization|None
+- `03:59:36` TV|ECONOMICS:SACOP|10563000|Saudi Arabia Crude Oil Production|None
+- `03:59:36` TV|ECONOMICS:SALG|6.1|Saudi Arabia Loan Growth YoY|None
+- `03:59:36` TV|ECONOMICS:SAM0|440990000000|Saudi Arabia Money Supply M0|SAR
+- `03:59:36` TV|ECONOMICS:SEBR|872|Sweden Bankruptcies|None
+- `03:59:36` TV|ECONOMICS:SGBCOI|24|Singapore Business Confidence Index|None
+- `03:59:36` TV|ECONOMICS:SGINBR|1.74|Singapore Interbank Rate|None
+- `03:59:36` TV|ECONOMICS:SGLEI|116.7|Singapore Leading Economic Index|None
+- `03:59:36` TV|ECONOMICS:SGLPS|703900000000|Singapore Loans To Private Sector|SGD
+- `03:59:36` TV|ECONOMICS:SNCU|91.9|Senegal Capacity Utilization|None
+- `03:59:36` TV|ECONOMICS:SVDIR|9.31|El Salvador Deposit Interest Rate|None
+- `03:59:36` TV|ECONOMICS:TDINTR|4.5|Chad Interest Rate|None
+- `03:59:36` TV|ECONOMICS:TGCU|96.7|Togo Capacity Utilization|None
+- `03:59:36` TV|ECONOMICS:THBCOI|45.2|Thailand Business Confidence Index|None
+- `03:59:36` TV|ECONOMICS:THCU|58.28|Thailand Capacity Utilization|None
+- `03:59:36` TV|ECONOMICS:THLEI|166.24|Thailand Leading Economic Index|None
+- `03:59:36` TV|ECONOMICS:TNDIR|8.625|Tunisia Deposit Interest Rate|None
+- `03:59:36` TV|ECONOMICS:TNINTR|7|Tunisia Interest Rate|None
+- `03:59:36` TV|ECONOMICS:TRGRES|532.14|Turkey Gold Reserves|None
+- `03:59:36` TV|ECONOMICS:TWCAG|20.03|Taiwan Current Account To GDP|None
+- `03:59:36` TV|ECONOMICS:TWEP|143|Taiwan Export Prices|None
+- `03:59:36` TV|ECONOMICS:TWINBR|1.68|Taiwan Interbank Rate|None
+- `03:59:36` TV|ECONOMICS:TWIPRI|139.12|Taiwan Import Prices|None
+- `03:59:36` TV|ECONOMICS:TWLEI|143.21|Taiwan Leading Economic Index|None
+- `03:59:36` TV|ECONOMICS:TWMPRYY|20.21|Taiwan Manufacturing Production YoY|None
+- `03:59:36` TV|ECONOMICS:TWTOT|102.79|Taiwan Terms Of Trade|None
+- `03:59:36` TV|ECONOMICS:TWYUR|11.59|Taiwan Youth Unemployment Rate|None
+- `03:59:36` TV|ECONOMICS:USBR|26941|United States Bankruptcies|None
+- `03:59:36` TV|ECONOMICS:USCOR|477|United States Crude Oil Rigs|None
+- `03:59:36` TV|ECONOMICS:USED|30467296000000|United States External Debt|USD
+- `03:59:36` TV|ECONOMICS:USLMIC|None||
+- `03:59:36` TV|ECONOMICS:USLMICI|88.8|United States LMI Inventory Costs|None
+- `03:59:36` TV|ECONOMICS:USLMIF|69.1|United States LMI Logistics Managers Index Future|None
+- `03:59:36` TV|ECONOMICS:USLMITP|88|United States LMI Transportation Prices|None
+- `03:59:36` TV|ECONOMICS:USLMIWP|80.7|United States LMI Warehouse Prices|None
+- `03:59:36` TV|ECONOMICS:USM2|23623400000000|United States Money Supply M2|USD
+- `03:59:36` TV|ECONOMICS:USOE|12114000000|United States Oil Exports|USD
+- `03:59:36` TV|ECONOMICS:USSP|7200000|United States Steel Production|None
+- `03:59:36` TV|ECONOMICS:UYCBBS|155682000000|Uruguay Central Bank Balance Sheet|UYU
+- `03:59:36` TV|ECONOMICS:VECBBS|22411503974000|Venezuela Central Bank Balance Sheet|VES
+- `03:59:36` TV|ECONOMICS:VEM0|1844790000|Venezuela Money Supply M0|VES
+- `03:59:36` TV|ECONOMICS:VNINBR|6.41|Vietnam Interbank Rate|None
+- `03:59:36` TV|ECONOMICS:WWFYGDPG|2.95|World Full Year GDP Growth|None
+- `03:59:36` TV|ECONOMICS:XKBOT|-5340010000000|Kosovo Balance Of Trade|EUR
+- `03:59:36` TV|ECONOMICS:XKCBBS|2048240000|Kosovo Central Bank Balance Sheet|EUR
+- `03:59:36` TV|ECONOMICS:ZAINBR|7.1|South Africa Interbank Rate|None
+- `03:59:36` TV|EURONEXT:ALASG|None||
+- `03:59:36` TV|EURONEXT:ALASI|None||
+- `03:59:36` TV|EURONEXT:ALASN|None||
+- `03:59:36` TV|EURONEXT:BNEW|None||
+- `03:59:36` TV|EURONEXT:BNEWE|None||
+- `03:59:36` TV|FRED:M0264AUSM500NNBR|None||
+- `03:59:36` TV|FRED:M0892AUSM156SNBR|None||
+- `03:59:36` TV|FRED:M0892BUSM156SNBR|None||
+- `03:59:36` TV|FRED:M1329AUSM193NNBR|None||
+- `03:59:36` TV|FRED:M14062USM027NNBR|None||
+- `03:59:36` TV|FRED:M1490AUSM157SNBR|None||
+- `03:59:36` TV|FRED:SOFR|None||
+- `03:59:36` TV|FX:USDJPY|162.237|US Dollar vs. Japanese Yen|JPY
+- `03:59:36` TV|FX_IDC:USDCNY|6.6836|U.S. DOLLAR / CHINESE YUAN|CNY
+- `03:59:36` TV|FX_IDC:USDEUR|0.9359|U.S. DOLLAR / EURO|EUR
+- `03:59:36` TV|GLASSNODE:BTC_SOPR|None||
+- `03:59:36` TV|GLASSNODE:BUSD_UNISWAPLIQUIDITYUSD|None||
+- `03:59:36` TV|GLASSNODE:CRV_UNISWAPLIQUIDITY|None||
+- `03:59:36` TV|GLASSNODE:CRV_UNISWAPLIQUIDITYUSD|None||
+- `03:59:36` TV|GLASSNODE:CRV_UNISWAPTOTALVOLUME|None||
+- `03:59:36` TV|GLASSNODE:CRV_UNISWAPTOTALVOLUMEUSD|None||
+- `03:59:36` TV|GLASSNODE:ETH_UNISWAPLIQUIDITY|None||
+- `03:59:36` TV|GLASSNODE:ETH_UNISWAPLIQUIDITYUSD|None||
+- `03:59:36` TV|GLASSNODE:INDEX_UNISWAPLIQUIDITY|None||
+- `03:59:36` TV|GLASSNODE:INDEX_UNISWAPLIQUIDITYUSD|None||
+- `03:59:36` TV|GLASSNODE:MATIC_SUPPLY|None||
+- `03:59:36` TV|GLASSNODE:USDC_UNISWAPLIQUIDITY|None||
+- `03:59:36` TV|GLASSNODE:USDC_UNISWAPLIQUIDITYUSD|None||
+- `03:59:36` TV|GLASSNODE:USDC_UNISWAPTOTALVOLUME|None||
+- `03:59:36` TV|GLASSNODE:USDC_UNISWAPTOTALVOLUMEUSD|None||
+- `03:59:36` TV|GLASSNODE:USDT_UNISWAPLIQUIDITY|None||
+- `03:59:36` TV|GLASSNODE:USDT_UNISWAPLIQUIDITYUSD|None||
+- `03:59:36` TV|GLASSNODE:USDT_UNISWAPTOTALVOLUME|None||
+- `03:59:36` TV|GLASSNODE:USDT_UNISWAPTOTALVOLUMEUSD|None||
+- `03:59:36` TV|GLASSNODE:USDT_UNISWAPTXS|None||
+- `03:59:36` TV|GLASSNODE:WBTC_UNISWAPLIQUIDITY|None||
+- `03:59:36` TV|GLASSNODE:WETH_UNISWAPLIQUIDITY|None||
+- `03:59:36` TV|INDEX:DCFI|None||
+- `03:59:36` TV|INDEX:DTTW|None||
+- `03:59:36` TV|INDEX:G3LG|None||
+- `03:59:36` TV|INDEX:G6DG|None||
+- `03:59:36` TV|INDEX:GALG|None||
+- `03:59:36` TV|INDEX:GYDY|None||
+- `03:59:36` TV|INDEX:GYDZ|None||
+- `03:59:36` TV|INDEX:GYHY|None||
+- `03:59:36` TV|INDEX:GYHZ|None||
+- `03:59:36` TV|INDEX:GYLG|None||
+- `03:59:36` TV|INDEX:GYLY|None||
+- `03:59:36` TV|INDEX:GYLZ|None||
+- `03:59:36` TV|INDEX:N3LG|None||
+- `03:59:36` TV|INDEX:N6LG|None||
+- `03:59:36` TV|INDEX:NYLG|None||
+- `03:59:36` TV|INDEX:PCFR|None||
+- `03:59:36` TV|INDEX:PCQQ|None||
+- `03:59:36` TV|INDEX:PCSP|None||
+- `03:59:36` TV|INDEX:PCVX|None||
+- `03:59:36` TV|INDEX:PCXO|None||
+- `03:59:36` TV|INTOTHEBLOCK:BTC_INFLOWTXVOLUME|None||
+- `03:59:36` TV|INTOTHEBLOCK:BTC_INFLOWTXVOLUMEUSD|None||
+- `03:59:36` TV|INTOTHEBLOCK:ETH_INFLOWTXVOLUME|None||
+- `03:59:36` TV|INTOTHEBLOCK:MATIC_ACTIVEADDRESSES|None||
+- `03:59:36` TV|INTOTHEBLOCK:MATIC_AVGBALANCE|None||
+- `03:59:36` TV|LSE:JPM2|None||
+- `03:59:36` TV|MULTPL:SP500_PSR_QUARTER|None||
+- `03:59:36` TV|MULTPL:SP500_PSR_YEAR|None||
+- `03:59:36` TV|MULTPL:SP500_REAL_SALES_GROWTH_QUARTER|None||
+- `03:59:36` TV|MULTPL:SP500_REAL_SALES_GROWTH_YEAR|None||
+- `03:59:36` TV|MULTPL:SP500_REAL_SALES_QUARTER|None||
+- `03:59:36` TV|MULTPL:SP500_REAL_SALES_YEAR|None||
+- `03:59:36` TV|MULTPL:SP500_SALES_GROWTH_QUARTER|None||
+- `03:59:36` TV|MULTPL:SP500_SALES_GROWTH_YEAR|None||
+- `03:59:36` TV|MULTPL:SP500_SALES_QUARTER|None||
+- `03:59:36` TV|MULTPL:SP500_SALES_YEAR|None||
+- `03:59:36` TV|NASDAQ:LDVCX|None||
+- `03:59:36` TV|NASDAQ:LDVIX|None||
+- `03:59:36` TV|OKEX:CVXUSDT|None||
+- `03:59:36` TV|OMXBALTIC:B50PI|None||
+- `03:59:36` TV|OMXBALTIC:B55GI|None||
+- `03:59:36` TV|OMXBALTIC:B55PI|None||
+- `03:59:36` TV|OMXBALTIC:OMXB10|None||
+- `03:59:36` TV|OMXHEX:HX302010GI|None||
+- `03:59:36` TV|OTC:OTCM|53.42|OTC Markets Group Inc.|USD
+- `03:59:36` TV|PSECZ:PX|2609.31|PX Index|None
+- `03:59:36` TV|RUS:IRUS|2210.4|Russia Index|None
+- `03:59:36` TV|RUS:MCF2TRR|None||
+- `03:59:36` TV|RUS:MCFTRR|None||
+- `03:59:36` TV|RUS:MEITTRR|None||
+- `03:59:36` TV|RUS:MEMMTRN|None||
+- `03:59:36` TV|RUS:MERETRN|None||
+- `03:59:36` TV|RUS:MESMTRR|None||
+- `03:59:36` TV|RUS:RTSTRR|None||
+- `03:59:36` TV|RUS:RUCBITR|None||
+- `03:59:36` TV|RUS:RUTNTRN|None||
+- `03:59:36` TV|SP:IMV|None||
+- `03:59:36` TV|TVC:PH02Y|7.385|Philippines 2 Year Government Bonds Yield|None
+- `03:59:36` TV|TVC:PH10Y|7.529|Philippines 10 Year Government Bonds Yield|None
+- `03:59:36` TV|TVC:TR02|97.235|Turkey 2 Year Government Bonds|None
+- `03:59:36` TV|TVC:TR02Y|38.01|Turkey 2 Year Government Bonds Yield|None
+- `03:59:36` TV|TVC:TR05|93.39|Turkey 5 Year Government Bonds|None
+- `03:59:36` TV|TVC:TR10|87.204|Turkey 10 Year Government Bonds|None
+- `03:59:36` TV|TVC:TR10Y|34.68|Turkey 10 Year Government Bonds Yield|None
+- `03:59:36` TV|TVC:US03MY|4.454001|United States 3 Month Government Bonds Yield|None
+- `03:59:36` TV|TVC:VIX|14.83|VOLATILITY S&P 500|USD
+- `03:59:36` TV|TVC:VN02Y|3.7817|Vietnam 2 Year Government Bonds Yield|None
+- `03:59:36` TV|TWSE:SC300|None||
+- `03:59:36` TV|USI:ACTV.NY|None||
+- `03:59:36` TV|USI:ACTV.US|None||
+- `03:59:36` TV|USI:CVOLI|None||
+- `03:59:36` TV|USI:CVOLT|None||
+- `03:59:36` TV|USI:OVLCE|None||
+- `03:59:36` TV|USI:OVLCI|None||
+- `03:59:36` TV|USI:OVOLC|None||
+- `03:59:36` TV|USI:PCTABOVEVWAP.US|None||
+- `03:59:36` TV|USI:TKVOL.US|None||
+- `03:59:36` TV|USI:UNCHVOL.US|None||
+- `03:59:36` TV|XETR:DTB3|None||
+- `03:59:36` ✅ 205 of 330 have a value

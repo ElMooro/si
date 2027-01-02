@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Purchase obligations · JustHodl</title>
+<style>
+:root{--bg:#0a0e14;--fg:#e6edf3;--fg2:#9aa5b1;--fg3:#6b7480;--bd:#1d242e;--card:#0f141b;--cyan:#38bdf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 90px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--fg2);font-size:13px;max-width:920px;margin:0 0 14px}
+.chip{display:inline-block;margin:0 6px 6px 0;padding:4px 8px;border:1px solid var(--bd);border-radius:6px;font-size:12px;color:var(--fg2)}
+input{max-width:320px;padding:8px 10px;margin:0 0 12px;background:var(--card);border:1px solid var(--bd);border-radius:7px;color:var(--fg)}
+table{width:100%;border-collapse:collapse;min-width:900px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--bd);font:12.5px ui-monospace,Menlo,monospace}
+th{font-size:10px;color:var(--fg3);text-transform:uppercase;cursor:pointer;user-select:none}th.on{color:var(--cyan)}
+.r{text-align:right}a{color:var(--cyan);text-decoration:none}
+.foot{margin-top:22px;font-size:12px;color:var(--fg3);line-height:1.6;border-top:1px solid var(--bd);padding-top:14px}
+.table-region{overflow:auto;border:1px solid var(--bd);border-radius:8px}
+</style></head>
+<body>
+<div class="wrap">
+<h1>Purchase obligations</h1>
+<p class="sub">10-K contractual purchase / take-or-pay dollars only when that tag exists on a published packet. Firm rows are DIO + RPO + capex from live feeds. Purchase-obligation $ stays blank until the producer exists. No mapping dollar is inferred for XLB / XLI / miners.</p>
+<div id="kpis"></div>
+<input id="q" placeholder="filter ticker" autocomplete="off">
+<p class="sub" id="status">Loading inventory, backlog and capex.</p>
+<div id="board" class="table-region">Loading.</div>
+<div class="foot"><b>Built for:</b> forward materials demand when a 10-K purchase-obligation tag is published.<br>
+<b>Data:</b> /data/inventory-drawdown.json stock_drawdown_board[]; /data/backlog.json by_ticker; /data/capex-pulse.json rows[].<br>
+<b>Blank on purpose:</b> purchase obligation $, take-or-pay, remaining years. Those tags are not on a live packet.<br>
+<b>Not:</b> a Census M3 desk or a replacement of materials-orders. Research only.</div>
+</div>
+<script>
+function esc(s){s=String(s==null?"":s);return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function num(v){if(v==null||v==="")return null;var n=Number(v);return isFinite(n)?n:null;}
+function cmp(a,b,k,dir){var av=a[k],bv=b[k];if(av==null||av===""){if(bv==null||bv==="")return String(a.ticker||"").localeCompare(String(b.ticker||""));return 1;}if(bv==null||bv==="")return -1;if(typeof av==="number"&&typeof bv==="number")return (av-bv)*dir;return String(av).localeCompare(String(bv))*dir;}
+async function load(p){try{var r=await fetch(p,{cache:"no-store"});if(!r.ok)return null;return await r.json();}catch(e){return null;}}
+(async function(){
+  var inv=await load("/data/inventory-drawdown.json");
+  var bk=await load("/data/backlog.json");
+  var cap=await load("/data/capex-pulse.json");
+  var by={};
+  function row(t){t=String(t||"").toUpperCase();if(!t)return null;if(!by[t])by[t]={ticker:t,industry:"",dio:null,rpo:null,capex:null,po:null};return by[t];}
+  ((inv&&inv.stock_drawdown_board)||[]).forEach(function(r){var x=row(r.ticker);if(!x)return;x.industry=r.industry||r.sector||"";x.dio=num(r.dio_latest);});
+  var bt=(bk&&bk.by_ticker)||{};
+  Object.keys(bt).forEach(function(k){var src=bt[k]||{};var x=row(src.ticker||k);if(!x)return;x.rpo=num(src.rpo);});
+  ((cap&&cap.rows)||[]).forEach(function(r){var x=row(r.ticker);if(!x)return;x.capex=num(r.capex_ttm_b);});
+  var rows=Object.keys(by).map(function(k){return by[k];});
+  document.getElementById("kpis").innerHTML="<span class='chip'>"+rows.length+" firm rows</span><span class='chip'>0 purchase-obligation tags</span>";
+  var sort="ticker",dir=1,qEl=document.getElementById("q");
+  function paint(){
+    var q=(qEl.value||"").toUpperCase();
+    var list=rows.filter(function(r){return !q||(r.ticker+" "+r.industry).toUpperCase().indexOf(q)>=0;}).slice().sort(function(a,b){return cmp(a,b,sort,dir);});
+    var h="<table><thead><tr>";
+    [["ticker","Ticker"],["industry","Industry"],["dio","DIO"],["rpo","RPO"],["capex","Capex $B"],["po","Purchase obligation $"]].forEach(function(c){h+="<th data-k='"+c[0]+"' class='"+(sort===c[0]?"on":"")+"'>"+c[1]+(sort===c[0]?(dir>0?" \u2191":" \u2193"):"")+"</th>";});
+    h+="</tr></thead><tbody>";
+    list.forEach(function(r){
+      h+="<tr><td><a href='/ticker.html?symbol="+encodeURIComponent(r.ticker)+"'>"+esc(r.ticker)+"</a></td><td>"+esc(r.industry)+"</td>";
+      h+="<td class='r'>"+esc(r.dio==null?"":r.dio.toFixed(1))+"</td>";
+      h+="<td class='r'>"+esc(r.rpo==null?"":r.rpo.toFixed(2))+"</td>";
+      h+="<td class='r'>"+esc(r.capex==null?"":r.capex.toFixed(2))+"</td>";
+      h+="<td class='r' aria-label='purchase obligation unavailable'></td></tr>";
+    });
+    document.getElementById("board").innerHTML=h+"</tbody></table>";
+    document.querySelectorAll("#board th[data-k]").forEach(function(th){th.onclick=function(){var k=th.getAttribute("data-k");if(sort===k)dir=-dir;else{sort=k;dir=k==="ticker"||k==="industry"?1:-1;}paint();};});
+    document.getElementById("status").textContent=list.length+" rows. Purchase-obligation $ is blank: the 10-K tag is not on a published packet. Click headers to sort.";
+  }
+  qEl.oninput=paint;paint();
+})();
+</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/jh-page-ai.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

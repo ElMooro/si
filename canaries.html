@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Early-Warning War Room — JustHodl AI</title>
+<style>
+  :root{--bg:#0a0e14;--card:#121822;--card2:#0f141d;--bd:#1e2836;--tx:#e6edf3;--mut:#8b98a9;
+    --calm:#2ea043;--watch:#2f81f7;--elev:#d29922;--warn:#e8730c;--crit:#f85149;--acc:#39d0d8;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:1240px;margin:0 auto;padding:22px 18px 60px}
+  a{color:var(--acc);text-decoration:none}
+  h1{font-size:26px;margin:0 0 2px;letter-spacing:-.02em}
+  .sub{color:var(--mut);font-size:13px;margin-bottom:18px}
+  .hero{display:flex;gap:20px;align-items:center;background:linear-gradient(135deg,#121822,#0d1420);border:1px solid var(--bd);border-radius:16px;padding:22px 24px;margin-bottom:18px;flex-wrap:wrap}
+  .gauge{text-align:center;min-width:150px}
+  .gauge .n{font-size:52px;font-weight:800;line-height:1}
+  .gauge .b{font-size:13px;font-weight:700;letter-spacing:.08em;margin-top:4px}
+  .hero .hl{flex:1;min-width:260px;font-size:15px;color:#cdd7e2}
+  .hero .stat{display:flex;gap:26px;margin-top:12px;flex-wrap:wrap}
+  .hero .stat div span{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+  .hero .stat div b{font-size:22px}
+  .sechd{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:26px 0 12px}
+  .grid{display:grid;gap:14px}
+  .mechs{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+  .card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .card .lbl{font-weight:700;font-size:14px}
+  .pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:.04em;white-space:nowrap}
+  .card .sc{font-size:30px;font-weight:800;margin:6px 0 2px}
+  .card .hd{color:var(--mut);font-size:12.5px;margin-top:6px}
+  .card .ff{color:var(--mut);font-size:12px;margin-top:8px}
+  .diverg .card{border-left:3px solid var(--elev);background:linear-gradient(90deg,#1a1710,#121822 60%)}
+  .diverg .card .lbl{color:var(--elev)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;border-bottom:1px solid var(--bd);cursor:pointer;user-select:none}
+  td{padding:9px 10px;border-bottom:1px solid #171f2b;vertical-align:top}
+  tr:hover td{background:#0e141d}
+  .tag{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:#182230;color:var(--acc)}
+  .bar{height:6px;border-radius:4px;background:#1b2534;overflow:hidden;min-width:60px}
+  .bar>i{display:block;height:100%}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .filters button{background:var(--card2);border:1px solid var(--bd);color:var(--mut);padding:6px 12px;border-radius:20px;font-size:12px;cursor:pointer}
+  .filters button.on{background:#16324e;border-color:#2f81f7;color:#cfe3ff}
+  .pb{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;font-size:13px;color:#cdd7e2}
+  .pb .cat{font-size:10px;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
+  .pin{font-size:10px;color:var(--elev);font-weight:700}
+  .muted{color:var(--mut)} .rt{text-align:right}
+</style>
+<style>
+  /* What the record says (jh-canary-record.js). Structure only: every colour that carries data is set by the script. */
+  #s-record{margin:0 0 22px;scroll-margin-top:12px}
+  .cr-h2{font-size:20px;margin:6px 0 4px;letter-spacing:-.01em}
+  .cr-when{font-size:12px;font-weight:400;color:var(--mut);margin-left:8px}
+  .cr-lede{color:var(--mut);font-size:13px;margin:0 0 6px;max-width:980px}
+  .cr-block{margin:18px 0 0;min-width:0}
+  .cr-block>h3{margin:0 0 10px;font-size:13px;color:var(--mut);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .cr-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:14px}
+  .cr-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+  .cr-stack+.cr-card{margin-top:14px}
+  .cr-t td:first-child,.cr-t td.rt{white-space:nowrap}
+  .cr-name,.cr-rule{white-space:normal!important}
+  .cr-three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px;margin-top:14px}
+  .cr-card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;min-width:0}
+  .cr-k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+  .cr-big{font-size:44px;font-weight:800;line-height:1.1;margin-top:6px;font-variant-numeric:tabular-nums}
+  .cr-unit{font-size:15px;font-weight:600;color:var(--mut)}
+  .cr-sub{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.6}
+  .cr-chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;border:1px solid;letter-spacing:.03em;white-space:nowrap}
+  .cr-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .cr-p{font-size:13px;margin:8px 0 0;line-height:1.55}
+  .cr-dim{color:var(--mut)}
+  .cr-verdict{font-size:12.5px;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--bd);line-height:1.55}
+  .cr-scroll{overflow-x:auto;margin-top:8px}
+  .cr-tall{max-height:640px;overflow-y:auto;border:1px solid var(--bd);border-radius:12px}
+  .cr-t{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+  .cr-t th{position:sticky;top:0;background:var(--card2);white-space:nowrap;z-index:1}
+  .cr-t td,.cr-t th{padding:7px 9px}
+  .cr-all th{cursor:pointer}
+  .cr-on td{background:#16202e}
+  .cr-today{font-size:10px;font-weight:700;border:1px solid var(--tx);border-radius:10px;padding:0 6px;margin-left:4px}
+  .cr-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .cr-name{min-width:220px;max-width:320px}
+  .cr-rule{min-width:240px;color:var(--mut);font-size:12px}
+  .cr-why,.cr-flag{font-size:11px;color:var(--mut);font-weight:400;margin-top:2px}
+  .cr-flag{color:var(--elev)}
+  .cr-controls{display:flex;flex-direction:column;gap:2px}
+  .cr-f{background:var(--card2);border:1px solid var(--bd);color:var(--mut);padding:5px 11px;border-radius:20px;font-size:12px;cursor:pointer}
+  .cr-f.on{background:#16324e;border-color:#2f81f7;color:#cfe3ff}
+  #cr-q{background:var(--card2);border:1px solid var(--bd);color:var(--tx);padding:6px 11px;border-radius:20px;font-size:12px;min-width:180px}
+  .cr-count{font-size:11.5px;color:var(--mut);margin:8px 0 0}
+  .cr-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin-bottom:6px}
+  .cr-legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+  .cr-read{font-size:12.5px;margin-top:6px;min-height:19px;font-variant-numeric:tabular-nums}
+  .cr-prose p{font-size:13px;line-height:1.6;margin:0 0 9px;max-width:1000px;color:#cdd7e2}
+  #cr-cross td{min-width:92px}
+  @media(max-width:760px){.cr-big{font-size:34px}.cr-two,.cr-three{grid-template-columns:1fr}}
+</style>
+<style>@media(max-width:760px){#baro [style*="min-width:500px"]{min-width:0!important;max-width:100%!important;width:100%}#baro svg{max-width:100%;height:auto}#baro div[style*="font-size:40px"]{font-size:24px!important}#baro div[style*="letter-spacing:6px"]{letter-spacing:2px!important;font-size:13px!important}}</style></head>
+<body>
+<div class="wrap">
+  <div><a href="/">← JustHodl</a></div>
+  <h1>🚨 Early-Warning War Room</h1>
+  <div class="sub" id="sub">Loading every canary mechanism…</div>
+
+  <div class="hero" id="hero"></div>
+
+  <section id="s-record"></section>
+
+  <div id="baro"></div>
+
+  <div id="divWrap"></div>
+
+  <div class="sechd">Twelve Mechanisms</div>
+  <div class="grid mechs" id="mechs"></div>
+
+  <div class="sechd">Canaries — ranked by stress &amp; lead-time ("Everything watched" shows the full inventory incl. calm)</div>
+  <div class="filters" id="filters"></div>
+  <div class="card" style="padding:4px 4px 0;overflow-x:auto"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+
+  <div class="sechd">🧠 Operator Playbook — from the Brain</div>
+  <div class="grid" id="playbook" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))"></div>
+</div>
+<script src="/jh-canary-record.js?v=20261127a"></script>
+<script>
+const COL={CALM:'var(--calm)',WATCH:'var(--watch)',ELEVATED:'var(--elev)',WARNING:'var(--warn)',CRITICAL:'var(--crit)','NO DATA':'var(--mut)',ACTIVE:'var(--watch)',QUIET:'var(--calm)'};
+const col=b=>COL[(b||'').toUpperCase()]||'var(--mut)';
+async function getJSON(p){for(const u of [`https://justhodl.ai/${p}`,`https://s3.amazonaws.com/justhodl-dashboard-live/${p}`]){try{const r=await fetch(u,{cache:'no-store'});if(r.ok)return await r.json();}catch(e){}}throw 0;}
+let DATA=null,filt='all';
+function fmt(v){return v==null?'—':(typeof v==='number'?(Math.round(v*100)/100):v);}
+function render(d){
+  DATA=d;const m=d.master||{};
+  document.getElementById('sub').textContent='Unified across '+(m.n_mechanisms_watched||12)+' mechanisms'+(m.n_mechanisms_voting?' ('+m.n_mechanisms_voting+' voting today)':'')+' · updated '+new Date(d.generated_at).toLocaleString();
+  const ew=m.early_warning_0_100, c=col(m.band);
+  document.getElementById('hero').innerHTML=
+    `<div class="gauge"><div class="n" style="color:${c}">${ew==null?'—':ew}</div><div class="b" style="color:${c}">${m.band||''}</div><div class="muted" style="font-size:11px;margin-top:4px">early-warning</div></div>
+     <div class="hl">${m.headline||''}
+       <div class="stat">
+         <div><span>Firing</span><b>${m.n_firing}</b> <span style="display:inline">of ${m.n_canaries}</span></div>
+         <div><span>Divergences</span><b style="color:var(--elev)">${m.n_divergences}</b></div>
+       </div></div>`;
+  // divergences
+  const dv=d.divergences||[];
+  document.getElementById('divWrap').innerHTML = dv.length? 
+    `<div class="sechd">⚠️ Cross-Mechanism Divergences</div><div class="grid diverg" style="grid-template-columns:repeat(auto-fill,minmax(360px,1fr))">`+
+    dv.map(x=>`<div class="card"><div class="top"><div class="lbl">${x.title}</div><span class="pill" style="background:#231b0e;color:var(--elev)">${x.severity}</span></div><div class="hd">${x.read}</div></div>`).join('')+`</div>`:'';
+  // mechanism cards
+  document.getElementById('mechs').innerHTML=(d.mechanisms||[]).map(mc=>{
+    if(mc.unavailable)return `<div class="card"><div class="lbl muted">${mc.label}</div><div class="ff">feed unavailable</div></div>`;
+    const b=mc.band||'',cc=col(b);
+    const extra=mc.flashing_buckets?`<div class="ff">flashing: ${(mc.flashing_buckets||[]).join(', ')||'none'}</div>`:
+                mc.recent?`<div class="ff">${(mc.recent||[]).slice(0,2).map(r=>'· '+r).join('<br>')}</div>`:'';
+    return `<div class="card"><div class="top"><div class="lbl">${mc.label}</div><span class="pill" style="background:#0e1622;color:${cc};border:1px solid ${cc}55">${b||'—'}</span></div>
+      <div class="sc" style="color:${cc}">${mc.score==null?(mc.signal||'—'):mc.score}</div>
+      <div class="ff">${mc.n_firing==null?'':mc.n_firing+' firing / '+(mc.n_total||'?')+' watched'} · <span class="muted">${mc.scale||''}</span></div>
+      <div class="hd">${(mc.headline||'').slice(0,150)}</div>${extra}</div>`;}).join('');
+  // ── RISK VISUAL BAROMETER (mock-faithful, LIVE data) ──
+  const B=d.barometer||{},V=(B.views||{}),PM=V.per_mechanism||{},PC=V.per_canary||{},EW=V.earned||{};
+  window._BARO={pm:PM,pc:PC,ew:EW};window._VIEW=window._VIEW||'pm';
+  const GOLD='#e8c26a',B5=['CALM','GUARDED','ELEVATED','HIGH RISK','CRISIS'];
+  const B5C=['var(--calm)','var(--watch)','var(--elev)','var(--warn)','var(--crit)'];
+  const GUIDE={CALM:'Normal conditions. Low stress.',GUARDED:'Early signs of stress.',ELEVATED:'Heightened risk conditions. Stay vigilant and monitor closely.','HIGH RISK':'Significant stress. Mitigate risk.',CRISIS:'Extreme stress. High probability of dislocation.'};
+  window.renderBaro=function(){
+    const vw=window._VIEW,cur=vw=='pm'?PM:(vw=='ew'?EW:PC);
+    const s=Math.max(0,Math.min(100,cur.score==null?0:cur.score));
+    const bi=Math.min(4,Math.floor(s/20)),bc=B5C[bi],b5=cur.band5||B5[bi];
+    const ICONS=['🍃','🛡️','📈','🔥','⚠️'];
+    const MICON={macro_grid:'📊',funding:'🛡️',leading_markets:'🌐',dollar:'💲',vol:'〰️',ciss:'⚖️',factor_regime:'🧭',cftc:'📶',global_stress:'🌍',plumbing:'🔧',eurodollar:'💱',alerts:'🦢'};
+    // ── gauge: filled donut wedges, labels+icons inside, ticks, tapered needle ──
+    const cx=245,cy=232,R2=214,R1=112;
+    const pt=(a,r)=>[cx+r*Math.cos(Math.PI*(1-a/100)),cy-r*Math.sin(Math.PI*(1-a/100))];
+    const wedge=(a0,a1,c)=>{const[x0,y0]=pt(a0,R2),[x1,y1]=pt(a1,R2),[x2,y2]=pt(a1,R1),[x3,y3]=pt(a0,R1);
+      return `<path d="M ${x0} ${y0} A ${R2} ${R2} 0 0 1 ${x1} ${y1} L ${x2} ${y2} A ${R1} ${R1} 0 0 0 ${x3} ${y3} Z" fill="${c}" stroke="#0a0f18" stroke-width="3"/>`};
+    const wlab=(a,t,ic)=>{const[x,y]=pt(a,(R1+R2)/2);return `<text x="${x}" y="${y-6}" text-anchor="middle" style="font-size:14px;font-weight:800;fill:#fff;text-shadow:0 1px 3px #0009">${t}</text><text x="${x}" y="${y+18}" text-anchor="middle" style="font-size:16px">${ic}</text>`};
+    let ticks='';for(let a=2;a<100;a+=4){const[x0,y0]=pt(a,R1+2),[x1,y1]=pt(a,R1+(a%20<4?16:9));ticks+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#0a0f18" stroke-width="2.5"/>`;}
+    const[ntx,nty]=pt(s,R2-26),[nlx,nly]=pt(s>6?s-4:0,34),[nrx,nry]=pt(s<94?s+4:100,34);
+    const gauge=`<svg width="490" height="268" viewBox="0 0 490 268">
+      <defs><radialGradient id="hub" cx="35%" cy="30%"><stop offset="0%" stop-color="#5a636f"/><stop offset="45%" stop-color="#22282f"/><stop offset="100%" stop-color="#0c0f13"/></radialGradient>
+      <linearGradient id="ndl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe9ad"/><stop offset="55%" stop-color="${GOLD}"/><stop offset="100%" stop-color="#9a7420"/></linearGradient></defs>
+      ${wedge(0,20,'#2e9e4f')}${wedge(20,40,'#e8c227')}${wedge(40,60,'#f08c1e')}${wedge(60,80,'#e03d2f')}${wedge(80,100,'#b3241f')}
+      ${ticks}
+      ${wlab(10,'CALM','🍃')}${wlab(30,'GUARDED','🛡️')}${wlab(50,'ELEVATED','📈')}${wlab(70,'HIGH RISK','🔥')}${wlab(90,'CRISIS','⚠️')}
+      <polygon points="${ntx},${nty} ${nlx},${nly} ${nrx},${nry}" fill="url(#ndl)" stroke="#6d5314" stroke-width="1.5"/>
+      <circle cx="${cx}" cy="${cy}" r="26" fill="url(#hub)" stroke="#000" stroke-width="2"/>
+      <ellipse cx="${cx-8}" cy="${cy-10}" rx="9" ry="6" fill="#ffffff22"/></svg>`;
+    // ── mechanism cards: cyan number chip, green icon, always-lit segments, white diamond ──
+    const SEGC=['#2e9e4f','#e8c227','#f08c1e','#e03d2f','#b3241f'];
+    const mechCard=([k,m],i)=>{
+      const pos=Math.max(2,Math.min(98,m.score||0)),mi=Math.min(4,Math.floor((m.score||0)/20));
+      const segs=SEGC.map(c=>`<div style="flex:1;height:13px;border-radius:2.5px;background:${c}"></div>`).join('');
+      return `<div onclick="filt='${k}';window._VIEW=window._VIEW;renderTbl();document.getElementById('tbl').scrollIntoView({behavior:'smooth'})" style="cursor:pointer;background:#0d131dee;border:1px solid #2b3547;border-radius:10px;padding:11px 14px" title="Click to filter the inventory to this mechanism">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="border:1.5px solid #35b6e0;color:#35b6e0;font-weight:800;font-size:13px;border-radius:5px;padding:1px 8px;background:#0a1622">${i+1}</span>
+          <span style="font-size:19px;filter:hue-rotate(0deg)">${MICON[k]||'📊'}</span>
+          <b style="font-size:14px;color:#fff;flex:1">${m.label||k}</b></div>
+        <div style="position:relative;margin-top:9px">
+          <div style="display:flex;gap:4px">${segs}</div>
+          <div style="position:absolute;top:-5px;left:${pos}%;transform:translateX(-50%) rotate(45deg);width:11px;height:11px;background:#fff;border:1.5px solid #0a0f18;box-shadow:0 1px 4px #000c"></div></div>
+        <div style="display:flex;margin-top:4px">${B5.map((t,j)=>`<span style="flex:1;text-align:center;font-size:8.5px;font-weight:700;letter-spacing:.4px;color:${SEGC[j]}">${t}</span>`).join('')}</div>
+        <div class="ff muted" style="display:flex;justify-content:space-between;margin-top:3px;font-size:9.5px"><span>${m.firing_pct!=null?m.firing_pct+'% firing':''}${m.firing_mean_stress!=null?' @ '+m.firing_mean_stress:''}</span><span>${m.velocity_21d!=null?('21d '+(m.velocity_21d>0?'+':'')+m.velocity_21d+(m.velocity_21d>2?' ▲':m.velocity_21d<-2?' ▼':'')):''}</span></div></div>`;};
+    const entries=Object.entries(PM.by_mechanism||{});
+    const left=entries.slice(0,6).map(mechCard).join('<div style="height:10px"></div>');
+    const right=entries.slice(6).map((e,i)=>mechCard(e,i+6)).join('<div style="height:10px"></div>');
+    document.getElementById('baro').innerHTML=`
+    <div style="background:#070b12;border:1.5px solid ${GOLD}55;border-radius:14px;padding:20px 18px 14px;box-shadow:inset 0 0 60px #000">
+      <div style="text-align:center">
+        <div style="font-size:40px;font-weight:900;letter-spacing:2px;color:#f2f4f8;text-shadow:0 2px 8px #000">EARLY-WARNING WAR ROOM</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:2px">
+          <div style="flex:1;max-width:180px;height:2px;background:linear-gradient(90deg,transparent,${GOLD})"></div>
+          <div style="color:${GOLD};letter-spacing:6px;font-size:17px;font-weight:700">RISK VISUAL BAROMETER</div>
+          <div style="flex:1;max-width:180px;height:2px;background:linear-gradient(90deg,${GOLD},transparent)"></div></div>
+        ${(()=>{const mechsArr=(d.mechanisms||[]);const stale=mechsArr.filter(x=>x.stale===true);const fresh=mechsArr.length-stale.length;return `<div class="ff" style="margin-top:6px;font-size:10.5px;color:${stale.length?'#f08c1e':'#2e9e4f'}">data health: ${fresh}/${mechsArr.length} feeds fresh${stale.length?' · stale: '+stale.map(x=>x.key).join(', '):''}</div>`})()}
+        <div style="display:inline-block;margin-top:12px;border:1.5px solid ${GOLD};color:${GOLD};font-weight:800;letter-spacing:3px;font-size:15px;padding:6px 26px;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%);background:#10151f">${entries.length||12} CANARY MECHANISMS</div>
+        <div style="margin-top:8px">
+          <button class="${vw=='pm'?'on':''}" onclick="_VIEW='pm';renderBaro()" style="font-size:10.5px">Equal per mechanism</button>
+          <button class="${vw=='ew'?'on':''}" onclick="_VIEW='ew';renderBaro()" style="font-size:10.5px">Earned weights (${EW.n_learned||0})</button>
+          <button class="${vw=='pc'?'on':''}" onclick="_VIEW='pc';renderBaro()" style="font-size:10.5px">Per canary (${PC.n_votes||'?'})</button></div></div>
+      ${(B.conviction_leads&&B.conviction_leads.leads&&B.conviction_leads.leads.length)?`
+      <div style="margin-top:12px;border:1.5px solid ${GOLD};border-radius:10px;background:linear-gradient(180deg,#141a08,#0b101a);padding:10px 14px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span style="color:${GOLD};font-weight:900;letter-spacing:2px;font-size:12.5px">★ HIGHEST-CONVICTION LEADS</span>
+          <span class="ff muted" style="font-size:10px">evidence-gated: ≥75% crisis hit-rate · ≤20% false alarms · live from <a href="https://justhodl.ai/data/warroom-weights.json" style="color:${GOLD}">warroom-weights.json</a></span></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+          ${B.conviction_leads.leads.map(l=>{const li=Math.min(4,Math.floor((l.score||0)/20));return `<div style="flex:1;min-width:260px;border:1px solid ${GOLD}55;border-radius:8px;padding:8px 12px;background:#0d131d;display:flex;align-items:center;gap:12px">
+            <span style="font-size:19px">${MICON[l.key]||'📊'}</span>
+            <div style="flex:1"><b style="font-size:13px;color:#fff">${l.label}</b>
+              <div class="ff" style="font-size:10.5px;color:#cfd6e2;margin-top:2px">led <b style="color:${GOLD}">${l.hits}/${l.n_crises}</b> crises · <b style="color:${GOLD}">${l.mean_lead_months}mo</b> avg lead · <b style="color:${GOLD}">${Math.round((l.false_alarm_rate||0)*100)}%</b> false alarms · ×${l.weight}</div></div>
+            <span style="font-weight:800;color:${B5C[li]};font-size:15px">${l.score}<div style="font-size:8.5px;letter-spacing:.5px;text-align:right">${l.band5||''}</div></span></div>`}).join('')}</div></div>`:`
+      <div style="margin-top:12px;border:1px dashed ${GOLD}66;border-radius:10px;padding:8px 14px" class="ff muted">★ Highest-conviction leads: no mechanism currently meets the ≥75% hit-rate / ≤20% false-alarm bar — the honest answer when evidence is thin.</div>`}
+      <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-top:12px">
+        <div style="flex:1;min-width:300px">${left}</div>
+        <div style="min-width:500px;max-width:520px;text-align:center">
+          ${gauge}
+          <div style="border:1.5px solid ${GOLD}88;border-radius:12px;padding:14px;margin-top:6px;background:#0b101a">
+            <div style="font-size:30px;font-weight:900;letter-spacing:3px;color:${bc}">${b5}</div>
+            <div style="color:#e8ecf3;font-size:14px;margin-top:4px;line-height:1.45">${GUIDE[b5]||''}</div>
+            ${(()=>{const vel=B.velocity||{},bi2=B.breadth_intensity||{};const vv=vw=='pm'?vel.per_mechanism_21d:(vw=='ew'?vel.earned_21d:vel.per_canary_21d);
+              const vchip=vv==null?`<span class="muted">velocity: warming (${vel.history_days||1}d history)</span>`:`<span style="color:${vv>2?'#e03d2f':vv<-2?'#2e9e4f':'#cfd6e2'}">21d velocity: <b>${vv>0?'+':''}${vv}</b> ${vv>2?'▲ rising':vv<-2?'▼ cooling':'→ flat'}</span>`;
+              const div=bi2.divergence?`<div style="margin-top:5px;color:#f08c1e;font-size:11px;font-weight:700">⚠ ${bi2.divergence.replace(/_/g,' ')}: ${bi2.firing_pct}% flashing but mean firing stress only ${bi2.mean_firing_stress}</div>`:'';
+              return `<div class="ff" style="margin-top:7px;font-size:11px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap">${vchip}<span class="muted">breadth ${bi2.firing_total}/${bi2.n_canaries} firing (${bi2.firing_pct}%) · intensity ${bi2.mean_firing_stress??'—'}</span></div>${div}`})()}</div>
+          <div style="border:1px solid #2b3547;border-radius:12px;padding:12px;margin-top:12px;background:#0b101a">
+            <div style="color:${GOLD};font-weight:800;letter-spacing:3px;font-size:13px">RISK LEVEL LEGEND</div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              ${B5.map((t,j)=>`<div style="flex:1;text-align:center"><div style="height:16px;border-radius:3px;background:${SEGC[j]};box-shadow:0 0 8px ${SEGC[j]}66"></div><div style="font-weight:800;font-size:11px;letter-spacing:.5px;color:${SEGC[j]};margin-top:5px">${t}</div><div style="font-size:9px;color:#cfd6e2;line-height:1.35;margin-top:2px">${GUIDE[t]}</div></div>`).join('')}</div></div></div>
+        <div style="flex:1;min-width:300px">${right}</div></div>
+      ${(()=>{const F=(d.firing||[]).filter(c=>typeof c.lead_months=='number');if(!F.length)return '';
+        const MC={macro_grid:'#5b8dd6',funding:'#2e9e4f',leading_markets:'#8a6fd8',dollar:'#3fae9e',vol:'#e8c227',ciss:'#f08c1e',factor_regime:'#c46ad0',cftc:'#e05c8f',global_stress:'#35b6e0',plumbing:'#a3b34a',eurodollar:'#d68f4a',alerts:'#9aa4b5'};
+        const W2=1060,H2=88,L2=30,R2b=16,lane=W2-L2-R2b;const xm=l=>L2+lane*Math.min(12,Math.max(0.1,l))/12;
+        const byX={};F.forEach(c=>{const k=Math.round(xm(c.lead_months));byX[k]=(byX[k]||0)+1;c._yi=byX[k]});
+        const dots=F.map(c=>`<circle cx="${xm(c.lead_months).toFixed(1)}" cy="${(H2-26-((c._yi-1)%5)*9).toFixed(1)}" r="4" fill="${MC[c.mechanism]||'#889'}" opacity=".9"><title>${(c.name||'').replace(/"/g,'')} — ${c.lead_months}mo lead · stress ${c.stress}</title></circle>`).join('');
+        const ticks2=[0.25,1,2,3,6,9,12].map(t=>`<line x1="${xm(t)}" y1="${H2-20}" x2="${xm(t)}" y2="${H2-14}" stroke="#44506a"/><text x="${xm(t)}" y="${H2-4}" text-anchor="middle" style="font-size:9px;fill:var(--mut)">${t<1?'wks':t+'mo'}</text>`).join('');
+        return `<div style="margin-top:14px;border:1px solid #2a3444;border-radius:10px;padding:10px 12px;background:#0b101a">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap"><b style="font-size:12px;letter-spacing:1px">FIRING CANARIES BY LEAD-TIME</b><span class="ff muted" style="font-size:10px">how far ahead each flashing canary historically leads — hover for names</span></div>
+          <svg width="100%" viewBox="0 0 ${W2} ${H2}"><line x1="${L2}" y1="${H2-20}" x2="${W2-R2b}" y2="${H2-20}" stroke="#44506a"/>${ticks2}${dots}</svg></div>`})()}
+      <div style="display:flex;align-items:center;gap:14px;margin-top:16px;border-top:1px solid ${GOLD}33;padding-top:11px">
+        <div style="flex:1;height:1.5px;background:linear-gradient(90deg,${GOLD}88,transparent)"></div>
+        <span style="width:34px;height:34px;border:1.5px solid ${GOLD};border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:17px;background:#10151f">🐤</span>
+        <span style="color:#e8ecf3;font-size:13px">Composite early-warning view — <b style="color:${GOLD}">live</b> canary metrics on <b style="color:${GOLD}">JustHodl.ai</b></span>
+        <div style="flex:1;height:1.5px;background:linear-gradient(90deg,transparent,${GOLD}88)"></div></div>
+    </div>
+    <div class="card" style="margin-top:12px;padding:16px;border:1px solid #2a3444" id="methWrap"></div>`;
+    const cband=v=>B5C[Math.min(4,Math.floor((v||0)/20))];
+    document.getElementById('methWrap').innerHTML=`
+      <div style="text-align:center;font-size:19px;font-weight:800;letter-spacing:1px">HOW THE BAROMETER WAS BUILT</div>
+      <div style="text-align:center;color:${GOLD};font-size:11px;letter-spacing:2px">METHODOLOGY — LIVE VALUES, NOT ILLUSTRATIVE</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px">
+        <div><div class="lbl" style="color:${GOLD}">STEP 1 — THE ${entries.length} MECHANISMS</div>
+          <div class="ff" style="margin-top:6px">${entries.map(([k,m],i)=>`<div style="display:flex;justify-content:space-between;padding:2px 0"><span><span class="tag">${i+1}</span> ${m.label||k}</span><span class="muted">${m.n_canaries} canaries</span></div>`).join('')}</div></div>
+        <div><div class="lbl" style="color:${GOLD}">STEP 2 — 0-100 STRESS → 5 LEVELS</div>
+          <div class="ff" style="margin-top:6px">${B5.map((t,j)=>`<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><i style="width:26px;height:12px;border-radius:3px;background:${B5C[j]};display:inline-block"></i><b style="width:78px;color:${B5C[j]}">${t}</b><span class="muted">${j*20}–${j*20+20}</span><span class="muted" style="flex:1;text-align:right;font-size:10px">${GUIDE[t]}</span></div>`).join('')}
+          <div class="muted" style="margin-top:6px;font-size:10px">Every canary is normalised to 0-100 stress by its own engine (percentile of its full history, z-score, or status map) — mechanical readings, no forecasts.</div></div>
+        <div><div class="lbl" style="color:${GOLD}">STEP 3 — LIVE SCORES × EARNED WEIGHTS</div>
+          <div class="ff" style="margin-top:6px">${entries.map(([k,m])=>`<div style="display:flex;justify-content:space-between;padding:2px 0"><span>${m.label||k}</span><span><b style="color:${cband(m.score)}">${m.score}</b> <span style="color:${GOLD};font-size:10px">×${m.weight!=null?m.weight:1}${m.weight_status=='LEARNED'?'':'*'}</span></span></div>`).join('')}
+          <div class="muted" style="margin-top:5px;font-size:10px">Weights are EARNED: event-study vs 8 crisis windows (1997→2023) — hit-rate, lead months, false-alarm penalty — 50% shrunk to equal, clamped [0.6,1.6]. * = equal prior.</div></div>
+        <div><div class="lbl" style="color:${GOLD}">STEP 4 — THE COMPOSITES (LIVE)</div>
+          <div class="ff" style="margin-top:6px">
+            <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Equal per mechanism (${entries.length} votes)</span><b style="color:${cband(PM.score)}">${PM.score} ${PM.band5||''}</b></div>
+            <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Earned weights (${EW.n_learned||0} learned)</span><b style="color:${cband(EW.score)}">${EW.score} ${EW.band5||''}</b></div>
+            <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Equal per canary (${PC.n_votes||'?'} votes)</span><b style="color:${cband(PC.score)}">${PC.score} ${PC.band5||''}</b></div>
+            <div class="muted" style="margin-top:6px;font-size:10px">Composite = Σ(weight × mechanism stress) ÷ Σ weights. All three views computed every run from the same 290+ live canaries. Weights re-studied monthly. Full evidence: <a href="https://justhodl.ai/data/warroom-weights.json" style="color:${GOLD}">warroom-weights.json</a>.</div></div></div>
+      <div id="replayWrap" style="margin-top:14px"></div>`;
+    fetch('data/warroom-replay.json?v='+Date.now()).then(r=>r.json()).then(rp=>{
+      const M=rp.months||[],EQ=rp.equal||[],EWs=rp.earned||[];if(!M.length)return;
+      const W=1060,H=230,L=44,Rm=12,T=16,Bm=30,pw=W-L-Rm,ph=H-T-Bm;
+      const x=i=>L+pw*i/(M.length-1),y=v=>T+ph*(1-Math.max(0,Math.min(100,v))/100);
+      const path=arr=>{let d='',pen=false;arr.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)+' ';pen=true});return d};
+      const mIdx=mm=>{const i=M.findIndex(v=>v>=mm);return i<0?M.length-1:i};
+      const shades=(rp.crises||[]).map(c=>{const x0=x(mIdx(c[0])),x1=x(mIdx(c[1]));return `<rect x="${x0}" y="${T}" width="${Math.max(2,x1-x0)}" height="${ph}" fill="#e03d2f14"/><text x="${(x0+x1)/2}" y="${T+10}" text-anchor="middle" style="font-size:8px;fill:#e03d2f99">${c[2]}</text>`}).join('');
+      const grid=[20,40,60,80].map(g=>`<line x1="${L}" y1="${y(g)}" x2="${W-Rm}" y2="${y(g)}" stroke="#22304433"/><text x="${L-6}" y="${y(g)+3}" text-anchor="end" style="font-size:9px;fill:var(--mut)">${g}</text>`).join('');
+      const yrs=M.map((mm,i)=>mm.endsWith('-01')&&+mm.slice(0,4)%4==0?`<text x="${x(i)}" y="${H-8}" text-anchor="middle" style="font-size:9px;fill:var(--mut)">${mm.slice(0,4)}</text>`:'').join('');
+      document.getElementById('replayWrap').innerHTML=`<div class="card" style="padding:14px;border:1px solid #2a3444">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b style="letter-spacing:1px">BAROMETER REPLAY — 1996 → TODAY (proxy)</b>
+        <span class="ff muted" style="font-size:10px"><i style="display:inline-block;width:18px;height:3px;background:${GOLD};vertical-align:middle"></i> earned weights &nbsp;<i style="display:inline-block;width:18px;height:3px;background:#5b8dd6;vertical-align:middle"></i> equal &nbsp;<i style="display:inline-block;width:12px;height:9px;background:#e03d2f22;vertical-align:middle"></i> crisis windows</span></div>
+        <svg width="100%" viewBox="0 0 ${W} ${H}" style="margin-top:8px">${shades}${grid}
+          <path d="${path(EQ)}" stroke="#5b8dd6" stroke-width="1.6" fill="none" opacity=".8"/>
+          <path d="${path(EWs)}" stroke="${GOLD}" stroke-width="2.2" fill="none"/>${yrs}</svg>
+        <div class="ff muted" style="font-size:10px;margin-top:4px">${rp.note||''}</div></div>`;
+      try{const rw=document.getElementById('replayWrap').firstElementChild;(window.__jhcmQ=window.__jhcmQ||[]).push([rw,{x:M,series:[EWs,EQ],names:['Earned','Equal'],colors:[GOLD,'#5b8dd6'],label:'Barometer replay',svg:rw.querySelector('svg')}]);}catch(e){}
+    }).catch(()=>{});
+  };
+  if(PM.score!=null||PC.score!=null)renderBaro();
+  // filters
+  const mechs=[...new Set((d.all_canaries||[]).map(c=>c.mechanism))];
+  document.getElementById('filters').innerHTML=['all','everything',...mechs].map(f=>`<button class="${f==filt?'on':''}" onclick="filt='${f}';renderTbl()">${f=='all'?'All firing':f=='everything'?'Everything watched':f.replace('_',' ')}</button>`).join('');
+  renderTbl();
+  // playbook
+  document.getElementById('playbook').innerHTML=(d.brain_playbook||[]).map(p=>
+    `<div class="pb">${p.pinned?'<span class="pin">📌 PINNED</span> ':''}${p.cat?'<span class="cat">'+p.cat+'</span>':''}<div style="margin-top:5px">Private note · <a href="/brain.html">open Brain</a> · ${String(p.note_id||"reference unavailable").replace(/[&<>"]/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[x]))}</div></div>`).join('')||'<div class="muted">No canary notes surfaced from the brain.</div>';
+}
+function renderTbl(){
+  const rows=(filt=='everything'
+      ? (DATA.all_canaries||[]).slice().sort((a,b)=>(b.stress||0)-(a.stress||0))
+      : filt=='all' ? (DATA.firing||[])
+      : (DATA.all_canaries||[]).filter(c=>c.mechanism==filt).sort((a,b)=>(b.stress||0)-(a.stress||0)));
+  document.querySelector('#tbl thead').innerHTML='<tr><th>Mechanism</th><th>Canary</th><th>Band</th><th class="rt">Stress</th><th class="rt">Lead (mo)</th><th>Value</th><th>Read</th></tr>';
+  document.querySelector('#tbl tbody').innerHTML=rows.map(c=>{
+    const cc=col(c.band),st=c.stress==null?0:c.stress;
+    return `<tr><td><span class="tag">${c.mech_label||c.mechanism}</span></td>
+      <td><b>${c.name||''}</b></td>
+      <td><span class="pill" style="background:#0e1622;color:${cc}">${c.band||''}</span></td>
+      <td class="rt"><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><span>${c.stress==null?'—':Math.round(st)}</span><div class="bar" style="width:64px"><i style="width:${st}%;background:${cc}"></i></div></div></td>
+      <td class="rt muted">${c.lead_months==null?'—':c.lead_months}</td>
+      <td class="muted">${fmt(c.value)} ${c.unit||''}</td>
+      <td class="muted">${(c.detail||'').slice(0,120)}</td></tr>`;}).join('')
+    ||'<tr><td colspan="7" class="muted" style="padding:18px">No firing canaries in this view — grid is calm.</td></tr>';
+}
+getJSON('data/canary-warroom.json').then(d=>{render(d);try{if(window.JHCanaryRecord)JHCanaryRecord.mount(window,d);}catch(e){console.error(e);}}).catch(()=>{document.getElementById('sub').textContent='Could not load war-room feed.';});
+</script>
+<div data-jed="canaries"></div>
+<script src="/jh-engine-data.js?v=20261126a" defer></script>
+
+
+<script defer src="/jh-nav-drawer.js"></script>
+<script defer src="/jh-page-ai.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

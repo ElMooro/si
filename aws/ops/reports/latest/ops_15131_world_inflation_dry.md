@@ -1,0 +1,76 @@
+- `03:05:01` read in 32s: cpi 63 areas, policy 49, fx 192
+- `03:05:01` fx newest US? 2026-11 JP 2026-11 XM 2026-11; policy US 2026-12
+**Status:** success  
+**Duration:** 32.7s  
+**Finished:** 2026-12-31T03:05:02+00:00  
+
+## Log
+- `03:05:02` doc 445 KB gz 129 KB newest 2026-11 counts {'areas': 63, 'with_rate': 38}
+- `03:05:02` read: US consumer prices rose 3.7% on a year to 2026-11; with the Fed's rate at 3.88%, the real policy rate is +0.2 points. Highest inflation: Argentina 33.0%. Highest real rate: Brazil +8.9; lowest: Thailand -2.1.
+- `03:05:02` row US United States 2026-11 cpi 3.68 (3m 3.4, 1y 2.74, avg 2.56, pct 85) rate 3.875 real 0.19 (1y 1.13) fx12 0.0 fx 2026-11 first 1914-01
+- `03:05:02` row XM Euro area 2026-11 cpi 3.65 (3m 3.25, 1y 2.13, avg 2.08, pct 91) rate 2.5 real -1.15 (1y -0.13) fx12 -5.81 fx 2026-11 first 1991-01
+- `03:05:02` row AR Argentina 2026-10 cpi 33.0 (3m 33.96, 1y 31.98, avg 29.52, pct 71) rate None real None (1y None) fx12 -9.81 fx 2026-11 first 1944-01
+- `03:05:02` row TR Türkiye 2026-11 cpi 30.08 (3m 31.51, 1y 31.07, avg 30.1, pct 61) rate 36.0 real 5.92 (1y 8.43) fx12 -16.37 fx 2026-11 first 1965-01
+- `03:05:02` row DZ Algeria 2026-10 cpi 9.42 (3m 7.15, 1y -1.17, avg 4.88, pct 92) rate None real None (1y None) fx12 -4.95 fx 2026-11 first 1996-01
+- `03:05:02` row PH Philippines 2026-11 cpi 7.45 (3m 6.15, 1y 1.5, avg 4.44, pct 89) rate 5.5 real -1.95 (1y 3.25) fx12 -7.98 fx 2026-11 first 1958-01
+- `03:05:02` row RU Russia 2026-11 cpi 7.28 (3m 6.34, 1y 6.65, avg 8.78, pct 40) rate 14.0 real 6.72 (1y 9.85) fx12 -4.72 fx 2026-11 first 2002-01
+- `03:05:02` row RO Romania 2026-11 cpi 6.74 (3m 6.17, 1y 9.77, avg 17.68, pct 48) rate 6.5 real -0.24 (1y -3.27) fx12 -10.28 fx 2026-11 first 1991-10
+- `03:05:02` row CO Colombia 2026-11 cpi 6.62 (3m 6.24, 1y 5.3, avg 6.92, pct 64) rate 12.25 real 5.63 (1y 3.95) fx12 7.86 fx 2026-11 first 1955-01
+- `03:05:02` row LT Lithuania 2026-11 cpi 6.6 (3m 6.05, 1y 3.84, avg 4.3, pct 81) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1992-01
+- `03:05:02` row PE Peru 2026-11 cpi 6.27 (3m 4.44, 1y 1.37, avg 3.64, pct 85) rate 4.5 real -1.77 (1y 2.88) fx12 -3.15 fx 2026-11 first 1950-01
+- `03:05:02` row IN India 2026-10 cpi 6.08 (3m 4.45, 1y 0.04, avg 5.36, pct 65) rate 5.5 real -0.58 (1y 5.46) fx12 -3.06 fx 2026-11 first 1954-04
+- `03:05:02` row IS Iceland 2026-11 cpi 5.83 (3m 5.63, 1y 3.7, avg 4.6, pct 75) rate 8.0 real 2.17 (1y 3.55) fx12 1.74 fx 2026-11 first 1940-01
+- `03:05:02` row BG Bulgaria 2026-11 cpi 5.81 (3m 5.05, 1y 5.29, avg 49.51, pct 65) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1991-05
+- `03:05:02` row GR Greece 2026-11 cpi 5.42 (3m 3.77, 1y 2.43, avg 2.65, pct 89) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1960-01
+- `03:05:02` row ZA South Africa 2026-11 cpi 5.42 (3m 4.36, 1y 3.5, avg 5.59, pct 51) rate 7.25 real 1.83 (1y 3.25) fx12 -1.92 fx 2026-11 first 1923-01
+- `03:05:02` row IT Italy 2026-11 cpi 5.4 (3m 3.34, 1y 1.07, avg 2.11, pct 94) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1948-01
+- `03:05:02` row BE Belgium 2026-11 cpi 5.09 (3m 3.97, 1y 2.4, avg 2.29, pct 93) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1921-01
+- `03:05:02` row CL Chile 2026-11 cpi 4.84 (3m 4.13, 1y 3.44, avg 4.05, pct 77) rate 4.5 real -0.34 (1y 1.31) fx12 -10.11 fx 2026-11 first 1929-03
+- `03:05:02` row HR Croatia 2026-10 cpi 4.84 (3m 3.89, 1y 3.68, avg 2.96, pct 84) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1993-01
+- `03:05:02` row BR Brazil 2026-11 cpi 4.82 (3m 4.22, 1y 4.46, avg 6.38, pct 36) rate 13.75 real 8.93 (1y 10.54) fx12 -3.96 fx 2026-11 first 1981-01
+- `03:05:02` row CY Cyprus 2026-11 cpi 4.81 (3m 3.52, 1y -0.54, avg 1.99, pct 91) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1981-01
+- `03:05:02` row RS Serbia 2026-11 cpi 4.62 (3m 2.22, 1y 2.77, avg 17.86, pct 36) rate 6.0 real 1.38 (1y 2.98) fx12 -5.97 fx 2026-11 first 1994-12
+- `03:05:02` row EE Estonia 2026-11 cpi 4.56 (3m 1.51, 1y 4.86, avg 5.08, pct 64) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1993-07
+- `03:05:02` row IE Ireland 2026-10 cpi 4.33 (3m 3.39, 1y 2.87, avg 2.2, pct 78) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1923-10
+- `03:05:02` row ES Spain 2026-11 cpi 4.04 (3m 4.28, 1y 3.04, avg 2.43, pct 90) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1955-03
+- `03:05:02` row AU Australia 2026-09 cpi 3.92 (3m 3.94, 1y 3.22, avg 2.7, pct 85) rate 4.6 real 0.68 (1y 0.38) fx12 1.29 fx 2026-11 first 1923-04
+- `03:05:02` row MX Mexico 2026-11 cpi 3.88 (3m 3.26, 1y 3.8, avg 6.95, pct 29) rate 6.25 real 2.37 (1y 3.45) fx12 -6.88 fx 2026-11 first 1970-01
+- `03:05:02` row NZ New Zealand 2026-09 cpi 3.71 (3m 4.06, 1y 3.05, avg 2.42, pct 83) rate 2.75 real -0.96 (1y -0.05) fx12 -4.98 fx 2026-11 first 1926-07
+- `03:05:02` row LV Latvia 2026-11 cpi 3.58 (3m 3.09, 1y 3.71, avg 4.68, pct 60) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1992-01
+- `03:05:02` row GB United Kingdom 2026-11 cpi 3.58 (3m 3.09, 1y 3.26, avg 2.47, pct 85) rate 4.0 real 0.42 (1y 0.74) fx12 -1.26 fx 2026-11 first 1916-01
+- `03:05:02` row PT Portugal 2026-11 cpi 3.37 (3m 3.3, 1y 2.21, avg 2.23, pct 81) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1949-01
+- `03:05:02` row SI Slovenia 2026-09 cpi 3.31 (3m 3.57, 1y 2.65, avg 3.86, pct 58) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1993-01
+- `03:05:02` row NL Netherlands 2026-08 cpi 3.27 (3m 3.5, 1y 2.78, avg 2.35, pct 86) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1966-01
+- `03:05:02` row NO Norway 2026-11 cpi 3.27 (3m 3.29, 1y 2.96, avg 2.45, pct 79) rate 4.5 real 1.23 (1y 1.04) fx12 3.43 fx 2026-11 first 1921-03
+- `03:05:02` row TH Thailand 2026-11 cpi 3.13 (3m 2.51, 1y -0.49, avg 2.26, pct 69) rate 1.0 real -2.13 (1y 1.99) fx12 -5.01 fx 2026-11 first 1977-01
+- `03:05:02` row PL Poland 2026-11 cpi 3.1 (3m 3.26, 1y 2.37, avg 4.89, pct 47) rate 3.75 real 0.65 (1y 1.88) fx12 -10.76 fx 2026-11 first 1990-01
+- `03:05:02` row AT Austria 2026-11 cpi 3.07 (3m 3.18, 1y 4.02, avg 2.35, pct 79) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1949-01
+- `03:05:02` row SK Slovakia 2026-10 cpi 3.04 (3m 3.26, 1y 3.71, avg 4.47, pct 42) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1991-01
+- `03:05:02` row ID Indonesia 2026-11 cpi 3.01 (3m 3.19, 1y 2.72, avg 8.12, pct 21) rate 6.0 real 2.99 (1y 2.03) fx12 -9.43 fx 2026-11 first 1980-01
+- `03:05:02` row MK North Macedonia 2026-11 cpi 2.96 (3m 2.6, 1y 4.05, avg 2.7, pct 62) rate 4.25 real 1.29 (1y 1.3) fx12 -5.45 fx 2026-11 first 1992-01
+- `03:05:02` row FR France 2026-11 cpi 2.84 (3m 2.36, 1y 0.91, avg 1.62, pct 90) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1952-01
+- `03:05:02` row KR Korea 2026-11 cpi 2.73 (3m 3.09, 1y 2.45, avg 2.74, pct 56) rate 3.25 real 0.52 (1y 0.05) fx12 10.43 fx 2026-11 first 1966-01
+- `03:05:02` row DE Germany 2026-11 cpi 2.61 (3m 2.86, 1y 2.34, avg 1.86, pct 86) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1950-01
+- `03:05:02` row JP Japan 2026-11 cpi 2.57 (3m 1.89, 1y 2.75, avg 0.56, pct 88) rate 1.25 real -1.32 (1y -2.25) fx12 -2.2 fx 2026-11 first 1947-08
+- `03:05:02` row FI Finland 2026-09 cpi 2.5 (3m 2.07, 1y 0.51, avg 1.75, pct 75) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1953-01
+- `03:05:02` row MT Malta 2026-10 cpi 2.45 (3m 2.69, 1y 2.66, avg 2.24, pct 60) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1976-01
+- `03:05:02` row CZ Czechia 2026-11 cpi 2.39 (3m 1.89, 1y 2.14, avg 3.71, pct 44) rate 4.0 real 1.61 (1y 1.36) fx12 -6.71 fx 2026-11 first 1991-01
+- `03:05:02` row CA Canada 2026-11 cpi 2.36 (3m 3.03, 1y 2.22, avg 2.14, pct 67) rate 2.5 real 0.14 (1y 0.03) fx12 -1.84 fx 2026-11 first 1915-01
+- `03:05:02` row DK Denmark 2026-11 cpi 2.33 (3m 2.05, 1y 2.06, avg 1.94, pct 70) rate 2.1 real -0.23 (1y -0.46) fx12 -5.87 fx 2026-11 first 1924-01
+- `03:05:02` row KW Kuwait 2026-07 cpi 2.19 (3m 2.57, 1y 2.39, avg 3.39, pct 23) rate 3.5 real 1.31 (1y 1.61) fx12 -0.97 fx 2026-11 first 2007-01
+- `03:05:02` row HK Hong Kong SAR 2026-10 cpi 2.19 (3m 1.65, 1y 1.2, avg 1.71, pct 57) rate 4.25 real 2.06 (1y 3.05) fx12 -0.63 fx 2026-11 first 1948-03
+- `03:05:02` row HU Hungary 2026-11 cpi 2.17 (3m 1.29, 1y 3.77, avg 6.56, pct 17) rate 5.5 real 3.33 (1y 2.73) fx12 -2.81 fx 2026-11 first 1993-01
+- `03:05:02` row AE United Arab Emirat 2025-12 cpi 2.04 (3m 1.26, 1y 1.3, avg 1.4, pct 68) rate None real None (1y None) fx12 0.0 fx 2026-11 first 2009-01
+- `03:05:02` row LU Luxembourg 2026-11 cpi 2.0 (3m 2.16, 1y 3.05, avg 2.08, pct 49) rate None real None (1y None) fx12 -5.81 fx 2026-11 first 1949-01
+- `03:05:02` row SE Sweden 2026-11 cpi 1.87 (3m 0.31, 1y 0.26, avg 1.65, pct 70) rate 2.0 real 0.13 (1y 1.49) fx12 -8.01 fx 2026-11 first 1919-03
+- `03:05:02` row SG Singapore 2026-10 cpi 1.87 (3m 2.24, 1y 1.21, avg 1.71, pct 65) rate None real None (1y None) fx12 0.46 fx 2026-11 first 1962-01
+- `03:05:02` row MY Malaysia 2026-11 cpi 1.85 (3m 1.93, 1y 1.35, avg 2.26, pct 43) rate 2.75 real 0.9 (1y 1.4) fx12 0.18 fx 2026-11 first 1969-01
+- `03:05:02` row SA Saudi Arabia 2026-11 cpi 1.74 (3m 1.82, 1y 1.91, avg 1.9, pct 52) rate 4.5 real 2.76 (1y 2.59) fx12 0.0 fx 2026-11 first 1991-01
+- `03:05:02` row CH Switzerland 2026-11 cpi 1.4 (3m 0.81, 1y 0.02, avg 0.6, pct 83) rate 0.0 real -1.4 (1y -0.02) fx12 -4.11 fx 2026-11 first 1922-01
+- `03:05:02` row IL Israel 2026-10 cpi 1.06 (3m 1.55, 1y 2.48, avg 2.55, pct 33) rate 3.25 real 2.19 (1y 2.02) fx12 -1.54 fx 2026-11 first 1952-09
+- `03:05:02` row CN China 2026-11 cpi 0.6 (3m 0.8, 1y 0.7, avg 1.96, pct 28) rate 3.0 real 2.4 (1y 2.3) fx12 6.36 fx 2026-11 first 1996-01
+- `03:05:02` row MA Morocco 2026-07 cpi -0.59 (3m 1.67, 1y 0.51, avg 1.76, pct 2) rate 2.25 real 2.84 (1y 1.74) fx12 -3.02 fx 2026-08 first 2008-01
+- `03:05:02` years [{'y': 2018, 'n': 43, 'mid': 2.07, 'hot': 7, 'neg_real': 38}, {'y': 2019, 'n': 43, 'mid': 2.03, 'hot': 7, 'neg_real': 49}, {'y': 2020, 'n': 43, 'mid': 1.49, 'hot': 7, 'neg_real': 62}, {'y': 2021, 'n': 43, 'mid': 5.1, 'hot': 51, 'neg_real': 92}, {'y': 2022, 'n': 43, 'mid': 7.86, 'hot': 81, 'neg_real': 82}, {'y': 2023, 'n': 43, 'mid': 3.94, 'hot': 30, 'neg_real': 23}, {'y': 2024, 'n': 43, 'mid': 2.57, 'hot': 14, 'neg_real': 8}, {'y': 2025, 'n': 43, 'mid': 2.37, 'hot': 12, 'neg_real': 21}]
+- `03:05:02` years first [{'y': 1924, 'n': 10, 'mid': 1.66, 'hot': 30, 'neg_real': None}, {'y': 1925, 'n': 10, 'mid': -1.76, 'hot': 0, 'neg_real': None}]
+- `03:05:02` test {"early": {"from": "1996-01", "to": "2008-12", "n": 156, "areas": 33, "high": -3.0, "low": 0.03, "high_beat": 42, "gap": -3.03}, "late": {"from": "2009-01", "to": "2025-11", "n": 203, "areas": 38, "high": -2.53, "low": -2.81, "high_beat": 49, "gap": 0.28}, "verdict": "no edge", "rule": {"ahead_months": 12, "split": "2009-01", "third": true}}
+- `03:05:02` ✅ dry done

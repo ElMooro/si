@@ -1,0 +1,21 @@
+{
+  "memory": 256,
+  "timeout": 120,
+  "runtime": "python3.12",
+  "description": "Cross-Asset Relative Value engine \u2014 OLS residual-z dislocation detector across 6 cross-asset relationships",
+  "environment": {},
+  "inherit_env": [
+    {
+      "from_function": "justhodl-vol-surface",
+      "keys": [
+        "TELEGRAM_TOKEN",
+        "TELEGRAM_CHAT_ID"
+      ]
+    }
+  ],
+  "schedule": {
+    "rule_name": "cross-asset-rv-daily",
+    "cron": "cron(45 22 ? * MON-FRI *)",
+    "description": "Cross-Asset RV engine \u2014 daily after US close"
+  }
+}

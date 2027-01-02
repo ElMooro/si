@@ -1,0 +1,7 @@
+{
+  "function_name": "justhodl-wl-fusion",
+  "memory": 512,
+  "timeout": 240,
+  "description": "Aggregates watchlist research into theme pressures and compares eligible evidence with platform liquidity, regime, dollar, nowcast and cycle engines. Publishes descriptive overlays and research disagreements.",
+  "schedule": {"rule_name": "wl-fusion-daily", "cron": "cron(50 22 ? * TUE-SAT *)"}
+}

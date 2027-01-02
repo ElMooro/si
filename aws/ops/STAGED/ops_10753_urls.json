@@ -1,0 +1,53 @@
+{
+ "ecb_fi_money": {
+  "u": "https://data-api.ecb.europa.eu/service/data/BSI/M.FI.N..M10+M20+M30.X..U2.2300.Z01.E?format=csvdata&lastNObservations=2",
+  "p": "ecb"
+ },
+ "ecb_fi_bbs": {
+  "u": "https://data-api.ecb.europa.eu/service/data/BSI/M.FI.N..T00.X.1.Z5.0000.Z01.E?format=csvdata&lastNObservations=2",
+  "p": "ecb"
+ },
+ "ecb_it_m1": {
+  "u": "https://data-api.ecb.europa.eu/service/data/BSI/M.IT.N..M10.X..U2.2300.Z01.E?format=csvdata&lastNObservations=2",
+  "p": "ecb"
+ },
+ "ecb_eued": {
+  "u": "https://data-api.ecb.europa.eu/service/data/BP6/Q.N.I9.W1.S1.S1.LE.L.FA._T.FGED..EUR._T..?format=csvdata&lastNObservations=2",
+  "p": "ecb"
+ },
+ "ecb_eucf": {
+  "u": "https://data-api.ecb.europa.eu/service/data/BP6/M.N.I9.W1.S1.S1.T.N.FA..F._Z.EUR._T._X.N?format=csvdata&lastNObservations=2",
+  "p": "ecb"
+ },
+ "ecb_car": {
+  "u": "https://data-api.ecb.europa.eu/service/data/STS/M.I9..CREG.PC0000.3.?format=csvdata&lastNObservations=2",
+  "p": "ecb"
+ },
+ "eurostat_gas_ru": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_ti_gasm?partner=RU&siec=G3000&geo=EU27_2020&geo=EA20&lastTimePeriod=2&format=JSON",
+ "nbp_now": "https://static.nbp.pl/dane/stopy/stopy_procentowe.xml",
+ "nbp_archive": "https://static.nbp.pl/dane/stopy/stopy_procentowe_archiwum.xml",
+ "bnm_rates": {
+  "u": "https://api.bnm.gov.my/public/interest-rate",
+  "h": {
+   "Accept": "application/vnd.BNM.API.v1+json"
+  }
+ },
+ "hk_330_41001": "https://www.censtatd.gov.hk/api/get.php?id=330-41001&lang=en&full_series=1",
+ "statfin_14um": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/ati/statfin_ati_pxt_14um.px",
+ "scb_nv": "https://api.scb.se/OV0104/v1/doris/en/ssd/NV/",
+ "hagstova_root": "https://statbank.hagstova.fo/api/v1/en/H2/",
+ "cbr_ds25": "https://www.cbr.ru/dataservice/datasets?publicationId=25",
+ "ons_caer": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/grossdomesticproductgdp/timeseries/caer/pn2",
+ "boe_lpmvtvx": "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/2026&Dateto=now&SeriesCodes=LPMVTVX&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N",
+ "lmi_robots": "https://www.the-lmi.com/robots.txt",
+ "beac_home": "https://www.beac.int/",
+ "bct_home": "https://www.bct.gov.tn/bct/siteprod/index.jsp",
+ "sbv_home": "https://www.sbv.gov.vn/",
+ "dgbas_A030201015": "https://nstatdb.dgbas.gov.tw/dgbasAll/webMain.aspx?sdmx/A030201015/1.1+2+3+4..M.&startTime=2026&endTime=2026",
+ "dgbas_A030301015": "https://nstatdb.dgbas.gov.tw/dgbasAll/webMain.aspx?sdmx/A030301015/1.1+2+3+4..M.&startTime=2026&endTime=2026",
+ "dgbas_A030401015": "https://nstatdb.dgbas.gov.tw/dgbasAll/webMain.aspx?sdmx/A030401015/1.1+2+3+4..M.&startTime=2026&endTime=2026",
+ "dgbas_A030601015": "https://nstatdb.dgbas.gov.tw/dgbasAll/webMain.aspx?sdmx/A030601015/1.1+2+3+4..M.&startTime=2026&endTime=2026",
+ "dgbas_A030801015": "https://nstatdb.dgbas.gov.tw/dgbasAll/webMain.aspx?sdmx/A030801015/1.1+2+3+4..M.&startTime=2026&endTime=2026",
+ "dgbas_A030901015": "https://nstatdb.dgbas.gov.tw/dgbasAll/webMain.aspx?sdmx/A030901015/1.1+2+3+4..M.&startTime=2026&endTime=2026",
+ "dgbas_A031001015": "https://nstatdb.dgbas.gov.tw/dgbasAll/webMain.aspx?sdmx/A031001015/1.1+2+3+4..M.&startTime=2026&endTime=2026"
+}

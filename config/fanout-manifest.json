@@ -1,0 +1,845 @@
+{
+ "version": 2,
+ "generated_at": "2026-09-02T01:17:54+00:00",
+ "source": "ops 5106: rebuilt from members' invocation signatures (no rule/schedule, died 2026-07-31..08-02) and their Jul 15-30 firing hours vs the live tick rules",
+ "ticks": {
+  "daily-morn": [
+   "MLPredictor",
+   "daily-liquidity-report",
+   "justhodl-activist-filings-scanner",
+   "justhodl-asymmetric-hunter",
+   "justhodl-calls-backtest",
+   "justhodl-deep-value-screener",
+   "justhodl-divergence-scanner",
+   "justhodl-email-reports-v2",
+   "justhodl-eps-revision-velocity",
+   "justhodl-fed-speak",
+   "justhodl-momentum-scanner",
+   "justhodl-narrative-density-tracker",
+   "justhodl-position-sizer-v2",
+   "justhodl-risk-sizer",
+   "permanent-market-intelligence",
+   "scrapeMacroData"
+  ],
+  "daily-eve": [
+   "bls-employment-api-v2",
+   "justhodl-correlation-breaks",
+   "justhodl-dep-graph",
+   "justhodl-microcap-float-squeeze",
+   "justhodl-options-flow-scanner",
+   "justhodl-sector-tilt",
+   "justhodl-signal-portfolio"
+  ],
+  "daily-06utc": [
+   "justhodl-tape-reader",
+   "justhodl-theme-detector"
+  ],
+  "daily-16utc": [
+   "justhodl-ab-test",
+   "justhodl-smart-money-cluster"
+  ],
+  "every_6h": [],
+  "4hourly": [
+   "justhodl-allocator",
+   "justhodl-auction-interpreter",
+   "justhodl-bond-regime-detector",
+   "justhodl-universe-builder"
+  ],
+  "15min": [],
+  "daily-17utc": [
+   "justhodl-data-collector",
+   "justhodl-health-monitor",
+   "justhodl-market-interpreter",
+   "justhodl-nobrainer-tracker",
+   "justhodl-regime-composite",
+   "justhodl-reports-builder",
+   "justhodl-synthetic-monitor",
+   "justhodl-vol-regime",
+   "justhodl-whats-changed"
+  ],
+  "hourly": [],
+  "daily-15utc": [
+   "justhodl-correlation-surface"
+  ],
+  "daily-08utc": [
+   "justhodl-earnings-pead",
+   "justhodl-earnings-whisper",
+   "justhodl-pead-detector",
+   "justhodl-theme-tier-classifier"
+  ],
+  "30min": [
+   "justhodl-position-monitor"
+  ],
+  "daily-07utc": [
+   "justhodl-supply-inflection-scanner"
+  ],
+  "daily-morn-late": [
+   "justhodl-morning-brief-tg",
+   "justhodl-nobrainer-rationale",
+   "justhodl-khalid-metrics",
+   "justhodl-momentum-breakout",
+   "justhodl-pre-pump-detector",
+   "justhodl-revenue-acceleration"
+  ],
+  "session-5min": [
+   "justhodl-edge-engine",
+   "justhodl-implied-prob",
+   "justhodl-intraday-pulse",
+   "justhodl-market-map",
+   "justhodl-opex-calendar",
+   "justhodl-options-analytics",
+   "justhodl-options-gamma",
+   "justhodl-polygon-fx-regime",
+   "justhodl-polygon-today",
+   "justhodl-risk-regime",
+   "justhodl-tail-risk",
+   "justhodl-top-band",
+   "justhodl-trade-ticket-monitor"
+  ],
+  "daily-morn-late2": [
+   "justhodl-sector-earnings-diffusion",
+   "justhodl-theme-rotation-engine",
+   "justhodl-volatility-squeeze-hunter"
+  ]
+ },
+ "disabled": [],
+ "assignment": {
+  "MLPredictor": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn"
+   ]
+  },
+  "bls-employment-api-v2": {
+   "fired_hours": [
+    22
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-eve"
+   ]
+  },
+  "daily-liquidity-report": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn"
+   ]
+  },
+  "justhodl-ab-test": {
+   "fired_hours": [
+    16
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-16utc"
+   ]
+  },
+  "justhodl-activist-filings-scanner": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn"
+   ]
+  },
+  "justhodl-allocator": {
+   "fired_hours": [
+    18
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "4hourly"
+   ]
+  },
+  "justhodl-asymmetric-hunter": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn"
+   ]
+  },
+  "justhodl-auction-interpreter": {
+   "fired_hours": [
+    18
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "4hourly"
+   ]
+  },
+  "justhodl-bond-regime-detector": {
+   "fired_hours": [
+    18
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "4hourly"
+   ]
+  },
+  "justhodl-calls-backtest": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn"
+   ]
+  },
+  "justhodl-correlation-breaks": {
+   "fired_hours": [
+    22
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-eve"
+   ]
+  },
+  "justhodl-correlation-surface": {
+   "fired_hours": [
+    15
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-15utc"
+   ]
+  },
+  "justhodl-data-collector": {
+   "fired_hours": [
+    17
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-17utc"
+   ]
+  },
+  "justhodl-deep-value-screener": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn"
+   ]
+  },
+  "justhodl-dep-graph": {
+   "fired_hours": [
+    22
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-eve"
+   ]
+  },
+  "justhodl-divergence-scanner": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn"
+   ]
+  },
+  "justhodl-earnings-pead": {
+   "fired_hours": [
+    8
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-08utc"
+   ]
+  },
+  "justhodl-earnings-whisper": {
+   "fired_hours": [
+    8
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-08utc"
+   ]
+  },
+  "justhodl-email-reports-v2": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn"
+   ]
+  },
+  "justhodl-eps-revision-velocity": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn"
+   ]
+  },
+  "justhodl-fed-speak": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn"
+   ]
+  },
+  "justhodl-health-monitor": {
+   "fired_hours": [
+    17
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-17utc"
+   ]
+  },
+  "justhodl-khalid-metrics": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn-late"
+   ]
+  },
+  "justhodl-market-interpreter": {
+   "fired_hours": [
+    17
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-17utc"
+   ]
+  },
+  "justhodl-microcap-float-squeeze": {
+   "fired_hours": [
+    22
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-eve"
+   ]
+  },
+  "justhodl-momentum-breakout": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn-late"
+   ]
+  },
+  "justhodl-momentum-scanner": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn"
+   ]
+  },
+  "justhodl-morning-brief-tg": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn-late"
+   ]
+  },
+  "justhodl-narrative-density-tracker": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn"
+   ]
+  },
+  "justhodl-nobrainer-rationale": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn-late"
+   ]
+  },
+  "justhodl-nobrainer-tracker": {
+   "fired_hours": [
+    17
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-17utc"
+   ]
+  },
+  "justhodl-options-flow-scanner": {
+   "fired_hours": [
+    22
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-eve"
+   ]
+  },
+  "justhodl-pead-detector": {
+   "fired_hours": [
+    8
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-08utc"
+   ]
+  },
+  "justhodl-position-monitor": {
+   "fired_hours": [
+    14
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "30min"
+   ]
+  },
+  "justhodl-position-sizer-v2": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn"
+   ]
+  },
+  "justhodl-pre-pump-detector": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn-late"
+   ]
+  },
+  "justhodl-regime-composite": {
+   "fired_hours": [
+    17
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-17utc"
+   ]
+  },
+  "justhodl-reports-builder": {
+   "fired_hours": [
+    17
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-17utc"
+   ]
+  },
+  "justhodl-revenue-acceleration": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn-late"
+   ]
+  },
+  "justhodl-risk-sizer": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn"
+   ]
+  },
+  "justhodl-sector-earnings-diffusion": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn-late2"
+   ]
+  },
+  "justhodl-sector-tilt": {
+   "fired_hours": [
+    22
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-eve"
+   ]
+  },
+  "justhodl-signal-portfolio": {
+   "fired_hours": [
+    22
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-eve"
+   ]
+  },
+  "justhodl-smart-money-cluster": {
+   "fired_hours": [
+    16
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-16utc"
+   ]
+  },
+  "justhodl-supply-inflection-scanner": {
+   "fired_hours": [
+    7
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-07utc"
+   ]
+  },
+  "justhodl-synthetic-monitor": {
+   "fired_hours": [
+    17
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-17utc"
+   ]
+  },
+  "justhodl-tape-reader": {
+   "fired_hours": [
+    6
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-06utc"
+   ]
+  },
+  "justhodl-theme-detector": {
+   "fired_hours": [
+    6
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-06utc"
+   ]
+  },
+  "justhodl-theme-rotation-engine": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn-late2"
+   ]
+  },
+  "justhodl-theme-tier-classifier": {
+   "fired_hours": [
+    8
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-08utc"
+   ]
+  },
+  "justhodl-universe-builder": {
+   "fired_hours": [
+    18
+   ],
+   "per_day": 1.06,
+   "ticks": [
+    "4hourly"
+   ]
+  },
+  "justhodl-vol-regime": {
+   "fired_hours": [
+    17
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-17utc"
+   ]
+  },
+  "justhodl-volatility-squeeze-hunter": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn-late2"
+   ]
+  },
+  "justhodl-whats-changed": {
+   "fired_hours": [
+    17
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-17utc"
+   ]
+  },
+  "permanent-market-intelligence": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn"
+   ]
+  },
+  "scrapeMacroData": {
+   "fired_hours": [
+    11
+   ],
+   "per_day": 1.0,
+   "ticks": [
+    "daily-morn"
+   ]
+  },
+  "justhodl-edge-engine": {
+   "fired_hours": [],
+   "per_day": 0.0,
+   "ticks": [
+    "session-5min"
+   ]
+  },
+  "justhodl-implied-prob": {
+   "fired_hours": [],
+   "per_day": 0.0,
+   "ticks": [
+    "session-5min"
+   ]
+  },
+  "justhodl-intraday-pulse": {
+   "fired_hours": [],
+   "per_day": 0.0,
+   "ticks": [
+    "session-5min"
+   ]
+  },
+  "justhodl-market-map": {
+   "fired_hours": [],
+   "per_day": 0.0,
+   "ticks": [
+    "session-5min"
+   ]
+  },
+  "justhodl-opex-calendar": {
+   "fired_hours": [],
+   "per_day": 0.0,
+   "ticks": [
+    "session-5min"
+   ]
+  },
+  "justhodl-options-analytics": {
+   "fired_hours": [],
+   "per_day": 0.0,
+   "ticks": [
+    "session-5min"
+   ]
+  },
+  "justhodl-options-gamma": {
+   "fired_hours": [],
+   "per_day": 0.0,
+   "ticks": [
+    "session-5min"
+   ]
+  },
+  "justhodl-polygon-fx-regime": {
+   "fired_hours": [],
+   "per_day": 0.0,
+   "ticks": [
+    "session-5min"
+   ]
+  },
+  "justhodl-risk-regime": {
+   "fired_hours": [],
+   "per_day": 0.0,
+   "ticks": [
+    "session-5min"
+   ]
+  },
+  "justhodl-tail-risk": {
+   "fired_hours": [],
+   "per_day": 0.0,
+   "ticks": [
+    "session-5min"
+   ]
+  },
+  "justhodl-trade-ticket-monitor": {
+   "fired_hours": [],
+   "per_day": 0.0,
+   "ticks": [
+    "session-5min"
+   ]
+  },
+  "justhodl-polygon-today": {
+   "fired_hours": [],
+   "per_day": 0.0,
+   "ticks": [
+    "session-5min"
+   ]
+  },
+  "justhodl-top-band": {
+   "fired_hours": [],
+   "per_day": 0.0,
+   "ticks": [
+    "session-5min"
+   ]
+  }
+ },
+ "doctrine": "This is the fan-out router's manifest. config/schedule-manifest.json is the declarative rules/schedules snapshot and must never be written here.",
+ "cadence_floor_2026_10_20": {
+  "why": "Khalid, 2026-10-20: every engine runs at most once per 24 h. A function listed in several ticks ran once per tick; it now stays in the slowest tick (or none, when its own rule or schedule already runs it daily). To restore a membership, put the name back in ticks.<tick>.",
+  "removed": {
+   "justhodl-ab-test": [
+    "every_6h"
+   ],
+   "justhodl-bloomberg-v8": [
+    "15min",
+    "hourly"
+   ],
+   "justhodl-data-collector": [
+    "15min",
+    "hourly"
+   ],
+   "justhodl-health-monitor": [
+    "15min",
+    "hourly"
+   ],
+   "justhodl-market-interpreter": [
+    "15min",
+    "hourly"
+   ],
+   "justhodl-nobrainer-tracker": [
+    "15min",
+    "hourly"
+   ],
+   "justhodl-regime-composite": [
+    "15min",
+    "hourly"
+   ],
+   "justhodl-reports-builder": [
+    "15min",
+    "hourly"
+   ],
+   "justhodl-smart-money-cluster": [
+    "every_6h"
+   ],
+   "justhodl-synthetic-monitor": [
+    "15min",
+    "hourly"
+   ],
+   "justhodl-vol-regime": [
+    "15min",
+    "hourly"
+   ],
+   "justhodl-whats-changed": [
+    "15min",
+    "hourly"
+   ]
+  }
+ },
+ "retired_2026_10_20": {
+  "why": "Khalid, 2026-10-20: switch off the orphans and the broken writers; delete the idle functions",
+  "removed": [
+   "ecb-data-daily-updater",
+   "ofrapi",
+   "ultimate-multi-agent"
+  ]
+ },
+ "pipeline_order_2026_10_20": {
+  "why": "Khalid, 2026-10-20/21: readers fire after their writers; a member of a tick that reads files written by other members of the same tick (fired in parallel) runs from a late twin a quarter hour later, and a tick never starts more than the provider slot cap of pullers of one provider (config/provider-publication.json).",
+  "late_ticks": {
+   "daily-morn-late": {
+    "schedule": "jhk-tick-daily-morn-late",
+    "expr": "cron(15 11 * * ? *)",
+    "from_tick": "daily-morn"
+   },
+   "daily-morn-late2": {
+    "schedule": "jhk-tick-daily-morn-late2",
+    "expr": "cron(30 11 * * ? *)",
+    "from_tick": "daily-morn"
+   }
+  },
+  "moved": {
+   "justhodl-khalid-metrics": "daily-morn-late",
+   "justhodl-momentum-breakout": "daily-morn-late",
+   "justhodl-pre-pump-detector": "daily-morn-late",
+   "justhodl-revenue-acceleration": "daily-morn-late",
+   "justhodl-sector-earnings-diffusion": "daily-morn-late2",
+   "justhodl-theme-rotation-engine": "daily-morn-late2",
+   "justhodl-volatility-squeeze-hunter": "daily-morn-late2"
+  }
+ },
+ "intraday_lane_2026_10_21": {
+  "why": "Khalid, 2026-10-21: Polygon should keep refreshing my data so I get fresh data during market hours Monday through Friday. The light Polygon feeds (live snapshot / quote endpoints, 0.2-12 s runs) are fanned out every five minutes 09:00-16:55 New York time, Monday-Friday, by one EventBridge Scheduler schedule (the clock change follows the America/New_York timezone). Their daily triggers stay as they are (the post-close / pre-market consolidation run). About $1-2 of Lambda a month for the whole lane; the $50/engine cap and the anomaly sentinel (200 invocations or $1 per hourly window) stay in force. The stocks tape is 15-minute delayed on the current Massive/Polygon plan; real-time needs the Advanced tier.",
+  "schedule": {
+   "expr": "cron(0/5 9-16 ? * MON-FRI *)",
+   "group": "default",
+   "kind": "sched",
+   "name": "jhk-tick-session-5min",
+   "timezone": "America/New_York"
+  },
+  "members": [
+   "justhodl-edge-engine",
+   "justhodl-implied-prob",
+   "justhodl-intraday-pulse",
+   "justhodl-market-map",
+   "justhodl-opex-calendar",
+   "justhodl-options-analytics",
+   "justhodl-options-gamma",
+   "justhodl-polygon-fx-regime",
+   "justhodl-polygon-today",
+   "justhodl-risk-regime",
+   "justhodl-tail-risk",
+   "justhodl-top-band",
+   "justhodl-trade-ticket-monitor"
+  ],
+  "removed_2026_10_22": {
+   "justhodl-polygon-futures-curves": "removed 2026-10-22: Massive allows ~5 futures requests a minute, so the run is paced to ~9 minutes and cannot repeat every 5 minutes (every lane tick of 2026-10-21 failed, ops 6609); its daily 13:00 UTC run stays"
+  },
+  "added_2026_11_10": {
+   "justhodl-polygon-today": "Khalid 2026-11-10: SPY delayed almost 24 hours - every bank is end-of-day; this member writes today's forming day bar for every US stock / ETF from ONE Polygon all-tickers snapshot (0.7 s, 15-minute delayed) into data/warm/polygon-full/today.json.gz; readers append it as the last bar"
+  },
+  "added_2026_12_16": {
+   "justhodl-top-band": "Khalid 2026-12-16 18:02 UTC: a small moving band across the top of the chart (indexes, KBW banks, yields, SOFR, Fed buying, fails, ETF flows, movers). justhodl-top-band reads one FMP batch quote (Yahoo for the rest) and documents other engines already publish, writes one compact data/top-band.json; 1 GB (the 25 MB auction desk is read only when it changes), a few seconds a run."
+  }
+ },
+ "retired_2026_10_26": {
+  "why": "Khalid, 2026-10-26: fix the fleet-health failures - treasury-auto-updater only invoked treasury-api (held at concurrency 0 since 2026-10-20) and timed out at 3 s every day",
+  "removed": [
+   "treasury-auto-updater"
+  ]
+ },
+ "sector_tilt_2026_12_16": {
+  "why": "Khalid, 2026-12-16, of the Sector Exposure Research page: \"Sector exposure Research needs visuals and heatmaps.\" The tilt engine reads data/sector-rotation.json, written at 18:38 UTC, but fired at 18:06 from tick 4hourly, so the page always showed the day before's rotation (Dec 15 run: reference Dec 11 while rotation said Dec 14). It now fires from tick daily-eve (22:00 UTC), after rotation.",
+  "moved": {
+   "justhodl-sector-tilt": {
+    "from": "4hourly",
+    "to": "daily-eve"
+   }
+  },
+  "ops": "ops 8561"
+ },
+ "retired_2026_12_24": {
+  "why": "Khalid, 2026-12-24 01:36 UTC: \"I think you should fold all the weak pages with little data and we should consolidate the system\"",
+  "engines": {
+   "justhodl-watchlist-debate": "daily-eve",
+   "justhodl-ml-predictions": "4hourly",
+   "justhodl-bloomberg-v8": "daily-17utc"
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "runtime": "python3.12",
+ "architectures": [
+  "arm64"
+ ],
+ "update_architecture": true,
+ "memory": 1024,
+ "timeout": 300,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Jobs breakdown (data/jobs-breakdown.json): US payroll jobs industry by industry from the BLS, pay, hours, household survey, breadth of hiring, tested",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-jobs-breakdown-daily",
+  "cron": "cron(45 13 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Jobs breakdown, daily 13:45 UTC (the jobs report comes out at 13:30 UTC); asks the BLS only when a new month is out"
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "$comment": "2026-12-13 full-height candles (Khalid: \"the candles should occupy the whole chart ... volume ... just be put on top of the chart\"): the price scale no longer keeps the bottom fifth for volume, the volume bars are made before the price series so they draw behind the candles, and an &fh cache-bust in chart.html's engine address. Each pair is [now, before]. The newest layer: taken off first, before the Bloomberg studies layer.",
+ "jh-chart-engine.js": {
+  "after": "659745804dfb3d8535f2a0d9e47b029d158b79272ca1c7e1147951baa1b25649",
+  "before": "5ccbb905ce509e09bab95cdcc21a687531746317b84da606412c3db80b327521",
+  "pairs": [
+   [
+    "scaleMargins:{ top:0.06, bottom:0.04 } },",
+    "scaleMargins:{ top:0.06, bottom: lastVolShow?0.22:0.04 } },"
+   ],
+   [
+    "    var bot=0.04; /* 2026-12-13 Khalid: \"the candles should occupy the whole chart\"; volume sits behind them */\n",
+    "    var bot=lastVolShow?0.22:0.04;\n"
+   ],
+   [
+    "    var paneBot=0.04; /* 2026-12-13 candles take the full height; volume is drawn behind them, not under them */\n    if(dockN) paneBot=Math.min(0.62, 0.02+dockN*0.15+0.02);",
+    "    var paneBot=volShow?0.22:0.04;\n    if(dockN) paneBot=Math.min(0.62, (volShow?0.16:0.02)+dockN*0.15+0.02);"
+   ],
+   [
+    "      var display=displayBars(d), c, pxF=pxFormat(display);\n      /* 2026-12-13 Khalid: \"volume behind them\". The volume bars are made before the price series, so the candles paint on top. */\n      var volPre=null; if(volShow){ try{ volPre=chart.addHistogramSeries({ priceFormat:{type:\"volume\"}, priceScaleId:\"vol\", lastValueVisible:false, priceLineVisible:false, title:\"Volume\" }); series.push(volPre); }catch(eVp){ volPre=null; } }\n",
+    "      var display=displayBars(d), c, pxF=pxFormat(display);\n"
+   ],
+   [
+    "        var volLast=reportedVolume(display[display.length-1].volume)!==null;\n        var v=volPre||chart.addHistogramSeries({ priceFormat:{type:\"volume\"}, priceScaleId:\"vol\", lastValueVisible:volLast, priceLineVisible:false, title:\"Volume\" });\n        if(volPre){ try{ v.applyOptions({ lastValueVisible:volLast }); }catch(eVl){} }\n",
+    "        var v=chart.addHistogramSeries({ priceFormat:{type:\"volume\"}, priceScaleId:\"vol\", lastValueVisible:reportedVolume(display[display.length-1].volume)!==null, priceLineVisible:false, title:\"Volume\" });\n"
+   ],
+   [
+    "        }));\n        if(!volPre) series.push(v);\n        var vsma=[]",
+    "        }));\n        series.push(v);\n        var vsma=[]"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "625647c1edfc1b9ff0421ff1dc0cffd0d712500977df0eaaa4caff5b44ac5602",
+  "before": "ca230ad668e47f12fac06bd6f292adb0d4a677c818be7b58fb0166ab082b4f42",
+  "pairs": [
+   [
+    "&bbg=20261213&fh=20261213&",
+    "&bbg=20261213&"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Alpha Compass · JustHodl.AI</title>
+<!-- AC_SCHEMA_3.0 -->
+<meta name="description" content="Reproducible Alpha research with dated evidence, separate cohorts, qualification gaps and explicit hypothetical portfolio consequences.">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#06090f;--bg1:#0c1220;--bg2:#111b2e;--bg3:#172038;
+  --brd:#1a2744;--brd2:#243352;
+  --t1:#e8edf5;--t2:#8896b0;--t3:#5a6a85;
+  --green:#00e68a;--red:#ff4757;--yellow:#ffd43b;--blue:#4dabf7;
+  --purple:#b197fc;--cyan:#22d3ee;--orange:#ff922b;
+  --bg-card:linear-gradient(145deg,#0e1628,#131f35);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg0);color:var(--t1);font-family:DM Sans,sans-serif;overflow-x:hidden;font-size:14px;line-height:1.5}
+.mono{font-family:JetBrains Mono,monospace}
+a{color:var(--blue);text-decoration:none}
+
+.topbar{background:linear-gradient(180deg,#080d18,var(--bg0));border-bottom:1px solid var(--brd);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.logo{font-size:22px;font-weight:700;background:linear-gradient(135deg,#00e68a,#4dabf7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.5px}
+.logo-sub{font-size:10px;color:var(--t3);letter-spacing:3px;text-transform:uppercase;font-family:JetBrains Mono,monospace}
+.topbar-right{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--t2);font-family:JetBrains Mono,monospace}
+.live-dot{width:8px;height:8px;background:var(--green);border-radius:50%;animation:pulse 2s infinite;display:inline-block}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,230,138,.4)}50%{opacity:.7;box-shadow:0 0 0 8px rgba(0,230,138,0)}}
+.back-link{color:var(--blue);font-size:12px;font-family:JetBrains Mono,monospace;padding:6px 12px;border:1px solid var(--brd);border-radius:6px}
+.back-link:hover{border-color:var(--blue);background:rgba(77,171,247,.08)}
+
+.container{max-width:1500px;margin:0 auto;padding:22px 24px}
+
+.regime-strip{background:var(--bg-card);border:1px solid var(--brd);border-radius:12px;padding:14px 22px;margin-bottom:14px}
+.regime-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.regime-strip .regime-label{font-size:11px;color:var(--t3);letter-spacing:2px;text-transform:uppercase;font-family:JetBrains Mono,monospace}
+.regime-strip .regime-value{font-size:20px;font-weight:700;font-family:JetBrains Mono,monospace}
+.regime-strip .regime-dot{width:12px;height:12px;border-radius:50%}
+.regime-strip .regime-meta{margin-left:auto;font-size:11px;color:var(--t2);font-family:JetBrains Mono,monospace}
+.regime-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rchip{font-family:JetBrains Mono,monospace;font-size:10.5px;padding:4px 10px;border-radius:5px;border:1px solid var(--brd);background:rgba(255,255,255,.02);display:flex;gap:6px;align-items:center}
+.rchip .k{color:var(--t3);letter-spacing:.5px}
+.rchip .v{font-weight:700}
+.playbook{margin-top:9px;font-size:11px;color:var(--t2);font-family:JetBrains Mono,monospace}
+
+.track-strip{display:flex;gap:16px;flex-wrap:wrap;align-items:center;background:var(--bg1);border:1px solid var(--brd);border-radius:12px;padding:12px 18px;margin-bottom:14px;font-family:JetBrains Mono,monospace}
+.track-strip .tk{font-size:10px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase}
+.track-cell{display:flex;flex-direction:column;gap:2px}
+.track-cell .big{font-size:17px;font-weight:700}
+.track-recent{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.tr-pill{font-size:10px;padding:3px 8px;border-radius:4px;border:1px solid var(--brd)}
+.tr-pill.pos{color:var(--green);background:rgba(0,230,138,.08)}
+.tr-pill.neg{color:var(--red);background:rgba(255,71,87,.08)}
+
+.changes-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;font-family:JetBrains Mono,monospace}
+.ch-chip{font-size:10.5px;padding:4px 10px;border-radius:5px;border:1px solid var(--brd);color:var(--t2)}
+.ch-chip b{color:var(--t1)}
+.ch-chip.up b{color:var(--green)}.ch-chip.dn b{color:var(--red)}
+
+.section-head{display:flex;align-items:center;gap:12px;margin:24px 0 14px}
+.section-head h2{font-size:17px;font-weight:600}
+.section-head .badge{font-size:10px;font-family:JetBrains Mono,monospace;padding:3px 10px;border-radius:4px;background:rgba(77,171,247,.12);color:var(--blue);text-transform:uppercase;letter-spacing:1px}
+
+.calls-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:8px}
+@media(max-width:1100px){.calls-grid{grid-template-columns:1fr;}}
+
+.call-card{background:var(--bg-card);border:1px solid var(--brd);border-radius:14px;padding:20px;position:relative;overflow:hidden;transition:.2s}
+.call-card:hover{border-color:var(--brd2);transform:translateY(-2px)}
+.call-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--green),transparent);border-radius:14px 14px 0 0}
+.call-card.down::before{background:linear-gradient(90deg,var(--red),transparent)}
+.call-card.neutral::before{background:linear-gradient(90deg,var(--yellow),transparent)}
+
+.cc-rank{position:absolute;top:14px;right:14px;font-size:11px;color:var(--t3);font-family:JetBrains Mono,monospace;letter-spacing:1px}
+.cc-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:10px}
+.cc-subject{font-size:13px;color:var(--t2);font-weight:500;text-transform:uppercase;letter-spacing:1.2px;font-family:JetBrains Mono,monospace}
+.cc-direction{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;margin-top:6px;font-family:JetBrains Mono,monospace;letter-spacing:1px}
+.cc-direction.up{background:rgba(0,230,138,.15);color:var(--green)}
+.cc-direction.down{background:rgba(255,71,87,.15);color:var(--red)}
+.cc-direction.neutral{background:rgba(255,212,59,.15);color:var(--yellow)}
+.cc-conviction{text-align:right;padding-left:8px}
+.cc-conviction .num{font-size:36px;font-weight:700;font-family:JetBrains Mono,monospace;line-height:1;color:var(--t1)}
+.cc-conviction .lbl{font-size:9px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;font-family:JetBrains Mono,monospace}
+.delta-chip{font-size:10px;font-family:JetBrains Mono,monospace;font-weight:700;margin-top:3px}
+.delta-chip.pos{color:var(--green)}.delta-chip.neg{color:var(--red)}
+
+.gauge{height:6px;background:var(--bg0);border-radius:6px;margin:12px 0;overflow:hidden}
+.gauge-fill{height:100%;border-radius:6px;transition:width .8s ease;background:linear-gradient(90deg,var(--blue),var(--green))}
+
+.cc-thesis{font-size:13px;color:var(--t1);line-height:1.55;margin:10px 0 12px;font-style:italic;border-left:2px solid var(--brd2);padding-left:10px}
+
+.tier-badge{display:inline-block;font-size:9px;font-family:JetBrains Mono,monospace;font-weight:700;letter-spacing:1px;padding:2px 7px;border-radius:3px;text-transform:uppercase}
+.tier-magdist{background:rgba(0,230,138,.14);color:var(--green)}
+.tier-scorecard{background:rgba(77,171,247,.14);color:var(--blue)}
+.tier-prior{background:rgba(137,150,176,.14);color:var(--t2)}
+
+.dist-wrap{margin:12px 0 4px}
+.dist-lbls{display:flex;justify-content:space-between;font-size:9.5px;color:var(--t3);font-family:JetBrains Mono,monospace;margin-bottom:3px}
+.dist-bar{position:relative;height:14px;background:var(--bg0);border-radius:5px;border:1px solid var(--brd)}
+.dist-range{position:absolute;top:2px;bottom:2px;background:linear-gradient(90deg,rgba(255,71,87,.35),rgba(0,230,138,.35));border-radius:3px}
+.dist-median{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--t1)}
+.dist-zero{position:absolute;top:0;bottom:0;width:1px;background:var(--t3);opacity:.6}
+
+.cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:12px 0;padding:12px;background:rgba(255,255,255,.02);border:1px solid var(--brd);border-radius:8px}
+.cc-grid .row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:JetBrains Mono,monospace;font-size:11px}
+.cc-grid .row .k{color:var(--t3);letter-spacing:.5px}
+.cc-grid .row .v{color:var(--t1);font-weight:600}
+.cc-grid .row .v.pos{color:var(--green)}
+.cc-grid .row .v.neg{color:var(--red)}
+.cc-grid .row .v.warn{color:var(--yellow)}
+
+.express{margin:12px 0}
+.express .lbl{font-size:9px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;font-family:JetBrains Mono,monospace}
+.veh-row{display:flex;gap:6px;flex-wrap:wrap}
+.veh{font-family:JetBrains Mono,monospace;font-size:11px;font-weight:700;padding:4px 10px;border-radius:5px;border:1px solid var(--brd2)}
+.veh.long{color:var(--green);background:rgba(0,230,138,.07)}
+.veh.short{color:var(--red);background:rgba(255,71,87,.07)}
+.veh.watch{color:var(--yellow);background:rgba(255,212,59,.07)}
+.name-chip{display:block;margin-top:6px;font-family:JetBrains Mono,monospace;font-size:10.5px;padding:6px 10px;border-radius:6px;border:1px solid var(--brd);background:rgba(255,255,255,.015)}
+.name-chip .nc-t{font-weight:700;color:var(--t1)}
+.name-chip .nc-m{color:var(--t3)}
+.name-chip .nc-kill{display:block;color:var(--orange);margin-top:2px;font-size:9.5px}
+.express .note{font-size:9.5px;color:var(--t3);margin-top:5px;font-family:JetBrains Mono,monospace}
+
+.cc-engines{margin-top:8px}
+.cc-engines .lbl{font-size:9px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;font-family:JetBrains Mono,monospace}
+.cc-engine{display:flex;justify-content:space-between;font-size:10.5px;padding:3px 0;border-bottom:1px solid rgba(26,39,68,.4);font-family:JetBrains Mono,monospace;gap:10px}
+.cc-engine .e-name{color:var(--t2);white-space:nowrap}
+.cc-engine .e-read{color:var(--t1);font-weight:500;text-align:right}
+.cc-invalidation{font-size:11px;color:var(--t3);font-family:JetBrains Mono,monospace;margin-top:8px}
+.cc-invalidation b{color:var(--red);font-weight:600}
+
+.watchlist-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--bg1);border:1px solid var(--brd);border-radius:12px;overflow:hidden;font-size:12px;font-family:JetBrains Mono,monospace}
+.watchlist-table th{text-align:left;padding:11px 12px;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--t3);border-bottom:1px solid var(--brd);font-weight:600}
+.watchlist-table td{padding:11px 12px;border-bottom:1px solid rgba(26,39,68,.5)}
+.watchlist-table tr:last-child td{border-bottom:none}
+.watchlist-table tr:hover td{background:rgba(77,171,247,.03)}
+.wl-wrap{overflow-x:auto}
+.pill{display:inline-block;padding:2px 8px;border-radius:3px;font-size:9.5px;font-weight:600;letter-spacing:.5px}
+.pill-up{background:rgba(0,230,138,.12);color:var(--green)}
+.pill-dn{background:rgba(255,71,87,.12);color:var(--red)}
+.pill-neut{background:rgba(137,150,176,.12);color:var(--t2)}
+
+.coverage{margin-top:30px;background:var(--bg-card);border:1px solid var(--brd);border-radius:12px;padding:18px}
+.coverage h3{font-size:14px;margin-bottom:10px}
+.coverage .row{display:flex;gap:18px;font-size:12px;font-family:JetBrains Mono,monospace;color:var(--t2);flex-wrap:wrap}
+.coverage .row .it{display:flex;gap:8px}
+.coverage .row .it .k{color:var(--t3);text-transform:uppercase;letter-spacing:1px;font-size:10px}
+.coverage .row .it .v{color:var(--t1);font-weight:600}
+.coverage .note{margin-top:9px;font-size:11px;color:var(--t2)}
+
+.provenance{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.prov-chip{font-family:JetBrains Mono,monospace;font-size:9.5px;padding:3px 8px;border-radius:4px;border:1px solid var(--brd);color:var(--t3)}
+.prov-chip.fresh{color:var(--t2)}
+.prov-chip.missing{color:var(--red)}
+
+.loading{display:flex;align-items:center;justify-content:center;min-height:60vh;flex-direction:column;gap:14px}
+.spinner{width:42px;height:42px;border:3px solid var(--brd);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.footer-note{margin-top:30px;padding:14px;background:var(--bg1);border:1px solid var(--brd);border-radius:8px;font-size:11px;color:var(--t3);line-height:1.6;font-family:JetBrains Mono,monospace}
+.footer-note b{color:var(--yellow)}
+
+@media(max-width:768px){
+  .cc-grid{grid-template-columns:1fr}
+  .container{padding:14px}
+  .topbar{padding:10px 16px}
+  .topbar-right span:nth-child(2){display:none}
+  .track-recent{margin-left:0}
+}
+
+.research-label{font:11px JetBrains Mono,monospace;letter-spacing:1px;color:var(--yellow);margin-bottom:8px}
+h1{font-size:28px}h2{font-size:20px;margin-bottom:12px}h3{font-size:17px;margin-bottom:10px}
+p{margin:9px 0}.muted{color:var(--t2)}.warning{color:var(--yellow)}
+.research-section{background:var(--bg1);border:1px solid var(--brd);border-radius:12px;padding:20px;margin:18px 0;min-width:0}
+#ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.call-card{min-width:0}.call-card:hover{transform:none}details{margin-top:14px}summary{cursor:pointer;color:var(--blue);padding:7px 0}
+.table-scroll{overflow:auto;max-width:100%;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--brd)}th{color:var(--t2);font-size:11px}
+code{overflow-wrap:anywhere;font-size:11px}#brief{overflow-wrap:anywhere}#evidence a{display:inline-block;max-width:100%;min-height:40px;padding:8px 4px;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 DM Sans,sans-serif}
+.controls{display:flex;gap:16px;flex-wrap:wrap;margin:15px 0}.controls label{display:flex;flex-direction:column;gap:5px}.controls input,.controls select,button{font:inherit;padding:9px;background:var(--bg2);color:var(--t1);border:1px solid var(--brd2);border-radius:5px}button{cursor:pointer}.controls input{width:190px}a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+#ts{font-size:11px;color:var(--t2);overflow-wrap:anywhere}.topbar{position:relative}.topbar-right{flex-wrap:wrap}.footer-note{font-size:12px}
+@media(max-width:900px){#ideas{grid-template-columns:1fr}.topbar{flex-wrap:wrap;gap:12px}.research-section{padding:14px}.call-card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-left"><a href="/" class="logo">JUSTHODL.AI</a><span class="logo-sub">Alpha research</span></div><div class="topbar-right"><a href="/alpha-compass.html">Load latest research</a><a href="/calls.html">Calls</a><a href="/portfolio.html">Portfolio evidence</a></div></div>
+<main class="container">
+<section id="hero" class="research-section" aria-live="polite">Loading reproducible research…</section><p id="ts"></p>
+<h2>Research ideas and qualification</h2><p>Fixed theme order. Source conviction is descriptive and cannot authorize a trade. Open an idea to inspect its evidence.</p><div id="ideas"></div>
+<section class="research-section"><h2>Regime views</h2><div id="regimes"></div></section>
+<section class="research-section"><h2>Shared evidence families</h2><div id="dependency"></div></section>
+<section class="research-section"><h2>Hypothetical portfolio consequences</h2><p>Enter your own assumptions for a direct long or short unleveraged equity/ETF exposure. This calculator is separate from the research ideas and does not set a position size. It does not model inverse or leveraged funds.</p>
+<form id="payoff"><div class="controls">
+<label>Notional, USD<input id="notional" inputmode="decimal" autocomplete="off" placeholder="Your assumed notional" required></label>
+<label>Price move, %<input id="shock" inputmode="decimal" autocomplete="off" placeholder="Your assumed price move" required></label>
+<label>Total entered cost, bps<input id="cost" inputmode="decimal" autocomplete="off" placeholder="Your assumed costs" required></label>
+<label>Direct exposure<select id="side" aria-label="Direct exposure"><option value="long">Long</option><option value="short">Short</option></select></label></div>
+<button type="submit">Calculate hypothetical P&amp;L</button></form><p id="payoff-result" role="status">No calculation until assumptions are entered.</p>
+<p>Actual portfolio impact is unavailable here: reconciled positions, cash, NAV, instrument exposure, dated prices, FX, validated costs and approved limits must be bound to a recommendation first. <a href="/portfolio.html">Review portfolio evidence</a>.</p></section>
+<section class="research-section"><h2>Source availability</h2><div id="sources"></div></section>
+<section class="research-section"><h2>Settlement context</h2><div id="fails"></div></section>
+<section class="research-section"><h2>Daily research brief</h2><p id="brief-age"></p><div id="brief">Loading the deterministic brief…</div><p id="brief-links"></p></section>
+<section class="research-section"><h2>Reproduce this research</h2><div id="evidence"></div></section>
+<p class="footer-note">Evidence retention and exact replay establish what this compiler used and produced. Original provider lineage, point-in-time availability, independent strategy validation and account-bound sizing remain separate qualification requirements.</p>
+</main>
+<script src="/jh-alpha-research.js" defer></script><script src="/jh-alpha-page.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script><script src="/sidebar.js" defer></script>
+</body></html>

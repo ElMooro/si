@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beige Book tone by Fed district since 1970 — JustHodl AI</title>
+<meta name="description" content="Every Federal Reserve Beige Book since 1970 scored for tone: the national reading, each of the twelve districts, jobs, prices, consumers, factories, real estate, loans, and how weak readings preceded recessions and S&P 500 moves.">
+<meta name="jh-primary-engine" content="justhodl-beige-book">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><rect x='16' y='22' width='68' height='62' rx='8' fill='none' stroke='%23338ced' stroke-width='8'/><path d='M16 42H84' stroke='%23338ced' stroke-width='8'/><circle cx='66' cy='66' r='9' fill='%23e76624'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,systbb-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}section{scroll-margin-top:64px}
+a{color:var(--acc)}#bb-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#bb-read{background:var(--bg1);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:12px 14px;margin:8px 0;max-width:1100px;font-size:14px;line-height:1.55}
+#bb-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}.bb-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.bb-k{font-size:12px;color:var(--tx3)}.bb-v{font:600 22px var(--mono);margin-top:4px}.bb-v small{font:400 11px var(--mono);color:var(--tx3);margin-left:6px}
+.bb-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
+.bb-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+#bb-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--tx)}#bb-tip[hidden]{display:none}
+.bb-t,.bb-x{border-collapse:collapse;width:100%;font-size:12.5px;font-family:var(--mono)}.bb-t th,.bb-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.bb-t thead th,.bb-x thead th{position:sticky;top:0;background:var(--bg1);color:var(--tx2);font-weight:500;z-index:1}.bb-t .l,.bb-x .l{text-align:left}.bb-t tr.bench td{background:#0f1622}
+.bb-x th,.bb-x td{padding:4px 5px;border-bottom:1px solid var(--line);text-align:center;font-size:11.5px;white-space:nowrap}.bb-x tbody th{font-weight:500}
+.up{color:#2fbf71}.dn{color:#ff5c6c}.mut{color:var(--tx3)}
+.bb-svg{width:100%;height:auto;display:block;margin:6px 0}.bb-svg .ax{fill:var(--tx3);font:10.5px var(--mono)}
+
+.bb-keys{margin:4px 0 8px}.bb-key{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--tx2);margin:0 12px 4px 0}.bb-key i{width:11px;height:11px;border-radius:2px;display:inline-block}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}h1{font-size:19px}.bb-v{font-size:18px}}
+.bb-v small{font:400 11px var(--mono);color:var(--tx3);margin-left:6px}.bb-spark{display:block}
+.bb-heat td{min-width:62px}.bb-chips{margin:6px 0}.bb-chip{display:inline-block;border:1px solid var(--line);border-radius:14px;padding:3px 10px;margin:0 6px 6px 0;font-size:12px;color:var(--tx2);cursor:pointer;background:var(--bg1)}.bb-chip.on{border-color:var(--acc);color:var(--tx)}
+</style><body>
+<div class="wrap">
+<h1>Beige Book</h1>
+<p class="sub">Eight times a year each of the Fed&#39;s twelve district banks writes what its business contacts are seeing. JustHodl reads every report since May 1970 and scores its tone with its own word lists: the national reading, each district, and jobs, prices, consumers, factories, real estate, loans, energy and farms. Weak readings are tested against recessions and the S&amp;P 500.</p>
+<div id="bb-status">Loading…</div>
+<div id="bb-read">Loading the reports…</div>
+<div id="bb-tiles"></div>
+
+<section id="s-history" data-jh-sec="1">
+  <h2>National tone since 1970 <span>average of the twelve districts, -100 to +100; grey bands are recessions</span></h2>
+  <div id="bb-line"></div>
+  <h2 style="font-size:14px">Change on a year <span>this report against the one a year earlier</span></h2>
+  <div id="bb-yoy"></div>
+</section>
+
+<section id="s-districts" data-jh-sec="2" data-jh-own-order="1">
+  <h2>Districts in the newest report <span>tone, change on the last report and on a year, and where it ranks in the district&#39;s own record; topic tone across</span></h2>
+  <div class="bb-scroll" id="bb-dist"></div>
+</section>
+
+<section id="s-topics" data-jh-sec="3">
+  <h2>Topics over time <span>national tone of sentences about each topic; for prices, higher means prices rising faster</span></h2>
+  <div class="bb-chips" id="bb-chips"></div>
+  <div id="bb-topic"></div>
+</section>
+
+<section id="s-test" data-jh-sec="4" data-jh-own-order="1">
+  <h2>Does a weak Beige Book warn? <span>reports in the weakest fifth so far against all others; rule fixed on 1970-2005</span></h2>
+  <div class="bb-scroll" id="bb-test"></div>
+</section>
+
+<section id="s-method" data-jh-sec="5"><h2>Method and sources</h2>
+  <div id="bb-method" class="bb-note"></div>
+  <p class="bb-note">Reports read from the <a href="https://www.minneapolisfed.org/region-and-community/regional-economic-indicators/beige-book-archive" target="_blank" rel="noopener">Minneapolis Fed&#39;s Beige Book archive</a>; the Fed&#39;s text is not republished here, only JustHodl&#39;s scores. Recession months from NBER through FRED.</p>
+</section>
+</div>
+<div id="bb-tip" hidden></div>
+<script src="/jh-beige-book.js?v=20261230b"></script>
+<script>JHBeigeBook.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

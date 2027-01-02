@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fallen giants: the S&amp;P 500's biggest names and how far they fell — JustHodl AI</title>
+<meta name="description" content="Every S&amp;P 500 company: how far it stands under its highest price and over its lowest, weekly Bollinger squeezes, weekly double bottoms, the 250-week average, market value, P/E, PEG, P/S, orders, sales and profit growth, sortable by every figure, and what such signals led to since 1998.">
+<meta name="jh-primary-engine" content="justhodl-fallen-giants">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M14 22l24 24 14-12 32 40M84 52v22H62' fill='none' stroke='%23ff5c6c' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#ff5c6c;--blue:#4da3ff;--up:#2fbf71;--dn:#ff5c6c;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 48px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13.5px;margin:0 0 10px;max-width:980px;line-height:1.5}
+h2{font-size:17px;margin:34px 0 6px}h2 span{color:var(--tx3);font-size:12.5px;font-weight:400;margin-left:6px}h3{font-size:14px;margin:18px 0 6px;font-weight:600}h3 span{color:var(--tx3);font-size:12.5px;font-weight:400;margin-left:6px}
+section{scroll-margin-top:64px}a{color:var(--blue)}button,input{font-family:inherit}
+#fg-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 10px;line-height:1.5}
+.fg-say{font-size:14.5px;line-height:1.55;max-width:1040px;margin:0 0 12px}.fg-say p{margin:0 0 6px}
+.fg-chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0;align-items:center}.fg-chips>i{font-style:normal;color:var(--tx3);font-size:12.5px;margin-right:2px}
+.fg-chip{background:var(--bg1);border:1px solid var(--line);color:var(--tx2);border-radius:999px;padding:6px 12px;font-size:12.8px;cursor:pointer}.fg-chip:hover{color:var(--tx);border-color:#3a4152}.fg-chip.on{border-color:var(--acc);color:var(--tx);background:#2a0d12}
+.fg-card{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.fg-svg{width:100%;height:auto;display:block;touch-action:pan-y}.fg-svg text{fill:var(--tx3);font:11.5px var(--mono)}.fg-svg .lb{fill:var(--tx);font-weight:600}.fg-svg .g{stroke:#1a1d24}.fg-svg .z{stroke:#79808f}.fg-svg [data-t]{cursor:pointer}
+.fg-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:#000}
+.fg-t{border-collapse:separate;border-spacing:0;width:100%;font-size:12.8px}.fg-t th,.fg-t td{padding:7px 10px;border-bottom:1px solid #161920;text-align:right;white-space:nowrap;font-family:var(--mono);font-variant-numeric:tabular-nums}.fg-t tbody tr:last-child th,.fg-t tbody tr:last-child td{border-bottom:0}
+.fg-t thead th{background:var(--bg1);color:var(--tx2);font-weight:500;font-family:inherit;font-size:12px;vertical-align:bottom;line-height:1.3}.fg-t thead th[data-k]{cursor:pointer}.fg-t thead th[data-k]:hover{color:var(--tx)}.fg-t thead th.on{color:var(--tx)}.fg-t thead th.on:after{content:" \2193";color:var(--acc)}.fg-t thead th.on.asc:after{content:" \2191"}
+.fg-t th.n{position:sticky;left:0;background:#000;z-index:2;text-align:left;max-width:250px}.fg-t thead th.n{background:var(--bg1);z-index:3}.fg-t th,.fg-t th *{text-transform:none!important;letter-spacing:0!important}
+.fg-t th.n b{font-size:13.5px;color:var(--tx);margin-right:6px}.fg-t th.n small{display:block;font:400 11.5px Inter,system-ui,sans-serif;color:var(--tx3);overflow:hidden;text-overflow:ellipsis}.fg-t td small{display:block;font-size:11px;color:var(--tx3)}
+.fg-t tr[data-t]{cursor:pointer}.fg-t tr[data-t]:hover th,.fg-t tr[data-t]:hover td{background:#10141d}.fg-t tr.sp th,.fg-t tr.sp td{background:#0c1626}.fg-t tr.sp th.n b{color:var(--blue)}.fg-t .l{text-align:left}
+.up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--tx3)}
+.fg-tag{display:inline-block;border:1px solid #2b3140;border-radius:5px;padding:0 5px;font-size:11px;color:var(--tx2);margin-left:4px;font-family:Inter,system-ui,sans-serif;font-weight:400}
+.fg-more{font-size:13px;padding:9px 14px;border:1px solid var(--line);border-radius:9px;cursor:pointer;color:var(--tx);background:var(--bg1);margin-top:8px}.fg-more[hidden]{display:none}
+.fg-note{font-size:12.6px;color:var(--tx3);margin:8px 0 0;line-height:1.55;max-width:1120px}
+.fg-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+#fg-q,#fg-t{background:var(--bg1);border:1.5px solid #2b3140;color:var(--tx);border-radius:10px;padding:9px 13px;font-size:16px;outline:0;width:210px}#fg-q:focus,#fg-t:focus{border-color:var(--acc)}
+.fg-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:10px 0}.fg-tiles>*{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:12.3px;color:var(--tx3);line-height:1.4;text-align:left}.fg-tiles b{display:block;font:600 19px var(--mono);color:var(--tx)}button[data-f]{cursor:pointer}button[data-f]:hover{border-color:#3a4152;color:var(--tx)}
+.am{color:#f0b45a}.bl{color:var(--blue)}h3.big{font-size:17px}
+.fg-news{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}.fg-card h3{margin-top:0}
+.fg-ev{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;padding:7px 0;border-top:1px solid #171a22;font-size:13px;cursor:pointer;line-height:1.35}.fg-ev:hover b{text-decoration:underline}.fg-ev b{font-family:var(--mono);font-size:13.5px}.fg-ev div{min-width:0;overflow:hidden;text-overflow:ellipsis}.fg-ev small{display:block;color:var(--tx3);font-size:11.8px}.fg-ev .v{text-align:right;font-family:var(--mono);font-size:12.4px;white-space:nowrap}
+.fg-card summary{cursor:pointer;color:var(--blue);font-size:12.8px;padding:8px 0 4px}
+.fg-li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid #171a22;font-size:13px}.fg-li em{font-style:normal;color:var(--tx2);font-family:var(--mono);white-space:nowrap}
+.fg-key{font-size:12.2px;color:var(--tx3);margin:8px 0 0;line-height:1.6}.fg-key i{display:inline-block;width:14px;height:3px;border-radius:2px;margin:0 5px 3px 8px;vertical-align:middle}.fg-key i:first-child{margin-left:0}
+.fg-svg .tk{fill:var(--tx3)}.fg-two{margin-top:12px}
+select#fg-by{background:var(--bg1);border:1px solid #2b3140;color:var(--tx);border-radius:9px;padding:7px 10px;font-size:13px;max-width:230px}
+.fg-t td[data-w]{cursor:help}.tst th.n{max-width:330px;white-space:normal}.tst th.n b,#fg-traits th.n b{font:600 12.8px Inter,system-ui,sans-serif}#fg-traits th.n{max-width:360px}#fg-table{max-height:82vh}#fg-table thead th{position:sticky;top:0;z-index:4}#fg-table thead th.n{z-index:5}
+#fg-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:7px 10px;font-size:12.4px;color:var(--tx);max-width:300px;line-height:1.5}#fg-tip[hidden]{display:none}
+#fg-method{color:var(--tx2);font-size:13px;line-height:1.6;max-width:1100px}#fg-method ul{padding-left:18px;margin:6px 0}#fg-method li{margin:3px 0}
+@media (max-width:980px){.fg-two,.fg-news{grid-template-columns:minmax(0,1fr)}.fg-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.wrap{padding:10px 10px 34px}h1{font-size:19px}section{scroll-margin-top:8px}.fg-card{padding:11px 10px}.fg-t th,.fg-t td{padding:7px 8px}.fg-t th.n{max-width:118px}.fg-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tst th.n,#fg-traits th.n{max-width:150px;white-space:normal}#fg-traits th.n small{white-space:normal}#fg-q,#fg-t{width:100%}}
+.wrap .jh-secbadge.float,.jhr-wrap{display:none!important}
+</style></head><body data-jh-no-view="1">
+<div class="wrap" data-jh-own-order="1">
+<h1>Fallen giants</h1>
+<p class="sub">The biggest names of the S&amp;P 500, how far each one fell from its highest price, and how far it still stands over its lowest. Every company is checked for squeezes, weekly double bottoms and its 250-week average.</p>
+<div id="fg-status">Reading the companies…</div>
+
+<section id="s-top" data-jh-sec="1">
+  <div class="fg-chips" id="fg-size"></div>
+  <div class="fg-say" id="fg-say"></div>
+  <div class="fg-tiles" id="fg-tiles"></div>
+  <div class="fg-card"><h3>The deepest falls <span>last close against the highest close ever; press a company for its history</span></h3><div id="fg-falls"></div></div>
+</section>
+
+<section id="s-news" data-jh-sec="2">
+  <h2>New signals <span>the newest first, from the companies chosen above</span></h2>
+  <div class="fg-chips" id="fg-days"></div>
+  <div class="fg-news" id="fg-news"></div>
+</section>
+
+<section id="s-list" data-jh-sec="3">
+  <h2>Every company, every figure <span id="fg-count"></span></h2>
+  <span id="only=sq" hidden></span><span id="only=db1" hidden></span><span id="only=db2" hidden></span><span id="only=ma" hidden></span>
+  <div class="fg-chips" id="fg-groups"></div>
+  <div class="fg-chips" id="fg-filter"></div>
+  <div class="fg-chips"><i>Sort by</i><select id="fg-by" aria-label="Sort by"></select><button type="button" class="fg-chip" id="fg-dir"></button><input id="fg-q" placeholder="Find a company or industry" aria-label="Find a company or industry" spellcheck="false" style="width:250px;font-size:14px;padding:7px 12px"></div>
+  <div class="fg-scroll" id="fg-table"></div>
+  <button type="button" class="fg-more" id="fg-more" hidden></button>
+  <p class="fg-note">Press a heading to sort by it, and once more to turn the order round. Press a company for its history. A dash means the figure doesn’t exist: point at it or press it to see why.</p>
+</section>
+
+<section id="s-one" data-jh-sec="4">
+  <h2>One company since its record began</h2>
+  <form class="fg-chips" id="fg-form" autocomplete="off"><input id="fg-t" list="fg-names" placeholder="Ticker or name, like NKE" aria-label="Ticker or name" spellcheck="false"><datalist id="fg-names"></datalist><button class="fg-chip" type="submit">Show</button></form>
+  <div id="fg-one"></div>
+</section>
+
+<section id="s-breadth" data-jh-sec="5">
+  <h2>How many giants are down? <span>share of S&amp;P 500 companies, every week since 1998</span></h2>
+  <div class="fg-chips" id="fg-bk"></div><div class="fg-chips" id="fg-bv"></div>
+  <div class="fg-card" id="fg-breadth-card"><div id="fg-breadth"></div></div>
+  <p class="fg-note" id="fg-breadth-note"></p>
+</section>
+
+<section id="s-test" data-jh-sec="6">
+  <h2>Did these signals work? <span>1998, 2008 and 2019 included</span></h2>
+  <div class="fg-say" id="fg-verdict"></div>
+  <div class="fg-chips" id="fg-hz"></div>
+  <div class="fg-scroll" id="fg-signals"></div>
+  <h3>Do fallen companies come back?</h3>
+  <div class="fg-scroll" id="fg-recovery"></div>
+  <h3>Which fallen companies did better? <span>the top third against the bottom third by each figure, a year later</span></h3>
+  <div class="fg-scroll" id="fg-traits"></div>
+  <p class="fg-note" id="fg-test-note"></p>
+</section>
+
+<section id="s-method" data-jh-sec="7"><h2>How it is measured</h2><div id="fg-method"></div></section>
+</div>
+<div id="fg-tip" hidden></div>
+<script src="/jh-fallen-giants.js?v=20270101b"></script>
+<script>JHFallenGiants.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

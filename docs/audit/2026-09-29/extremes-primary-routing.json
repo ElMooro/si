@@ -1,0 +1,338 @@
+{
+  "stage": 434,
+  "status": "exact_native_code_and_static_assets_accepted_normal_publication_pending",
+  "checked_at": "2026-09-29T21:13:53.454781+00:00",
+  "baseline_commit": "f51a52213e07ef0a06bb4341670212367e9266a5",
+  "predecessor": "extremes-routing-predecessor.json",
+  "before_evidence": "extremes-primary-contract-gap.json",
+  "improvements": [
+    "The native caller explicitly supplies the reviewed engine identity to publication. A missing or cross-engine output identity is rejected before destination storage access.",
+    "Static analysis resolves only pure string-return helpers whose raise-only guards can be proven passed. It rejects unknown, mutable, recursive and arbitrary-call paths without executing application code.",
+    "Both dedicated pages declare the primary engine already used by their renderer. Generated source contracts now trace the actual current write path and expose its complete packet inspection.",
+    "Legacy history candidates and unresolved dynamic families remain partial and runtime-unverified. Source ownership does not authorize a model, investment call or position size.",
+    "A genuine pre-edit synthetic retained run reproduces with current reviewed code and exact predecessor storage bytes. No archived code is executed."
+  ],
+  "source": {
+    "path": "aws/shared/extremes_native_store.py",
+    "sha256": "5f188f32e99e9677f05a919531d260f98b6a60e29ab3a37621b065b07a862e44"
+  },
+  "source_scope": {
+    "scope": "Static AST comparison only; no archived code executed.",
+    "native_changed_functions": [
+      "replay",
+      "publish",
+      "run"
+    ],
+    "added": [
+      "REVIEWED_STORAGE_REVISIONS"
+    ],
+    "all_calculation_and_original_input_functions_unchanged": true
+  },
+  "importer_closure": {
+    "scope": "Read-only static current source package-closure analysis. No handlers, network, providers, native functions or archived code executed.",
+    "scanned_source_directories": 893,
+    "affected": [
+      {
+        "function": "justhodl-capitulation",
+        "shared_members": 13,
+        "direct_extremes_store": true
+      },
+      {
+        "function": "justhodl-market-extremes",
+        "shared_members": 12,
+        "direct_extremes_store": true
+      }
+    ],
+    "source_sha256": "5f188f32e99e9677f05a919531d260f98b6a60e29ab3a37621b065b07a862e44"
+  },
+  "page_contracts": {
+    "capitulation.html": {
+      "primary_producers": [
+        "justhodl-capitulation"
+      ],
+      "coverage_class": "PRIMARY_PARTIAL",
+      "primary_output_status": "PARTIAL_PRIMARY_OUTPUT_ACCESS",
+      "primary_unresolved_write_count": 3,
+      "primary_unindexed_family_count": 3,
+      "runtime_coverage": "unverified_until_opened",
+      "current_packet_source_trace": {
+        "status": "reachable_in_source",
+        "evidence_indexes": [
+          1
+        ],
+        "runtime_verified": false
+      }
+    },
+    "market-extremes.html": {
+      "primary_producers": [
+        "justhodl-market-extremes"
+      ],
+      "coverage_class": "PRIMARY_PARTIAL",
+      "primary_output_status": "PARTIAL_PRIMARY_OUTPUT_ACCESS",
+      "primary_unresolved_write_count": 3,
+      "primary_unindexed_family_count": 3,
+      "runtime_coverage": "unverified_until_opened",
+      "current_packet_source_trace": {
+        "status": "reachable_in_source",
+        "evidence_indexes": [
+          1
+        ],
+        "runtime_verified": false
+      }
+    }
+  },
+  "generated_counts_before": {
+    "duplicate_writers": 15,
+    "engines": 893,
+    "engines_without_consumer": 33,
+    "engines_without_schedule": 259,
+    "keys": 2042,
+    "orphan_engine_refs": 528,
+    "orphan_page_refs": 105,
+    "pages": 599,
+    "two_cycles": 66,
+    "unused_outputs": 155,
+    "writers": 1421
+  },
+  "generated_counts_after": {
+    "duplicate_writers": 15,
+    "engines": 893,
+    "engines_without_consumer": 33,
+    "engines_without_schedule": 259,
+    "keys": 2042,
+    "orphan_engine_refs": 528,
+    "orphan_page_refs": 105,
+    "pages": 599,
+    "two_cycles": 66,
+    "unused_outputs": 155,
+    "writers": 1421
+  },
+  "contract_counts": {
+    "public_routes": 599,
+    "engines": 893,
+    "routes_with_source_bound_outputs": 585,
+    "primary_valid_contract": 265,
+    "primary_partial": 275,
+    "support_only": 14,
+    "no_association": 3,
+    "not_applicable": 42,
+    "routes_with_api_response_contract": 23,
+    "routes_without_source_bound_outputs": 14,
+    "routes_with_primary_output_access": 538,
+    "routes_with_partial_primary_output_access": 273,
+    "all_routes_receive_inspector": false,
+    "embedded_inspection_routes": 598,
+    "standalone_inspection_routes": 1,
+    "claim": "Every field and row in an opened artifact or observed contracted API response is inspectable. Valid/partial counts are static access contracts, not runtime completeness certification; unindexed families, private paths, unknown writers and availability remain explicit."
+  },
+  "tests": {
+    "new_cases": 22,
+    "new_deployment_cases": 12,
+    "new_native_cases": 7,
+    "new_frontend_cases": 3,
+    "native_suites": [
+      {
+        "suite": "justhodl-capitulation",
+        "unittest_cases": 110,
+        "passed": true
+      },
+      {
+        "suite": "justhodl-market-extremes",
+        "unittest_cases": 98,
+        "passed": true
+      }
+    ],
+    "frontend": 1894,
+    "deployment_static": 720,
+    "candidate_shell": 12,
+    "public_page_graphs": 599,
+    "companion_wires": 143
+  },
+  "isolated_browser_qa": {
+    "scope": "Real page, renderer and inspector with synthetic current/run/output fixtures; production and external navigation blocked; no production packet requests.",
+    "capitulation_inspected_leaf_paths": 423,
+    "market_extremes_inspected_leaf_paths": 385,
+    "mocked_requests_per_page": 4,
+    "desktop_viewport": 1280,
+    "desktop_document_width": 1265,
+    "mobile_viewport": 360,
+    "mobile_document_width": 345,
+    "keyboard_disclosure_passed": true,
+    "console_errors": 0,
+    "screenshots": [
+      "stage434-capitulation-mobile.png",
+      "stage434-market-desktop.png",
+      "stage434-market-mobile.png"
+    ]
+  },
+  "boundaries": {
+    "native_invocations": 0,
+    "current_packet_reads": 0,
+    "private_reads": 0,
+    "provider_requests": 0,
+    "resource_changes": 0,
+    "schedule_changes": 0,
+    "portfolio_writes": 0
+  },
+  "limitations": [
+    "Both actual native packages and twelve static assets are exactly accepted; normal scheduled publication remains separately unverified.",
+    "Primary access remains partial: each page has three unresolved writes and three unindexed families. The legacy history writer remains unproven.",
+    "Economic calculations and portfolio authority are unchanged. Original-source coverage, historical vintages, independent evidence, model validation and supported portfolio consequences remain open. All ten workstreams remain open."
+  ],
+  "source_commit": "006d75a9dadd858be56af142a4f12cf140a6f310",
+  "native_acceptance": {
+    "actual_runtimes": {
+      "justhodl-capitulation": {
+        "code_sha256": "9pfHudlydRJbztkUEi1yk0Vz7uss8Ju1ox34ugw27W8=",
+        "source_files_checked": 15,
+        "handler_bytes": 1712,
+        "timeout": 60,
+        "memory_mb": 256,
+        "receipt": {
+          "status": "matched",
+          "commit": "006d75a9dadd858be56af142a4f12cf140a6f310"
+        },
+        "schedules": [
+          {
+            "kind": "EventBridge rule",
+            "name": "capitulation-3h",
+            "state": "ENABLED",
+            "expression": "cron(45 */3 * * ? *)",
+            "native_targets": 1
+          }
+        ],
+        "function_name": "justhodl-capitulation",
+        "runtime": "python3.12",
+        "handler": "lambda_function.lambda_handler",
+        "architectures": [
+          "x86_64"
+        ],
+        "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+        "ephemeral_storage_mb": 512
+      },
+      "justhodl-market-extremes": {
+        "code_sha256": "clmw3CIkecDVF2DhdjIYQ/QUK/xQxnUKAx6sgs4QUfM=",
+        "source_files_checked": 14,
+        "handler_bytes": 1715,
+        "timeout": 60,
+        "memory_mb": 256,
+        "receipt": {
+          "status": "matched",
+          "commit": "006d75a9dadd858be56af142a4f12cf140a6f310"
+        },
+        "schedules": [
+          {
+            "kind": "EventBridge Scheduler",
+            "name": "justhodl-market-extremes-daily",
+            "state": "ENABLED",
+            "expression": "cron(0 23 * * ? *)",
+            "timezone": "UTC",
+            "native_targets": 1
+          }
+        ],
+        "function_name": "justhodl-market-extremes",
+        "runtime": "python3.12",
+        "handler": "lambda_function.lambda_handler",
+        "architectures": [
+          "x86_64"
+        ],
+        "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+        "ephemeral_storage_mb": 512
+      }
+    },
+    "expected_commit": "006d75a9dadd858be56af142a4f12cf140a6f310",
+    "phase": "post_change",
+    "all_original_resources_and_schedules_preserved": true,
+    "archive_history_reads": 0,
+    "current_packet_reads": 0,
+    "exact_native_packages_verified": true,
+    "native_invocations": 0,
+    "native_publication_verified": false,
+    "original_resources_and_bindings_recorded": true,
+    "private_reads": 0,
+    "provider_requests": 0,
+    "schedule_changes": 0
+  },
+  "full_resource_and_schedule_comparison": "Both actual runtime resources and complete sorted schedule bindings equal the frozen Stage 425 baseline.",
+  "native_acceptance_run": 36632449471,
+  "native_acceptance_report": "aws/ops/reports/latest/ops_6347_extremes_transport_runtime_acceptance.md",
+  "native_acceptance_report_commit": "6b359a308c814ea7d03843f78caf07ec8d8186af",
+  "lambda_run": 36631894618,
+  "pages_run": 36631894670,
+  "static_acceptance": {
+    "checked_at": "2026-09-29T21:18:01.305921+00:00",
+    "intended_commit": "006d75a9dadd858be56af142a4f12cf140a6f310",
+    "served_commit": "006d75a9dadd858be56af142a4f12cf140a6f310",
+    "assets": {
+      "liquidity.html": {
+        "bytes": 68188,
+        "sha256": "d83fd7890ba971c75d45577779e773c09333a029c6bb28b6ca5b5534642ee923",
+        "matches_manifest": true
+      },
+      "calls.html": {
+        "bytes": 28126,
+        "sha256": "6954ae4bdba966ead88b58c42ea6fd7491f9d736e93e1d2620ba934a4eb6dc2d",
+        "matches_manifest": true
+      },
+      "engine-data.html": {
+        "bytes": 3064,
+        "sha256": "b859ea94b385af45a1f0996a1ec6cadf6c8d52cc2b59c190690d06418912884c",
+        "matches_manifest": true
+      },
+      "capitulation.html": {
+        "bytes": 8962,
+        "sha256": "9f2bd2a7d8bb910dac71f1761a659a0504bf9bcf365735369608ef6e43c17808",
+        "matches_manifest": true,
+        "embedded_primary_contract_matches_source": true
+      },
+      "market-extremes.html": {
+        "bytes": 10042,
+        "sha256": "0339ad498a437898b817c46229390c1fd771366868aec1a8c7e3dcdd173e65b2",
+        "matches_manifest": true,
+        "embedded_primary_contract_matches_source": true
+      },
+      "jh-liquidity-research.js": {
+        "bytes": 6746,
+        "sha256": "5e5275e5ada32b104faba487f951c63222d90d2713bf83296ad868ac8ba90886",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "calls-page.js": {
+        "bytes": 13589,
+        "sha256": "7895b04c97165bbb512e23645f4f2a1abf7ea73016f4af15c9d8100be6e5b7c8",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "jh-public-brief.js": {
+        "bytes": 25766,
+        "sha256": "abcc09346c3aa21463b706524e029ae24906c9da10ca8f9a033beadf6604b05d",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "jh-extremes-research.js": {
+        "bytes": 16212,
+        "sha256": "2fd70fb891878b317f10de9aefc0dfc56f2caede3bcbc24b56539c1b55b99139",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "jh-data-inspector.js": {
+        "bytes": 32695,
+        "sha256": "08acd2d13d574fb83491c25c34c04e5152039169dc99fcb1b8c1a628e54096a2",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "engine-manifest.json": {
+        "bytes": 3067213,
+        "sha256": "01aa1258ed75dbf72a7257ed793e1af4bdde487c67217798d9986446e90223fb",
+        "matches_manifest": true
+      },
+      "config/page-data-contracts.json": {
+        "bytes": 7665701,
+        "sha256": "dceefb1ffae14bbc3eda240bee9a6f6da12d621fd1e586ba8ea42e0fa49382f3",
+        "matches_manifest": true
+      }
+    },
+    "scope": "Whole static HTML, existing scripts and generated source registries only. No execution or current/private/derived packet requests."
+  },
+  "atomic_batch_files": 26
+}

@@ -1,0 +1,23 @@
+{
+ "$comment": "Fluorescent candles (2026-12-16, Khalid: \"Make the main chart candles in Florencent red and florescent green and look how great the wicks look on it\"). jh-chart-engine.js's dark candle colours (bodies, borders and wicks) are chart-pro's #39ff14 / #ff1744; chart.html re-fetches the engine (&flc). Pairs are [now, before], applied in order to take this layer off.",
+ "jh-chart-engine.js": {
+  "after": "013f7cf1fc4743cc0ff248fc8ef2fb35c6d128db5ed18b3a56499d6987cb781e",
+  "before": "b93a24119b756b1bb400b7fa34907857e94a6aac28d5e288fcc3cc98919f107e",
+  "pairs": [
+   [
+    "function cnd(){ /* Khalid 2026-12-16: chart-pro's fluorescent candles and wicks on the main chart */ return dark?{up:\"#39ff14\",dn:\"#ff1744\",bu:\"#39ff14\",bd:\"#ff1744\",wu:\"#39ff14\",wd:\"#ff1744\"}:{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}; }",
+    "function cnd(){ return dark?{up:\"#0a5a43\",dn:\"#6e101b\",bu:\"#0e7657\",bd:\"#931a2a\",wu:\"#26b596\",wd:\"#f2576a\"}:{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}; }"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "ba809370ea0ff5da95f6e9334a3b2c5c0c9fc302f59b7f83c6fea94791f0e3ca",
+  "before": "9646424b34e28fe70c9a2c227a5fb67d689b5f7eac0c0568e033a90c54fe4285",
+  "pairs": [
+   [
+    "&pat=20261215c&flc=20261216&",
+    "&pat=20261215c&"
+   ]
+  ]
+ }
+}

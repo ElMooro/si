@@ -1,0 +1,16 @@
+{
+  "runtime": "python3.12",
+  "memory": 512,
+  "timeout": 180,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Source-bound issuer industry classifications; per-profile seven-day acquisition clock, no active-theme, rank or sizing authority. Original every-six-hour schedule.",
+  "environment": {},
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-theme-classifier-6h",
+    "cron": "cron(1 15 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Theme classifier every 6 hours"
+  }
+}

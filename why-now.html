@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Why Now · JustHodl AI</title>
+<meta name="description" content="Reported research changes, packet snapshots and complete source records with explicit availability.">
+<style>
+:root{--bg:#0a0e14;--bg-1:#0c1018;--bg-2:#0f1420;--border:#1c2433;--border-bright:#2a3550;--fg-0:#fff;--fg-1:#e1e8f4;--fg-2:#a8b3c7;--fg-3:#6f7b91;--cyan:#22d3ee;--green:#26ffaf;--amber:#fbbf24;--red:#ff5577;--violet:#a78bfa;--orange:#fb923c;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--fg-1);font-family:var(--sans);font-size:14px;min-height:100vh}
+a{color:var(--cyan);text-decoration:none}
+.header{height:54px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;padding:0 22px;background:var(--bg-1);position:sticky;top:0;z-index:50}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:700}
+.brand-dot{width:8px;height:8px;background:var(--amber);border-radius:50%;box-shadow:0 0 9px var(--amber)}
+.nav{display:flex;gap:3px;margin-left:10px;flex-wrap:wrap}.nav a{padding:6px 10px;font-size:12px;color:var(--fg-3);border-radius:5px;font-family:var(--mono)}.nav a.active{color:var(--amber)}
+.wrap{max-width:820px;margin:0 auto;padding:22px}
+.hero h1{font-size:25px;font-weight:800;color:var(--fg-0)}
+.hero h1 .grad{background:linear-gradient(90deg,var(--amber),var(--orange));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--fg-2);margin:5px 0 16px;font-size:13px;max-width:680px;line-height:1.5}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.filt{font-family:var(--mono);font-size:11px;padding:5px 11px;border-radius:8px;border:1px solid var(--border-bright);background:var(--bg-1);color:var(--fg-2);cursor:pointer}
+.filt.on{background:var(--amber);border-color:var(--amber);color:var(--bg);font-weight:700}
+.event{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
+.ev-icon{font-size:18px;flex-shrink:0;width:30px;text-align:center;padding-top:2px}
+.ev-body{flex:1}
+.ev-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:3px}
+.ev-tk{font-family:var(--mono);font-weight:800;font-size:14px}
+.ev-tk a{color:var(--fg-0)}
+.ev-tag{font-family:var(--mono);font-size:9px;padding:1px 7px;border-radius:8px;border:1px solid var(--border-bright)}
+.ev-tag.bull{border-color:var(--green);color:var(--green)}
+.ev-tag.bear{border-color:var(--red);color:var(--red)}
+.ev-tag.macro{border-color:var(--violet);color:var(--violet)}
+.ev-tag.flow{border-color:var(--orange);color:var(--orange)}
+.ev-time{font-family:var(--mono);font-size:10px;color:var(--fg-3);margin-left:auto}
+.ev-text{font-size:13px;color:var(--fg-1);line-height:1.5}
+.ev-sub{font-family:var(--mono);font-size:10.5px;color:var(--fg-3);margin-top:3px}
+.loading{text-align:center;padding:50px;color:var(--fg-3);font-family:var(--mono)}
+.note{font-family:var(--mono);font-size:10px;color:var(--fg-3);margin-top:18px;line-height:1.5}
+</style><link rel="stylesheet" href="/jh-research-explain.css"></head><body>
+<header class="header">
+  <div class="brand"><span class="brand-dot"></span><span>JustHodl<span style="color:var(--fg-3)">.AI</span></span></div>
+  <nav class="nav"><a href="/">Desk</a><a href="/master-board.html">🎯 Board</a><a href="/why-now.html" class="active">⚡ Why Now</a><a href="/dossier.html">📂 Dossier</a></nav>
+</header>
+<main class="research-shell">
+<h1>Why Now</h1>
+<p class="research-lead">See what the source engines report as changes, separately from their current snapshots. Inspect the received evidence before interpreting a score or regime.</p>
+<p class="research-status" id="research-status" role="status">Loading source packets…</p>
+<div class="research-controls" id="filters" aria-label="Filter received records">
+<button type="button" data-f="all" aria-pressed="true">All</button>
+<button type="button" data-f="event" aria-pressed="false">Reported changes</button>
+<button type="button" data-f="snapshot" aria-pressed="false">Snapshots</button>
+<button type="button" data-f="setup" aria-pressed="false">Setups</button>
+<button type="button" data-f="convergence" aria-pressed="false">Convergence</button>
+<button type="button" data-f="macro" aria-pressed="false">Macro</button>
+<button type="button" data-f="risk" aria-pressed="false">Risk</button>
+</div>
+<div id="feed" aria-live="polite"></div>
+<h2>Received source evidence</h2>
+<p>Complete packets up to 4 MiB each, and up to 24 MiB for the setups, are retained in this tab. A denied, malformed, oversized or unavailable packet is not an empty result. Packet clocks are reported verbatim; explicit event clocks sort changes, with undated entries last. These research records do not establish investment authority.</p>
+<div id="research-sources"></div>
+</main>
+<script src="/jh-evidence-io.js"></script>
+<script src="/jh-research-explain.js"></script>
+<script>
+(async function () {
+  'use strict';
+  const R = window.JHResearchExplain;
+  const URLS = {
+    compound:'/data/compound-signals.json', opportunities:'/data/opportunities.json', master:'/data/master-ranker.json',
+    bestSetups:'/data/best-setups.json', funding:'/data/funding-plumbing.json', crypto:'/data/crypto-cycle-risk.json',
+    bondVol:'/data/bond-vol.json', signalBoard:'/data/signal-board.json'
+  };
+  const status = document.getElementById('research-status');
+  try {
+    const receipts = Object.fromEntries(await Promise.all(Object.entries(URLS).map(async ([k,u]) => [k, await R.receive(u, k === 'bestSetups' ? {limit:24*1024*1024, timeoutMs:30000} : {})])));
+    const model = R.nowModel(receipts);
+    status.textContent = R.receivedSummary(receipts);
+    R.showSources(document.getElementById('research-sources'), receipts);
+    R.renderNow(document.getElementById('feed'), model);
+    document.querySelectorAll('#filters button').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('#filters button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      R.renderNow(document.getElementById('feed'), model, button.dataset.f);
+    }));
+    document.documentElement.dataset.researchReady = 'true';
+  } catch (error) { status.textContent = 'Research view unavailable: ' + error.message; document.documentElement.dataset.researchReady = 'error'; }
+})();
+</script>
+<script src="/cmdk.js"></script>
+<script src="/jh-page-ai.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

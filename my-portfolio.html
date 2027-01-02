@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>My Portfolio · Personal CIO · JustHodl AI</title>
+<style>
+:root{--bg:#0a0e14;--bg-1:#0c1018;--bg-2:#0f1420;--bg-3:#131929;--border:#1c2433;--border-bright:#2a3550;--fg-0:#fff;--fg-1:#e1e8f4;--fg-2:#a8b3c7;--fg-3:#6f7b91;--cyan:#22d3ee;--green:#26ffaf;--red:#ff5577;--amber:#fbbf24;--violet:#a78bfa;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--fg-1);font-family:var(--sans);font-size:14px;line-height:1.55;min-height:100vh}
+a{color:var(--cyan);text-decoration:none}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.header{height:56px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 24px;background:var(--bg-1)}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:700}
+.brand-dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green)}
+.nav{display:flex;gap:4px;margin-left:12px;flex-wrap:wrap}.nav a{padding:7px 11px;font-size:12px;color:var(--fg-3);border-radius:5px;font-family:var(--mono)}
+.nav a:hover{color:var(--fg-1);background:var(--bg-2)}.nav a.active{color:var(--cyan)}
+.wrap{max-width:1080px;margin:0 auto;padding:34px 24px 70px}
+.hero h1{font-size:28px;font-weight:800;color:var(--fg-0)}
+.hero h1 .grad{background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--fg-2);margin:6px 0 22px;font-size:14px}
+.add-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.add-row input{background:var(--bg-1);border:1px solid var(--border-bright);border-radius:8px;color:var(--fg-1);font-family:var(--mono);font-size:13px;padding:10px 12px}
+#h-tk{width:120px;text-transform:uppercase}#h-sh{width:120px}#h-pr{width:130px}
+.btn{background:var(--green);color:var(--bg);border:none;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;font-family:var(--mono);font-size:13px}
+.btn.ghost{background:transparent;border:1px solid var(--border-bright);color:var(--fg-2)}
+.holdings{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.hchip{display:flex;align-items:center;gap:8px;background:var(--bg-1);border:1px solid var(--border);border-radius:20px;padding:6px 8px 6px 13px;font-family:var(--mono);font-size:12px}
+.hchip b{color:var(--fg-0)}.hchip .x{cursor:pointer;color:var(--fg-3);font-size:15px;padding:0 4px}.hchip .x:hover{color:var(--red)}
+.note{font-family:var(--mono);font-size:10.5px;color:var(--fg-3);margin-bottom:24px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}
+@media(max-width:760px){.summary{grid-template-columns:1fr 1fr}.add-row input{flex:1}}
+.kpi{background:var(--bg-1);border:1px solid var(--border);border-radius:12px;padding:15px 16px}
+.kpi .v{font-family:var(--mono);font-size:24px;font-weight:800}
+.kpi .l{font-family:var(--mono);font-size:10px;color:var(--fg-3);text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+.kpi .s{font-size:11px;color:var(--fg-3);margin-top:3px}
+.cio{background:linear-gradient(135deg,rgba(34,211,238,0.06),rgba(38,255,175,0.04));border:1px solid var(--border-bright);border-radius:12px;padding:18px 20px;margin-bottom:24px}
+.cio h2{font-size:14px;font-family:var(--mono);color:var(--cyan);margin-bottom:10px;letter-spacing:.5px}
+.cio .line{display:flex;gap:10px;margin-bottom:8px;font-size:13.5px}
+.cio .ic{flex-shrink:0}
+h2.sec{font-size:16px;color:var(--fg-0);margin:26px 0 12px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+th{font-family:var(--mono);font-size:10px;color:var(--fg-3);text-transform:uppercase;letter-spacing:.5px}
+td.tk{font-family:var(--mono);font-weight:700;color:var(--fg-0);cursor:pointer}
+td.tk:hover{color:var(--cyan)}
+.badge{font-family:var(--mono);font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.flag{font-family:var(--mono);font-size:10px;padding:1px 6px;border-radius:4px;border:1px solid;margin-right:4px;white-space:nowrap;display:inline-block}
+.empty{text-align:center;padding:50px;color:var(--fg-3);font-family:var(--mono)}
+.disclaimer{margin-top:26px;font-size:11px;color:var(--fg-3);font-family:var(--mono);line-height:1.6;border-top:1px solid var(--border);padding-top:14px}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="brand"><span class="brand-dot"></span><span>JustHodl<span style="color:var(--fg-3)">.AI</span></span></div>
+  <nav class="nav">
+    <a href="/">Home</a><a href="/chart-pro.html">Chart Pro</a><a href="/opportunities.html">Opportunities</a>
+    <a href="/capital-flow.html">Capital Flow</a><a href="/my-portfolio.html" class="active">My Portfolio</a><a href="/ask.html">Ask</a><a href="/track-public.html">Track Record</a><a href="/dislocations.html">Buy the Laggard</a><a href="/compounders.html">Compounders</a><a href="/deep-value-overlap.html">Overlap Board</a><a href="/backlog.html">Backlog</a>
+  </nav>
+  <div data-auth-slot style="margin-left:auto"></div>
+</header>
+<div class="wrap">
+  <div class="hero">
+    <h1>Your <span class="grad">Personal CIO</span></h1>
+    <p>Enter your holdings — the entire JustHodl engine re-frames around <b>your book</b>: which of your names institutions are buying or dumping, which are cheap-and-inflecting vs value traps, your concentration &amp; regime risk, and what to act on.</p>
+  </div>
+  <div class="add-row">
+    <input id="h-tk" placeholder="Ticker" />
+    <input id="h-sh" type="number" placeholder="Shares (opt)" />
+    <input id="h-pr" type="number" placeholder="Avg cost (opt)" />
+    <button class="btn" id="add-btn">+ Add holding</button>
+    <button class="btn ghost" id="clear-btn">Clear all</button>
+  </div>
+  <div class="note" id="add-say" role="status" aria-live="polite" style="min-height:1.4em"></div>
+  <div class="holdings" id="holdings"></div>
+  <div class="note">🔒 Stored only in your browser (localStorage) — nothing is uploaded. Add tickers; shares/cost are optional and only used for weighting &amp; P&amp;L context.</div>
+  <div id="analysis"></div>
+</div>
+<script>
+const PROXY="https://justhodl-data-proxy.raafouis.workers.dev";
+const LS="jh_my_portfolio";
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+let HOLD=load(); let DATA={};
+function load(){try{return JSON.parse(localStorage.getItem(LS))||[]}catch(e){return[]}}
+function save(){localStorage.setItem(LS,JSON.stringify(HOLD));}
+function renderHoldings(){
+  const el=document.getElementById('holdings');
+  el.innerHTML=HOLD.map((h,i)=>`<div class="hchip"><b>${esc(h.tk)}</b>${h.sh?` <span style="color:var(--fg-3)">${h.sh} sh</span>`:''}<span class="x" data-i="${i}">×</span></div>`).join('');
+  el.querySelectorAll('.x').forEach(x=>x.onclick=()=>{HOLD.splice(+x.dataset.i,1);save();renderHoldings();analyze();});
+}
+document.getElementById('add-btn').onclick=()=>{
+  const tk=(document.getElementById('h-tk').value||'').trim().toUpperCase(), say=document.getElementById('add-say');
+  if(!tk){say.textContent='Type a ticker first, for example NVDA.';document.getElementById('h-tk').focus();return;}
+  const sh=parseFloat(document.getElementById('h-sh').value)||null;
+  const pr=parseFloat(document.getElementById('h-pr').value)||null;
+  const had=HOLD.find(h=>h.tk===tk); // typed again: the new shares and price replace the old, they used to be dropped without a word
+  if(had){if(sh!=null)had.sh=sh;if(pr!=null)had.pr=pr;say.textContent=(sh!=null||pr!=null)?tk+' updated.':tk+' is already in your list.';}
+  else{HOLD.push({tk,sh,pr});say.textContent=tk+' added.';}
+  save();renderHoldings();
+  document.getElementById('h-tk').value='';document.getElementById('h-sh').value='';document.getElementById('h-pr').value='';
+  analyze();
+};
+document.getElementById('h-tk').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('add-btn').click();});
+document.getElementById('clear-btn').onclick=()=>{if(confirm('Clear all holdings?')){HOLD=[];save();renderHoldings();analyze();}};
+async function loadData(){
+  const [disl,opp,cf,bv,bs]=await Promise.all([
+    fetch(`${PROXY}/data/dislocations.json?t=${Date.now()}`).then(r=>r.ok?r.json():null).catch(()=>null),
+    fetch(`${PROXY}/data/opportunities.json?t=${Date.now()}`).then(r=>r.ok?r.json():null).catch(()=>null),
+    fetch(`${PROXY}/data/capital-flow.json?t=${Date.now()}`).then(r=>r.ok?r.json():null).catch(()=>null),
+    fetch(`${PROXY}/data/bond-vol.json?t=${Date.now()}`).then(r=>r.ok?r.json():null).catch(()=>null),
+    fetch(`${PROXY}/data/best-setups.json?t=${Date.now()}`).then(r=>r.ok?r.json():null).catch(()=>null),
+  ]);
+  DATA.opp={}; (opp&&opp.all||[]).forEach(r=>DATA.opp[r.ticker]=r);
+  DATA.disl={}; [...(disl&&disl.buy_the_laggard||[]),...(disl&&disl.top_dislocations||[])].forEach(r=>{if(!DATA.disl[r.ticker])DATA.disl[r.ticker]=r;});
+  DATA.cfAcc={}; (cf&&cf.accumulating||[]).forEach(r=>DATA.cfAcc[r.ticker]=r);
+  DATA.cfDist={}; (cf&&cf.distributing||[]).forEach(r=>DATA.cfDist[r.ticker]=r);
+  DATA.setups={}; (bs&&bs.top_setups||[]).forEach(s=>DATA.setups[s.ticker]=s);
+  DATA.bondvol=bv;
+}
+function verdictColor(v){const m={'STRONG OPPORTUNITY':'#26ffaf','OPPORTUNITY':'#22d3ee','FAIR VALUE':'#a8b3c7','HOLD / NEUTRAL':'#a8b3c7','EXPENSIVE':'#fbbf24','HIGH RISK':'#ff5577','VALUE_TRAP':'#ff5577'};return m[v]||'#6f7b91';}
+function analyze(){
+  const root=document.getElementById('analysis');
+  if(!HOLD.length){root.innerHTML='<div class="empty">Add your holdings above to get your personalized read.</div>';return;}
+  const rows=HOLD.map(h=>{
+    const o=DATA.opp[h.tk]||{}; const d=DATA.disl[h.tk]; const acc=DATA.cfAcc[h.tk]; const dist=DATA.cfDist[h.tk]; const su=DATA.setups[h.tk];
+    const gi=o.growth_intel||{}; const flags=[];
+    if(su&&su.verdict&&su.verdict.indexOf('THREAT')>=0)flags.push({t:su.verdict,c:'#fbbf24'});
+    if(o.compounder_score>=70)flags.push({t:'COMPOUNDER',c:'#a78bfa'});
+    if(d&&d.cheap_and_inflecting)flags.push({t:'CHEAP+INFLECTING',c:'#26ffaf'});
+    else if(d)flags.push({t:'DISLOCATION',c:'#22d3ee'});
+    if(acc)flags.push({t:'INST BUYING',c:'#26ffaf'});
+    if(dist)flags.push({t:'INST SELLING',c:'#ff5577'});
+    if(o.verdict==='HIGH RISK')flags.push({t:'HIGH RISK',c:'#ff5577'});
+    return {h,o,d,acc,dist,su,gi,flags,verdict:o.verdict||'—'};
+  });
+  const nRisk=rows.filter(r=>r.verdict==='HIGH RISK'||r.flags.some(f=>f.t==='INST SELLING')).length;
+  const nGood=rows.filter(r=>r.o.compounder_score>=70||r.flags.some(f=>f.t==='INST BUYING'||f.t.indexOf('THREAT')>=0)).length;
+  const sectors={}; rows.forEach(r=>{const s=r.o.sector||'Unknown';sectors[s]=(sectors[s]||0)+1;});
+  const topSector=Object.entries(sectors).sort((a,b)=>b[1]-a[1])[0];
+  const concentration=topSector?Math.round(topSector[1]/rows.length*100):0;
+  const bv=DATA.bondvol||{}; const posture=bv.risk_posture||'—';
+  const covered=rows.filter(r=>DATA.opp[r.h.tk]).length;
+  const cio=[];
+  cio.push({ic:'🧭',t:`Bond-vol regime is <b style="color:${bv.regime==='CRISIS'?'#ff5577':bv.regime==='ELEVATED'?'#ff9f43':'#fbbf24'}">${esc(bv.regime||'—')}</b> (posture: ${esc(posture)}). ${posture.indexOf('OFF')>=0?'Reduce gross & beta — your longs face rising correlation.':posture.indexOf('ON')>=0?'Risk-on backdrop, but watch for complacency.':'Neutral macro backdrop — name selection drives your returns.'}`});
+  if(nRisk)cio.push({ic:'⚠️',t:`<b style="color:#ff5577">${nRisk}</b> of your ${rows.length} holdings show HIGH RISK or institutions selling — review ${rows.filter(r=>r.verdict==='HIGH RISK'||r.flags.some(f=>f.t==='INST SELLING')).map(r=>r.h.tk).join(', ')}.`});
+  if(nGood)cio.push({ic:'✅',t:`<b style="color:#26ffaf">${nGood}</b> holdings are durable compounders, conviction setups, or seeing institutional buying — your strongest names.`});
+  if(topSector&&concentration>=40)cio.push({ic:'🎯',t:`Concentration risk: <b>${concentration}%</b> of your names are in <b>${esc(topSector[0])}</b>. Consider diversifying.`});
+  const accNames=rows.filter(r=>r.acc).map(r=>r.h.tk);
+  if(accNames.length)cio.push({ic:'💰',t:`Smart money is accumulating: ${accNames.join(', ')}.`});
+  let html=`<div class="summary">
+    <div class="kpi"><div class="v" style="color:var(--fg-0)">${rows.length}</div><div class="l">Holdings</div><div class="s">${covered} covered by signals</div></div>
+    <div class="kpi"><div class="v" style="color:${nGood?'#26ffaf':'#a8b3c7'}">${nGood}</div><div class="l">Strong</div><div class="s">compounder / inst-buy / setup</div></div>
+    <div class="kpi"><div class="v" style="color:${nRisk?'#ff5577':'#a8b3c7'}">${nRisk}</div><div class="l">At Risk</div><div class="s">high-risk / inst-selling</div></div>
+    <div class="kpi"><div class="v" style="color:var(--cyan)">${concentration}%</div><div class="l">Top Sector</div><div class="s">${topSector?esc(topSector[0]):'—'}</div></div>
+  </div>`;
+  html+=`<div class="cio"><h2>🧠 Your CIO Read</h2>${cio.map(c=>`<div class="line"><span class="ic">${c.ic}</span><span>${c.t}</span></div>`).join('')}</div>`;
+  // ── PRE-MORTEM: 'if the market drops 20% tomorrow, what breaks first?' ──
+  const SECTOR_BETA={'Technology':1.3,'Communication Services':1.2,'Consumer Cyclical':1.2,'Industrials':1.1,'Financial Services':1.15,'Energy':1.1,'Basic Materials':1.1,'Real Estate':1.0,'Healthcare':0.9,'Consumer Defensive':0.7,'Utilities':0.65,'Unknown':1.0};
+  const pm=rows.map(r=>{
+    const sec=r.o.sector||'Unknown'; let frag=(SECTOR_BETA[sec]||1.0)*30; const reasons=[];
+    if((SECTOR_BETA[sec]||1)>=1.2)reasons.push(`high-beta ${sec}`);
+    if(r.verdict==='HIGH RISK'){frag+=30;reasons.push('high-risk verdict');}
+    if(r.verdict==='EXPENSIVE'){frag+=18;reasons.push('expensive');}
+    if(r.dist){frag+=22;reasons.push('institutions selling');}
+    if(r.d&&!r.d.cheap_and_inflecting){frag+=10;reasons.push('cheap but falling');}
+    if(r.o.compounder_score>=70){frag-=18;reasons.push('quality compounder (cushion)');}
+    if(r.acc){frag-=12;reasons.push('inst accumulating (cushion)');}
+    if((r.gi&&r.gi.buyback_yield_pct)>=4){frag-=10;reasons.push('buyback support (cushion)');}
+    if(['Utilities','Consumer Defensive','Healthcare'].includes(sec))reasons.push('defensive sector (cushion)');
+    frag=Math.max(0,Math.min(100,Math.round(frag)));
+    return {tk:r.h.tk,sec,frag,reasons,est:Math.round(-20*(SECTOR_BETA[sec]||1)*(1+(frag-40)/120))};
+  }).sort((a,b)=>b.frag-a.frag);
+  html+=`<div class="cio" style="border-color:rgba(255,85,119,0.3)"><h2>🔻 Pre-Mortem — if the market drops 20% tomorrow</h2>
+    <div class="line" style="color:var(--fg-2);font-size:13px"><span class="ic"></span><span>Ranked by fragility (sector beta + risk signals − quality/flow cushions). These break first:</span></div>`;
+  pm.slice(0,Math.min(5,pm.length)).forEach((p,i)=>{
+    const c=p.frag>=65?'#ff5577':p.frag>=45?'#ff9f43':'#fbbf24';
+    html+=`<div class="line"><span class="ic" style="color:${c};font-family:var(--mono);font-weight:700">${i+1}.</span><span><b>${esc(p.tk)}</b> <span style="font-family:var(--mono);color:${c}">fragility ${p.frag}</span> · est ~${p.est}% in a 20% tape <span style="color:var(--fg-3);font-size:12px">(${esc(p.reasons.slice(0,3).join(' · ')||'—')})</span></span></div>`;
+  });
+  if(pm.length>1){const sturdiest=pm[pm.length-1];html+=`<div class="line"><span class="ic">🛡️</span><span>Sturdiest: <b>${esc(sturdiest.tk)}</b> (fragility ${sturdiest.frag}).</span></div>`;}
+  html+=`</div>`;
+  html+=`<h2 class="sec">Holding-by-holding</h2><table><thead><tr><th>Ticker</th><th>Verdict</th><th>Compounder</th><th>Exp Growth</th><th>Capital Flow</th><th>Signals</th></tr></thead><tbody>`;
+  rows.forEach(r=>{
+    const cf=r.acc?`<span style="color:#26ffaf">+${r.acc.flow_score} accum</span>`:r.dist?`<span style="color:#ff5577">${r.dist.flow_score} distrib</span>`:'<span style="color:var(--fg-3)">—</span>';
+    html+=`<tr><td class="tk" onclick="window.open('/chart-pro.html','_blank')">${esc(r.h.tk)}</td>
+      <td><span class="badge" style="color:${verdictColor(r.verdict)};border:1px solid ${verdictColor(r.verdict)}">${esc(r.verdict)}</span></td>
+      <td style="font-family:var(--mono);color:${r.o.compounder_score>=70?'#a78bfa':'var(--fg-2)'}">${r.o.compounder_score!=null?r.o.compounder_score:'—'}</td>
+      <td style="font-family:var(--mono)">${r.gi.expected_company_growth_pct!=null?(r.gi.expected_company_growth_pct>=0?'+':'')+r.gi.expected_company_growth_pct+'%':'—'}</td>
+      <td>${cf}</td>
+      <td>${r.flags.map(f=>`<span class="flag" style="color:${f.c};border-color:${f.c}">${esc(f.t)}</span>`).join('')||'<span style="color:var(--fg-3)">—</span>'}</td></tr>`;
+  });
+  html+=`</tbody></table><div class="disclaimer">Your holdings are cross-referenced live against the dislocation, opportunity/compounder, capital-flow, and bond-vol engines + the conviction board. ${HOLD.length-covered>0?(HOLD.length-covered)+' of your names are not in the screened universe (micro/foreign/illiquid) — no signal coverage.':''}<br>JustHodl.AI is research &amp; analytics, not investment advice. You are responsible for your own decisions.</div>`;
+  root.innerHTML=html;
+}
+(async function(){renderHoldings();document.getElementById('analysis').innerHTML='<div class="empty">Loading signal data…</div>';await loadData();
+  try{var add=new URLSearchParams(location.search).get('add');if(add){add=add.toUpperCase();if(!HOLD.some(h=>h.tk===add)){HOLD.push({tk:add,sh:null,pr:null});save();renderHoldings();}}}catch(e){}
+  analyze();})();
+</script>
+<script src="/cmdk.js"></script>
+<script src="/symbol-bar.js"></script>
+<script src="/auth-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/auth.js"></script>
+<script>window.addEventListener("DOMContentLoaded",function(){if(window.JustHodlAuth)JustHodlAuth.init();});</script>
+  <script src="/jh-page-ai.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

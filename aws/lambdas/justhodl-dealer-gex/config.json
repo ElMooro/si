@@ -1,0 +1,19 @@
+{
+  "function_name": "justhodl-dealer-gex",
+  "region": "us-east-1",
+  "runtime": "python3.12",
+  "handler": "lambda_function.lambda_handler",
+  "memory": 2048,
+  "timeout": 600,
+  "architectures": [
+    "x86_64"
+  ],
+  "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Retained option populations with exact source rows, separate call/put OI and Greek coefficients, reproducible outputs and no inferred dealer inventory or trading authority.",
+  "environment": {},
+  "schedule": {
+    "name": "justhodl-dealer-gex-sched",
+    "expression": "cron(35 20 ? * MON-FRI *)",
+    "description": "Retained option population research"
+  }
+}

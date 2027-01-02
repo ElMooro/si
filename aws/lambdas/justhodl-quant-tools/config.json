@@ -1,0 +1,22 @@
+{
+ "runtime": "python3.12",
+ "architectures": [
+  "arm64"
+ ],
+ "update_architecture": true,
+ "memory": 1536,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Hedge fund tools (data/quant-tools.json): momentum, vol target, GARCH, HMM, Hurst, carry, Kalman, CVaR, VRP, corr, CUSUM, credit, pain, fragility, calendar, VIX curve, SKEW, risk appetite, CAPE, net liquidity",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-quant-tools-daily",
+  "cron": "cron(15 23 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Quant tools board, daily 23:15 UTC: after the asset performance (22:45) and risk engine (22:55) banks take the close"
+ }
+}

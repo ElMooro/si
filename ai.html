@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="ai-version" content="ai-v2.2.0">
+<meta name="jh-marker" content="AI_DESK_V2">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>AI · the SageMaker front window · inventory, JumpStart financial models, learn from the Brain, train, serve, cost guard · JustHodl.AI</title>
+<meta name="description" content="AI is the governed front window to Amazon SageMaker for JustHodl: owner-only resource control, financial-model discovery, private Brain retrieval, fleet-wide evidence coverage, bounded training, and testable cross-asset market calls.">
+<style>
+:root{
+  --bg-base:#07090f; --bg-raised:#0e1320; --bg-sunken:#04050a; --bg-elevated:#131a2a; --bg-card:#101418;
+  --border:rgba(120,145,180,0.12); --border-hover:rgba(120,145,180,0.28); --border-strong:rgba(120,145,180,0.40);
+  --fg-1:#e6ecf5; --fg-2:#a8b3c7; --fg-3:#6b7a92; --fg-4:#3a4458;
+  --green:#38ffa8; --amber:#ffb13d; --red:#ff5c7a; --cyan:#00d4ff; --violet:#a78bfa;
+  --font-mono:'IBM Plex Mono',ui-monospace,monospace; --font-sans:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg-base);color:var(--fg-1);font-family:var(--font-sans);font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background-image:repeating-linear-gradient(0deg,rgba(0,212,255,0.012) 0,rgba(0,212,255,0.012) 1px,transparent 1px,transparent 3px)}
+a{color:var(--cyan);text-decoration:none}a:hover{color:var(--fg-1)}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(7,9,15,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:22px;height:52px}
+.brand{font-family:var(--font-mono);font-weight:700;font-size:14px;letter-spacing:1.5px;color:var(--fg-1);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.brand .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 2.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.brand span{color:var(--cyan);font-weight:500}
+.nav-links{display:flex;flex:1;overflow-x:auto;min-width:0}
+.nav-links a{font-family:var(--font-mono);font-size:11px;letter-spacing:1px;color:var(--fg-3);text-transform:uppercase;padding:0 14px;height:52px;display:flex;align-items:center;white-space:nowrap;border-bottom:2px solid transparent}
+.nav-links a:hover{color:var(--fg-1)} .nav-links a.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+.container{max-width:1500px;margin:0 auto;padding:22px 24px}
+.page-hdr{margin-bottom:18px}
+.page-hdr h1{font-family:var(--font-mono);font-size:22px;font-weight:700;letter-spacing:1px;margin-bottom:6px}
+.page-hdr p{color:var(--fg-3);font-size:13px;max-width:1040px}
+.meta{font-family:var(--font-mono);font-size:11px;color:var(--fg-3);margin-top:6px}
+h2{font-family:var(--font-mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-2);margin:26px 0 10px}
+.wr-banner{display:grid;grid-template-columns:1fr 380px;gap:18px;align-items:stretch;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+@media(max-width:1000px){.wr-banner{grid-template-columns:1fr}}
+.wr-kicker{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);display:flex;gap:12px;flex-wrap:wrap}
+.wr-headline{font-family:var(--font-mono);font-size:20px;font-weight:700;margin:8px 0 6px}
+.wr-sub{color:var(--fg-2);font-size:12.5px;max-width:800px}
+.wr-legs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}
+.leg{background:var(--bg-raised);border:1px solid var(--border);border-radius:9px;padding:10px 12px}
+.leg .k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)}
+.leg .v{font-family:var(--font-mono);font-size:18px;font-weight:600;margin-top:2px}
+.leg .s{font-size:11px;color:var(--fg-3)}
+.pipe{background:var(--bg-raised);border:1px solid var(--border);border-radius:10px;padding:14px}
+.pipe h3{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3);margin-bottom:10px}
+.step{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--border)}
+.step:first-of-type{border-top:0}
+.step .n{width:22px;height:22px;border-radius:50%;border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;flex:none}
+.step.done .n{background:var(--green);color:#052;border-color:var(--green)} .step.run .n{background:var(--amber);color:#320;border-color:var(--amber)}
+.step .t{font-size:12px} .step .t b{display:block;font-family:var(--font-mono);font-size:11.5px} .step .t span{color:var(--fg-3);font-size:11px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+.wr-panel{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;min-width:0}
+.wr-panel h3{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3);text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:hover td{background:rgba(0,212,255,.03)}
+.mono{font-family:var(--font-mono)} .dim{color:var(--fg-3)} .ok{color:var(--green)} .warn{color:var(--amber)} .bad{color:var(--red)} .vio{color:var(--violet)}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;padding:1px 7px;border-radius:999px;border:1px solid var(--border-strong);color:var(--fg-2);margin-right:4px;white-space:nowrap}
+.tag.g{border-color:var(--green);color:var(--green)}.tag.a{border-color:var(--amber);color:var(--amber)}.tag.r{border-color:var(--red);color:var(--red)}.tag.c{border-color:var(--cyan);color:var(--cyan)}.tag.v{border-color:var(--violet);color:var(--violet)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button,button.btn{background:var(--bg-raised);border:1px solid var(--border-strong);color:var(--fg-2);font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;padding:6px 12px;border-radius:7px;cursor:pointer}
+.tabs button.on,button.btn.pri{background:var(--cyan);color:var(--bg-base);border-color:var(--cyan);font-weight:700}
+button.btn.danger{border-color:var(--red);color:var(--red)} button.btn.ok{border-color:var(--green);color:var(--green)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+button.btn.sm{padding:3px 8px;font-size:10px}
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--cyan);color:var(--bg-base);padding:8px 12px;border-radius:6px;font-family:var(--font-mono)}
+.skip:focus{left:8px}
+.release-gate{border-left:4px solid var(--red);background:rgba(255,92,122,.06);padding:12px 14px;border-radius:8px}
+.release-gate.ready{border-left-color:var(--green);background:rgba(56,255,168,.05)}
+.fleet-meter{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.fleet-filter{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.scroll{overflow-x:auto;max-width:100%}
+.wr-panel table{min-width:420px}
+.help{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid var(--border-strong);font-size:9px;line-height:12px;text-align:center;color:var(--fg-3);margin-left:4px;cursor:help;position:relative;font-family:var(--font-mono)}
+.help:hover::after{content:attr(data-h);position:absolute;left:0;top:18px;z-index:40;background:var(--bg-elevated);border:1px solid var(--border-strong);border-radius:8px;padding:8px 10px;width:260px;white-space:normal;color:var(--fg-1);font-size:11px;line-height:1.45;text-transform:none;letter-spacing:0;font-family:var(--font-sans);font-weight:400}
+.field{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .field label{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3)}
+input,select,textarea{background:var(--bg-sunken);border:1px solid var(--border-strong);color:var(--fg-1);font-family:var(--font-mono);font-size:12px;padding:6px 8px;border-radius:7px;width:100%;min-width:0}
+textarea{min-height:84px;resize:vertical;font-family:var(--font-sans)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end}
+.note{font-size:12px;color:var(--fg-3);margin:6px 0 10px}
+.console{background:var(--bg-sunken);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-family:var(--font-mono);font-size:11px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.console .l{border-top:1px dashed var(--border);padding:5px 0} .console .l:first-child{border-top:0}
+.bar{height:8px;background:var(--bg-sunken);border-radius:999px;overflow:hidden;border:1px solid var(--border)} .bar i{display:block;height:100%;background:var(--cyan)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.card{background:var(--bg-raised);border:1px solid var(--border);border-radius:10px;padding:12px}
+.card.art{border-color:rgba(56,255,168,.45)}
+.card .id{font-family:var(--font-mono);font-size:11px;color:var(--cyan);word-break:break-all}
+.card .d{font-size:11.5px;color:var(--fg-2);margin:6px 0}
+.card .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.errbox{color:var(--red);font-family:var(--font-mono);font-size:11px;margin-top:8px;min-height:1px}
+.banner-auth{background:rgba(255,177,61,.08);border:1px solid rgba(255,177,61,.4);border-radius:10px;padding:10px 14px;margin:0 0 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px}
+dl.defs{display:grid;grid-template-columns:180px 1fr;gap:6px 14px;font-size:12px}dl.defs dt{font-family:var(--font-mono);color:var(--cyan)}dl.defs dd{color:var(--fg-2)}
+@media(max-width:700px){dl.defs{grid-template-columns:1fr}.container{padding:16px 12px}.wr-headline{font-size:16px}}
+.tier{display:grid;grid-template-columns:70px 1fr;gap:12px;padding:10px 0;border-top:1px dashed var(--border)}
+.tier:first-child{border-top:0}
+.tier .no{font-family:var(--font-mono);font-size:22px;font-weight:700;color:var(--violet)}
+.tier b{font-family:var(--font-mono);font-size:12px} .tier p{color:var(--fg-2);font-size:12px;margin:3px 0 6px}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.mini div{background:var(--bg-raised);border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+.mini b{display:block;font-family:var(--font-mono);font-size:15px}
+.mini span{font-size:10px;color:var(--fg-3);letter-spacing:.08em;text-transform:uppercase}
+.spend{display:flex;gap:3px;align-items:flex-end;height:60px;margin-top:8px}
+.spend i{flex:1;background:var(--violet);opacity:.75;border-radius:2px 2px 0 0;min-height:2px}
+</style>
+<link rel="stylesheet" href="/factory-desk.css?v=ranks1">
+<script src="/factory-desk.js?v=poll2" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to AI decision room</a>
+<div class="topbar">
+  <div class="brand"><span class="dot"></span>JUSTHODL <span>· AI</span></div>
+  <div class="nav-links">
+    <a href="/">Command desk</a><a href="/bonds.html">Bonds</a><a href="/katlin.html">Katlin</a><a href="/fortress.html">Fortress</a><a href="/bottom.html">Bottom</a><a href="/brain.html">Brain</a><a class="active" href="/ai.html">AI</a><a href="/fusion.html">Fusion</a><a href="/engines.html">Engines</a><a href="/data.html">Data</a>
+  </div>
+</div>
+<main class="container" id="main">
+<section id="mai" data-jh-own-order="1" aria-label="Market AI: what it expects and how it did"></section>
+<script src="/jh-market-ai.js?v=20261224" defer></script>
+<div class="page-hdr" id="older-ai">
+  <h2>Below: the coding student and the SageMaker controls</h2>
+  <p>These are the older parts of this page. Paid training is off, and the Market AI above doesn’t use them.</p>
+  <h1>AI — the SageMaker front window</h1>
+  <a href="#factory-pane" class="btn">Student factory · CLUB WALL ↓</a>
+  <p>An owner-only control desk for SageMaker inventory, bounded experiments, model deployment and a governed cross-asset market read. The Brain pipeline is a semantic organizer and retrieval aid, not a proven return predictor. Real-time instance creates are live-priced; serverless resources are configuration-bounded and remain subject to usage-based spend monitoring.</p>
+  <div class="meta" id="meta">loading data/ai.json…</div>
+</div>
+<div id="authbar" class="banner-auth" style="display:none"></div>
+
+<section class="wr-panel" id="plain" style="border-color:rgba(0,212,255,.35)">
+  <div class="wr-kicker"><span>IN PLAIN ENGLISH</span><span id="pl-voice">—</span></div>
+  <div id="pl-banner"></div>
+  <div class="wr-headline" style="font-size:18px" id="pl-headline">Loading the AI desk…</div>
+  <div class="wr-sub" id="pl-sub"></div>
+  <div class="grid2" style="margin-top:14px">
+    <div>
+      <h3 class="dim mono" style="letter-spacing:.12em;font-size:11px;margin-bottom:8px">WHAT IT THINKS RIGHT NOW</h3>
+      <div class="mini" id="pl-stances"></div>
+      <div id="pl-read" style="margin-top:10px;font-size:13px;line-height:1.55"></div>
+    </div>
+    <div>
+      <h3 class="dim mono" style="letter-spacing:.12em;font-size:11px;margin-bottom:8px">IS IT LEARNING? <span class="help" data-h="Understanding = how well it separates your note categories (1 − validation loss ÷ coin-flip loss). Track record = its dated market calls graded against real prices at 5/21/63 days. Lessons = what it wrote down about its own graded mistakes and carries into the next read.">?</span></h3>
+      <div class="mini" id="pl-learning"></div>
+      <div id="pl-trend" style="margin-top:10px;font-size:12.5px"></div>
+      <div id="pl-smart" style="margin-top:12px"></div>
+      <div id="pl-exam" style="margin-top:12px"></div>
+      <div id="pl-wall" style="margin-top:12px"></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div><h3 class="dim mono" style="letter-spacing:.12em;font-size:11px;margin-bottom:8px">WHAT IT READS FROM YOUR SYSTEM</h3><div id="pl-inputs" style="font-size:12.5px"></div></div>
+    <div><h3 class="dim mono" style="letter-spacing:.12em;font-size:11px;margin-bottom:8px">WHAT IT IS DOING NOW</h3><div id="pl-doing" style="font-size:12.5px"></div></div>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <div class="field"><label>&nbsp;</label><button class="btn pri" data-act="market-read">Ask it to read the market now</button></div>
+    <div class="field"><label>&nbsp;</label><button class="btn" data-act="pipeline">Teach it the Brain again (full pipeline)</button></div>
+    <div class="field"><label>&nbsp;</label><button class="btn" id="pl-toggle">Show engineering &amp; controls</button></div>
+  </div>
+</section>
+
+<section class="wr-banner" id="wr-banner">
+  <div>
+    <div class="wr-kicker"><span>SAGEMAKER · us-east-1</span><span id="k-acct">region —</span><span id="k-role">owner control plane</span></div>
+    <div class="wr-headline" id="wr-headline">—</div>
+    <div class="wr-sub" id="wr-sub">The read model refreshes every hour and after every action.</div>
+    <div class="wr-legs" id="wr-legs"></div>
+  </div>
+  <div class="pipe" id="pipe"><h3>Learn from the Brain — pipeline</h3><div id="pipe-state"></div><div id="pipe-steps"></div>
+    <div class="row" style="margin-top:10px"><div class="field"><label>&nbsp;</label><button class="btn pri sm" data-act="pipeline">Run the full pipeline</button></div><div class="field"><label>&nbsp;</label><button class="btn sm danger" data-act="pipeline-stop">stop</button></div></div></div>
+</section>
+
+
+
+
+<section id="factory-pane" aria-label="JustHodl Compound Factory">
+  <div class="factory-kicker">COMPOUND FACTORY · GEAR A</div>
+  <h2 id="factory-title">Student factory</h2><button class="btn" id="factory-refresh">Refresh factory</button>
+  <p id="factory-objective" class="factory-muted">Improve useful, independently verified work within owner-set limits.</p>
+  <p id="factory-status" role="status" class="factory-muted">Sign in and connect to load verified factory state.</p>
+  <div class="factory-stats">
+    <div class="factory-stat"><small>Experiments graded</small><strong id="factory-gen">—</strong></div>
+    <div class="factory-stat"><small>Coding exam</small><strong id="factory-fit">—</strong></div>
+    <div class="factory-stat"><small>Verified skills</small><strong id="factory-skills">—</strong></div>
+    <div class="factory-stat"><small>Independent weeks</small><strong id="factory-weeks">—</strong></div>
+    <div class="factory-stat"><small>Pending outcomes</small><strong id="factory-pending">—</strong></div>
+    <div class="factory-stat"><small>Generative model</small><strong id="factory-model">Checking</strong></div>
+  </div>
+  <p id="factory-exam-note" class="factory-muted"></p>
+  <div id="factory-agents" data-jh-chrome><article class="factory-agent"><b>Student</b><span>Sign in for live status</span><p>Select bounded experiments and retain verified skills</p></article><article class="factory-agent"><b>Coder</b><span>Sign in for live status</span><p>Generate restricted repair proposals</p></article><article class="factory-agent"><b>Researcher</b><span>Sign in for live status</span><p>Validate external sources and provenance</p></article><article class="factory-agent"><b>Investor</b><span>Sign in for live status</span><p>Weekly research forecasts</p></article><article class="factory-agent"><b>Deployer</b><span>Queue only</span><p>Owner releases reviewed artifacts</p></article><article class="factory-agent"><b>Livermore</b><span>Principle card</span><p>Trend discipline; do not average losers</p></article><article class="factory-agent"><b>Wyckoff</b><span>Principle card</span><p>Test market phase hypotheses</p></article><article class="factory-agent"><b>Soros</b><span>Principle card</span><p>Test flow, expectation and price feedback</p></article><article class="factory-agent"><b>Druckenmiller</b><span>Principle card</span><p>Preserve capital; require evidence for conviction</p></article></div>
+  <section class="factory-ranks" id="factory-ranks-block" data-jh-chrome>
+    <p class="factory-kicker">Chain of command · factory-doctrine.v1 · student → colonel → captain → nco → specialist → recruit</p>
+    <p id="factory-ranks-note" class="factory-muted">Ranks move only on warehouse-graded windows (21 days, ≥8 graded tasks, error rate ≤15%, pass rate improving). Retired cards keep their evidence and are never invoked.</p>
+    <div class="factory-scroll"><table class="factory-table"><thead><tr><th>Card</th><th>Rank</th><th>Status</th><th>Graded · 21d</th><th>Errors</th><th>Pass rate</th><th>Prior</th><th>Last verdict</th></tr></thead><tbody id="factory-ranks"><tr><td colspan="8" class="factory-muted">Awaiting the first discipline pass.</td></tr></tbody></table></div>
+    <p id="factory-discipline" class="factory-muted"></p>
+  </section>
+  <p class="factory-muted" id="factory-chat-howto">Ordinary and coding questions go to the <b>owned model</b> (async endpoint that scales to zero: first answer after a cold start can take a few minutes, then seconds; each answer is labelled with its origin). Ask <b>status</b> for a self-report built only from objects (weights, bursts, verified rows, wall, ranks). Start a message with <b>task:</b> to file a task; add <b>tests:</b> with Python asserts to make it gradable — it then rides the next burst and the verifier decides. Reading is never counted as learning.</p>
+  <div class="factory-chat" id="factory-chat-box">
+    <div class="factory-chat-head">
+      <div>
+        <b>Talk to your Brain</b>
+        <span class="factory-muted" id="factory-chat-workers">Workers: —</span>
+      </div>
+      <label>Agent
+        <select id="factory-chat-to" aria-label="Talk to which agent">
+          <option value="model" selected>Your Brain · SageMaker</option>
+          <option value="student">Student</option>
+          <option value="coder">Coder</option>
+          <option value="researcher">Researcher</option>
+          <option value="investor">Investor</option>
+          <option value="deployer">Deployer</option>
+          <option value="livermore">Livermore</option>
+          <option value="wyckoff">Wyckoff</option>
+          <option value="soros">Soros</option>
+          <option value="druckenmiller">Druckenmiller</option>
+        </select>
+      </label>
+    </div>
+    <div id="factory-chat-log" class="factory-chat-log" role="log" aria-live="polite">Connecting to the factory… click an agent, then type.</div>
+    <form id="factory-chat-form">
+      <textarea id="factory-chat-in" maxlength="4000" placeholder="Ask it to learn code, markets, or investing. It leaves the box, cites, and banks the lesson."></textarea>
+      <div class="factory-learn" aria-label="Learning tracks">
+        <button type="button" class="btn sm" data-learn="code">Learn how to learn code</button>
+        <button type="button" class="btn sm" data-learn="markets">Learn markets · stocks/bonds</button>
+        <button type="button" class="btn sm" data-learn="investing">Learn investing · Livermore→Druckenmiller</button>
+      </div>
+      <div class="factory-chat-bar">
+        <label>Queue <input id="factory-spawn-n" type="number" min="0" max="1000000" value="0"> task cards (compute stays 8 live)</label>
+        <button class="btn pri" id="factory-chat-send" type="submit">Send</button>
+      </div>
+    </form>
+  </div>
+  <div class="grid2">
+    <div class="wr-panel"><h3>Verified skillbook</h3><ul id="factory-skillbook"><li>Awaiting first independent result.</li></ul><p class="factory-muted">The deployer queues exact artifacts for owner release. Weight training is deferred.</p></div>
+    <div class="wr-panel"><h3>Health &amp; limits</h3><p id="factory-errors" class="factory-muted"></p><p id="factory-integrity" class="factory-muted"></p><p id="factory-budget" class="factory-muted"></p></div>
+  </div>
+  <details><summary>Outside-world evidence · delayed tape, official funding, OSS</summary>
+    <p class="factory-muted">Price bars support research. Official prints are required for the weekly grade. Unavailable feeds retain their last good observation and date.</p>
+    <div class="factory-scroll"><table><thead><tr><th>Source</th><th>Value</th><th>Unit</th><th>Observed</th><th>Status</th></tr></thead><tbody id="factory-sources"></tbody></table></div>
+    <p id="factory-oss" class="factory-muted"></p>
+  </details>
+  <h2>CLUB WALL</h2>
+  <p id="factory-season" class="factory-muted"></p>
+  <p class="factory-muted">Open Monday 09:30 ET · lock 09:35 · grade after the final session, normally Friday 16:10 ET. Holiday and early-close windows are frozen in the season.</p>
+  <p id="factory-wall-status" role="status" class="factory-muted">Awaiting wall.</p>
+  <div class="factory-scroll"><table><thead><tr><th>Agent</th><th>Elo</th><th>Score</th><th>Weeks</th><th>Entries</th></tr></thead><tbody id="factory-leaders"></tbody></table></div>
+  <p class="factory-muted">Score: 50% direction · 30% regime · 20% crisis. Elo is display-only. The scoreboard also records crisis Brier loss, misses, false alarms, and the no-crisis baseline.</p>
+  <p class="factory-muted">Crisis label: <span id="factory-crisis"></span></p>
+  <ul id="factory-entries"></ul><p id="factory-invited" class="factory-muted"></p>
+  <p class="factory-muted"><button class="btn" data-factory-view="wall">Read the immutable wall</button> <button class="btn" data-factory-view="season">Frozen season</button> <button class="btn" data-factory-view="scoreboard">Full metrics</button></p>
+  <details id="factory-event-details"><summary>Event permalink · inspect the evidence</summary><pre id="factory-event">Open an entry link to inspect its exact event.</pre></details>
+  <details><summary>Salon · submit a trace or a weekly prediction</summary>
+    <p class="factory-muted">Factory state and evidence require owner sign-in or an invitation. The first ten guests require an invitation. Sign in, then connect. Traces are quarantined and checked; trace passes do not move Elo.</p>
+    <button class="btn" id="factory-connect">Connect to salon</button>
+    <p id="factory-admission" role="status" class="factory-muted"></p>
+    <details><summary>Weekly prediction</summary>
+      <p class="factory-muted">Edit the example before submitting. Each agent gets one entry per symbol per week; a submitted entry cannot be changed.</p>
+      <label>Week beginning <input type="date" id="factory-week"></label>
+      <label>Symbol <select id="factory-symbol"><option>SPY</option><option>QQQ</option><option>IWM</option><option>TLT</option><option>GLD</option><option>BTC</option></select></label>
+      <textarea id="factory-prediction-json" aria-label="Prediction JSON" spellcheck="false"></textarea>
+      <button class="btn" id="factory-send-prediction">Lock prediction</button>
+    </details>
+    <details><summary>Verifiable trace</summary>
+      <p class="factory-muted">The live guest checker supports exact decimal arithmetic. Unsupported coding, tape and SEC tasks are rejected until their independent checkers are released.</p>
+      <textarea id="factory-trace-json" aria-label="Trace JSON" spellcheck="false">{"domain":"math","task":{"operation":"add","a":"0.1","b":"0.2","answer":"0.3"},"provenance":{"license":"original","source":"original solution"},"solution_notes":"Add exact decimals, preserving their scale."}</textarea>
+      <button class="btn" id="factory-send-trace">Submit for checking</button>
+    </details>
+    <div id="factory-owner" hidden>
+      <h3>Owner controls</h3><button class="btn" id="factory-pause">Pause factory</button> <button class="btn" id="factory-resume">Resume factory</button>
+      <details><summary>Allow a verified guest</summary>
+        <p class="factory-muted">Use the guest's verified JustHodl user ID. This grants salon admission; it sends no message.</p>
+        <textarea id="factory-invite-json" aria-label="Invitation JSON" spellcheck="false">{"uid":"verified-user-id","agent":"guest-name","enabled":true}</textarea>
+        <button class="btn" id="factory-send-invite">Save admission</button>
+      </details>
+    </div>
+  </details>
+</section>
+
+<div id="eng" style="display:none">
+<h2>Cornerstone release gate</h2>
+<div class="wr-panel release-gate" id="release-gate" role="status" aria-live="polite"></div>
+
+<h2>Fleet input map <span class="help" tabindex="0" data-h="The registry is the source of truth. Every unique declared feed is checked. Only fresh, timestamped, non-private feeds are eligible evidence; stale, missing, malformed, private and dead feeds stay visible but cannot support a market call.">?</span></h2>
+<div class="wr-panel">
+  <div id="fleet-summary" class="fleet-meter"></div>
+  <div class="fleet-filter" id="fleet-filter" role="group" aria-label="Filter fleet inputs"></div>
+  <div class="scroll" id="fleet-body"></div>
+</div>
+
+<h2>The AI's read of the market — right now <span class="help" data-h="Quant computes, the AI explains: the fleet's fresh artifacts (fusion regime, risk gate, Khalid authority, Katlin, Bottom, Fortress, bond war room, crisis, business cycle, metals, crypto) form the BOARD; the setup is embedded through RoBERTa-SEC and matched to your own Brain notes (PLAYBOOK); one LLM call composes the read in strict JSON and may only name tickers the fleet surfaced. Its dated calls go to the signal ledger and are graded against real prices.">?</span></h2>
+<div class="wr-panel" id="read-panel">
+  <div class="row"><div class="field"><label>&nbsp;</label><button class="btn pri" data-act="market-read">Read the market now</button></div><div class="field"><label>&nbsp;</label><span class="dim" id="read-meta">—</span></div></div>
+  <div id="read-body" style="margin-top:12px"><div class="dim">loading…</div></div>
+</div>
+
+<h2>Reported call outcomes <span class="help" data-h="Legacy event windows use 5 / 21 / 63 calendar days. Only finite reported returns with explicit boolean grades enter these descriptive counts. Entry and exit marks, point-in-time decisions, costs and out-of-sample performance are not qualified.">?</span></h2>
+<div class="note">Descriptive ledger reports. These counts do not establish forecasting skill or portfolio sizing authority. Missing or invalid grades are withheld.</div>
+<div class="wr-panel"><div id="perf-summary" class="mini"></div><div class="scroll" id="perf-table" style="margin-top:10px"></div></div>
+
+<h2>Pipeline verdict — the last launch/re-arm op <span class="help" data-h="Written by the ops script that launched or re-armed this engine (IAM, bucket, Lambda, schedule, inventory, Brain pipeline, page gate). GREEN means every step passed; RED names the step.">?</span></h2>
+<div class="wr-panel" id="verdict"></div>
+
+<h2>Inventory — what SageMaker holds right now <span class="help" data-h="Read straight from the SageMaker API every hour (and after each action). Rows tagged justhodl-ai-managed were created by this engine and fall under the cost guard; other rows are shown but never touched.">?</span></h2>
+<div class="tabs" id="inv-tabs"></div>
+<div class="wr-panel"><div class="scroll" id="inv-body"></div><div class="errbox" id="inv-err"></div></div>
+
+<h2>Model catalog — JumpStart financial &amp; embedding cards <span class="help" data-h="Cards discovered in the SageMaker public hub by searching robertafin, tcembedding, textembedding, sentencesimilarity, finbert, financial. The article's four RoBERTa-SEC cards are listed first; missing ones are named honestly. Deploy = create a model + endpoint config + endpoint from the card's own hosting recipe.">?</span></h2>
+<div class="row" style="margin-bottom:10px">
+  <div class="field"><label>filter</label><input id="cat-q" placeholder="robertafin, bge, finance…"></div>
+  <div class="field"><label>hosting</label><select id="cat-mode"><option value="serverless">serverless (pay per request)</option><option value="realtime">real-time instance (TTL applies)</option></select></div>
+  <div class="field"><label>instance (real-time)</label><select id="cat-inst"></select></div>
+  <div class="field"><label>TTL hours (real-time)</label><input id="cat-ttl" value="3"></div>
+  <div class="field"><label>&nbsp;</label><button class="btn" id="cat-refresh">Refresh catalog</button></div>
+</div>
+<div class="cards" id="catalog"></div>
+<div class="note" id="cat-note"></div>
+
+<h2>Organize the Brain — dataset, embeddings, classifier <span class="help" tabindex="0" data-h="Step 1 turns Brain notes into labelled rows using their existing categories. Step 2 embeds each row. Step 3 trains an XGBoost category classifier. Step 4 can serve it serverless. This improves retrieval and taxonomy; it does not learn investment outcomes. Note prose stays in the private boundary and is not sent to the market-read LLM.">?</span></h2>
+<div class="grid2">
+  <div class="wr-panel"><h3>Dataset <span id="ds-id" class="dim"></span></h3><div id="ds-body"></div>
+    <div class="row" style="margin-top:10px"><div class="field"><label>&nbsp;</label><button class="btn pri" data-act="dataset">Build dataset from the Brain</button></div></div></div>
+  <div class="wr-panel"><h3>Embeddings &amp; training</h3>
+    <div class="row">
+      <div class="field"><label>embedding endpoint <span class="help" data-h="An InService endpoint that returns embeddings. Deploy one from the catalog first (RoBERTa-SEC-Base is the article's pick).">?</span></label><select id="emb-ep"></select></div>
+      <div class="field"><label>training instance</label><select id="tr-inst"></select></div>
+      <div class="field"><label>auto-train after embed</label><select id="emb-auto"><option value="1">yes — start the classifier when the pass completes</option><option value="0">no</option></select></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div class="field"><label>&nbsp;</label><button class="btn" data-act="embed">Embed the Brain</button></div>
+      <div class="field"><label>&nbsp;</label><button class="btn" data-act="classifier">Train classifier (tier 1)</button></div>
+      <div class="field"><label>&nbsp;</label><button class="btn" disabled title="Disabled until worst-case cost can be estimated before launch">Autopilot text (cost gate pending)</button></div>
+    </div>
+    <div id="emb-body" class="scroll" style="margin-top:10px"></div></div>
+</div>
+
+<h2>Taxonomy learning curve <span class="help" tabindex="0" data-h="Run one training job per nested fraction of the training rows against the same validation set. This checks whether the embedding can generalize your note categories. It does not measure trading skill, returns or calibration. Multiclass log-loss is lower-is-better; the uniform-random reference is ln(k).">?</span></h2>
+<div class="grid2">
+  <div class="wr-panel"><h3>Validation loss vs training rows <span id="curve-id" class="dim"></span></h3><div id="curve-chart"></div><div class="scroll" id="curve-table"></div>
+    <div class="row" style="margin-top:10px"><div class="field"><label>fractions</label><input id="curve-fr" value="0.1,0.25,0.5,1"></div><div class="field"><label>&nbsp;</label><button class="btn pri" data-act="curve">Run learning curve (one spot job per fraction)</button></div></div></div>
+  <div class="wr-panel"><h3>Classifier runs over time <span class="help" data-h="Every tier-1 classifier this engine trained, newest last. As the Brain grows and you rebuild the dataset, retrain: a falling validation loss across rebuilds is the learning curve over time.">?</span></h3><div id="runs-chart"></div><div class="scroll" id="runs-table"></div></div>
+</div>
+
+<h2>Playground — read any financial text through your Brain <span class="help" data-h="Embeds the text with the selected endpoint, scores it with the classifier endpoint (if one is live) and retrieves the nearest Brain notes by cosine similarity. This is the article's step 2+3 turned into a desk tool.">?</span></h2>
+<div class="wr-panel">
+  <div class="row"><div class="field" style="grid-column:1/-1"><label>text</label><textarea id="pg-text" placeholder="Paste a filing sentence, a headline, a Fed line, a tweet…"></textarea></div></div>
+  <div class="row" style="margin-top:8px">
+    <div class="field"><label>embedding endpoint</label><select id="pg-emb"></select></div>
+    <div class="field"><label>classifier endpoint</label><select id="pg-clf"><option value="">— none —</option></select></div>
+    <div class="field"><label>nearest notes</label><input id="pg-k" value="8"></div>
+    <div class="field"><label>&nbsp;</label><button class="btn pri" data-act="infer">Run</button></div>
+  </div>
+  <div id="pg-out" class="scroll" style="margin-top:12px"></div>
+</div>
+
+<h2>Cost guard &amp; policy <span class="help" tabindex="0" data-h="Instance-backed creates check an allow-list and live AWS pricing before launch. Serverless memory and concurrency are policy-bounded, while usage spend is monitored separately. Managed endpoints expire at their TTL or after idle_hours with zero invocations. Cost Explorer data may lag.">?</span></h2>
+<div class="grid2">
+  <div class="wr-panel"><h3>Run-rate now</h3><div id="cost-body" class="scroll"></div></div>
+  <div class="wr-panel"><h3>Policy</h3><div id="pol-body"></div></div>
+</div>
+
+<h2>Power tiers — how far the training goes <span class="help" data-h="From the article's cents-per-run transfer learning up to HyperPod GPU clusters. Higher tiers are unlocked by policy, not by default: they bill per instance-hour whether or not they learn anything.">?</span></h2>
+<div class="wr-panel" id="tiers"></div>
+
+<h2>Console — what the engine answered</h2>
+<div class="console" id="console"><div class="l dim">no actions yet</div></div>
+
+
+
+
+<h2>Definitions</h2>
+<div class="wr-panel"><dl class="defs" id="defs"></dl></div>
+<div class="errbox" id="errbox"></div>
+</div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var FEEDS = ["/data/ai.json", "https://justhodl-data-proxy.raafouis.workers.dev/data/ai.json", "https://justhodl.ai/data/ai.json"];
+  var PROXY = "https://api.justhodl.ai", PROXY_FALLBACK = "https://justhodl-data-proxy.raafouis.workers.dev";
+  var D = null, TAB = "endpoints", BUSY = false, FLEET_FILTER = "ALL", AUTH_EPOCH = 0;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fmt(n, d) { if (n == null || isNaN(n)) return "—"; return Number(n).toLocaleString("en-US", { maximumFractionDigits: d == null ? 2 : d }); }
+  function usd(n) { return n == null ? "—" : "$" + fmt(n, 2); }
+  function ago(iso) { if (!iso) return "—"; var t = Date.parse(iso); if (isNaN(t)) return String(iso).slice(0, 19); var m = Math.round((Date.now() - t) / 60000); if (m < 60) return m + "m ago"; if (m < 1440) return Math.round(m / 60) + "h ago"; return Math.round(m / 1440) + "d ago"; }
+  function stTag(s) { s = String(s || ""); var c = /InService|Completed|Ready|Active|FRESH/i.test(s) ? "g" : /Creating|Updating|InProgress|Starting|Pending|Stopping|Deleting|Assembling|running|STALE|UNTIMESTAMPED/i.test(s) ? "a" : /Fail|Error|Stopped|Deleted|MISSING|DEAD|BLOCKED|FUTURE/i.test(s) ? "r" : ""; return '<span class="tag ' + c + '">' + esc(s || "—") + "</span>"; }
+  function log(kind, msg, obj) { var c = $("console"); if (c.firstChild && c.firstChild.className.indexOf("dim") >= 0) c.innerHTML = ""; var l = document.createElement("div"); l.className = "l"; l.innerHTML = '<span class="' + (kind === "err" ? "bad" : kind === "ok" ? "ok" : "dim") + '">' + new Date().toISOString().slice(11, 19) + " " + esc(msg) + "</span>" + (obj ? "\n" + esc(typeof obj === "string" ? obj : JSON.stringify(obj, null, 1).slice(0, 4000)) : ""); c.insertBefore(l, c.firstChild); }
+
+  // ── auth (same bridge as brain.html: verified Supabase bearer -> worker owner role) ──
+  function user() { try { return window.JustHodlAuth && JustHodlAuth.getUser && JustHodlAuth.getUser(); } catch (e) { return null; } }
+  async function authHdr() { try { var t = window.JustHodlAuth && JustHodlAuth.getAccessToken ? await JustHodlAuth.getAccessToken() : null; return t ? { "Authorization": "Bearer " + t } : {}; } catch (e) { return {}; } }
+  async function waitForAuth(ms) { var t0 = Date.now(); while (!(window.JustHodlAuth && JustHodlAuth.init) && Date.now() - t0 < (ms || 4000)) { await new Promise(function (r) { setTimeout(r, 60); }); } return !!(window.JustHodlAuth && JustHodlAuth.init); }
+  function renderAuth() {
+    var u = user(), b = $("authbar");
+    if (u) { b.style.display = "none"; return; }
+    b.style.display = "flex";
+    b.innerHTML = '<span>Read-only: sign in as the owner to deploy, train, run inference or change the policy. The inventory below is public read-model data.</span><button class="btn pri" onclick="if(window.JustHodlAuth)JustHodlAuth.openSignIn()">Sign in</button>';
+  }
+  function nonce() { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
+  async function api(path, body, method) {
+    var h = await authHdr(); h["Content-Type"] = "application/json";
+    var last = null;
+    var bases = [PROXY, PROXY_FALLBACK];
+    var post = (method || (body ? "POST" : "GET")) === "POST";
+    for (var i = 0; i < bases.length; i++) {
+      // the first address takes each press once: it wants a number used once and the time beside every action
+      var hs = Object.assign({}, h); if (post && i === 0) { hs["X-Request-Nonce"] = nonce(); hs["X-Request-Timestamp"] = String(Date.now()); }
+      try {
+        var r = await fetch(bases[i] + "/ai" + path, { method: method || (body ? "POST" : "GET"), headers: hs, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
+        var txt = await r.text(); var j; try { j = JSON.parse(txt); } catch (e) { j = { error: txt.slice(0, 300) }; }
+        // a bridge that does not carry the /ai route answers a generic 404 {"error":"Not found"} -- try the next base
+        // an action whose answer was lost may have started: it is never sent a second time, since it could start a paid job twice
+        if (post && r.status === 502) return { status: 502, json: { error: "no clear answer. Refresh the inventory to see whether it started before you press again" } };
+        if (r.status === 502 || r.status === 503 || (r.status === 404 && j && /^not found$/i.test(String(j.error || "")))) { last = j; continue; }
+        return { status: r.status, json: j };
+      } catch (e) { last = { error: String(e) }; if (post) return { status: 0, json: { error: "no clear answer (" + String(e) + "). Refresh the inventory to see whether it started before you press again" } }; }
+    }
+    return { status: 0, json: last || { error: "unreachable" } };
+  }
+  async function act(name, path, body) {
+    if (BUSY) return; if (!user()) { log("err", name + ": sign in first"); renderAuth(); return; }
+    var epoch = AUTH_EPOCH;
+    BUSY = true; document.querySelectorAll("button[data-act]").forEach(function (b) { b.disabled = true; });
+    log("info", name + " …");
+    try {
+      var r = await api(path, body || {});
+      if (epoch !== AUTH_EPOCH || !user()) return r;
+      if (r.status === 200 && r.json && r.json.ok !== false) log("ok", name + " → " + r.status, /infer|market-read/.test(path) ? null : (r.json.result || r.json));
+      else log("err", name + " → " + r.status + " " + ((r.json && (r.json.error || r.json.message)) || ""), r.json);
+      if (path !== "/inventory" && path !== "/infer" && r.status === 200) { var r2 = await api("/inventory", {}); log(r2.status === 200 ? "info" : "err", "inventory refresh → " + r2.status); if (r2.status === 200 && r2.json.result) render(r2.json.result); }
+      else if (path === "/inventory" && r.status === 200 && r.json.result) render(r.json.result);
+      else if (user()) await loadOwnerInventory(true); else await load();
+      return r;
+    } finally { BUSY = false; document.querySelectorAll("button[data-act]").forEach(function (b) { b.disabled = false; }); }
+  }
+
+  // ── read model ──
+  function load(i) {
+    i = i || 0; if (i >= FEEDS.length) { $("errbox").textContent = "data/ai.json unavailable on every path"; return Promise.resolve(); }
+    return fetch(FEEDS[i] + "?cb=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(render).catch(function (e) { console.warn("ai feed", FEEDS[i], e.message); return load(i + 1); });
+  }
+  function publicProjection(d) {
+    if (user() || d.access === "PUBLIC_AGGREGATE") return d;
+    var inv = d.inventory || {}, count = function (name) { return { total: (inv[name] || []).length }; };
+    var policy = d.policy || {}, cost = d.cost || {}, catalog = d.catalog || {}, dataset = d.brain_dataset || null, fleet = d.fleet_inputs || {}, verdict = d.pipeline_verdict || null;
+    var sb = d.scoreboard || null, mr = d.market_read || null, pl = d.pipeline || null;
+    return {
+      engine: d.engine, version: d.version, generated_at: d.generated_at, elapsed_s: d.elapsed_s, region: d.region,
+      scoreboard: sb, market_read: mr && { generated_at: mr.generated_at, stances: mr.stances, n_opportunities: mr.n_opportunities, n_calls_this_read: mr.n_calls_this_read, playbook_available: mr.playbook_available, performance: mr.performance, parse_error: mr.parse_error, sources: mr.sources },
+      pipeline: pl && { status: pl.status, stage: pl.stage, stage_index: pl.stage_index, stages: pl.stages, stage_since: pl.stage_since, finished_at: pl.finished_at, classifier_metrics: pl.classifier_metrics, retrieval_endpoint: pl.retrieval_endpoint, error: pl.error },
+      access: "PUBLIC_AGGREGATE",
+      inventory_summary: d.inventory_summary || {
+        endpoints: count("endpoints"), jobs: count("jobs"), models: count("models"),
+        domains: count("domains"), feature_groups: count("feature_groups")
+      },
+      policy: { daily_budget_usd: policy.daily_budget_usd, endpoint_ttl_hours: policy.endpoint_ttl_hours, idle_hours: policy.idle_hours, serverless_default: policy.serverless_default },
+      cost: { projected: cost.projected || {}, mtd: cost.mtd || {} },
+      catalog: { generated_at: catalog.generated_at, n: catalog.n, article_models_present: catalog.article_models_present || [], article_models_missing: catalog.article_models_missing || [] },
+      brain_dataset: dataset && { n_rows: dataset.n_rows, source_n_notes: dataset.source_n_notes, n_labels: dataset.n_labels != null ? dataset.n_labels : Object.keys(dataset.by_label || {}).length, outcome_labels: dataset.outcome_labels },
+      market_read: d.market_read,
+      fleet_inputs: { registry_version: fleet.registry_version, status: fleet.status, summary: fleet.summary || {} },
+      pipeline_verdict: verdict && { status: verdict.status, finished_at: verdict.finished_at },
+      tiers: d.tiers, definitions: d.definitions
+    };
+  }
+  function render(d) {
+    d = publicProjection(d);
+    D = d; $("errbox").textContent = "";
+    var inv = d.inventory || {}, isum = d.inventory_summary || {}, eps = inv.endpoints || [], jobs = inv.jobs || [], live = eps.filter(function (e) { return e.status === "InService"; });
+    var running = jobs.filter(function (j) { return /InProgress|Starting|Stopping/.test(j.status || ""); });
+    var pol = d.policy || {}, cost = d.cost || {}, proj = cost.projected || {}, mtd = cost.mtd || {};
+    $("meta").textContent = "engine v" + (d.version || "?") + " · read model " + ago(d.generated_at) + " (" + (d.generated_at || "").slice(0, 19) + "Z) · " + (d.elapsed_s || 0) + "s";
+    $("k-acct").textContent = "region " + (d.region || "—"); $("k-role").textContent = "owner control plane";
+    var over = (proj.usd_per_day || 0) > (pol.daily_budget_usd || 0);
+    $("wr-headline").innerHTML = live.length + " endpoint" + (live.length === 1 ? "" : "s") + " InService · " + running.length + " job" + (running.length === 1 ? "" : "s") + " running · run-rate <span class=\"" + (over ? "bad" : "ok") + "\">" + usd(proj.usd_per_day) + "/day</span> of a " + usd(pol.daily_budget_usd) + " budget";
+    var cat = d.catalog || {}, ds = d.brain_dataset;
+    $("wr-sub").textContent = (cat.n || 0) + " hub cards in the catalog (" + (cat.article_models_present || []).length + " of the article's 4 RoBERTa-SEC cards present)" + (ds ? " · Brain dataset" + (ds.dataset_id ? " " + ds.dataset_id : "") + ": " + fmt(ds.n_rows, 0) + " labelled rows from " + fmt(ds.source_n_notes, 0) + " notes" : " · no Brain dataset built yet") + " · MTD SageMaker " + (mtd.usd_mtd == null ? "unknown (" + esc(mtd.error || "") + ")" : usd(mtd.usd_mtd)) + ".";
+    var errs = d.inventory_errors || {}; var errKeys = Object.keys(errs);
+    $("wr-legs").innerHTML = [
+      ["Studio domains", inv.domains ? inv.domains.length : ((isum.domains || {}).total || 0), inv.apps ? inv.apps.filter(function (a) { return a.status === "InService"; }).length + " apps running" : "details require owner sign-in"],
+      ["Endpoints", inv.endpoints ? eps.length : ((isum.endpoints || {}).total || 0), inv.endpoints ? live.length + " InService · " + eps.filter(function (e) { return (e.tags || {})["justhodl-ai-managed"] === "true"; }).length + " managed" : "details require owner sign-in"],
+      ["Jobs", inv.jobs ? jobs.length : ((isum.jobs || {}).total || 0), inv.jobs ? running.length + " running" : "details require owner sign-in"],
+      ["Models", inv.models ? inv.models.length : ((isum.models || {}).total || 0), inv.models ? (inv.endpoint_configs || 0) + " endpoint configs" : "details require owner sign-in"],
+      ["Feature groups", inv.feature_groups ? inv.feature_groups.length : ((isum.feature_groups || {}).total || 0), inv.clusters ? inv.clusters.length + " HyperPod clusters" : "details require owner sign-in"],
+      ["API sections failing", errKeys.length, errKeys.length ? errKeys.join(", ") : "all readable"]
+    ].map(function (l) { return '<div class="leg"><div class="k">' + l[0] + '</div><div class="v ' + (l[0].indexOf("failing") >= 0 && l[1] ? "bad" : "") + '">' + l[1] + '</div><div class="s">' + esc(l[2]) + "</div></div>"; }).join("");
+    if (errKeys.length) $("inv-err").textContent = errKeys.map(function (k) { return k + ": " + errs[k]; }).join(" · "); else $("inv-err").textContent = "";
+    try { renderPlain(d); } catch (e) { console.warn('plain', e); }
+    renderPipeline(d); renderReleaseGate(d); renderFleet(d); renderInventory(); renderCatalog(); renderDataset(d); renderLearning(d); renderCost(d); renderPolicy(d); renderTiers(d); renderDefs(d); fillSelects(d); renderVerdict(d);
+    if (!READ) renderReadPublic(d);
+  }
+  function renderPipelineState(d) {
+    var p = d.pipeline || {};
+    if (!p.status || p.status === "idle") { $("pipe-state").innerHTML = '<div class="dim" style="font-size:11.5px;margin-bottom:8px">No pipeline run yet. "Run the full pipeline" walks dataset → embedding endpoint → embeddings → classifier → serving → retrieval endpoint → market read, advancing every 10 minutes by schedule; you can leave the page.</div>'; return; }
+    var idx = p.stage_index == null ? 0 : p.stage_index, n = (p.stages || []).length || 16;
+    var cls = p.status === "done" ? "ok" : p.status === "failed" ? "bad" : "warn";
+    var last = (p.history || []).slice(-1)[0];
+    var h = '<div style="font-size:11.5px;margin-bottom:8px"><span class="tag ' + (p.status === "done" ? "g" : p.status === "failed" ? "r" : "a") + '">' + esc(p.status) + '</span> <b class="mono">' + esc(p.stage || "") + '</b> <span class="dim">stage ' + (idx + 1) + "/" + n + " · since " + ago(p.stage_since) + " · run " + esc(p.pipeline_id || "") + '</span><div class="bar" style="margin:6px 0"><i style="width:' + Math.round(100 * (idx + 1) / n) + '%;background:var(--' + (p.status === "failed" ? "red" : p.status === "done" ? "green" : "amber") + ')"></i></div>' + (last ? '<div class="dim">' + esc((last.note || "").slice(0, 220)) + "</div>" : "") + "</div>";
+    var facts = [];
+    if (p.embedding_endpoint) facts.push("embedding: " + p.embedding_endpoint + (p.embedding_realtime ? " (real-time, TTL)" : " (serverless)"));
+    if (p.embed_progress && p.embed_progress.status !== "complete") facts.push("embedding " + (p.embed_progress.cursor || 0) + "/" + (p.embed_progress.n_rows || "?"));
+    if (p.classifier_metrics) facts.push("classifier " + Object.keys(p.classifier_metrics).map(function (k) { return k + " " + fmt(p.classifier_metrics[k], 4); }).join(" "));
+    if (p.classifier_endpoint) facts.push("serving: " + p.classifier_endpoint);
+    if (p.retrieval_endpoint) facts.push("retrieval: " + p.retrieval_endpoint);
+    if (p.retrieval_progress && p.retrieval_progress.status !== "complete") facts.push("retrieval index " + (p.retrieval_progress.cursor || 0) + "/" + (p.retrieval_progress.n_rows || "?"));
+    if (p.market_read) facts.push("read " + (p.market_read.read_id || "") + (p.market_read.parse_error ? " (LLM empty: " + esc(p.market_read.llm_path || "") + ")" : " ok"));
+    if (facts.length) h += '<div class="dim mono" style="font-size:10.5px;margin-bottom:6px">' + facts.map(esc).join(" · ") + "</div>";
+    if ((p.errors || []).length) h += '<details style="margin-bottom:6px"><summary class="bad" style="cursor:pointer;font-size:11px">' + p.errors.length + " error" + (p.errors.length > 1 ? "s" : "") + " recorded (with container log lines)</summary>" + p.errors.slice(-4).map(function (e) { return '<div class="console" style="max-height:140px;margin:4px 0">' + esc(e.error) + ((e.log || []).length ? "\n" + esc(e.log.join("\n")) : "") + "</div>"; }).join("") + "</details>";
+    if ((p.warnings || []).length) h += '<div class="warn" style="font-size:11px;margin-bottom:6px">' + p.warnings.map(function (w) { return "⚠ " + esc(w); }).join("<br>") + "</div>";
+    $("pipe-state").innerHTML = h;
+  }
+  function renderPipeline(d) {
+    renderPipelineState(d);
+    var ds = d.brain_dataset, passes = (ds && ds.embedding_passes) || [], done = passes.filter(function (p) { return p.status === "complete"; }), run = passes.filter(function (p) { return p.status && p.status !== "complete"; });
+    var jobs = (d.inventory || {}).jobs || [], clf = jobs.filter(function (j) { return /jh-ai-brain-clf/.test(j.name || ""); }), clfDone = clf.filter(function (j) { return j.status === "Completed"; }), clfRun = clf.filter(function (j) { return j.status === "InProgress"; });
+    var eps = (d.inventory || {}).endpoints || [], served = eps.filter(function (e) { return /jh-ai-clf/.test(e.name || "") && e.status === "InService"; }), embEp = eps.filter(function (e) { return (e.tags || {})["justhodl-ai-purpose"] && /hub:/.test(e.tags["justhodl-ai-purpose"]) && e.status === "InService"; });
+    var steps = [
+      ["Dataset", ds ? "done" : "", ds ? fmt(ds.n_rows, 0) + " rows · " + (ds.n_labels != null ? ds.n_labels : Object.keys(ds.by_label || {}).length) + " labels" : "build it from the Brain"],
+      ["Embedding endpoint", embEp.length ? "done" : "", embEp.length ? embEp.map(function (e) { return e.name; }).join(", ") : "deploy a RoBERTa-SEC / embedding card"],
+      ["Embeddings", done.length ? "done" : run.length ? "run" : "", done.length ? done.map(function (p) { return p.endpoint + " dim " + p.dim + " · " + p.n_embedded; }).join("; ") : run.length ? run.map(function (p) { return p.endpoint + " " + p.cursor + "/" + p.n_rows; }).join("; ") : "not started"],
+      ["Classifier", clfDone.length ? "done" : clfRun.length ? "run" : "", clfDone.length ? clfDone[0].name + (clfDone[0].metrics && clfDone[0].metrics.length ? " · " + clfDone[0].metrics.map(function (m) { return m.name + " " + fmt(m.value, 4); }).join(" ") : "") : clfRun.length ? clfRun[0].name + " running" : "not trained"],
+      ["Serving", served.length ? "done" : "", served.length ? served.map(function (e) { return e.name; }).join(", ") : "deploy the trained job serverless"]
+    ];
+    $("pipe-steps").innerHTML = steps.map(function (s, i) { return '<div class="step ' + s[1] + '"><div class="n">' + (i + 1) + '</div><div class="t"><b>' + esc(s[0]) + "</b><span>" + esc(s[2]) + "</span></div></div>"; }).join("");
+  }
+  function renderReleaseGate(d) {
+    var v = d.pipeline_verdict || {}, f = d.fleet_inputs || {}, fs = f.summary || {}, ds = d.brain_dataset || {};
+    var operational = String(v.status || "").toUpperCase() === "GREEN";
+    var coverage = fs.unique_feeds ? (fs.eligible || 0) / fs.unique_feeds : 0;
+    var investable = false;
+    var blockers = [];
+    if (!operational) blockers.push("end-to-end SageMaker canary is not green");
+    if (coverage < 0.8) blockers.push("eligible fleet coverage is " + fmt(coverage * 100, 0) + "%");
+    if (!ds.outcome_labels) blockers.push("Brain model is semantic retrieval/classification, not outcome-trained investing");
+    blockers.push("reported ledger outcomes do not establish point-in-time, cost-adjusted out-of-sample performance");
+    var g = $("release-gate");
+    g.className = "wr-panel release-gate" + (operational && investable ? " ready" : "");
+    g.innerHTML = '<div class="wr-headline" style="font-size:16px"><span class="tag ' + (operational && investable ? "g" : "r") + '">' + (operational && investable ? "INVESTABLE" : "ADVISORY ONLY") + '</span> ' + (operational ? "pipeline reports green" : "pipeline not proven end to end") + '</div><div class="note">' + (blockers.length ? "Release blockers: " + esc(blockers.join(" · ")) : "All release gates passed.") + '</div><div class="dim">No autonomous allocation or execution. Capital permission remains separate from trade-entry readiness.</div>';
+  }
+  function renderFleet(d) {
+    var f = d.fleet_inputs || {}, s = f.summary || {}, counts = s.by_status || {}, rows = f.feeds || [];
+    $("fleet-summary").innerHTML = [
+      ["Declarations", s.declared], ["Unique feeds", s.unique_feeds], ["Eligible evidence", s.eligible],
+      ["Fresh", counts.FRESH || 0], ["Stale", counts.STALE || 0], ["Missing / error", (counts.MISSING || 0) + (counts.ERROR || 0)],
+      ["Untimestamped", counts.UNTIMESTAMPED || 0], ["Private excluded", s.private_excluded || 0],
+      ["Schema versioned", s.schema_versioned || 0]
+    ].map(function(x){return '<div class="leg"><div class="k">' + esc(x[0]) + '</div><div class="v">' + fmt(x[1],0) + '</div></div>';}).join("");
+    if (!user() || d.access === "PUBLIC_AGGREGATE") {
+      $("fleet-filter").innerHTML = "";
+      $("fleet-body").innerHTML = '<div class="note">Feed paths, engine mappings and schema details are private. Sign in as the owner to inspect every registered input.</div>';
+      return;
+    }
+    var statuses = ["ALL", "FRESH", "STALE", "MISSING", "ERROR", "UNTIMESTAMPED", "DEAD"];
+    $("fleet-filter").innerHTML = statuses.map(function(st){return '<button class="btn sm ' + (FLEET_FILTER === st ? "pri" : "") + '" data-fleet="' + st + '">' + st + ' ' + (st === "ALL" ? rows.length : (counts[st] || 0)) + '</button>';}).join("");
+    $("fleet-filter").querySelectorAll("button").forEach(function(b){b.onclick=function(){FLEET_FILTER=b.getAttribute("data-fleet");renderFleet(D);};});
+    var shown = rows.filter(function(r){return FLEET_FILTER === "ALL" || r.status === FLEET_FILTER;});
+    $("fleet-body").innerHTML = '<table><thead><tr><th>feed</th><th>engine(s)</th><th>page family</th><th>status</th><th>age</th><th>schema</th><th>evidence</th></tr></thead><tbody>' +
+      shown.map(function(r){return '<tr><td class="mono">' + esc(r.feed) + '</td><td>' + esc((r.engines || []).join(", ")) + '</td><td>' + esc((r.pages || []).join(", ")) + '</td><td>' + stTag(r.status) + '</td><td class="mono">' + (r.age_h == null ? "—" : fmt(r.age_h,1) + "h") + '</td><td class="mono">' + esc((r.schema_versions || []).join(", ") || "unspecified") + '</td><td>' + (r.eligible ? '<span class="tag g">eligible</span>' : '<span class="tag r">excluded</span>') + (r.private ? ' <span class="tag v">private</span>' : "") + '</td></tr>';}).join("") +
+      (shown.length ? "" : '<tr><td colspan="7" class="dim">no feeds in this state</td></tr>') + '</tbody></table>';
+  }
+  function renderInventory() {
+    var inv = (D && D.inventory) || {};
+    if (!user() || (D && D.access === "PUBLIC_AGGREGATE")) {
+      $("inv-tabs").innerHTML = "";
+      $("inv-body").innerHTML = '<div class="note">Resource names, tags, failures and job details are private. Sign in as the owner to load the complete SageMaker inventory.</div>';
+      return;
+    }
+    var tabs = [["endpoints", "Endpoints"], ["jobs", "Training & AutoML"], ["models", "Models"], ["domains", "Studio"], ["notebooks", "Notebooks"], ["feature_groups", "Feature groups"], ["clusters", "HyperPod"]];
+    $("inv-tabs").setAttribute("role", "tablist");
+    $("inv-tabs").innerHTML = tabs.map(function (t) { var n = t[0] === "domains" ? (inv.domains || []).length + (inv.apps || []).length : (inv[t[0]] || []).length; return '<button role="tab" aria-selected="' + (TAB === t[0]) + '" data-t="' + t[0] + '" class="' + (TAB === t[0] ? "on" : "") + '">' + t[1] + " · " + n + "</button>"; }).join("");
+    $("inv-tabs").querySelectorAll("button").forEach(function (b) { b.onclick = function () { TAB = b.getAttribute("data-t"); renderInventory(); }; });
+    var h = "";
+    if (TAB === "endpoints") {
+      var eps = inv.endpoints || [];
+      h = '<table><thead><tr><th>endpoint</th><th>status</th><th>variant <span class="help" data-h="Real-time variants bill per instance-hour while InService; serverless variants bill per request and scale to zero.">?</span></th><th>invocations 24h</th><th>managed <span class="help" data-h="Created by this engine: tags justhodl-ai-managed / purpose / TTL. The hourly guard deletes managed endpoints past TTL or idle.">?</span></th><th>age</th><th></th></tr></thead><tbody>';
+      if (!eps.length) h += '<tr><td colspan="7" class="dim">no endpoints in the account</td></tr>';
+      eps.forEach(function (e) {
+        var t = e.tags || {}, v = (e.variants || [])[0] || {};
+        h += "<tr><td class=\"mono\">" + esc(e.name) + (e.failure ? '<div class="bad">' + esc(e.failure) + "</div>" : "") + "</td><td>" + stTag(e.status) + "</td><td class=\"mono\">" + (v.serverless ? "serverless " + (v.serverless_memory_mb || "") + "MB" : esc(v.instance_type || "—") + " ×" + (v.instance_count || 1)) + "</td><td class=\"mono\">" + (e.invocations_24h == null ? "—" : fmt(e.invocations_24h, 0)) + "</td><td>" + (t["justhodl-ai-managed"] === "true" ? '<span class="tag c">managed</span>' + (t["justhodl-ai-pinned"] === "true" ? '<span class="tag v">pinned</span>' : "") + (t["justhodl-ai-ttl-hours"] ? '<span class="tag">TTL ' + esc(t["justhodl-ai-ttl-hours"]) + "h</span>" : "") + '<div class="dim">' + esc(t["justhodl-ai-purpose"] || "") + "</div>" : '<span class="dim">read only</span>') + "</td><td class=\"dim\">" + ago(e.created_at) + "</td><td>" + (t["justhodl-ai-managed"] === "true" ? '<button class="btn sm danger" data-act="delete-ep" data-ep="' + esc(e.name) + '">delete</button>' : "") + "</td></tr>";
+      });
+      h += "</tbody></table>";
+    } else if (TAB === "jobs") {
+      var jobs = inv.jobs || [];
+      h = '<table><thead><tr><th>job</th><th>kind</th><th>status</th><th>instance</th><th>billable <span class="help" data-h="BillableTimeInSeconds from DescribeTrainingJob — with spot this is what you pay for, not wall time.">?</span></th><th>metrics</th><th>created</th><th></th></tr></thead><tbody>';
+      if (!jobs.length) h += '<tr><td colspan="8" class="dim">no training or AutoML jobs yet</td></tr>';
+      jobs.forEach(function (j) {
+        if (j.error) { h += '<tr><td colspan="8" class="bad">' + esc(j.kind + ": " + j.error) + "</td></tr>"; return; }
+        h += "<tr><td class=\"mono\">" + esc(j.name) + (j.failure ? '<div class="bad">' + esc(j.failure) + "</div>" : "") + "</td><td>" + esc(j.kind) + "</td><td>" + stTag(j.status) + (j.secondary ? '<div class="dim">' + esc(j.secondary) + "</div>" : "") + "</td><td class=\"mono\">" + esc(j.instance_type || "—") + (j.spot ? ' <span class="tag g">spot</span>' : "") + "</td><td class=\"mono\">" + (j.billable_s != null ? fmt(j.billable_s / 60, 1) + " min" : "—") + "</td><td class=\"mono dim\">" + (j.metrics || []).map(function (m) { return esc(m.name) + " " + fmt(m.value, 4); }).join("<br>") + "</td><td class=\"dim\">" + ago(j.created_at) + "</td><td>" + (/InProgress|Starting/.test(j.status || "") ? '<button class="btn sm danger" data-act="stop-job" data-job="' + esc(j.name) + '" data-kind="' + esc(j.kind) + '">stop</button>' : "") + (j.kind === "training" && j.status === "Completed" ? ' <button class="btn sm ok" data-act="deploy-trained" data-job="' + esc(j.name) + '">serve serverless</button>' : "") + "</td></tr>";
+      });
+      h += "</tbody></table>";
+    } else if (TAB === "domains") {
+      h = '<table><thead><tr><th>domain</th><th>id</th><th>status</th><th>created</th></tr></thead><tbody>' + ((inv.domains || []).map(function (x) { return "<tr><td>" + esc(x.name) + "</td><td class=\"mono\">" + esc(x.id) + "</td><td>" + stTag(x.status) + "</td><td class=\"dim\">" + ago(x.created_at) + "</td></tr>"; }).join("") || '<tr><td colspan="4" class="dim">no Studio domain (the Aug-2026 cost sweep deleted the idle JupyterLab app; the domain may be gone too)</td></tr>') + "</tbody></table>";
+      h += '<h3 style="margin-top:12px" class="dim mono">apps</h3><table><thead><tr><th>app</th><th>type</th><th>status</th><th>user / space</th><th>created</th></tr></thead><tbody>' + ((inv.apps || []).map(function (x) { return "<tr><td class=\"mono\">" + esc(x.name) + "</td><td>" + esc(x.type) + "</td><td>" + stTag(x.status) + "</td><td>" + esc(x.user) + "</td><td class=\"dim\">" + ago(x.created_at) + "</td></tr>"; }).join("") || '<tr><td colspan="5" class="dim">no Studio apps running (good — a running JupyterLab app bills ~$35/mo)</td></tr>') + "</tbody></table>";
+    } else {
+      var rows = inv[TAB] || [];
+      var cols = TAB === "models" ? [["name", "model"], ["created_at", "created"]] : TAB === "notebooks" ? [["name", "notebook"], ["status", "status"], ["instance_type", "instance"]] : TAB === "feature_groups" ? [["name", "feature group"], ["status", "status"], ["created_at", "created"]] : [["name", "cluster"], ["status", "status"], ["created_at", "created"]];
+      h = "<table><thead><tr>" + cols.map(function (c) { return "<th>" + c[1] + "</th>"; }).join("") + "</tr></thead><tbody>" + (rows.map(function (r) { return "<tr>" + cols.map(function (c) { return "<td class=\"" + (c[0] === "status" ? "" : "mono") + "\">" + (c[0] === "status" ? stTag(r[c[0]]) : c[0] === "created_at" ? ago(r[c[0]]) : esc(r[c[0]])) + "</td>"; }).join("") + "</tr>"; }).join("") || '<tr><td colspan="' + cols.length + '" class="dim">none</td></tr>') + "</tbody></table>";
+    }
+    $("inv-body").innerHTML = h;
+    bindActs($("inv-body"));
+  }
+  function renderCatalog() {
+    var cat = (D && D.catalog) || {}, q = ($("cat-q").value || "").toLowerCase().trim(), cards = cat.cards || [];
+    var shown = cards.filter(function (c) { return !q || (c.model_id + " " + c.display_name + " " + c.description).toLowerCase().indexOf(q) >= 0; });
+    $("catalog").innerHTML = shown.slice(0, 80).map(function (c) {
+      return '<div class="card ' + (c.article_model ? "art" : "") + '"><div class="id">' + esc(c.model_id) + '</div><div>' + (c.article_model ? '<span class="tag g">article · RoBERTa-SEC</span>' : "") + (c.financial ? '<span class="tag c">financial</span>' : "") + (c.embedding ? '<span class="tag">embedding</span>' : "") + '<span class="tag">v' + esc(c.version || "?") + "</span></div><div class=\"d\">" + esc(c.display_name) + (c.description ? " — " + esc(c.description.slice(0, 160)) : "") + '</div><div class="acts"><button class="btn sm pri" data-act="deploy" data-model="' + esc(c.model_id) + '">deploy</button><button class="btn sm" data-act="spec" data-model="' + esc(c.model_id) + '">details</button><button class="btn sm" data-act="finetune" data-model="' + esc(c.model_id) + '">fine-tune (tier 2)</button></div></div>';
+    }).join("") || '<div class="dim">no cards match</div>';
+    var n = "catalog " + ago(cat.generated_at) + " · " + (cat.n || 0) + " cards · article cards present: " + ((cat.article_models_present || []).join(", ") || "none") + (cat.article_models_missing && cat.article_models_missing.length ? " · missing from the hub today: " + cat.article_models_missing.join(", ") : "") + (cat.refresh_error ? " · refresh error: " + cat.refresh_error : "") + ((cat.errors || []).length ? " · discovery notes: " + cat.errors.join(" | ") : "");
+    $("cat-note").textContent = n;
+    bindActs($("catalog"));
+  }
+  function renderDataset(d) {
+    var ds = d.brain_dataset;
+    $("ds-id").textContent = ds ? ds.dataset_id : "";
+    if (!ds) { $("ds-body").innerHTML = '<div class="dim">No dataset yet. Build one: every Brain note with a category becomes a labelled row (text stays private).</div>'; return; }
+    if (!user()) {
+      $("ds-body").innerHTML = '<div class="mini"><div><b>' + fmt(ds.n_rows, 0) + '</b><span>rows</span></div><div><b>' + fmt(ds.n_labels, 0) + '</b><span>labels</span></div><div><b>' + fmt(ds.source_n_notes, 0) + '</b><span>source notes</span></div></div><div class="note">Class distribution, split details and note-derived metadata require owner sign-in.</div>';
+      $("emb-body").innerHTML = '<div class="dim">Embedding pass details require owner sign-in.</div>';
+      return;
+    }
+    var by = ds.by_label || {}, max = Math.max.apply(null, Object.values(by).concat([1]));
+    var h = '<div class="mini"><div><b>' + fmt(ds.n_rows, 0) + "</b><span>rows</span></div><div><b>" + fmt(ds.n_train, 0) + "</b><span>train</span></div><div><b>" + fmt(ds.n_validation, 0) + "</b><span>validation</span></div><div><b>" + fmt(ds.n_pinned, 0) + "</b><span>pinned</span></div><div><b>" + fmt(ds.min_class_rows, 0) + "</b><span>smallest class</span></div></div>";
+    h += '<div style="margin-top:10px">' + Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).map(function (k) { return '<div style="display:grid;grid-template-columns:90px 1fr 50px;gap:8px;align-items:center;margin:3px 0"><span class="mono">' + esc(k) + '</span><div class="bar"><i style="width:' + Math.round(100 * by[k] / max) + '%"></i></div><span class="mono dim">' + fmt(by[k], 0) + "</span></div>"; }).join("") + "</div>";
+    if ((ds.excluded_labels || []).length) h += '<div class="warn" style="margin-top:6px">classes below the ' + (ds.min_class_rows_floor || 20) + '-row floor stay in retrieval but are excluded from the classifier: ' + esc(ds.excluded_labels.join(', ')) + ' (' + fmt(ds.n_excluded, 0) + ' rows)</div>';
+    h += '<div class="note">built ' + ago(ds.built_at) + " from " + fmt(ds.source_n_notes, 0) + " notes (brain " + esc((ds.source_generated_at || "").slice(0, 16)) + ") · dropped short " + (ds.dropped || {}).short + ", uncategorised " + (ds.dropped || {}).no_cat + ", duplicate " + (ds.dropped || {}).dup + " · median " + ds.text_chars_median + " chars</div>";
+    $("ds-body").innerHTML = h;
+    var passes = ds.embedding_passes || [];
+    $("emb-body").innerHTML = passes.length ? '<table><thead><tr><th>endpoint</th><th>status</th><th>progress</th><th>dim</th><th>errors</th><th>auto-train</th></tr></thead><tbody>' + passes.map(function (p) { if (p.error) return '<tr><td colspan="6" class="bad">' + esc(p.error) + "</td></tr>"; var pct = p.status === "complete" ? 100 : p.n_rows ? Math.round(100 * (p.cursor || 0) / p.n_rows) : 0; return "<tr><td class=\"mono\">" + esc(p.endpoint) + "</td><td>" + stTag(p.status) + "</td><td><div class=\"bar\"><i style=\"width:" + pct + "%\"></i></div><span class=\"dim mono\">" + (p.status === "complete" ? fmt(p.n_embedded, 0) + " embedded" : (p.cursor || 0) + "/" + (p.n_rows || "?")) + "</span></td><td class=\"mono\">" + (p.dim || "—") + "</td><td class=\"mono\">" + (p.errors || 0) + "</td><td class=\"mono dim\">" + (p.auto_train ? (p.auto_train_result ? (p.auto_train_result.job_name || p.auto_train_result.error || "") : "armed") : "—") + "</td></tr>"; }).join("") + "</tbody></table>" : '<div class="dim">no embedding pass yet — deploy an embedding endpoint, then Embed the Brain. A pass resumes itself every hour until complete.</div>';
+  }
+  function renderCost(d) {
+    var c = d.cost || {}, p = c.projected || {}, m = c.mtd || {}, led = c.ttl_ledger || [];
+    var h = '<div class="mini"><div><b class="' + ((p.usd_per_day || 0) > ((d.policy || {}).daily_budget_usd || 0) ? "bad" : "ok") + '">' + usd(p.usd_per_day) + "</b><span>projected / day</span></div><div><b>" + (m.usd_mtd == null ? "—" : usd(m.usd_mtd)) + "</b><span>MTD (Cost Explorer)</span></div><div><b>" + (p.lines || []).length + "</b><span>billable lines</span></div><div><b>" + led.filter(function (r) { return r.action === "deleted"; }).length + "</b><span>endpoints reaped</span></div></div>";
+    if ((m.days || []).length) { var mx = Math.max.apply(null, m.days.map(function (x) { return x.usd; }).concat([0.01])); h += '<div class="spend">' + m.days.map(function (x) { return '<i title="' + esc(x.date + " $" + x.usd) + '" style="height:' + Math.max(2, Math.round(60 * x.usd / mx)) + 'px"></i>'; }).join("") + '</div><div class="dim mono" style="font-size:10px">' + esc(m.days[0].date) + " → " + esc(m.days[m.days.length - 1].date) + " daily SageMaker spend</div>"; }
+    else if (m.error) h += '<div class="warn" style="margin-top:6px">Cost Explorer: ' + esc(m.error) + "</div>";
+    h += '<table style="margin-top:10px"><thead><tr><th>resource</th><th>kind</th><th>instance</th><th>$/h</th><th>$/day</th></tr></thead><tbody>' + ((p.lines || []).map(function (l) { return "<tr><td class=\"mono\">" + esc(l.resource) + "</td><td>" + esc(l.kind) + "</td><td class=\"mono\">" + esc(l.instance) + "</td><td class=\"mono\">" + (l.usd_per_hour == null ? "—" : fmt(l.usd_per_hour, 3)) + "</td><td class=\"mono\">" + usd(l.usd_per_day) + (l.note ? ' <span class="dim">' + esc(l.note) + "</span>" : "") + "</td></tr>"; }).join("") || '<tr><td colspan="5" class="dim">nothing billing by the hour right now</td></tr>') + "</tbody></table>";
+    if ((p.unpriced || []).length) h += '<div class="warn">unpriced: ' + esc(p.unpriced.join(", ")) + " — creates are refused until the Price List answers</div>";
+    if (led.length) h += '<div class="note">guard ledger (last run): ' + led.map(function (r) { return esc(r.endpoint + " " + r.action + (r.reason ? " (" + r.reason + ")" : "")); }).join(" · ") + "</div>";
+    $("cost-body").innerHTML = h;
+  }
+  function renderPolicy(d) {
+    var p = d.policy || {};
+    var f = [["daily_budget_usd", "daily budget USD"], ["endpoint_ttl_hours", "endpoint TTL h"], ["idle_hours", "idle h"], ["training_max_runtime_s", "max runtime s"]];
+    var h = '<div class="row">' + f.map(function (x) { return '<div class="field"><label>' + x[1] + '</label><input data-pol="' + x[0] + '" value="' + esc(p[x[0]]) + '"></div>'; }).join("") + "</div>";
+    h += '<div class="row" style="margin-top:8px">' + [["training_spot", "spot training"], ["serverless_default", "serverless by default"], ["large_gpu_unlocked", "large GPU unlocked"], ["hyperpod_unlocked", "HyperPod unlocked"]].map(function (x) { return '<div class="field"><label>' + x[1] + '</label><select data-pol="' + x[0] + '"><option value="1"' + (p[x[0]] ? " selected" : "") + ">yes</option><option value=\"0\"" + (!p[x[0]] ? " selected" : "") + ">no</option></select></div>"; }).join("") + "</div>";
+    h += '<div class="row" style="margin-top:8px"><div class="field"><label>allowed inference instances (comma)</label><input data-pol="allowed_inference_instances" value="' + esc((p.allowed_inference_instances || []).join(",")) + '"></div><div class="field"><label>allowed training instances (comma)</label><input data-pol="allowed_training_instances" value="' + esc((p.allowed_training_instances || []).join(",")) + '"></div></div>';
+    h += '<div class="row" style="margin-top:8px"><div class="field"><label>&nbsp;</label><button class="btn pri" data-act="policy">Save policy</button></div><div class="field"><label>&nbsp;</label><span class="dim">updated ' + ago(p.updated_at) + "</span></div></div>";
+    $("pol-body").innerHTML = h; bindActs($("pol-body"));
+  }
+  function renderTiers(d) {
+    var t = d.tiers || [];
+    $("tiers").innerHTML = t.map(function (x) { return '<div class="tier"><div class="no">T' + x.tier + "</div><div><b>" + esc(x.name) + "</b><p>" + esc(x.how) + '</p><span class="tag">' + esc(x.cost) + "</span>" + (x.tier === 4 ? ' <button class="btn sm" data-act="hyperpod">create cluster…</button>' : x.tier === 3 ? ' <button class="btn sm" disabled title="Disabled until worst-case cost can be estimated before launch">AutoML cost gate pending</button>' : "") + "</div></div>"; }).join("");
+    bindActs($("tiers"));
+  }
+  function svgLine(series, w, h, opts) {
+    opts = opts || {}; var pad = { l: 44, r: 12, t: 10, b: 26 };
+    var pts = [].concat.apply([], series.map(function (s) { return s.pts; })).filter(function (p) { return isFinite(p.x) && isFinite(p.y); });
+    if (!pts.length) return '<div class="dim">no completed runs yet</div>';
+    var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    if (opts.baseline != null) y1 = Math.max(y1, opts.baseline); if (x1 === x0) { x0 -= 1; x1 += 1; } if (y1 === y0) { y0 -= 0.05; y1 += 0.05; } y0 = Math.max(0, y0 - (y1 - y0) * 0.1); y1 = y1 + (y1 - y0) * 0.1;
+    function X(v) { return pad.l + (v - x0) / (x1 - x0) * (w - pad.l - pad.r); } function Y(v) { return h - pad.b - (v - y0) / (y1 - y0) * (h - pad.t - pad.b); }
+    var out = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="' + h + '" style="max-width:100%;font-family:var(--font-mono);font-size:10px">';
+    for (var i = 0; i <= 4; i++) { var yy = y0 + (y1 - y0) * i / 4; out += '<line x1="' + pad.l + '" x2="' + (w - pad.r) + '" y1="' + Y(yy) + '" y2="' + Y(yy) + '" stroke="rgba(120,145,180,.15)"/><text x="' + (pad.l - 4) + '" y="' + (Y(yy) + 3) + '" fill="#6b7a92" text-anchor="end">' + yy.toFixed(3) + '</text>'; }
+    for (var j = 0; j <= 4; j++) { var xx = x0 + (x1 - x0) * j / 4; out += '<text x="' + X(xx) + '" y="' + (h - 8) + '" fill="#6b7a92" text-anchor="middle">' + (opts.xfmt ? opts.xfmt(xx) : Math.round(xx)) + '</text>'; }
+      if (opts.baseline != null && opts.baseline <= y1 && opts.baseline >= y0) out += '<line x1="' + pad.l + '" x2="' + (w - pad.r) + '" y1="' + Y(opts.baseline) + '" y2="' + Y(opts.baseline) + '" stroke="#ff5c7a" stroke-dasharray="2 4"/><text x="' + (w - pad.r) + '" y="' + (Y(opts.baseline) - 3) + '" fill="#ff5c7a" text-anchor="end">uniform random ln k = ' + opts.baseline.toFixed(3) + '</text>';
+    series.forEach(function (s) { var p = s.pts.filter(function (q) { return isFinite(q.x) && isFinite(q.y); }).sort(function (a, b) { return a.x - b.x; }); if (!p.length) return; out += '<polyline fill="none" stroke="' + s.color + '" stroke-width="2"' + (s.dash ? ' stroke-dasharray="4 3"' : '') + ' points="' + p.map(function (q) { return X(q.x) + "," + Y(q.y); }).join(" ") + '"/>'; p.forEach(function (q) { out += '<circle cx="' + X(q.x) + '" cy="' + Y(q.y) + '" r="3" fill="' + s.color + '"><title>' + esc(s.name + ": " + q.y.toFixed(4) + " @ " + (opts.xfmt ? opts.xfmt(q.x) : q.x)) + '</title></circle>'; }); });
+    out += '<text x="' + pad.l + '" y="' + (pad.t + 2) + '" fill="#a8b3c7">' + series.map(function (s) { return '<tspan fill="' + s.color + '">' + esc(s.name) + '</tspan>'; }).join(" · ") + "</text></svg>";
+    return out;
+  }
+  function renderLearning(d) {
+    var L = d.learning || {}, curves = (L.curves || []).filter(function (c) { return c.curve_id; }), c = curves[curves.length - 1];
+    var k = ((d.brain_dataset || {}).labels || []).length, base = k > 1 ? Math.log(k) : null;
+    if (!c) { $("curve-id").textContent = ""; $("curve-chart").innerHTML = '<div class="dim">no learning curve yet — needs a completed embedding pass; then run it (4 spot jobs, ~5 min each, cents).</div>'; $("curve-table").innerHTML = ""; }
+    else {
+      $("curve-id").textContent = c.curve_id + " · " + c.endpoint;
+      var done = (c.runs || []).filter(function (r) { return r.metrics && r.metrics["validation:mlogloss"] != null; });
+      $("curve-chart").innerHTML = svgLine([{ name: "validation loss", color: "#00d4ff", pts: done.map(function (r) { return { x: r.n_train, y: r.metrics["validation:mlogloss"] }; }) }, { name: "train loss", color: "#a78bfa", dash: true, pts: done.map(function (r) { return { x: r.n_train, y: r.metrics["train:mlogloss"] }; }) }], 560, 220, { baseline: base, xfmt: function (v) { return fmt(v, 0) + " rows"; } });
+    $("curve-table").innerHTML = '<table><thead><tr><th>fraction</th><th>train rows</th><th>status</th><th>validation loss</th><th>train loss</th><th>billable</th><th>job</th></tr></thead><tbody>' + (c.runs || []).map(function (r) { var m = r.metrics || {}; return "<tr><td class=\"mono\">" + fmt(100 * r.fraction, 0) + "%</td><td class=\"mono\">" + fmt(r.n_train, 0) + "</td><td>" + stTag(r.status) + (r.failure ? '<div class="bad">' + esc(r.failure) + "</div>" : "") + "</td><td class=\"mono\">" + (m["validation:mlogloss"] != null ? fmt(m["validation:mlogloss"], 4) : "—") + "</td><td class=\"mono\">" + (m["train:mlogloss"] != null ? fmt(m["train:mlogloss"], 4) : "—") + "</td><td class=\"mono\">" + (r.billable_s != null ? fmt(r.billable_s / 60, 1) + " min" : "—") + "</td><td class=\"mono dim\">" + esc(r.job_name) + "</td></tr>"; }).join("") + "</tbody></table>" + (base ? '<div class="note">k = ' + k + " categories. Uniform-random log-loss is ln(k) = " + base.toFixed(3) + ". Better loss means category generalization only; it is not evidence of market forecasting skill.</div>" : "");
+    }
+    var runs = (L.classifier_runs || []).filter(function (r) { return r.job_name; });
+    var doneR = runs.filter(function (r) { return r.metrics && r.metrics["validation:mlogloss"] != null; });
+    $("runs-chart").innerHTML = doneR.length ? svgLine([{ name: "validation loss per full run (newest right)", color: "#38ffa8", pts: doneR.map(function (r, i) { return { x: i + 1, y: r.metrics["validation:mlogloss"] }; }) }], 560, 180, { baseline: base, xfmt: function (v) { return "run " + Math.round(v); } }) : '<div class="dim">no completed classifier run yet</div>';
+    $("runs-table").innerHTML = runs.length ? '<table><thead><tr><th>started</th><th>dataset</th><th>train rows</th><th>status</th><th>validation loss</th><th>job</th></tr></thead><tbody>' + runs.map(function (r) { var m = r.metrics || {}; return "<tr><td class=\"dim\">" + ago(r.started_at) + "</td><td class=\"mono\">" + esc(r.dataset_id) + "</td><td class=\"mono\">" + fmt(r.n_train, 0) + "</td><td>" + stTag(r.status) + "</td><td class=\"mono\">" + (m["validation:mlogloss"] != null ? fmt(m["validation:mlogloss"], 4) : "—") + "</td><td class=\"mono dim\">" + esc(r.job_name) + "</td></tr>"; }).join("") + "</tbody></table>" : "";
+    bindActs($("curve-chart").parentElement);
+  }
+
+  // ── the AI's read (owner-only: it quotes Brain notes) + public fallback ──
+  var READ = null;
+  function stanceClass(s) { s = String(s || ""); return /RISK_ON|LONG_DURATION|ACCUMULATE/.test(s) ? "g" : /SELECTIVE|NEUTRAL|HOLD/.test(s) ? "c" : /DEFENSIVE|SHORT|TRIM|REDUCE/.test(s) ? "a" : /AVOID/.test(s) ? "r" : ""; }
+  function srcChips(src) { src = src || {}; return Object.keys(src).map(function (k) { var v = src[k], st = typeof v === "string" ? v : (v && v.status); var age = v && v.age_h != null ? " " + fmt(v.age_h, 0) + "h" : ""; return '<span class="tag ' + (st === "FRESH" ? "g" : st === "STALE" ? "a" : "r") + '" title="' + esc(k + " " + st + age) + '">' + esc(k) + age + "</span>"; }).join(""); }
+  function renderReadPublic(d) {
+    var m = d.market_read;
+    $("read-meta").textContent = m && m.generated_at ? "last read " + ago(m.generated_at) + " · sign in to read it" : "no read yet";
+    if (!m || !m.generated_at) { $("read-body").innerHTML = '<div class="dim">No market read yet. Sign in as the owner and press <b>Read the market now</b>; the daily schedule reads at 05:45 UTC after the fleet.</div>'; renderPerf(null, m); return; }
+    var st = m.stances || {};
+    $("read-body").innerHTML = '<div class="mini">' + ["stocks", "bonds", "metals", "crypto"].map(function (k) { return '<div><b class="' + (stanceClass(st[k]) === "g" ? "ok" : stanceClass(st[k]) === "a" ? "warn" : stanceClass(st[k]) === "r" ? "bad" : "") + '">' + esc(st[k] || "—") + "</b><span>" + k + "</span></div>"; }).join("") + '</div><div class="note" style="margin-top:8px">' + (m.n_opportunities || 0) + " opportunities · " + (m.n_calls_this_read || 0) + " calls this read · playbook " + (m.playbook_available ? "on" : "off (no live embedding endpoint)") + (m.parse_error ? ' · <span class="bad">last LLM answer did not parse</span>' : "") + '</div><div style="margin-top:6px">' + srcChips(m.sources) + '</div><div class="note">Sign in as the owner to read the full interpretation, opportunities, the playbook notes and every call.</div>';
+    renderPerf(null, m);
+  }
+  function renderReadOwner(doc) {
+    READ = doc; var rd = doc.read || {}, pb = doc.playbook || {}, notes = pb.notes || {};
+    if (D) { try { renderPlain(D); } catch (e) { } }
+    $("read-meta").textContent = "read " + doc.read_id + " · " + ago(doc.generated_at) + " · " + (doc.elapsed_s || 0) + "s · playbook " + (pb.available ? "on via " + pb.endpoint : "off — " + esc(pb.reason || ""));
+    if (rd.parse_error) { $("read-body").innerHTML = '<div class="bad">The LLM answer did not parse as JSON. Raw:</div><div class="console">' + esc(rd.raw || "") + "</div>"; return; }
+    var h = '<div style="margin-bottom:8px">' + srcChips((doc.board || {}).sources) + "</div>";
+    h += '<div class="wr-headline" style="font-size:15px;line-height:1.5;font-weight:500">' + esc(rd.overall || "") + "</div>";
+    if (rd.macro) h += '<h3 class="dim mono" style="margin-top:12px">MACRO</h3><div>' + esc(rd.macro) + "</div>";
+    h += '<div class="cards" style="margin-top:12px">' + ["stocks", "bonds", "metals", "crypto"].map(function (k) { var o = rd[k] || {}; var nn = notes[k] || []; return '<div class="card"><div class="id" style="color:var(--fg-1)">' + k.toUpperCase() + ' <span class="tag ' + stanceClass(o.stance) + '">' + esc(o.stance || "—") + '</span></div><div class="d">' + esc(o.read || "") + "</div>" + (nn.length ? '<div class="dim mono" style="font-size:10px;letter-spacing:.1em;margin-top:6px">MY PLAYBOOK SAYS</div>' + nn.slice(0, 3).map(function (n) { return n.error ? '<div class="bad">' + esc(n.error) + "</div>" : '<div style="font-size:11.5px;border-left:2px solid var(--border-strong);padding-left:8px;margin:5px 0"><span class="tag">' + esc(n.label) + "</span><span class=\"dim mono\">sim " + fmt(n.similarity, 3) + "</span><div>" + esc(n.text) + "</div></div>"; }).join("") : "") + "</div>"; }).join("") + "</div>";
+    var ops = rd.best_opportunities || [];
+    h += '<h3 class="dim mono" style="margin-top:14px">BEST OPPORTUNITIES</h3>' + (ops.length ? '<div class="scroll"><table><thead><tr><th>ticker</th><th>side</th><th>horizon</th><th>why</th><th>from engines</th></tr></thead><tbody>' + ops.map(function (o) { return "<tr><td class=\"mono\">" + esc(o.ticker) + "</td><td>" + (o.side === "LONG" ? '<span class="tag g">LONG</span>' : '<span class="tag r">' + esc(o.side) + "</span>") + "</td><td class=\"mono\">" + esc(o.horizon_days) + "d</td><td>" + esc(o.why) + "</td><td class=\"dim\">" + esc((o.from_engines || []).join(", ")) + "</td></tr>"; }).join("") + "</tbody></table></div>" : '<div class="dim">none named</div>');
+    var calls = doc.calls_logged || [];
+    h += '<h3 class="dim mono" style="margin-top:14px">CALLS THIS READ (dated, graded at 5/21/63d)</h3>' + (calls.length ? '<div class="scroll"><table><thead><tr><th>ticker</th><th>direction</th><th>horizon</th><th>confidence</th><th>baseline</th><th>ledger</th><th>thesis</th></tr></thead><tbody>' + calls.map(function (c) { return "<tr><td class=\"mono\">" + esc(c.ticker) + "</td><td>" + (c.direction === "UP" ? '<span class="tag g">UP</span>' : '<span class="tag r">DOWN</span>') + "</td><td class=\"mono\">" + esc(c.horizon_days) + "d</td><td class=\"mono\">" + fmt(c.confidence, 2) + "</td><td class=\"mono\">" + (c.baseline_price == null ? "—" : fmt(c.baseline_price, 2)) + "</td><td>" + (c.logged ? '<span class="tag g">logged</span>' : '<span class="tag a">' + esc(c.why || c.error || "dedupe (already called today)") + "</span>") + "</td><td>" + esc(c.thesis) + "</td></tr>"; }).join("") + "</tbody></table></div>" : '<div class="dim">the AI made no calls this read</div>');
+    var L = doc.lessons || {};
+    if ((L.lessons || []).length) h += '<h3 class="dim mono" style="margin-top:14px">LESSONS IT CARRIES FROM ITS OWN GRADED CALLS <span class="dim">(' + esc(ago(L.updated_at)) + ')</span></h3><ul style="padding-left:18px">' + L.lessons.map(function (l) { return "<li><b>" + esc(l.lesson) + "</b>" + (l.evidence ? ' <span class="dim">— ' + esc(l.evidence) + "</span>" : "") + (l.weight ? ' <span class="tag">w' + esc(l.weight) + "</span>" : "") + "</li>"; }).join("") + "</ul>" + (L.summary ? '<div class="dim">' + esc(L.summary) + "</div>" : "");
+    else h += '<div class="note" style="margin-top:12px">No graded calls yet, so no lessons yet — they appear once its first reported outcomes become available after the 5-calendar-day horizon.</div>';
+    if ((rd.what_would_change_my_mind || []).length) h += '<h3 class="dim mono" style="margin-top:14px">WHAT WOULD CHANGE ITS MIND</h3><ul style="padding-left:18px">' + rd.what_would_change_my_mind.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>";
+    if ((rd.data_gaps || []).length) h += '<h3 class="dim mono" style="margin-top:10px">DATA GAPS IT NAMED</h3><ul style="padding-left:18px" class="dim">' + rd.data_gaps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>";
+    h += '<details style="margin-top:12px"><summary class="dim mono" style="cursor:pointer">the board it read (numbers only)</summary><div class="console" style="max-height:420px">' + esc(JSON.stringify(doc.board, null, 1).slice(0, 20000)) + "</div></details>";
+    $("read-body").innerHTML = h;
+    renderPerf(doc.performance, null);
+  }
+  function renderPerf(perf, pub) {
+    var s = perf && perf.by_window ? perf : (pub && pub.performance && pub.performance.by_window ? pub.performance : null);
+    if (!s || !s.qualification || s.qualification.contract !== "market-read-reported-outcomes.v1") { $("perf-summary").innerHTML = '<div><b>—</b><span>reported-outcome validation unavailable</span></div>'; $("perf-table").innerHTML = '<div class="dim">Awaiting the validated descriptive outcome projection. No accuracy is inferred from legacy counts.</div>'; return; }
+    var bw = s.by_window || {};
+    $("perf-summary").innerHTML = '<div><b>' + fmt(s.n_calls, 0) + "</b><span>calls inspected (legacy latest-80 scope)</span></div>" + ["5", "21", "63"].map(function (w) { var v = bw[w] || {}, valid = typeof v.n === "number" && Number.isInteger(v.n) && v.n >= 0 && typeof v.hits === "number" && Number.isInteger(v.hits) && v.hits >= 0 && v.hits <= v.n && (v.n === 0 ? v.hit_rate === null : typeof v.hit_rate === "number" && Number.isFinite(v.hit_rate) && v.hit_rate >= 0 && v.hit_rate <= 1 && Math.abs(v.hit_rate - v.hits / v.n) <= 0.00051); return "<div><b>" + (!valid || v.hit_rate == null ? "—" : fmt(100 * v.hit_rate, 0) + "%") + "</b><span>" + w + " calendar-day reported accuracy (" + (valid ? v.n : "—") + " valid reports)</span></div>"; }).join("");
+    if (!perf || !perf.rows) { $("perf-table").innerHTML = '<div class="dim">sign in to inspect the latest reported and withheld outcome windows</div>'; return; }
+    $("perf-table").innerHTML = '<table><thead><tr><th>logged</th><th>ticker</th><th>dir</th><th>horizon</th><th>baseline</th><th>5d</th><th>21d</th><th>63d</th><th>status</th><th>thesis</th></tr></thead><tbody>' + perf.rows.slice().reverse().map(function (r) { function cell(w) { var o = (r.windows || {})[w]; if (!o) { var withheld = (r.withheld_windows || {})[w]; return withheld ? '<td class="dim" title="' + esc((withheld.withheld_reasons || []).join('; ')) + '">withheld</td>' : '<td class="dim">…</td>'; } if (o.reported_grade_valid !== true || typeof o.return_pct !== 'number' || !Number.isFinite(o.return_pct) || typeof o.correct !== 'boolean') return '<td class="dim">withheld</td>'; return '<td class="mono ' + (o.correct === true ? "ok" : o.correct === false ? "bad" : "") + '">' + (o.return_pct == null ? "—" : (o.return_pct > 0 ? "+" : "") + fmt(o.return_pct, 2) + "%") + "</td>"; } return "<tr><td class=\"dim\">" + ago(r.logged_at) + "</td><td class=\"mono\">" + esc(r.ticker) + "</td><td>" + (r.direction === "UP" ? '<span class="tag g">UP</span>' : r.direction === "DOWN" ? '<span class="tag r">DOWN</span>' : esc(r.direction || 'unavailable')) + "</td><td class=\"mono\">" + esc(r.horizon_days) + "d</td><td class=\"mono\">" + (typeof r.baseline_price === "number" && Number.isFinite(r.baseline_price) && r.baseline_price > 0 ? new Intl.NumberFormat("en-US", { maximumSignificantDigits: 10 }).format(r.baseline_price) : "—") + "</td>" + cell("5") + cell("21") + cell("63") + "<td>" + stTag(r.status) + "</td><td>" + esc(r.thesis) + "</td></tr>"; }).join("") + "</tbody></table>";
+  }
+  function renderVerdict(d) {
+    var v = d.pipeline_verdict;
+    if (!v) { $("verdict").innerHTML = '<div class="dim">no verdict recorded yet</div>'; return; }
+    var green = String(v.status || "").toUpperCase() === "GREEN";
+    var h = '<div class="wr-headline" style="font-size:16px"><span class="tag ' + (green ? "g" : "r") + '">' + esc(v.status) + "</span> ops " + esc(v.ops) + " · " + esc(v.title || "") + ' <span class="dim mono" style="font-size:11px">' + ago(v.finished_at) + " · " + fmt(v.duration_s, 0) + "s</span></div>";
+    h += '<div class="scroll"><table><thead><tr><th>step</th><th>result</th></tr></thead><tbody>' + (v.steps || []).map(function (s) { return "<tr><td class=\"mono\">" + esc(s.step) + "</td><td class=\"" + (s.status === "ok" ? "ok" : s.status === "fail" ? "bad" : "warn") + "\">" + esc(s.status) + (s.detail ? ' <span class="dim">' + esc(s.detail) + "</span>" : "") + "</td></tr>"; }).join("") + "</tbody></table></div>";
+    if ((v.fails || []).length) h += '<div class="bad" style="margin-top:8px">' + v.fails.map(function (f) { return "✗ " + esc(f); }).join("<br>") + "</div>";
+    if ((v.warns || []).length) h += '<div class="warn" style="margin-top:8px">' + v.warns.map(function (f) { return "⚠ " + esc(f); }).join("<br>") + "</div>";
+    if (v.report) h += '<div class="note">full report: <a href="' + esc(v.report) + '" target="_blank">' + esc(v.report.split("/").pop()) + "</a></div>";
+    $("verdict").innerHTML = h;
+  }
+  var READ_INFLIGHT = false, READ_LAST = 0, READ_ERR_LOGGED = 0;
+  var INVENTORY_INFLIGHT = false;
+  async function loadOwnerInventory(force) {
+    if (!user() || INVENTORY_INFLIGHT) return;
+    var epoch = AUTH_EPOCH, current = user(), uid = current && (current.id || current.email);
+    INVENTORY_INFLIGHT = true;
+    try {
+      var r = await api("/inventory", null, "GET");
+      var after = user(), sameUser = after && (after.id || after.email) === uid;
+      if (epoch !== AUTH_EPOCH || !sameUser) return;
+      if (r.status === 200 && r.json && r.json.result) render(r.json.result);
+      else if (force) log("err", "owner inventory → " + r.status, r.json);
+    } finally { INVENTORY_INFLIGHT = false; }
+  }
+  async function loadOwnerRead(force) {
+    if (!user() || READ_INFLIGHT) return;
+    if (!force && Date.now() - READ_LAST < 30000) return;          // auth onChange can fire in bursts -- one read per 30s
+    var epoch = AUTH_EPOCH, current = user(), uid = current && (current.id || current.email);
+    READ_INFLIGHT = true; READ_LAST = Date.now();
+    try {
+      var r = await api("/read", null, "GET");
+      var after = user(), sameUser = after && (after.id || after.email) === uid;
+      if (epoch !== AUTH_EPOCH || !sameUser) return;
+      if (r.status === 200 && r.json && r.json.result) renderReadOwner(r.json.result);
+      else if (r.status === 400) { $("read-body").innerHTML = '<div class="dim">' + esc((r.json && r.json.error) || "no read yet") + "</div>"; }
+      else if (Date.now() - READ_ERR_LOGGED > 60000) { READ_ERR_LOGGED = Date.now(); log("err", "read → " + r.status, r.json); }
+    } finally { READ_INFLIGHT = false; }
+  }
+  // ── plain-English layer ──
+  var SHOW_ENG = false;
+  function plainStance(k, s) { var words = { RISK_ON: "lean in", SELECTIVE: "pick carefully", DEFENSIVE: "play defence", AVOID: "stay out", LONG_DURATION: "own duration", NEUTRAL: "neutral", SHORT_DURATION: "keep it short", ACCUMULATE: "accumulate", HOLD: "hold", TRIM: "trim", REDUCE: "reduce" }; return words[s] || (s ? String(s).toLowerCase().replace(/_/g, " ") : "no view yet"); }
+  function renderPlain(d) {
+    var sb = d.scoreboard || {}, mr = d.market_read || {}, p = d.pipeline || {}, fi = d.fleet_inputs || {}, fs = fi.summary || {};
+    var voiceOff = !!(sb.voice && sb.voice.indexOf("offline") === 0);
+    var ownedOn = !!(sb.voice && sb.voice.indexOf("online (owned model") === 0);
+    var ownedWaking = !!(sb.voice && sb.voice.indexOf("offline for now: owned model") === 0);
+    $("pl-voice").textContent = ownedOn ? "AI voice: online — your own model (" + (sb.owned_voice && sb.owned_voice.origin ? String(sb.owned_voice.origin).replace(/^owned:/, "") : "owned") + "), in your AWS account, with your notes"
+      : ownedWaking ? "AI voice: waking your own model — the table-driven read stands until its answer lands (a few minutes when the endpoint was asleep)"
+      : voiceOff ? "AI voice: OFFLINE" : (sb.voice === "online" ? "AI voice: online (Claude, with your notes)" : (sb.voice && sb.voice.indexOf("online (fallback") === 0 ? "AI voice: GLM-5.1 fallback — without your notes" : "AI voice: " + (sb.voice || "—")));
+    $("pl-banner").innerHTML = (sb.voice && /fallback/.test(sb.voice) && /credit/i.test(sb.voice)) ? '<div class="banner-auth" style="margin:10px 0"><span>Speaking through the fallback voice (GLM-5.1) because the Anthropic account is out of credits — it reads the fleet but not your notes. Add credits at console.anthropic.com → Plans &amp; Billing to restore the full voice.</span></div>' : voiceOff && /credit/i.test(sb.voice) ? '<div class="banner-auth" style="margin:10px 0"><span>The AI cannot speak right now: the Anthropic API account is out of credits. Everything else keeps running (learning, grading, inputs). Fix: console.anthropic.com → Plans &amp; Billing → add credits; the next scheduled read (05:45 UTC) or the button below then works.</span></div>' : "";
+    var st = mr.stances || {};
+    var hasView = Object.keys(st).some(function (k) { return !!st[k]; });
+    $("pl-headline").textContent = hasView ? "Stocks: " + plainStance("stocks", st.stocks) + " · Bonds: " + plainStance("bonds", st.bonds) + " · Metals: " + plainStance("metals", st.metals) + " · Crypto: " + plainStance("crypto", st.crypto) : (voiceOff ? "No market view yet — the AI's voice is offline (see above)." : "No market view yet — ask it to read the market.");
+    $("pl-sub").textContent = (mr.generated_at ? "Last read " + ago(mr.generated_at) + ". " : "") + (sb.read_path === "owned" ? "Read by your own model" + (mr.settled_at ? " (answered " + ago(mr.settled_at) + ")" : "") + ": " : sb.read_path === "deterministic" ? "Table-driven read: the stances are mapped from the risk gate because no AI voice answered — 0 dated calls, nothing to grade. " : (mr.n_opportunities ? mr.n_opportunities + " opportunities named, " + (mr.n_calls_this_read || 0) + " dated calls made" + (mr.n_calls_this_read && mr.calls_ledgered_while_advisory ? " and sent to be graded even though the fleet registry is below the production bar (advisory only)" : "") + ". " : "")) + "Sign in to read the full interpretation, the opportunities and every call.";
+    $("pl-stances").innerHTML = ["stocks", "bonds", "metals", "crypto"].map(function (k) { var c = stanceClass(st[k]); return '<div><b class="' + (c === "g" ? "ok" : c === "a" ? "warn" : c === "r" ? "bad" : "") + '">' + esc(plainStance(k, st[k])) + "</b><span>" + k + "</span></div>"; }).join("");
+    $("pl-read").innerHTML = (typeof READ !== "undefined" && READ && READ.read && READ.read.overall) ? esc(READ.read.overall) : '<span class="dim">' + (hasView ? "Sign in to read what it thinks in full." : "Nothing to read yet.") + "</span>";
+    var u = sb.understanding_score, reports = (sb.reported_outcome_qualification || {}).contract === "market-read-reported-outcomes.v1" ? (sb.hit_rate_by_window || {}) : {}, hr = reports["21"] || {}, hr5 = reports["5"] || {};
+    $("pl-learning").innerHTML = [
+      ["<b>" + (sb.notes_studied ? fmt(sb.notes_studied, 0) : "—") + "</b>", "of your notes studied"],
+      ['<b class="' + (u == null ? "" : u >= 0.6 ? "ok" : u >= 0.3 ? "warn" : "bad") + '">' + (u == null ? "—" : fmt(100 * u, 0) + "%") + "</b>", "understands your categories" + (sb.categories_learned && sb.categories_learned.length ? " (" + sb.categories_learned.join(", ") + ")" : "")],
+      ["<b>" + fmt(sb.calls_made || 0, 0) + "</b>", "market calls made"],
+      ['<b class="' + (hr.hit_rate == null ? "" : hr.hit_rate >= 0.55 ? "ok" : hr.hit_rate < 0.45 ? "bad" : "warn") + '">' + (hr.hit_rate == null ? (hr5.hit_rate == null ? "—" : fmt(100 * hr5.hit_rate, 0) + "% (5d)") : fmt(100 * hr.hit_rate, 0) + "%") + "</b>", "reported accuracy (21 calendar days); unqualified for forecasting"],
+      ["<b>" + fmt(sb.lessons_carried || 0, 0) + "</b>", "lessons it carries from its own mistakes"],
+      ["<b>" + fmt(sb.retrains || 0, 0) + "</b>", "retrains · " + (sb.trend || "no trend yet")]
+    ].map(function (r) { return "<div>" + r[0] + "<span>" + esc(r[1]) + "</span></div>"; }).join("");
+    var tr = "";
+    if (sb.latest_validation_loss != null) tr += "Latest understanding test: loss " + fmt(sb.latest_validation_loss, 3) + " vs " + fmt(sb.coin_flip_loss, 3) + " for guessing — " + (u >= 0.6 ? "it has clearly learned the distinction." : u >= 0.3 ? "it is learning; more labelled notes will sharpen it." : "barely better than guessing yet.") + " ";
+    if (sb.categories_excluded && sb.categories_excluded.length) tr += "It could not learn " + sb.categories_excluded.join(", ") + " yet — fewer than 20 notes each; label more and rerun.";
+    $("pl-trend").textContent = tr;
+    var ce = d.coding_exam || null;
+    var gbx = d.gear_b || {}, lj = gbx.latest_job || null, dsx = gbx.dataset || {};
+    var training = lj ? ' Training now: generation ' + esc(String(lj.generation)) + ' — ' + (String(lj.kind) === "dpo" ? 'preference training on ' + (dsx.pref_pairs || 0) + ' pairs of its own passing vs failing code' : 'supervised fine-tuning on ' + (dsx.kept || 0) + ' verified tasks') + ' (' + esc(String(lj.status || "")) + (lj.spot === false ? ', on-demand' : '') + ').' : '';
+    if (ce && ce.verdict) {
+      var lp = ce.learning_pts;
+      $("pl-trend").innerHTML = esc(tr) + '<div style="margin-top:6px"><b class="' + (lp == null ? "" : lp > 1 ? "ok" : lp < -1 ? "bad" : "warn") + '">' + (lp == null ? "—" : (lp > 0 ? "+" : "") + fmt(lp, 1) + " pts") + '</b> coding, best candidate vs base' + (ce.base_passed ? ' (base ' + esc(ce.base_passed) + ')' : '') + ' — ' + esc(ce.verdict) + training + '</div>';
+    }
+    var ex = (d.market_exam || {}).holdout, ext = (d.market_exam || {}).train;
+    function examLine(label, e) {
+      if (!e || !e.model_scores || !e.model_scores.n) return "<div><b>—</b><span>" + esc(label) + ": not sat yet</span></div>";
+      var m = e.model_scores, bp = (e.baselines || {}).prior || {}, bm = (e.baselines || {}).momentum || {};
+      var best = Math.max(bp.score || 0, bm.score || 0);
+      var cls = m.score > best + 0.02 ? "ok" : m.score < best - 0.02 ? "bad" : "warn";
+      return "<div><b class=\"" + cls + "\">" + fmt(100 * m.score, 0) + "</b><span>" + esc(label) + " score / 100 on " + fmt(m.n, 0) + " drills (naive prior " + fmt(100 * (bp.score || 0), 0) + ", momentum " + fmt(100 * (bm.score || 0), 0) + ") · direction " + fmt(100 * m.direction_acc, 0) + "% · regime " + fmt(100 * m.regime_acc, 0) + "% · crisis " + fmt(100 * m.crisis_acc, 0) + "%" + (m.missed_crises ? " · missed " + m.missed_crises + " crisis" + (m.missed_crises > 1 ? "es" : "") : "") + (e.n_unanswered ? " · " + e.n_unanswered + " unanswered" : "") + " · " + (e.at ? ago(e.at) : "") + "</span></div>";
+    }
+    var rx = d.reasoning_exam || null, ceB = d.coding_exam || null, mxH = ((d.market_exam || {}).holdout || {}).model_scores || null;
+    function pct(x) { return x == null ? "—" : fmt(100 * x, 0) + "%"; }
+    var fams = (rx && rx.families) || {};
+    $("pl-smart").innerHTML = '<div style="font-size:12.5px;margin-bottom:6px">How smart is it right now — the current owned model on held-out exams it never trained on, graded exactly, re-sat every Sunday:</div><div class="mini">'
+      + '<div><b>' + (ceB && ceB.base_score != null ? pct(ceB.base_score) : "—") + '</b><span>coding — HumanEval, 164 problems, tests run for real (base model' + (ceB && ceB.best_candidate ? '; best candidate ' + pct(ceB.best_candidate.score) : '') + ')</span></div>'
+      + '<div><b>' + (fams.gsm8k ? pct(fams.gsm8k.accuracy) : "—") + '</b><span>math word problems — GSM8K test set, ' + (fams.gsm8k ? fams.gsm8k.answered + ' answered' : 'not sat yet') + '</span></div>'
+      + '<div><b>' + (fams.code_reading ? pct(fams.code_reading.accuracy) : "—") + '</b><span>reading code — predict what a program prints, truth by running it, ' + (fams.code_reading ? fams.code_reading.answered + ' programs' : 'not sat yet') + '</span></div>'
+      + '<div><b>' + (mxH && mxH.n ? fmt(100 * mxH.score, 0) : "—") + '</b><span>markets, the language model — held-out crisis weeks, score / 100 (naive baselines sit at the same level: no market skill yet)</span></div>'
+      + (function () { var mm = d.market_model; if (!mm || !mm.holdout || !mm.holdout.model) return ""; var h = mm.holdout;
+          return '<div><b>' + fmt(100 * h.model.score, 0) + '</b><span>markets, its quantitative model — same drills; trained on ' + ((mm.training || {}).windows || 0) + ' historical windows, crises held out; naive prior ' + fmt(100 * (h.prior || {}).score, 0) + (mm.beats_prior ? ' (beats it)' : ' (does not beat it yet)') + '</span></div>'; })()
+      + '</div>' + (rx && rx.at ? '<div class="dim" style="font-size:11.5px;margin-top:4px">reasoning exam sat ' + ago(rx.at) + (rx.adapter_generation ? ' by adapter ' + esc(String(rx.adapter_generation)) : ' by the base model') + '</div>' : '');
+    var sw = d.student_wall || null;
+    if (sw && sw.week) {
+      var byAgent = {};
+      (sw.entries || []).forEach(function (e) { byAgent[e.agent] = (byAgent[e.agent] || 0) + 1; });
+      var rows = (sw.entries || []).map(function (e) { return esc(e.symbol) + " " + esc(e.direction) + "/" + esc(e.regime) + " (" + (e.agent === "student" ? "desk" : "own model") + ")"; }).join(" · ");
+      $("pl-wall").innerHTML = '<div style="font-size:12.5px;margin-bottom:6px">Monday wall — the student\'s own forecasts for the week of ' + esc(sw.week) + (sw.rehearsal ? ' (rehearsal — nothing posted)' : '') + ': ' + (byAgent.student || 0) + ' desk entries and ' + (byAgent["student-owned"] || 0) + ' from your own model, posted through the same door as guests and graded Friday after the close.' + (sw.skipped && sw.skipped.length ? ' Skipped: ' + sw.skipped.length + '.' : '') + '</div>' + (rows ? '<div class="mini" style="font-size:12px">' + rows + '</div>' : '');
+    } else {
+      $("pl-wall").innerHTML = '<div style="font-size:12.5px">Monday wall — the student posts its own weekly forecasts on Monday at 09:30 ET (first week: 2026-09-21); graded Friday after the close.</div>';
+    }
+    $("pl-exam").innerHTML = '<div style="font-size:12.5px;margin-bottom:6px">Market exam — anonymized crisis weeks it has never seen (20 bars, no dates, no tickers), graded exactly like the Friday wall: 0.5 direction + 0.3 regime + 0.2 crisis. Beating both naive baselines is the bar.</div><div class="mini">' + examLine("Held-out crisis weeks", ex) + examLine("Practice weeks (2022 hikes, gilt/LDI, tariff)", ext) + "</div>";
+    var total = fs.unique_feeds != null ? fs.unique_feeds : (fs.total != null ? fs.total : null);
+    $("pl-inputs").innerHTML = (total != null ? '<div class="mini"><div><b>' + fmt(total, 0) + '</b><span>engine feeds</span></div><div><b class="ok">' + fmt(fs.fresh || 0, 0) + '</b><span>fresh now</span></div><div><b class="warn">' + fmt(fs.stale || 0, 0) + '</b><span>stale</span></div><div><b class="bad">' + fmt((fs.missing || 0) + (fs.error || 0), 0) + "</b><span>missing</span></div></div>" : '<div class="dim">The feed census fills once the engine v2 read model is live.</div>') + '<div class="note">It reads every registered engine output — regime, risk gate, capital authority, Katlin, Bottom, Fortress, bonds, crisis, cycle, metals, crypto and the rest — plus your Brain notes. Stale or missing feeds are shown, never guessed.</div>';
+    var doing = [];
+    if (p.status === "running") doing.push("Learning run in progress — stage " + String(p.stage || "").replace(/_/g, " ") + " (" + ((p.stage_index || 0) + 1) + "/" + ((p.stages || []).length || 16) + "), since " + ago(p.stage_since) + ".");
+    else if (p.status === "done") doing.push("Last learning run finished " + ago(p.finished_at) + ": " + (p.classifier_metrics ? "classifier trained (loss " + fmt(p.classifier_metrics["validation:mlogloss"], 3) + ")" : "no classifier") + (p.retrieval_endpoint ? ", retrieval endpoint live." : ", no retrieval endpoint yet (the playbook lens is off until one comes up)."));
+    else if (p.status === "failed") doing.push("Last learning run failed at " + p.stage + ": " + (p.error || "") + ".");
+    else doing.push("No learning run yet.");
+    var eps = ((d.inventory || {}).endpoints || []).filter(function (e) { return e.status === "InService"; });
+    doing.push(eps.length ? eps.length + " model endpoint" + (eps.length > 1 ? "s" : "") + " live: " + eps.map(function (e) { return e.name; }).join(", ") + "." : "No model endpoints running right now (nothing billing by the hour).");
+    var c = (d.cost || {}), pr = c.projected || {}, m = c.mtd || {};
+    doing.push("Spend: " + (m.usd_mtd == null ? "—" : usd(m.usd_mtd)) + " this month on SageMaker; run-rate " + usd(pr.usd_per_day) + "/day of a " + usd((d.policy || {}).daily_budget_usd) + " daily budget. Next scheduled read 05:45 UTC.");
+    $("pl-doing").innerHTML = doing.map(function (s) { return '<div style="margin:3px 0">' + esc(s) + "</div>"; }).join("");
+    $("pl-toggle").textContent = SHOW_ENG ? "Hide engineering & controls" : "Show engineering & controls";
+    $("eng").style.display = SHOW_ENG ? "" : "none";
+    bindActs($("plain"));
+  }
+  function renderDefs(d) { var defs = d.definitions || {}; $("defs").innerHTML = Object.keys(defs).map(function (k) { return "<dt>" + esc(k) + "</dt><dd>" + esc(defs[k]) + "</dd>"; }).join(""); }
+  function fillSelects(d) {
+    var eps = ((d.inventory || {}).endpoints || []).filter(function (e) { return e.status === "InService"; });
+    var embs = eps.filter(function (e) { return !/jh-ai-clf/.test(e.name); }), clfs = eps.filter(function (e) { return /jh-ai-clf/.test(e.name); });
+    ["emb-ep", "pg-emb"].forEach(function (id) { var s = $(id), v = s.value; s.innerHTML = embs.map(function (e) { return '<option value="' + esc(e.name) + '">' + esc(e.name) + "</option>"; }).join("") || '<option value="">— deploy an embedding endpoint first —</option>'; if (v) s.value = v; });
+    var pc = $("pg-clf"), pv = pc.value; pc.innerHTML = '<option value="">— none —</option>' + clfs.map(function (e) { return '<option value="' + esc(e.name) + '">' + esc(e.name) + "</option>"; }).join(""); if (pv) pc.value = pv;
+    var pol = d.policy || {};
+    var ci = $("cat-inst"), cv = ci.value; ci.innerHTML = (pol.allowed_inference_instances || []).map(function (i) { return '<option value="' + esc(i) + '">' + esc(i) + "</option>"; }).join(""); if (cv) ci.value = cv; else ci.value = "ml.m5.xlarge";
+    var ti = $("tr-inst"), tv = ti.value; ti.innerHTML = (pol.allowed_training_instances || []).map(function (i) { return '<option value="' + esc(i) + '">' + esc(i) + "</option>"; }).join(""); if (tv) ti.value = tv; else ti.value = "ml.m5.xlarge";
+  }
+
+  // ── actions ──
+  function bindActs(root) { root.querySelectorAll("button[data-act]").forEach(function (b) { b.onclick = function () { dispatch(b); }; }); }
+  async function dispatch(b) {
+    var a = b.getAttribute("data-act");
+    if (a === "market-read") { if (!user()) { log("err", "read the market: sign in first"); renderAuth(); return; } if (!confirm("Run a fresh governed read now? It uses eligible fleet evidence plus private Brain references. Valid calls are logged and graded.")) return; var rr = await act("read the market", "/market-read", { force: false }); if (rr && rr.status === 200) await loadOwnerRead(true); return; }
+    if (a === "pipeline") { if (!confirm("Run the full Brain pipeline? It deploys an embedding endpoint (serverless when the card allows, else real-time with a 3h TTL that is deleted at the end), embeds all notes, trains the spot classifier, serves it serverless, builds the retrieval endpoint and runs the first market read. Advances every 10 min by schedule; cents to a few dollars.")) return; return act("start pipeline", "/pipeline/start", { force: true }); }
+    if (a === "pipeline-stop") { if (!confirm("Stop the pipeline? Live endpoints are left as they are (the hourly guard still applies TTLs).")) return; return act("stop pipeline", "/pipeline/stop", {}); }
+    if (a === "dataset") return act("build Brain dataset", "/dataset/build", {});
+    if (a === "embed") { var ep = $("emb-ep").value; if (!ep) return log("err", "no InService embedding endpoint — deploy one from the catalog"); return act("embed the Brain via " + ep, "/embed", { endpoint: ep, auto_train: $("emb-auto").value === "1", max_seconds: 600 }); }
+    if (a === "classifier") { var ep2 = $("emb-ep").value; return act("train classifier (tier 1)", "/train/classifier", { endpoint: ep2, instance_type: $("tr-inst").value }); }
+    if (a === "curve") { var ep3 = $("emb-ep").value; if (!ep3) return log("err", "no InService embedding endpoint"); var fr = $("curve-fr").value.split(",").map(function (s) { return parseFloat(s); }).filter(function (v) { return v > 0 && v <= 1; }); if (!confirm("Start " + fr.length + " spot training jobs (one per fraction) on " + $("tr-inst").value + "? Minutes each, cents total.")) return; return act("learning curve", "/train/curve", { endpoint: ep3, fractions: fr, instance_type: $("tr-inst").value }); }
+    if (a === "automl-text") { if (!confirm("Autopilot text classification fine-tunes a transformer on the Brain rows. It is capped by the policy max runtime but can cost a few dollars. Start it?")) return; return act("Autopilot text (tier 3)", "/train/automl", { kind: "text" }); }
+    if (a === "automl-tab") { var uri = prompt("s3:// CSV prefix (header row present) from the warehouse:"); if (!uri) return; var target = prompt("target column name:"); if (!target) return; var pt = prompt("problem type: BinaryClassification / MulticlassClassification / Regression (blank = auto):") || ""; return act("Autopilot tabular (tier 3)", "/train/automl", { kind: "tabular", csv_uri: uri, target: target, problem_type: pt }); }
+    if (a === "deploy") { var m = b.getAttribute("data-model"), sv = $("cat-mode").value === "serverless"; if (!confirm((sv ? "Deploy " + m + " SERVERLESS (pay per request, no idle cost)?" : "Deploy " + m + " on " + $("cat-inst").value + " with a " + $("cat-ttl").value + "h TTL (bills per hour while InService)?"))) return; return act("deploy " + m, "/deploy", { model_id: m, serverless: sv, instance_type: $("cat-inst").value, ttl_hours: parseFloat($("cat-ttl").value) || 3 }); }
+    if (a === "spec") { var m2 = b.getAttribute("data-model"); if (!user()) { log("err", "sign in to read hub documents"); renderAuth(); return; } log("info", "describe " + m2 + " …"); var r = await api("/model?model_id=" + encodeURIComponent(m2), null, "GET"); log(r.status === 200 ? "ok" : "err", "describe " + m2 + " → " + r.status, r.json.result || r.json); return; }
+    if (a === "finetune") { var m3 = b.getAttribute("data-model"); var tu = prompt("Fine-tune " + m3 + " (tier 2). Enter an approved private s3:// training-data prefix in the model card's required format:"); if (!tu) return; var inst = prompt("training instance (blank = card default):") || ""; return act("fine-tune " + m3, "/train/finetune", { model_id: m3, training_uri: tu, instance_type: inst || undefined }); }
+    if (a === "deploy-trained") { var j = b.getAttribute("data-job"); if (!confirm("Serve " + j + " as a SERVERLESS endpoint (pay per request)?")) return; return act("serve " + j, "/deploy-trained", { job_name: j, serverless: true }); }
+    if (a === "delete-ep") { var e = b.getAttribute("data-ep"); if (!confirm("Delete endpoint " + e + "? Billing stops; the model and config stay.")) return; return act("delete " + e, "/endpoint/delete", { endpoint: e }); }
+    if (a === "stop-job") { var jn = b.getAttribute("data-job"); if (!confirm("Stop " + jn + "?")) return; return act("stop " + jn, "/job/stop", { job_name: jn, kind: b.getAttribute("data-kind") }); }
+    if (a === "policy") { var patch = {}; $("pol-body").querySelectorAll("[data-pol]").forEach(function (el) { var k = el.getAttribute("data-pol"), v = el.value; if (/allowed_/.test(k)) patch[k] = v.split(",").map(function (s) { return s.trim(); }).filter(Boolean); else if (el.tagName === "SELECT") patch[k] = v === "1"; else patch[k] = parseFloat(v); }); return act("save policy", "/policy", { patch: patch }); }
+    if (a === "hyperpod") { var it = prompt("HyperPod (tier 4) is a persistent GPU cluster billed per node-hour. Instance type (e.g. ml.g5.8xlarge):"); if (!it) return; var cnt = prompt("node count:", "1"); var ls = prompt("s3:// lifecycle prefix containing on_create.sh:"); if (!ls) return; var conf = prompt("Type the confirmation phrase exactly:\nI UNDERSTAND HYPERPOD BILLS PER NODE HOUR"); return act("create HyperPod", "/hyperpod/create", { instance_type: it, count: parseInt(cnt || "1", 10), lifecycle_s3: ls, confirm: conf || "" }); }
+    if (a === "infer") { var txt = $("pg-text").value.trim(), pe = $("pg-emb").value; if (!txt || !pe) return log("err", "text and an embedding endpoint are required"); var r2 = await act("playground", "/infer", { text: txt, embedding_endpoint: pe, classifier_endpoint: $("pg-clf").value || undefined, k: parseInt($("pg-k").value || "8", 10) }); if (r2 && r2.status === 200 && r2.json.result) renderPlayground(r2.json.result); return; }
+  }
+  function renderPlayground(res) {
+    var h = '<div class="note">embedding dim ' + res.dim + " via " + esc(res.embedding_endpoint) + "</div>";
+    if (res.classification) h += '<div class="mini">' + res.classification.slice(0, 4).map(function (c) { return "<div><b>" + fmt(100 * c.p, 1) + "%</b><span>" + esc(c.label) + "</span></div>"; }).join("") + "</div>";
+    if (res.nearest_notes) h += '<table style="margin-top:10px"><thead><tr><th>similarity</th><th>label</th><th>note</th></tr></thead><tbody>' + res.nearest_notes.map(function (n) { return "<tr><td class=\"mono\">" + fmt(n.similarity, 3) + "</td><td><span class=\"tag\">" + esc(n.label) + "</span>" + (n.pinned ? '<span class="tag v">pinned</span>' : "") + "</td><td>" + esc(n.text) + "</td></tr>"; }).join("") + "</tbody></table>";
+    $("pg-out").innerHTML = h;
+  }
+  document.querySelectorAll("button[data-act]").forEach(function (b) { if (!b.onclick) b.onclick = function () { dispatch(b); }; });
+  $("cat-q").addEventListener("input", renderCatalog);
+  $("pl-toggle").onclick = function () { SHOW_ENG = !SHOW_ENG; $("eng").style.display = SHOW_ENG ? "" : "none"; $("pl-toggle").textContent = SHOW_ENG ? "Hide engineering & controls" : "Show engineering & controls"; };
+  $("cat-refresh").onclick = function () { act("refresh catalog", "/catalog", {}); };
+
+  (async function boot() {
+    try { if (await waitForAuth(4000)) { await JustHodlAuth.init(); } } catch (e) { }
+    renderAuth();
+    if (window.JustHodlAuth && JustHodlAuth.onChange) JustHodlAuth.onChange(async function () {
+      AUTH_EPOCH++;
+      if (!user()) {
+        READ = null;
+        D = null;
+        render({ access: "PUBLIC_AGGREGATE", version: "2.0.0-review", inventory_summary: {}, policy: {}, cost: {}, catalog: {}, fleet_inputs: { status: "BLOCKED", summary: {} }, definitions: {} });
+        $("pg-out").innerHTML = "";
+        $("console").innerHTML = '<div class="l dim">private session cleared</div>';
+        await load();
+      } else {
+        await loadOwnerInventory(true);
+        await loadOwnerRead(true);
+      }
+      renderAuth();
+    });
+    document.querySelectorAll(".help").forEach(function(h){h.setAttribute("role","note");});
+    document.querySelectorAll(".field").forEach(function(f){var l=f.querySelector("label"), c=f.querySelector("input,select,textarea,button"); if(l&&c){if(!c.id)c.id="ai-field-"+Math.random().toString(36).slice(2);l.htmlFor=c.id;}});
+    await load();
+    if (user()) { await loadOwnerInventory(); await loadOwnerRead(); }
+    setInterval(function () { if (!BUSY) load(); }, 300000);
+  })();
+})();
+</script>
+<script src="/auth-config.js?v=6"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/auth.js?v=6"></script>
+<script src="/jh-page-ai.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+<script src="/jh-ai-command.js?v=6cda19f7"></script>
+</body>
+</html>

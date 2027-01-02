@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cross-Asset Returns · Every Asset Class 1 Day to 10 Years, Calendar Years Since 1996 · JustHodl.AI</title>
+<meta name="description" content="US stocks, sectors, factors, world stocks, bonds, commodities, real estate, the dollar and crypto side by side over 1 day to 10 years, best and worst, and every calendar year since 1996 ranked.">
+<meta name="jh-primary-engine" content="justhodl-asset-returns">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🧮</text></svg>">
+<link rel="stylesheet" href="/jh-pro-screens.css?v=20261213a">
+</head>
+<body>
+<div class="container" id="ps-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Cross-asset returns</h1>
+    <p class="subtitle">Every asset class on one board: how much each has returned over 1 day to 10 years, how far it is from its 52-week high and its 200-day average, and how jumpy it has been. Funds count their dividends where the dividend-adjusted closes are served (marked TR). The S&amp;P 500 comes first; a click on a column sorts by it, a click on a name draws its history since 1996.</p>
+    <nav class="crumbs">
+      <a href="/world-indices.html">world indices</a>
+      <a href="/fx-matrix.html">currency matrix</a>
+      <a href="/index-movers.html">index movers</a>
+      <a href="/sectors.html">sectors</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ps-status" id="ps-status" data-jh-chrome="1">Reading the document…</div>
+  </header>
+
+  <section id="s-board" data-jh-sec="1">
+    <h2>Returns board <span class="sub">3, 5 and 10 years are yearly rates · a click on a column header sorts, again restores the order</span></h2>
+    <div class="ps-row" data-jh-chrome="1"><span class="ps-lbl">Class</span><span id="ar-groups" style="display:contents"></span></div>
+    <div class="ps-scroll" id="ar-table" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-lead" data-jh-sec="2">
+    <h2>Best and worst <span class="sub">across every asset class</span></h2>
+    <div class="ps-row" id="ar-leadp" data-jh-chrome="1"></div>
+    <div id="ar-leaders" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-quilt" data-jh-sec="3">
+    <h2>Every calendar year since 1996 <span class="sub">each column ranks the asset classes best to worst · the current year is year to date</span></h2>
+    <div class="ps-row" data-jh-chrome="1"><button type="button" class="ps-btn" data-ar-quilt="rank" aria-pressed="true">Ranked by year</button><button type="button" class="ps-btn" data-ar-quilt="asset" aria-pressed="false">By asset</button></div>
+    <div id="ar-quilt" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-long" data-jh-sec="4">
+    <h2><span id="ar-long-title">S&amp;P 500 since 1996</span> <span class="sub">month-end closes on a log scale, and the change from a year before</span></h2>
+    <div class="ps-row" id="ar-spans" data-jh-chrome="1"></div>
+    <div class="ps-chartwrap" id="ar-long" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="9">
+    <h2>Method and sources</h2>
+    <div id="ps-sources" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-pro-screens.js?v=20261213a"></script>
+<script>
+  (function () { if (window.JHProScreens) window.JHProScreens.mount(window, 'asset-returns'); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

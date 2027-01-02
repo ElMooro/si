@@ -1,0 +1,15 @@
+{
+  "function_name": "justhodl-global-business-cycle",
+  "runtime": "python3.12",
+  "timeout": 900,
+  "memory": 1536,
+  "description": "Global Business Cycle v3.0.5: complete native input/HTTP retention, cache acquisition clocks and offline calculation replay. Unqualified 34-country research; unchanged daily 12:00 UTC.",
+  "environment": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "schedule": {
+    "rule_name": "justhodl-gbc-daily",
+    "cron": "cron(1 12 * * ? *)",
+    "description": "Daily run of synthetic CLI engine \u2014 current state + history"
+  }
+}

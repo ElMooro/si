@@ -1,0 +1,12 @@
+- `21:36:58` t>1.0, counted in the last month: own:orders_yoy, own:backlog_yoy, own:shipments_yoy, now:what_drives_it, now:what_drives_it_6m, now:backlog_yoy, now:shipments_yoy, now:price_yoy, own:price_yoy, now:price_3m, own:price_less_cost, own:price_3m, now:new_capacity, own:new_capacity, now:capex_yoy, now:assets_yoy, now:shares_mid, now:inv_yoy, own:stock_to_sales_chg, own:stock_less_sales, now:stock_to_sales_chg, now:stock_less_sales, own:inv_minus_sales_mid, now:customers_return_1m, now:customers_return_6m, now:customers_faster, own:customers_faster, own:suppliers_sales, now:suppliers_return_1m, now:suppliers_return_6m, own:breadth_faster, own:sales_faster, own:sales_yoy, now:sales_faster, now:breadth_faster, own:breadth_growing, now:breadth_profit, now:return_1m, now:return_6m, now:return_12m, now:near_high, now:above_average
+- `21:37:03` t>1.5, counted in the last month: own:orders_yoy, own:backlog_yoy, own:shipments_yoy, now:what_drives_it, now:what_drives_it_6m, now:price_yoy, own:price_yoy, now:price_3m, own:price_less_cost, now:capex_yoy, now:assets_yoy, now:inv_yoy, own:stock_to_sales_chg, own:stock_less_sales, now:stock_to_sales_chg, now:stock_less_sales, now:customers_return_1m, now:customers_return_6m, now:customers_faster, own:customers_faster, own:suppliers_sales, now:suppliers_return_1m, now:suppliers_return_6m, own:breadth_faster, own:sales_faster, now:sales_faster, now:breadth_faster, now:return_1m, now:return_6m, now:return_12m, now:near_high, now:above_average
+**Status:** success  
+**Duration:** 26.6s  
+**Finished:** 2026-12-30T21:37:03+00:00  
+
+## Log
+- `21:37:03` plain: link 6.5 (1.7) || 10.7 (5.3), whole t 4.9 | best 10 after costs 17.8 (t 2.9) || 17.7 (t 1.5), worst 10 11.1 (t 1.4) || -0.1 (t -3.0)
+- `21:37:03` kept of the chosen, t>1.0: link 6.1 (1.7) || 9.5 (4.8), whole t 4.7 | best 10 after costs 15.3 (t 2.3) || 17.9 (t 1.6), worst 10 10.1 (t 1.2) || 0.1 (t -3.1)
+- `21:37:03` kept of all, t>1.0: link 4.0 (1.0) || 7.7 (3.6), whole t 3.2 | best 10 after costs 15.1 (t 2.2) || 14.4 (t 0.5), worst 10 9.8 (t 1.0) || 1.3 (t -2.6)
+- `21:37:03` kept of the chosen, t>1.5: link 6.7 (1.9) || 8.7 (5.0), whole t 4.8 | best 10 after costs 11.6 (t 1.5) || 14.6 (t 0.5), worst 10 6.7 (t 0.5) || 0.4 (t -3.1)
+- `21:37:03` kept of all, t>1.5: link 5.9 (1.6) || 7.6 (3.9), whole t 3.9 | best 10 after costs 12.2 (t 1.6) || 14.1 (t 0.3), worst 10 7.1 (t 0.6) || 0.7 (t -3.1)

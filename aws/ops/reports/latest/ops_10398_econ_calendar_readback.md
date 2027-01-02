@@ -1,0 +1,189 @@
+- `20:37:54` justhodl-surprise-index run 1: {"ok": true, "head": {"as_of": "2026-12-20", "us_growth": -10.5, "us_band": "In line", "us_growth_1w": -10.6, "us_growth_4w": 12.6, "us_growth_13w": 17.6, "us_inflation": 22.0, "us_inflation_13w": -10.9, "world_growth": -12.9, "world_band": "In line", "us_releases_90d": 305, "us_range": {"min": -26.5, "max": 59.1, "pct_rank": 9}}, "coverage": {"first_release": "2014-01-02", "releases": 161277, "scored": 148918, "series": 2156, "countries": 58, "line_start": "2015-07-03"}, "bank": {"months": 156, "first": "2014-01", "last": "2026-12", "still_missing": 0}, "took": 26.3}
+- `20:48:48` OK   ECONOMICS:AEINTR          29 rows 2018-12-19..2026-12-09 last 4.15 | tv 3.9 | United Arab Emirates — Interest Rate
+**Status:** success  
+**Duration:** 748.1s  
+**Finished:** 2026-12-20T20:49:48+00:00  
+
+## Data
+
+| answering | not_deployed | rows |
+|---|---|---|
+|  | none |  |
+| 171 |  | 171 |
+
+## Log
+- `20:48:49` OK   ECONOMICS:AMRSYY         108 rows 2017-12-20..2026-11-25 last 0.1 | tv 0 | Armenia — RSYY (TradingView economics code)
+- `20:48:49` OK   ECONOMICS:ARIPYY         119 rows 2014-09-30..2026-12-09 last -2.7 | tv -2.7 | Argentina — IPYY (TradingView economics code)
+- `20:48:50` OK   ECONOMICS:ATMPMI         123 rows 2014-01-30..2026-11-26 last 54.2 | tv None | Austria — MPMI (TradingView economics code)
+- `20:48:51` OK   ECONOMICS:AUCOMPPMI       13 rows 2022-04-04..2026-12-15 last 42.4 | tv None | Australia — COMPPMI (TradingView economics code)
+- `20:48:51` OK   ECONOMICS:AUMPMI          70 rows 2020-09-30..2026-12-15 last 45.7 | tv None | Australia — MPMI (TradingView economics code)
+- `20:48:52` OK   ECONOMICS:AZMGDPYY       113 rows 2017-06-16..2026-12-11 last 2.1 | tv 1.7 | Azerbaijan — MGDPYY (TradingView economics code)
+- `20:48:52` OK   ECONOMICS:BGBCOI         112 rows 2017-06-28..2026-11-30 last 12.7 | tv 14.1 | Bulgaria — Business Confidence
+- `20:48:53` OK   ECONOMICS:BHINTR          25 rows 2018-12-19..2026-12-09 last 5.0 | tv 4.75 | Bahrain — Interest Rate
+- `20:48:53` OK   ECONOMICS:BRCOMPPMI       61 rows 2014-01-06..2026-12-03 last 45.5 | tv None | Brazil — COMPPMI (TradingView economics code)
+- `20:48:54` OK   ECONOMICS:BRMPMI         133 rows 2015-07-01..2026-12-01 last 43.4 | tv None | Brazil — MPMI (TradingView economics code)
+- `20:48:54` OK   ECONOMICS:BRSPMI          53 rows 2022-04-05..2026-12-03 last 46.8 | tv None | Brazil — SPMI (TradingView economics code)
+- `20:48:55` OK   ECONOMICS:BWINTR          56 rows 2017-06-20..2026-12-03 last 5.5 | tv 5.5 | Botswana — Interest Rate
+- `20:48:55` OK   ECONOMICS:BYIPYY         114 rows 2017-06-16..2026-12-16 last 0.9 | tv 0.5 | Belarus — IPYY (TradingView economics code)
+- `20:48:56` OK   ECONOMICS:BYMGDPYY       112 rows 2017-06-19..2026-12-17 last 2.3 | tv 2 | Belarus — MGDPYY (TradingView economics code)
+- `20:48:56` OK   ECONOMICS:CACU            55 rows 2014-03-13..2026-12-14 last 81.0 | tv 81 | Canada — CU (TradingView economics code)
+- `20:48:57` OK   ECONOMICS:CAMPMI          84 rows 2019-08-01..2026-12-01 last 50.1 | tv None | Canada — MPMI (TradingView economics code)
+- `20:48:57` OK   ECONOMICS:CHESI          119 rows 2017-01-25..2026-11-25 last 2.3 | tv 2.3 | Switzerland — ESI (TradingView economics code)
+- `20:48:57` OK   ECONOMICS:CNFAI          131 rows 2014-09-13..2026-12-15 last -8.9 | tv -8.9 | China — FAI (TradingView economics code)
+- `20:48:58` OK   ECONOMICS:CNIPYY         145 rows 2014-01-20..2026-12-15 last 4.6 | tv 4.6 | China — IPYY (TradingView economics code)
+- `20:48:58` OK   ECONOMICS:CNLG           134 rows 2014-02-17..2026-12-14 last 4.6 | tv 4.6 | China — LG (TradingView economics code)
+- `20:48:59` OK   ECONOMICS:CNMPMI         155 rows 2014-01-01..2026-11-30 last 49.4 | tv None | China — MPMI (TradingView economics code)
+- `20:48:59` OK   ECONOMICS:CNNMPMI        124 rows 2014-10-03..2026-11-30 last 49.7 | tv None | China — NMPMI (TradingView economics code)
+- `20:48:59` OK   ECONOMICS:CNPPIYY        155 rows 2014-01-09..2026-12-09 last 5.3 | tv 5.3 | China — PPIYY (TradingView economics code)
+- `20:49:00` OK   ECONOMICS:CNRSYY         145 rows 2014-01-20..2026-12-15 last 0.5 | tv 0.5 | China — RSYY (TradingView economics code)
+- `20:49:00` OK   ECONOMICS:COMPMI          78 rows 2018-09-03..2026-11-03 last 51.7 | tv None | Colombia — MPMI (TradingView economics code)
+- `20:49:00` OK   ECONOMICS:CYRSYY         111 rows 2015-06-05..2026-12-01 last 7.9 | tv 7.7 | Cyprus — RSYY (TradingView economics code)
+- `20:49:01` OK   ECONOMICS:CZMPMI         136 rows 2015-08-03..2026-12-01 last 55.7 | tv None | Czechia — MPMI (TradingView economics code)
+- `20:49:01` OK   ECONOMICS:DECOMPPMI       48 rows 2022-04-05..2026-12-16 last 53.1 | tv None | Germany — COMPPMI (TradingView economics code)
+- `20:49:02` OK   ECONOMICS:DEESI          156 rows 2014-01-21..2026-12-15 last 24.0 | tv 24 | Germany — ESI (TradingView economics code)
+- `20:49:02` OK   ECONOMICS:DEIFOE         153 rows 2014-01-27..2026-12-17 last 91.5 | tv 91.5 | Germany — IFOE (TradingView economics code)
+- `20:49:02` OK   ECONOMICS:DEMPMI         132 rows 2015-09-01..2026-12-16 last 52.1 | tv None | Germany — MPMI (TradingView economics code)
+- `20:49:03` OK   ECONOMICS:DERSMM         153 rows 2014-01-07..2026-11-30 last 0.5 | tv -2 | Germany — RSMM (TradingView economics code)
+- `20:49:03` OK   ECONOMICS:DESPMI          54 rows 2022-04-05..2026-12-16 last 52.3 | tv None | Germany — SPMI (TradingView economics code)
+- `20:49:04` OK   ECONOMICS:DEZCC          148 rows 2014-01-21..2026-12-15 last -38.1 | tv -38.1 | Germany — ZCC (TradingView economics code)
+- `20:49:04` OK   ECONOMICS:EGCIR          114 rows 2017-06-08..2026-12-10 last 14.3 | tv 14.3 | Egypt, Arab Rep. — CIR (TradingView economics code)
+- `20:49:04` OK   ECONOMICS:ESCOMPPMI       35 rows 2022-04-05..2026-11-04 last 56.2 | tv None | Spain — COMPPMI (TradingView economics code)
+- `20:49:05` OK   ECONOMICS:ESMPMI         156 rows 2014-01-02..2026-12-01 last 52.3 | tv None | Spain — MPMI (TradingView economics code)
+- `20:49:05` OK   ECONOMICS:ESSPMI          57 rows 2022-04-05..2026-12-03 last 51.5 | tv None | Spain — SPMI (TradingView economics code)
+- `20:49:05` OK   ECONOMICS:EUCIR          156 rows 2014-01-16..2026-12-17 last 2.4 | tv 2.4 | European Union — CIR (TradingView economics code)
+- `20:49:06` OK   ECONOMICS:EUCOMPPMI       48 rows 2022-04-05..2026-12-16 last 51.3 | tv None | European Union — COMPPMI (TradingView economics code)
+- `20:49:06` OK   ECONOMICS:EUEOI          155 rows 2014-01-09..2026-11-27 last 95.8 | tv 95.8 | European Union — EOI (TradingView economics code)
+- `20:49:07` OK   ECONOMICS:EUESI          156 rows 2014-01-21..2026-12-15 last 21.6 | tv 21.6 | European Union — ESI (TradingView economics code)
+- `20:49:07` OK   ECONOMICS:EUIRMM         156 rows 2014-01-16..2026-12-17 last -0.6 | tv -0.6 | European Union — IRMM (TradingView economics code)
+- `20:49:08` OK   ECONOMICS:EUIRYY         156 rows 2014-01-16..2026-12-17 last 3.7 | tv 3.7 | EUIRYY (FRED: CPALTT01EA19M657N)
+- `20:49:08` OK   ECONOMICS:EUIS           156 rows 2014-01-09..2026-11-27 last -5.1 | tv -5.1 | European Union — IS (TradingView economics code)
+- `20:49:08` OK   ECONOMICS:EUMPMI         153 rows 2014-01-02..2026-12-16 last 52.1 | tv None | European Union — MPMI (TradingView economics code)
+- `20:49:09` OK   ECONOMICS:EUPPIYY        155 rows 2014-02-04..2026-12-03 last 13.1 | tv 13.1 | European Union — PPIYY (TradingView economics code)
+- `20:49:09` OK   ECONOMICS:EUSPMI          54 rows 2022-04-05..2026-12-16 last 50.9 | tv None | European Union — SPMI (TradingView economics code)
+- `20:49:10` OK   ECONOMICS:EUSS           130 rows 2016-02-26..2026-11-27 last 4.8 | tv 4.8 | European Union — SS (TradingView economics code)
+- `20:49:10` OK   ECONOMICS:FIEPYY         135 rows 2015-09-24..2026-11-24 last 10.8 | tv 10.8 | Finland — EPYY (TradingView economics code)
+- `20:49:10` OK   ECONOMICS:FIIPRIYY       135 rows 2015-09-24..2026-11-24 last 10.9 | tv 10.9 | Finland — IPRIYY (TradingView economics code)
+- `20:49:11` OK   ECONOMICS:FIMGDPYY       139 rows 2015-06-15..2026-11-27 last 1.2 | tv 1.2 | Finland — MGDPYY (TradingView economics code)
+- `20:49:11` OK   ECONOMICS:FRCOMPPMI       48 rows 2022-04-05..2026-12-16 last 46.0 | tv None | France — COMPPMI (TradingView economics code)
+- `20:49:11` OK   ECONOMICS:FRMPMI         153 rows 2014-01-02..2026-12-16 last 48.7 | tv None | France — MPMI (TradingView economics code)
+- `20:49:12` OK   ECONOMICS:FRSPMI          54 rows 2022-04-05..2026-12-16 last 45.9 | tv None | France — SPMI (TradingView economics code)
+- `20:49:12` OK   ECONOMICS:GBCOMPPMI       32 rows 2024-01-04..2026-12-16 last 50.5 | tv None | United Kingdom — COMPPMI (TradingView economics code)
+- `20:49:12` OK   ECONOMICS:GBMGDPYY        97 rows 2018-12-10..2026-12-11 last 2.2 | tv 2.2 | United Kingdom — MGDPYY (TradingView economics code)
+- `20:49:13` OK   ECONOMICS:GBMPMI          31 rows 2024-01-02..2026-12-16 last 51.5 | tv None | United Kingdom — MPMI (TradingView economics code)
+- `20:49:13` OK   ECONOMICS:GBSPMI         152 rows 2014-02-05..2026-12-16 last 50.5 | tv None | United Kingdom — SPMI (TradingView economics code)
+- `20:49:14` OK   ECONOMICS:GEIPYY          37 rows 2017-06-05..2026-12-04 last 22.8 | tv 17.7 | Germany — IPYY (TradingView economics code)
+- `20:49:14` OK   ECONOMICS:GEMGDPYY       112 rows 2017-06-30..2026-11-30 last 8.3 | tv 6 | Germany — MGDPYY (TradingView economics code)
+- `20:49:14` OK   ECONOMICS:GERSYY          39 rows 2015-06-08..2026-12-04 last 17.7 | tv 11.9 | Germany — RSYY (TradingView economics code)
+- `20:49:14` OK   ECONOMICS:GRMPMI         155 rows 2014-01-02..2026-12-01 last 54.1 | tv None | Greece — MPMI (TradingView economics code)
+- `20:49:15` OK   ECONOMICS:HKBCOI          52 rows 2014-01-17..2026-10-16 last 5.0 | tv 5 | Hong Kong SAR, China — Ease of doing business index (1=most 
+- `20:49:15` OK   ECONOMICS:HKEXPYY        137 rows 2015-07-27..2026-11-26 last 65.6 | tv 65.6 | Hong Kong SAR, China — EXPYY (TradingView economics code)
+- `20:49:15` OK   ECONOMICS:HKIPYY          52 rows 2014-03-13..2026-12-14 last 2.7 | tv 2.67 | Hong Kong SAR, China — IPYY (TradingView economics code)
+- `20:49:15` OK   ECONOMICS:HKMPMI          31 rows 2024-02-05..2026-12-03 last 49.2 | tv None | Hong Kong SAR, China — MPMI (TradingView economics code)
+- `20:49:16` OK   ECONOMICS:IDLG           140 rows 2015-05-19..2026-12-16 last 13.79 | tv 13.79 | Indonesia — LG (TradingView economics code)
+- `20:49:16` OK   ECONOMICS:IDMPMI          83 rows 2019-08-01..2026-12-01 last 54.8 | tv None | Indonesia — MPMI (TradingView economics code)
+- `20:49:16` OK   ECONOMICS:IEMPMI          87 rows 2019-04-01..2026-12-01 last 55.1 | tv None | Ireland — MPMI (TradingView economics code)
+- `20:49:16` OK   ECONOMICS:IESPMI          82 rows 2019-04-03..2026-12-03 last 54.5 | tv None | Ireland — SPMI (TradingView economics code)
+- `20:49:17` OK   ECONOMICS:ILBCOI         155 rows 2014-02-10..2026-12-07 last 21.84 | tv 19.85 | ILBCOI (FRED: BSCICP03ISRM665S)
+- `20:49:17` OK   ECONOMICS:INCOMPPMI       35 rows 2022-04-06..2026-12-16 last 58.2 | tv None | India — COMPPMI (TradingView economics code)
+- `20:49:17` OK   ECONOMICS:INMPMI          89 rows 2019-08-01..2026-12-16 last 56.5 | tv None | India — MPMI (TradingView economics code)
+- `20:49:18` OK   ECONOMICS:ITCOMPPMI       49 rows 2022-04-05..2026-12-03 last 49.2 | tv None | Italy — COMPPMI (TradingView economics code)
+- `20:49:18` OK   ECONOMICS:ITMPMI         139 rows 2014-01-02..2026-12-01 last 50.6 | tv None | Italy — MPMI (TradingView economics code)
+- `20:49:19` OK   ECONOMICS:ITSPMI          57 rows 2022-04-05..2026-12-03 last 49.1 | tv None | Italy — SPMI (TradingView economics code)
+- `20:49:19` OK   ECONOMICS:JPCCPI         156 rows 2014-01-30..2026-12-17 last 2.6 | tv 2.2 | Japan — CCPI (TradingView economics code)
+- `20:49:19` OK   ECONOMICS:JPCIND         154 rows 2014-01-22..2026-12-07 last 119.2 | tv 119.2 | Japan — CIND (TradingView economics code)
+- `20:49:20` OK   ECONOMICS:JPJAR          137 rows 2014-11-27..2026-11-30 last 1.19 | tv 1.19 | Japan — JAR (TradingView economics code)
+- `20:49:20` OK   ECONOMICS:JPRTI          144 rows 2015-01-19..2026-12-08 last 23.0 | tv 23 | Japan — RTI (TradingView economics code)
+- `20:49:20` OK   ECONOMICS:JPTLAICAP       50 rows 2014-04-01..2026-12-13 last 11.4 | tv 11.4 | Japan — TLAICAP (TradingView economics code)
+- `20:49:20` OK   ECONOMICS:JPTLMO          44 rows 2014-07-01..2026-12-13 last 23.0 | tv 23 | Japan — TLMO (TradingView economics code)
+- `20:49:21` OK   ECONOMICS:KGMGDPYY       115 rows 2017-06-09..2026-12-15 last 10.2 | tv 10.8 | Kyrgyz Republic — MGDPYY (TradingView economics code)
+- `20:49:21` OK   ECONOMICS:KRMPMI          90 rows 2014-01-02..2026-12-01 last 52.4 | tv None | Korea, Rep. — MPMI (TradingView economics code)
+- `20:49:22` OK   ECONOMICS:LKINTR          71 rows 2017-06-23..2026-11-20 last 9.0 | tv 9 | Sri Lanka — Interest Rate
+- `20:49:22` OK   ECONOMICS:LKMPMI         114 rows 2017-06-15..2026-12-15 last 53.8 | tv None | Sri Lanka — MPMI (TradingView economics code)
+- `20:49:22` OK   ECONOMICS:LKSPMI         113 rows 2017-06-15..2026-12-15 last 59.6 | tv None | Sri Lanka — SPMI (TradingView economics code)
+- `20:49:23` OK   ECONOMICS:LSINTR           8 rows 2019-09-25..2026-11-20 last 7.0 | tv 7 | Lesotho — Interest Rate
+- `20:49:23` OK   ECONOMICS:MKRSYY         112 rows 2017-06-30..2026-11-30 last 3.2 | tv 5.3 | North Macedonia — RSYY (TradingView economics code)
+- `20:49:23` OK   ECONOMICS:MOINTR          22 rows 2018-12-21..2026-12-10 last 4.5 | tv 4.25 | Macao SAR, China — Interest Rate
+- `20:49:23` OK   ECONOMICS:MORSYY          36 rows 2017-08-24..2026-11-20 last 3.3 | tv 6.2 | Macao SAR, China — RSYY (TradingView economics code)
+- `20:49:24` OK   ECONOMICS:MUIPYY          37 rows 2017-12-20..2026-12-18 last 2.0 | tv 1.8 | Mauritius — IPYY (TradingView economics code)
+- `20:49:24` OK   ECONOMICS:MXIPYY         156 rows 2014-01-10..2026-12-11 last 2.5 | tv 2.5 | Mexico — IPYY (TradingView economics code)
+- `20:49:24` OK   ECONOMICS:MXMPMI         133 rows 2015-08-03..2026-12-01 last 50.2 | tv None | Mexico — MPMI (TradingView economics code)
+- `20:49:25` OK   ECONOMICS:MYIPYY         116 rows 2015-06-11..2026-12-11 last 6.2 | tv 6.2 | Malaysia — IPYY (TradingView economics code)
+- `20:49:25` OK   ECONOMICS:MYMPMI          85 rows 2019-08-01..2026-12-01 last 50.0 | tv None | Malaysia — MPMI (TradingView economics code)
+- `20:49:25` OK   ECONOMICS:MYRSYY         115 rows 2017-06-13..2026-12-11 last 7.5 | tv 6.5 | Malaysia — RSYY (TradingView economics code)
+- `20:49:25` OK   ECONOMICS:NLMPMI         135 rows 2014-03-03..2026-11-02 last 55.0 | tv None | Netherlands — MPMI (TradingView economics code)
+- `20:49:26` OK   ECONOMICS:NOCCI           45 rows 2015-11-24..2026-11-10 last -22.5 | tv -22.5 | NOCCI (FRED: CSCICP03NORM665S)
+- `20:49:26` OK   ECONOMICS:NOLG           144 rows 2015-01-08..2026-11-24 last 4.9 | tv 4.9 | Norway — LG (TradingView economics code)
+- `20:49:27` OK   ECONOMICS:OMINTR           6 rows 2024-09-19..2026-12-09 last 4.75 | tv 4.5 | Oman — Interest Rate
+- `20:49:27` OK   ECONOMICS:PEMGDPYY        83 rows 2020-01-15..2026-12-15 last 1.58 | tv 1.58 | Peru — MGDPYY (TradingView economics code)
+- `20:49:28` OK   ECONOMICS:PHBCOI          22 rows 2022-03-25..2026-09-25 last -10.9 | tv -10.9 | Philippines — Ease of doing business index (1=most business-
+- `20:49:28` OK   ECONOMICS:PHIPYY         148 rows 2014-08-13..2026-12-04 last 13.8 | tv 12.7 | Philippines — IPYY (TradingView economics code)
+- `20:49:28` OK   ECONOMICS:PHMPMI          87 rows 2019-08-01..2026-12-01 last 48.4 | tv None | Philippines — MPMI (TradingView economics code)
+- `20:49:28` OK   ECONOMICS:PKINTR          54 rows 2020-03-17..2026-12-14 last 12.0 | tv 12 | Pakistan — Interest Rate
+- `20:49:29` OK   ECONOMICS:PLMPMI         136 rows 2015-08-03..2026-12-01 last 50.5 | tv None | Poland — MPMI (TradingView economics code)
+- `20:49:29` OK   ECONOMICS:RORSYY         115 rows 2015-06-04..2026-12-04 last -0.0007 | tv 0 | Romania — RSYY (TradingView economics code)
+- `20:49:30` OK   ECONOMICS:RUCOMPPMI       35 rows 2022-04-05..2026-11-05 last 50.0 | tv None | Russian Federation — COMPPMI (TradingView economics code)
+- `20:49:30` OK   ECONOMICS:RUMGDPYY       135 rows 2014-08-22..2026-10-28 last 0.5 | tv 0.5 | Russian Federation — MGDPYY (TradingView economics code)
+- `20:49:30` OK   ECONOMICS:RUMPMI         131 rows 2015-08-03..2026-12-01 last 48.9 | tv None | Russian Federation — MPMI (TradingView economics code)
+- `20:49:30` OK   ECONOMICS:RUSPMI          50 rows 2022-04-05..2026-12-03 last 49.2 | tv None | Russian Federation — SPMI (TradingView economics code)
+- `20:49:31` OK   ECONOMICS:RWINTR          35 rows 2017-06-27..2026-11-26 last 9.5 | tv 9.5 | Rwanda — Interest Rate
+- `20:49:31` OK   ECONOMICS:SESPMI         145 rows 2014-12-03..2026-12-03 last 53.7 | tv None | Sweden — SPMI (TradingView economics code)
+- `20:49:31` OK   ECONOMICS:SGBCOI          50 rows 2014-04-30..2026-11-02 last 24.0 | tv 24 | Singapore — Ease of doing business index (1=most business-fr
+- `20:49:32` OK   ECONOMICS:SGCOMPPMI       24 rows 2022-04-05..2026-11-04 last 56.7 | tv None | Singapore — COMPPMI (TradingView economics code)
+- `20:49:32` OK   ECONOMICS:SGIPMM         155 rows 2014-01-24..2026-11-26 last 7.1 | tv -3.9 | Singapore — IPMM (TradingView economics code)
+- `20:49:32` OK   ECONOMICS:SGIPYY         154 rows 2014-01-24..2026-11-26 last 6.1 | tv 6.1 | Singapore — IPYY (TradingView economics code)
+- `20:49:33` OK   ECONOMICS:SGMPMI         156 rows 2014-01-06..2026-12-02 last 51.5 | tv None | Singapore — MPMI (TradingView economics code)
+- `20:49:33` OK   ECONOMICS:THBCOI         123 rows 2016-10-03..2026-12-02 last 47.6 | tv 45.2 | Thailand — Ease of doing business index (1=most business-fri
+- `20:49:33` OK   ECONOMICS:THIPYY         155 rows 2014-01-28..2026-11-30 last 0.35 | tv 2.05 | Thailand — IPYY (TradingView economics code)
+- `20:49:33` OK   ECONOMICS:THMPMI          87 rows 2019-08-01..2026-12-01 last 55.3 | tv None | Thailand — MPMI (TradingView economics code)
+- `20:49:34` OK   ECONOMICS:TWBOT          156 rows 2014-01-07..2026-12-09 last 15900000000.0 | tv 15900000000 | TW — External balance on goods and services (current US$)
+- `20:49:34` OK   ECONOMICS:TWCCI          119 rows 2016-10-27..2026-11-27 last 65.91 | tv 66.27 | TW — Consumer Confidence
+- `20:49:35` OK   ECONOMICS:TWEXPYY        128 rows 2016-05-09..2026-12-09 last 44.8 | tv 44.8 | TW — EXPYY (TradingView economics code)
+- `20:49:35` OK   ECONOMICS:TWFER          144 rows 2015-01-06..2026-12-04 last 589640000000.0 | tv 589638000000 | TW — Total reserves (includes gold, current US$)
+- `20:49:35` OK   ECONOMICS:TWINTR          28 rows 2020-03-19..2026-12-17 last 2.1 | tv 2.1 | TW — Interest Rate
+- `20:49:35` OK   ECONOMICS:TWIPYY         153 rows 2014-01-23..2026-11-24 last 29.8 | tv 29.8 | TW — IPYY (TradingView economics code)
+- `20:49:36` OK   ECONOMICS:TWIRYY         156 rows 2014-01-06..2026-12-08 last 2.53 | tv 2.53 | TW — Inflation Rate (YoY)
+- `20:49:36` OK   ECONOMICS:TWMPMI          87 rows 2019-08-01..2026-12-01 last 55.7 | tv None | TW — MPMI (TradingView economics code)
+- `20:49:36` OK   ECONOMICS:TWRSYY         128 rows 2016-04-22..2026-11-24 last 5.2 | tv 8.5 | TW — RSYY (TradingView economics code)
+- `20:49:37` OK   ECONOMICS:TWUR           154 rows 2014-01-22..2026-11-23 last 3.33 | tv 3.33 | TW — Unemployment Rate
+- `20:49:37` OK   ECONOMICS:UAINTR          77 rows 2017-07-06..2026-12-17 last 16.5 | tv 16.5 | Ukraine — Interest Rate
+- `20:49:37` OK   ECONOMICS:UGINTR          57 rows 2015-06-16..2026-11-09 last 12.0 | tv 12 | Uganda — Interest Rate
+- `20:49:38` OK   ECONOMICS:USBOI          156 rows 2014-01-11..2026-12-08 last 95.2 | tv 95.2 | United States — BOI (TradingView economics code)
+- `20:49:38` OK   ECONOMICS:USCF           155 rows 2014-01-16..2026-12-15 last 19100000000.0 | tv 19100000000 | United States — CF (TradingView economics code)
+- `20:49:39` OK   ECONOMICS:USCOI          360 rows 2020-01-03..2026-12-16 last -1690000.0 | tv -1690000 | United States — COI (TradingView economics code)
+- `20:49:39` OK   ECONOMICS:USCOMPPMI       53 rows 2022-04-05..2026-12-16 last 51.3 | tv None | United States — COMPPMI (TradingView economics code)
+- `20:49:39` OK   ECONOMICS:USDFSI          62 rows 2021-10-26..2026-12-01 last -2.1 | tv -2.1 | United States — DFSI (TradingView economics code)
+- `20:49:40` OK   ECONOMICS:USDFSRI         62 rows 2021-10-26..2026-12-01 last 4.5 | tv 4.5 | United States — DFSRI (TradingView economics code)
+- `20:49:40` OK   ECONOMICS:USEOI          156 rows 2014-01-10..2026-12-01 last 45.4 | tv 48.5 | United States — EOI (TradingView economics code)
+- `20:49:40` OK   ECONOMICS:USFBI          139 rows 2015-03-16..2026-12-15 last -22800000000.0 | tv -22800000000 | United States — FBI (TradingView economics code)
+- `20:49:41` OK   ECONOMICS:USHMI          156 rows 2014-01-16..2026-12-16 last 24.0 | tv 24 | United States — HMI (TradingView economics code)
+- `20:49:41` OK   ECONOMICS:USKFCOMPI       63 rows 2021-10-28..2026-12-17 last 14.0 | tv 14 | United States — KFCOMPI (TradingView economics code)
+- `20:49:41` OK   ECONOMICS:USKFMI         143 rows 2014-02-27..2026-12-17 last 20.0 | tv 20 | United States — KFMI (TradingView economics code)
+- `20:49:41` OK   ECONOMICS:USMCE          121 rows 2014-06-13..2026-12-18 last 58.7 | tv 58.7 | United States — MCE (TradingView economics code)
+- `20:49:42` OK   ECONOMICS:USMCEC         121 rows 2014-06-13..2026-12-18 last 52.9 | tv 52.9 | United States — MCEC (TradingView economics code)
+- `20:49:42` OK   ECONOMICS:USMEMP         145 rows 2014-07-01..2026-12-01 last 54.2 | tv 54.2 | United States — MEMP (TradingView economics code)
+- `20:49:42` OK   ECONOMICS:USMNO          144 rows 2015-01-02..2026-12-01 last 56.9 | tv 56.9 | United States — MNO (TradingView economics code)
+- `20:49:42` OK   ECONOMICS:USMPMI         151 rows 2014-01-02..2026-12-16 last 52.2 | tv None | United States — MPMI (TradingView economics code)
+- `20:49:43` OK   ECONOMICS:USMPR          135 rows 2015-02-02..2026-12-01 last 70.2 | tv 70.2 | United States — MPR (TradingView economics code)
+- `20:49:43` OK   ECONOMICS:USNMBA         143 rows 2015-01-06..2026-12-03 last 59.4 | tv 59.4 | United States — NMBA (TradingView economics code)
+- `20:49:43` OK   ECONOMICS:USNMEMP        144 rows 2014-06-04..2026-12-03 last 48.9 | tv 48.9 | United States — NMEMP (TradingView economics code)
+- `20:49:44` OK   ECONOMICS:USNMNO         143 rows 2014-06-04..2026-12-03 last 61.9 | tv 61.9 | United States — NMNO (TradingView economics code)
+- `20:49:44` OK   ECONOMICS:USNMPR         144 rows 2014-06-04..2026-12-03 last 68.5 | tv 68.5 | United States — NMPR (TradingView economics code)
+- `20:49:44` OK   ECONOMICS:USPHSIMM       156 rows 2014-01-30..2026-12-17 last -0.6 | tv -0.6 | United States — PHSIMM (TradingView economics code)
+- `20:49:44` OK   ECONOMICS:USPHSIYY       156 rows 2014-01-30..2026-12-17 last -18.8 | tv -11.3 | United States — PHSIYY (TradingView economics code)
+- `20:49:45` OK   ECONOMICS:USRFMI         153 rows 2014-02-25..2026-11-24 last 3.0 | tv -2 | United States — RFMI (TradingView economics code)
+- `20:49:45` OK   ECONOMICS:USRFMSI         62 rows 2021-10-26..2026-11-24 last 2.0 | tv 2 | United States — RFMSI (TradingView economics code)
+- `20:49:45` OK   ECONOMICS:USRFSI          62 rows 2021-10-26..2026-11-24 last -7.0 | tv -7 | United States — RFSI (TradingView economics code)
+- `20:49:46` OK   ECONOMICS:USSPMI          59 rows 2020-01-06..2026-12-16 last 51.7 | tv None | United States — SPMI (TradingView economics code)
+- `20:49:46` OK   ECONOMICS:UYIPYY         116 rows 2015-06-11..2026-12-15 last 7.4 | tv 7.7 | Uruguay — IPYY (TradingView economics code)
+- `20:49:46` OK   ECONOMICS:VNIPYY         115 rows 2017-06-29..2026-12-03 last 18.6 | tv 15 | Viet Nam — IPYY (TradingView economics code)
+- `20:49:46` OK   ECONOMICS:VNMPMI          84 rows 2019-08-01..2026-12-01 last 52.1 | tv None | Viet Nam — MPMI (TradingView economics code)
+- `20:49:47` OK   ECONOMICS:VNRSYY         113 rows 2017-06-29..2026-12-03 last 16.7 | tv 14.7 | Viet Nam — RSYY (TradingView economics code)
+- `20:49:47` OK   ECONOMICS:ZACOMPPMI       25 rows 2022-04-05..2026-11-05 last 49.0 | tv None | South Africa — COMPPMI (TradingView economics code)
+- `20:49:47` OK   ECONOMICS:ZAMPMI         118 rows 2017-03-01..2026-12-01 last 46.6 | tv None | South Africa — MPMI (TradingView economics code)
+- `20:49:47` OK   ECONOMICS:ZATVS          146 rows 2014-01-07..2026-12-01 last 57660.0 | tv 57659 | South Africa — TVS (TradingView economics code)
+- `20:49:48` OK   ECONOMICS:ZMINTR          38 rows 2017-08-10..2026-11-27 last 10.75 | tv 10.75 | Zambia — Interest Rate
+- `20:49:48` b98 embedded: 5676 chars
+<!-- FEED-PACK-GZ-B64-BEGIN b98
+H4sIAGw/KGsC/9VdW2/bOBb+K0KwDx0gNkTd1cU+OI6dqIkvkOx2UuyLEquJdhwrkO120sH896UiUyKpY9FxA+TMPBSqB7X8fTw8PHf+dTLoT8aTUdCPPvYGwXgWnnz86yTPfqxPPhr+6cm3NF9vTj6eGDrxOsToEP/k9GQZ7z4znOIzvfjse7zcJicfrS6xT082308+ml36z1fxI/3wZL5KN8lC6+XxrTZ4TPN4k6y1/27pl1pasNokebLeaCH9lH7ROtvmd8U/GqareHWXxkttlC2SZbq616Z58qQld9kqe0zvtLt4mawWcX6q3carP+j33z5rn7brzWW2WGof1tv8KU/XSaf4n79p63R1l2jFG/+tnfx9ysMehdHNTQ2b6J6A2y0wGrqMm3QMu8atd0kJW69A9/LHZJXGDGfxEu3DLI8XFMnnNPlRAVlrdxTgb++CPQymAnYirrlFF7dj6u1r3jG6bgm+fKrw3yerDQVSrfQUIwOz0XQUcAwYpswAARigq+/UDNhW1ygZWG2Xy5oB+nPyWgKKF+HDP+9PRlORAoEBgy42JcFqygDh5N8yutY+BuJlzcHuZQhpEMXA1QUO9H37QODAZvugnQOccvB1dHEu6QJT0oM6hewAHJCaA4PpQcJrgp9Jfhun/4tXFQUv70JHwtnFWX/C7wRiNCkwvKYyeBGNHQWkUofEKtjYkXC2Xd7HnDY429LfkazXWj9bfUsXCf1N7wL5Ujr07dcf+nZXLwFbXdeuAccPeZyu0JzzZ2FD0zmkqet1QMJ1U9jlNrDLz/L4Z7rErubOQum0M8U9bnd0KuMEYIDb45YJ6nqRgRFO+JEA34ZOOlux/k7XU6KPUKL/Im512wGUm96OvhL+lweGPdusf8ScoffuW/1GNmutA48yhzfp/Z1Jz0NNlnG+XaM2ac9umkc5cI5BWp24/FFulviNfeiRnuL9Xn/OSbkt63izQ0wAulVD9wg70bz6AO9TCV/UhuwcIW5RuXui0Psd3VPqdrtyZAXtJmJHqdv7l4Mo2O/JFsda6bG3ePG1yBcPO+zRj3RDDdhlvFowAuib8OEfD3vCyU6anjwo9xz+jsd0XvnEVv+B8+LpWxBil/S9ZTcNO0PlvnUdZsU6MHSU2r4/vr7gl92Ske+0eou6UyO/vkCIWzJlbWDNm+pO9NUsHzRlBew4td1Yhm/IC0/00nJrh++q4I+R4p9OA2HLg8uvdFxNZs2aMPqXtyBEL4Wsj9F3OjPleftWAI8yZF241kKkzpMCFvScg+Re8GIILPfZMnu8RR6o699Ia0+I7MI7sBPLmXkuO+ddLkzXf37ijHuci/9Vjl84MngPWH3JxoXjtP2fyd0D8sU/HzRiWJZ3WAyDd21tE7TyL5L8MV49Yw9inQ9ES1+KY5TKj7QrP8NiHl5xbsL4MVr554NgOBnw4IF0leG2e/Y+Yaq/fILhFy9CiF9WAIasAHzQyRXE3zhE/JEqgDAajRTrr7vtZl918neMfeCLtyAEL4VvrSNUX+Xjt619hHPtv/b7vNHnvV7vdUyPyf7uESaAvgkd/sFFPwgVQV3dA/DzyTmLLX/5tEM/uH9+2pyWBSph8tStjsAgxEdD1LABTPuQjUDKLD7bCA5YsxA9cTk7rBbAIJJ9f8AE0A2FGQhrAoGAEU70khp0X5/FsgmYxRTAo1SCg7moBKCVBzM7QmbDYmHe2vgbbPPsKYlX2nyVZivUCmD+Nk4AAeV/Dw9YNcF8MAleHQXamcjMHLZZRrd8aiWCvg4jCb/uEBEWBC6f2kmIMJIQhKJlfIRm6OiMhfKplYXifShpEOOiR9BgsgCJyYWHym/WPgzDwflHrT/tXc9mOhn0iD9ybHf8XmgjlRmg2P0duzKIbc4e3rPkEcIFl20h8zBb6ACPGCYBp1E0VycEDLCMlTeLSBUYK59aecCZGxjM38BJrmpfDhAHpGZixCsGUyjnJU4hC4bTrhgsZhVYSqMgwqcWhsFATImLPmIZKDMsgALORyQ646B82pFAMQjVEBjT4sMgmIbBWzDgVwz4+xgoX4WQg0YhmOk3k0XEbt8IhAUKXh5gBpCWgg3DN3GVLIdlCwR9OMzj4sXIXaRh+AYGguWBOTORgRFO+L9+Hlo2eB6K6FGeg0VDgxwsFDImRrn8ltIggMJFu76+K/rzF9kj9o1wcSarQ98Fmh10VYeLwYJHhoIIpEqR8iAKBAEEwlAGjw4XiBFOaYgktWgA/oL9hvsCp4IYiKWTpgskVaBgMmckGUZlJvL1JHI+GeVeGBxUKw81gPIZVY+FUp292WSkumAgVhNB9iGUU+OXv1z0l+UnnI3cyChjhB8eUkSqSiRZcDlBniTIbaPLK7HfsakCCVA8rIsqkJnGdSHJZUZ/8FXxR9QLTzWhpnAQrxMt+6YtsgLVLWuCTFeL5E/tA/nPY7beVB93vuUpxbl81vLkfruMN9TnXr8TU4PfJU/KbXbOGW57n7hjs/By+XQIX79jVBuXV+Kp0RQcdZNN1SZrdB33IC4CnFSorClD3VPog7n4Ni5Q6pPgXOhFsHR5i9hw15kjRGBdvwrBuvVxEqwWGdUJKeaehOBc6sAyj+jAssD+0gZ8nAIgled5rkyApSbABo/TIE+EgBNO+KJP4RkAfFNRmWGBLoUEH6UvEVxL4xOgFAzkX+uukIj2duUZxO96tVVRfjvLP55F/aA/1c0gCkeOY0fvA3h8WCmWotPY9kD1T7c8/sEpgdSH5PmHqTwBvwOLPI8f536fNcPL/hEjBeDjP9jES/TF+IE8P8n0j/CgqrKL/QQgFYBfL8Wjq09U4FGq+0/Tfn+qqjsChyYJtXhOM5z6KX6qZwUVL8GIPRif89gtoObKaD/qCKk2/u4RxE9fhBD/p1643xu2qhxi26CkLmGW/ssTBJ6+BSH2cMaLvWXJbg6BRyZ5nNibVf+RCSOn70CIfHbdC/q9KafxdFnuYQuf8FU2hBXglk8Q/N2LUFIwmnDnfWPfu0r86sUv3oEO+tVFM1ZuA9kCv73SlOiV0uOLSq6e8/vnn0X3xfZ2SX807rj5lRQ49vWjGhCg4QNXWZ7Ep0IbCkrb5/pKHCflEmCcFNCIbXBHgM82Qq3+ozzVrumr8UyTupYifPA0Kbtd6m0TDOs00CJdailXCo6GVDHgg0Z+gwGUtu51JAq7J3u5PjxcSOd77neyXge7r5N1tnnI0Ej66EqeLXBELtRk6p0fqjHO8s2DNorvkkWGfSjyaCKNxDSaVSJgOwU/WYVFNKyuUYewKP44gxIb777wEykN3BgN6MGlksK6sxw458nsQ4xz4eeKWghwEDhdeN6wZ7uccLbNKN7m6SZFPjdw9Ls0RQtsHVGWR9nMn+fkPvkzvcuQg1dORj1gsogOBvJE+ChP+FFjYqYDFAqT9rWvOopFDbCMn7m8Fc7Vv5Gi2PZRoxOhImEZP9Lllw9+wLEDE/rCUCGbLb+9Fz5KxT++ljc/MDQUHCplCHlLaP3HyeahnB65Ri0C40m/z+cx5GYJ1hghMcAbPR3DqCeL8Pr/5burzsFd5m48ecfM3XgiVioAITzda28NsVhNuMUVvVE790f8jLhEgf4pGLeOXK3iH3DHi1sZt/UaTx5jPLPep42yTrEUo7jQgSg9VtK1WV3ry9MO6TTJt8jDU9NLMRMvujBFXsps+qvMh2W7ue596gjNT9OHdJk+PRUVev/wqr7ppTw3tjFSxwOPPaH8tYrsEP76G4ClAKeoqEp21KaP5YGRTIAClEffVIpkSi1C+ks1o2KGLqkdv9r2ncZ/pOsNJr14/RbzE+Gmh2mGvj4rnLSbuWW5u9W+3zvUztd1V77uK8zoAYjczg3nx4+OspWeTrhdU0N/pQ2TRZK/aHXsxSvhvNkgazdPgGYeXy9vAWqbpLufDaQ2QygPkjDJ63WD5YGdki1k4JQLqaxHf7Oirv1MoMx7hNKdMSYQF1B1PfjVtFF+e/yghwWeAHgkVe42J2qz5W0r3TXBJunoB11r3MscSRefQVUdUN6Hj3+AI3Uj+pPjpyxP/uGeQnTRODkN66ihi6CEyCxhPTCji2AqDtmCBs9b7frArSeQcl5lg4PiTSgJEHMk1usJcBgBDjdjCMCP0EiILg6ZvAldoWeoh0/KDKC0DWZSaEW+MNaBL94QGbDc6soVm8uVzB7iVJis889UljM5rAJqCU81pNqsMom6vZcilLtk9gYxFdsGx3PK+HHukS9nk5lKSbjtUWZi+/ruvyqyUn9U8/Gl2ix/UhtyRbHdxsuXuSzUtL7PssVaK+haJ/n39C5Zax/utnmerDbaPPrXO5EjJFrki8pK79JtH8nk2F2fnSFO13ABOvp0928fk/yd75edfZEbpw1PnsVmKy/qsephbPw0Nm7xUbZJz74MB6EqzeS0h5tsz3csaSMUn5ne3p0wyzYUGvWnqMwXEk9/33K7oE/32XJxqr3/BpDqqzwg3Kq8nJKww4EADLy7P0kxSkcgdE+H2Z5hNHwm9eVTEyZOoT9gAi0o9UIZlV1dxWib4Ap/K02clyXWPtxkN++E9k2OesgrrMEiPeSlYHpTsVtA6FQUcZsFyTwuNlQDRxlFn32Zh6/u/Nrt9rpW0mQTlk1IvOer5PFpmT0/For6vZTYvCdV+DdmQ7lwbzPf41b19hK+LGj+R3E3fIJGX88vpBSgC5S/AQNjBYsVSgHO71HFOefR2UTlvkNlfrxu9qtN69vNGXjRhkKr8r1nCMflz6P+UOGcggPS+coQnzSck/qjdkr6Q4yM8FJhOnqzWAYKafBN/PQvPs8H+7uCDJzyIcd6Revtl+7X2EMDznjvPDof8ldLOGIdEXnxVZ1266ZT2eod3lgHeSjehpOE8BdZ4BpCbCUHIUYSBuqDQ1dwYLMyIctTsTBAqRiGZ0HrMG1TeXJQ09CTjw7+s3ZW6PsRsnKpzAgQxQQcMHcIMnCJUkteDQsNzqsIE1ARnsJUrkggChJ2r0NJhJhFN5sDoFS3kxrVvjB0FQ0ohWHU5y9oNYhMwZ5OCk8YCOWySB9XUgqSQN+Gk4P+r5JgsFKi8klBQh8jC4PRtPWWdveQcYCsndZSOVvF6zCyMJ6oYuCqSQlOJQqOUhTGE4wcSFlzctQdTcah/sQIpzMxmoat97EYSklwqw7L8qmdhBAhB+PRWW//Cbk/JWQKkxR2dnT51EZC8TqULEiq0WoeEKrLuupa0/KpnQacunEsKUfz9TQ4hNHgEDUNKLXjWFQMxwiD41Xdp0rfcoxTM0wvo0B5g6Vqnt6eGyxBHsoXImVCmUJUMkE8lj7tEMLNItnLBcJc0zwKh4rLmwx48ozFZ5uqQEM7CSFOh4r+rNcHIaVUeuVTKhmIcFLwqwx0qvlDHVfFAUoKpJYMH0hROMqIvHuoBY2yTH9+9JQOmy+/3hmP/F0983x7v41x39XzeRyopw8avuKGV4+dj6S2EijCjTaOH5HDlypNrCMqTeB7fmX8KN3Hz2O5edM8YvmrBgxiceIvE4Cy7uRrr9mDckT3puWD3ZtRtt08aL1veXqHfuj81548kdGTRcFUN6078DxCgIcRThJmn/k7jq1Di6x5feA6Tl1V6jq238oDfSE+GqSBJqbXHF1HdMUNt3o10mT3uCPha/x4m75v9c7f/wdxaXWeo6sAAA==
+FEED-PACK-GZ-B64-END -->
+- `20:49:48` ✅ 171 of 171 rows answer

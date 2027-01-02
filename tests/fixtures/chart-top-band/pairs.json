@@ -1,0 +1,13 @@
+{
+ "$comment": "Dec 16 18:02 UTC (Khalid: a small moving band at the top of the chart with world and KBW indexes, yields, SOFR, Fed buying, fails, ETF flows and movers; flashing indexes): chart.html loads jh-chart-topband.js after jh-chart-tape.js",
+ "chart.html": {
+  "after": "0f9b25ff093ad4a5f4c5e816f8f4ab4ea5874c771554abda265441216851f2e7",
+  "before": "43cd52382eb9df43d4d6066f55d81d8a5e6b69848aa6bc2f763dbaac63bd413b",
+  "pairs": [
+   [
+    "<script src=\"/jh-chart-tape.js?v=10\"></script>\n<script src=\"/jh-chart-topband.js?v=20261216\"></script><!-- moving market band across the top of the chart (2026-12-16) -->",
+    "<script src=\"/jh-chart-tape.js?v=10\"></script>"
+   ]
+  ]
+ }
+}

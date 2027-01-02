@@ -1,0 +1,15 @@
+Build a household budget program in Python: one file, budget.py, standard library only.
+
+python3 budget.py report FILE.csv --rules rules.json
+
+FILE.csv is a bank export with a header line and the columns date,description,amount. Dates look like 2026-03-09. Amounts look like 12.5, -1,234.50, $80.00, -$3.20 or (45.00); brackets mean minus. Fields may be quoted and may contain commas.
+rules.json is a list of {"match": text, "category": name}. The first rule whose text stands anywhere in the description, upper and lower case alike, gives the category. Without a rule it is "Other".
+
+It prints one JSON object:
+{"months": {"2026-03": {"income": 0, "spent": 0, "net": 0, "categories": {"Food": 0}}}, "skipped": 0}
+- months in order of time
+- income is the sum of the amounts above zero, spent the sum of those below zero as a positive number, net is income minus spent
+- categories holds only spending, as positive numbers, the largest first, ties by name
+- all sums exact to the cent
+- a line whose date or amount can't be read (a day that doesn't exist, too) is left out and counted in skipped; empty lines are ignored
+If a file is missing, print a message to stderr and stop with exit code 2.

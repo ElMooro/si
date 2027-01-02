@@ -1,0 +1,29 @@
+# Khalid, 2026-12-25: nothing private in the public repository. Every push is read for keys, passwords and the text of the owner's notes,
+# packed files included. The commit hook (.githooks/pre-commit) refuses such a commit before it leaves; this one says so when a push came
+# round the hook. Places and kinds only are printed, never a value (scripts/check_secrets.py).
+name: Nothing private in the code
+on:
+  push:
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Look for keys and notes
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ -n "${BEFORE//0/}" ] && git fetch -q --depth=1 origin "$BEFORE"; then
+            python3 scripts/check_secrets.py --since "$BEFORE"
+          else
+            python3 scripts/check_secrets.py
+          fi

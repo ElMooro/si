@@ -1,0 +1,91 @@
+- `20:16:31` log: [WARNING]	2026-12-31T20:16:30.482Z	6a10c608-9611-4d5b-b3cc-e2d9015b0902	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+- `20:16:31` log: [WARNING]	2026-12-31T20:16:30.502Z	6a10c608-9611-4d5b-b3cc-e2d9015b0902	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+**Status:** success  
+**Duration:** 1565.2s  
+**Finished:** 2026-12-31T20:36:50+00:00  
+
+## Log
+- `20:16:31` log: [WARNING]	2026-12-31T20:16:30.503Z	6a10c608-9611-4d5b-b3cc-e2d9015b0902	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+- `20:16:31` log: [WARNING]	2026-12-31T20:16:30.503Z	6a10c608-9611-4d5b-b3cc-e2d9015b0902	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+- `20:16:31` log: [WARNING]	2026-12-31T20:16:30.514Z	6a10c608-9611-4d5b-b3cc-e2d9015b0902	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+- `20:16:31` log: [WARNING]	2026-12-31T20:16:30.515Z	6a10c608-9611-4d5b-b3cc-e2d9015b0902	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+- `20:16:31` log: counted 70 day files in 3 s
+- `20:16:31` log: days 7231, 1998-04-02 to 2026-12-30; S&P 500 stocks move together with an average correlation of 0.21 over the last three months (rank 33 of 100 since 1998); the spread of their monthly returns is 8.3% (rank 64 of 100). High correlation did not reliably warn of falls.
+- `20:16:31` log: wrote 193664 bytes
+- `20:16:31` log: REPORT RequestId: 6a10c608-9611-4d5b-b3cc-e2d9015b0902	Duration: 2876.16 ms	Billed Duration: 3055 ms	Memory Size: 2048 MB	Max Memory Used: 242 MB	Init Duration: 177.95 ms	
+- `20:16:31` run in 3 s: {"engine": "justhodl-dispersion", "version": "1.2.1", "at": "2026-12-31T20:16:28+00:00", "last": "2026-12-30", "doc_bytes": 193664, "elapsed_seconds": 2.8, "ok": true}
+- `20:16:31` read: S&P 500 stocks move together with an average correlation of 0.21 over the last three months (rank 33 of 100 since 1998); the spread of their monthly returns is 8.3% (rank 64 of 100). High correlation did not reliably warn of falls.
+- `20:16:31` now {"day": "2026-12-30", "n": 496, "corr": 0.214, "disp21": 8.331, "disp1": 1.169, "corr_pct": 33, "disp_pct": 64, "illiq": 0.3936, "hl": 15.07, "illiq_x": 1.061, "hl_x": 0.571, "illiq_pct": 77, "hl_pct": 3}
+- `20:16:31` turn of the month {"early": {"tom_days": 609, "other_days": 2600, "tom_avg": 0.105, "other_avg": 0.024, "share_of_gain": 62, "share_of_days": 19}, "late": {"tom_days": 767, "other_days": 3255, "tom_avg": 0.055, "other_avg": 0.053, "share_of_gain": 20, "share_of_days": 19}} turn of the month beat other days in both periods
+- `20:16:31` ✅ dispersion read back: 7231 days, 1998-04-02 to 2026-12-30
+- `20:16:31` page wait: HTTP Error 403: Forbidden
+- `20:16:51` page wait: HTTP Error 403: Forbidden
+- `20:17:11` page wait: HTTP Error 403: Forbidden
+- `20:17:31` page wait: HTTP Error 403: Forbidden
+- `20:17:51` page wait: HTTP Error 403: Forbidden
+- `20:18:11` page wait: HTTP Error 403: Forbidden
+- `20:18:31` page wait: HTTP Error 403: Forbidden
+- `20:18:51` page wait: HTTP Error 403: Forbidden
+- `20:19:11` page wait: HTTP Error 403: Forbidden
+- `20:19:31` page wait: HTTP Error 403: Forbidden
+- `20:19:51` page wait: HTTP Error 403: Forbidden
+- `20:20:11` page wait: HTTP Error 403: Forbidden
+- `20:20:31` page wait: HTTP Error 403: Forbidden
+- `20:20:51` page wait: HTTP Error 403: Forbidden
+- `20:21:11` page wait: HTTP Error 403: Forbidden
+- `20:21:32` page wait: HTTP Error 403: Forbidden
+- `20:21:52` page wait: HTTP Error 403: Forbidden
+- `20:22:12` page wait: HTTP Error 403: Forbidden
+- `20:22:32` page wait: HTTP Error 403: Forbidden
+- `20:22:52` page wait: HTTP Error 403: Forbidden
+- `20:23:12` page wait: HTTP Error 403: Forbidden
+- `20:23:32` page wait: HTTP Error 403: Forbidden
+- `20:23:52` page wait: HTTP Error 403: Forbidden
+- `20:24:12` page wait: HTTP Error 403: Forbidden
+- `20:24:32` page wait: HTTP Error 403: Forbidden
+- `20:24:52` page wait: HTTP Error 403: Forbidden
+- `20:25:12` page wait: HTTP Error 403: Forbidden
+- `20:25:32` page wait: HTTP Error 403: Forbidden
+- `20:25:52` page wait: HTTP Error 403: Forbidden
+- `20:26:12` page wait: HTTP Error 403: Forbidden
+- `20:26:32` page wait: HTTP Error 403: Forbidden
+- `20:26:52` page wait: HTTP Error 403: Forbidden
+- `20:27:12` page wait: HTTP Error 403: Forbidden
+- `20:27:32` page wait: HTTP Error 403: Forbidden
+- `20:27:52` page wait: HTTP Error 403: Forbidden
+- `20:28:12` page wait: HTTP Error 403: Forbidden
+- `20:28:32` page wait: HTTP Error 403: Forbidden
+- `20:28:52` page wait: HTTP Error 403: Forbidden
+- `20:29:12` page wait: HTTP Error 403: Forbidden
+- `20:29:32` page wait: HTTP Error 403: Forbidden
+- `20:29:52` page wait: HTTP Error 403: Forbidden
+- `20:30:12` page wait: HTTP Error 403: Forbidden
+- `20:30:32` page wait: HTTP Error 403: Forbidden
+- `20:30:52` page wait: HTTP Error 403: Forbidden
+- `20:31:12` page wait: HTTP Error 403: Forbidden
+- `20:31:32` page wait: HTTP Error 403: Forbidden
+- `20:31:52` page wait: HTTP Error 403: Forbidden
+- `20:32:12` page wait: HTTP Error 403: Forbidden
+- `20:32:32` page wait: HTTP Error 403: Forbidden
+- `20:32:52` page wait: HTTP Error 403: Forbidden
+- `20:33:12` page wait: HTTP Error 403: Forbidden
+- `20:33:32` page wait: HTTP Error 403: Forbidden
+- `20:33:53` page wait: HTTP Error 403: Forbidden
+- `20:34:13` page wait: HTTP Error 403: Forbidden
+- `20:34:33` page wait: HTTP Error 403: Forbidden
+- `20:34:53` page wait: HTTP Error 403: Forbidden
+- `20:35:13` page wait: HTTP Error 403: Forbidden
+- `20:35:33` page wait: HTTP Error 403: Forbidden
+- `20:35:53` page wait: HTTP Error 403: Forbidden
+- `20:36:13` page wait: HTTP Error 403: Forbidden
+- `20:36:33` now {"day": "2026-12-30", "n": 496, "corr": 0.214, "disp21": 8.331, "disp1": 1.169, "corr_pct": 33, "disp_pct": 64, "illiq": 0.3936, "hl": 15.07, "illiq_x": 1.061, "hl_x": 0.571, "illiq_pct": 77, "hl_pct": 3}
+- `20:36:33` turn of the month {"early": {"tom_days": 609, "other_days": 2600, "tom_avg": 0.105, "other_avg": 0.024, "share_of_gain": 62, "share_of_days": 19}, "late": {"tom_days": 767, "other_days": 3255, "tom_avg": 0.055, "other_avg": 0.053, "share_of_gain": 20, "share_of_days": 19}} turn of the month beat other days in both periods
+- `20:36:33` test {"illiq": {"early": {"n_hi": 26, "n_rest": 80, "fall_hi": 42, "fall_rest": 9, "ret_hi": -2.45, "ret_rest": 3.95}, "late": {"n_hi": 39, "n_rest": 147, "fall_hi": 10, "fall_rest": 13, "ret_hi": 7.83, "ret_rest": 5.67}, "verdict": "no edge"}, "hl": {"early": {"n_hi": 26, "n_rest": 80, "fall_hi": 38, "fall_rest": 10, "ret_hi": -4.17, "ret_rest": 4.51}, "late": {"n_hi": 35, "n_rest": 151, "fall_hi": 9, "fall_rest": 13, "ret_hi": 7.49, "ret_rest": 5.8}, "verdict": "no edge"}}
+- `20:36:33` installing playwright
+- `20:36:48` desktop {"rows":29,"first":"US","line":1,"world":999,"test":2,"x":2,"nd":8,"tiles":"Average correlation, Dec 30, 20260.21rank 33 of 100 since 1998Dispersion, one month8.3%rank 64 of 100Spread of the day's returns1.17%across 496 membersIlliquidity0.39 bpper $1M traded; 1.06x its past yearTrading spread15.1 bpestimated; 0.57x its past yearReadingIn between","read":"S&P 500 stocks move together with an average correlation of 0.21 over the last three months (rank 33 of 100 since 1998); the spread of their monthly returns is 8.3% (rank 64 of 100). High correlation did not reliably warn of falls.","status":"S&P 500 members of each day, Apr 2, 1998 to Dec 30, 2026 · built 2026-12-31 20:16 UTC","nan":false,"wide":0}
+- `20:36:48` ✅ desktop: 29 years, 999
+- `20:36:48` ✅ desktop: lines and tables drawn
+- `20:36:50` phone {"rows":29,"first":"US","line":1,"world":999,"test":2,"x":2,"nd":8,"tiles":"Average correlation, Dec 30, 20260.21rank 33 of 100 since 1998Dispersion, one month8.3%rank 64 of 100Spread of the day's returns1.17%across 496 membersIlliquidity0.39 bpper $1M traded; 1.06x its past yearTrading spread15.1 bpestimated; 0.57x its past yearReadingIn between","read":"§8S&P 500 stocks move together with an average correlation of 0.21 over the last three months (rank 33 of 100 since 1998); the spread of their monthly returns is 8.3% (rank 64 of 100). High correlation did not reliably warn of falls.","status":"S&P 500 members of each day, Apr 2, 1998 to Dec 30, 2026 · built 2026-12-31 20:16 UTC","nan":false,"wide":0}
+- `20:36:50` ✅ phone: 29 years, 999
+- `20:36:50` ✅ phone: lines and tables drawn
+- `20:36:50` ✅ dispersion live

@@ -1,0 +1,60 @@
+# Where to hide: how every stock and fund came through each fall of 10% or more of the S&P 500 since 1998, dead ones included,
+# and whether what hid well before hid well again. Once a month, after the private bank's reload (sharadar-history.yml, the 2nd).
+# Writes where-to-hide-bank/v1/names.json.gz (private, the daily engine carries it on) and data/where-to-hide/record.json (falls, shares and
+# ranks only). No price is published, and no name's figure is printed: this log is public.
+name: Where to hide record
+on:
+  schedule:
+    - cron: '40 11 3 * *'
+  workflow_dispatch:
+    inputs:
+      today:
+        description: 'yes = no new record, only the day''s ranking'
+        default: 'no'
+      dry:
+        description: 'yes = work everything out, write nothing'
+        default: 'no'
+      look:
+        description: 'yes = only draw the page from the live documents (ops 19621); live = check the live page (ops 19622); pictures come out sealed'
+        default: 'no'
+permissions:
+  contents: read
+concurrency:
+  group: where-to-hide-record
+  cancel-in-progress: false
+jobs:
+  record:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q boto3 numpy
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Look at the page
+        if: inputs.look == 'yes' || inputs.look == 'live'
+        env:
+          N: ${{ inputs.look == 'live' && '19622' || '19621' }}
+          LOOK: ${{ inputs.look == 'live' && 'proof' || 'preview' }}
+        run: |
+          pip install -q requests
+          rc=0
+          python3 aws/ops/STAGED/ops_${N}_where_to_hide_${LOOK}.py || rc=$?
+          cat aws/ops/reports/latest/ops_${N}_where_to_hide_${LOOK}.md
+          cat aws/ops/reports/latest/ops_${N}_sealed.md
+          exit $rc
+      - if: inputs.look != 'yes' && inputs.look != 'live' && inputs.today != 'yes'
+        env:
+          DRY: ${{ inputs.dry }}
+        run: python3 scripts/where_to_hide_record.py $([ "$DRY" = "yes" ] && echo --dry)
+      # the page's documents follow at once, so the monthly record and the day's ranking never disagree
+      - if: inputs.look != 'yes' && inputs.look != 'live' && inputs.dry != 'yes'
+        run: PYTHONPATH=aws/shared python3 aws/lambdas/justhodl-where-to-hide/source/lambda_function.py

@@ -1,0 +1,19 @@
+{
+  "runtime": "python3.12",
+  "memory": 1024,
+  "timeout": 600,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "S&P 500 Watch screens for the desktop app: largest 200 members dumping (day, week, month), at lows/highs, near a ceiling, with a floor, biggest/smallest candles, tightest/stretched Bollinger bands, double bottoms/tops.",
+  "inherit_env": [{"from_function": "justhodl-chart-patterns", "keys": ["FMP_KEY"]}],
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-sp500-watch-daily",
+    "cron": "cron(50 23 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "S&P 500 Watch screens, daily 23:50 UTC, after the US close and the 23:27 price bank walker"
+  }
+}

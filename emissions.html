@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emissions: US greenhouse gases by sector and company — JustHodl AI</title>
+<meta name="description" content="US greenhouse gas emissions of large sites since 2010 by sector from EPA's reporting program, S&P 500 companies' reported emissions with the change on a year, the largest owners and sites.">
+<meta name="jh-primary-engine" content="justhodl-emissions-book">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><rect x='16' y='22' width='68' height='62' rx='8' fill='none' stroke='%23338ced' stroke-width='8'/><path d='M16 42H84' stroke='%23338ced' stroke-width='8'/><circle cx='66' cy='66' r='9' fill='%23e76624'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,systes-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}section{scroll-margin-top:64px}
+a{color:var(--acc)}#es-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#es-read{background:var(--bg1);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:12px 14px;margin:8px 0;max-width:1100px;font-size:14px;line-height:1.55}
+#es-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}.es-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.es-k{font-size:12px;color:var(--tx3)}.es-v{font:600 22px var(--mono);margin-top:4px}.es-v small{font:400 11px var(--mono);color:var(--tx3);margin-left:6px}
+.es-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
+.es-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+#es-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--tx)}#es-tip[hidden]{display:none}
+.es-t,.es-x{border-collapse:collapse;width:100%;font-size:12.5px;font-family:var(--mono)}.es-t th,.es-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.es-t thead th,.es-x thead th{position:sticky;top:0;background:var(--bg1);color:var(--tx2);font-weight:500;z-index:1}.es-t .l,.es-x .l{text-align:left}.es-t tr.bench td{background:#0f1622}
+.es-x th,.es-x td{padding:4px 5px;border-bottom:1px solid var(--line);text-align:center;font-size:11.5px;white-space:nowrap}.es-x tbody th{font-weight:500}
+.up{color:#2fbf71}.dn{color:#ff5c6c}.mut{color:var(--tx3)}
+.es-svg{width:100%;height:auto;display:block;margin:6px 0}.es-svg .ax{fill:var(--tx3);font:10.5px var(--mono)}
+
+.es-keys{margin:4px 0 8px}.es-key{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--tx2);margin:0 12px 4px 0}.es-key i{width:11px;height:11px;border-radius:2px;display:inline-block}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}h1{font-size:19px}.es-v{font-size:18px}}
+.es-v small{font:400 11px var(--mono);color:var(--tx3);margin-left:6px}.es-spark{display:block}
+</style></head><body>
+<div class="wrap">
+<h1>Emissions</h1>
+<p class="sub">Greenhouse gases reported to the Environmental Protection Agency by every large US site (25,000 tonnes a year or more): power plants, refineries, chemical and metal works, landfills, oil and gas. Which sectors are cutting, which S&amp;P 500 companies own the most, and how that changed.</p>
+<div id="es-status">Loading…</div>
+<div id="es-read">Loading EPA&#39;s reports…</div>
+<div id="es-tiles"></div>
+
+<section id="s-sectors" data-jh-sec="1">
+  <h2>Emissions by sector since 2010 <span>million tonnes of CO2 equivalent</span></h2>
+  <div id="es-sectors"></div>
+  <div class="es-scroll" id="es-years"></div>
+</section>
+
+<section id="s-companies" data-jh-sec="2" data-jh-own-order="1">
+  <h2>S&amp;P 500 companies <span>reported emissions of the sites they own, largest first</span></h2>
+  <div class="es-scroll" id="es-co"></div>
+</section>
+
+<section id="s-owners" data-jh-sec="3" data-jh-own-order="1">
+  <h2>Largest owners <span>listed or not</span></h2>
+  <div class="es-scroll" id="es-owners"></div>
+</section>
+
+<section id="s-sites" data-jh-sec="4" data-jh-own-order="1">
+  <h2>Largest sites</h2>
+  <div class="es-scroll" id="es-sites"></div>
+</section>
+
+<section id="s-method" data-jh-sec="5"><h2>Method and sources</h2>
+  <p class="es-note">Emissions come from EPA&#39;s Greenhouse Gas Reporting Program through Envirofacts (public domain), in tonnes of CO2 equivalent, by site and sector, from 2010. A site with several owners is split by the shares EPA lists. An owner is matched to an S&amp;P 500 company by name with legal words dropped, so an owner listed under a subsidiary&#39;s own name is not counted for its parent. Only large sites report; vehicles, farms, homes and anything abroad are not in it. EPA publishes a year in the autumn of the next year.</p>
+</section>
+</div>
+<div id="es-tip" hidden></div>
+<script src="/jh-emissions.js?v=20261230"></script>
+<script>JHEmissions.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

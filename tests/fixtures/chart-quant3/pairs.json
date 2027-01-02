@@ -1,0 +1,17 @@
+{
+ "$comment": "Khalid, Dec 19 2026 06:27 UTC: \"Next batch is hedge funds and institutional investors tools to pick up stock and etfs and different asset classes\". Picking models pane: OSC entry xpick (k:\"quant\", drawn by jh-chart-quant.js 1.2.0) and its row in the QUANT menu block. chart.html is unchanged. Peeled first inside peelQuant2.",
+ "jh-chart-engine.js": {
+  "after": "35b2a464d4a4864fa5cc7486d261b7f1ee6f18be2a49ab28ee2cb4f0490ddd59",
+  "before": "ad8527e3d1acf5173b025785ddf84fd6a095a6349b9c5e968d58333df4dcc167",
+  "pairs": [
+   [
+    "    {id:\"xfrag\",n:\"Fragility (absorption, turbulence)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#ab47bc\"},\n    /* 2026-12-19 picking models (jh-chart-quant.js 1.2.0): an S&P 500 stock's ranks on the tested hedge fund picking models */\n    {id:\"xpick\",n:\"Picking models (S&P 500 ranks)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#22c55e\"},\n",
+    "    {id:\"xfrag\",n:\"Fragility (absorption, turbulence)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#ab47bc\"},\n"
+   ],
+   [
+    "      row(\"xfrag\",\"Fragility: absorption ratio and turbulence\")+\n      row(\"xpick\",\"Picking models: value + momentum + quality, defensive\")+\n",
+    "      row(\"xfrag\",\"Fragility: absorption ratio and turbulence\")+\n"
+   ]
+  ]
+ }
+}

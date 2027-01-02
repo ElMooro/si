@@ -1,0 +1,27 @@
+{
+ "$comment": "Top / Bottom / Reversal menus stay short (2026-12-16): the indicator search (jh-chart-find.js) no longer turns them into the full list, and the button closes only its own menu. chart.html re-fetches the engine (&trn=20261216b). Pairs are [now, before], applied in order to take this layer off.",
+ "jh-chart-engine.js": {
+  "after": "38d288bdb34c791acd6cda7c746c713c264360e18ba2d7c270d461aa8c35a6a6",
+  "before": "579ac218845a6783ef90cffae65260c23ebded84ccef8157dee81ee4f7c8e79c",
+  "pairs": [
+   [
+    "      var m=document.getElementById(\"menu\");\n      if(m && m.className.indexOf(\"on\")>=0 && m.querySelector(\"[data-turnmenu='\"+tb.getAttribute(\"data-side\")+\"']\")){ closeMenu(); return; }\n      openTurnMenu(tb, tb.getAttribute(\"data-side\"));\n",
+    "      var m=document.getElementById(\"menu\");\n      if(m && m.className.indexOf(\"on\")>=0 && m.getAttribute(\"data-turn\")===tb.getAttribute(\"data-side\")){ closeMenu(); return; }\n      openTurnMenu(tb, tb.getAttribute(\"data-side\"));\n"
+   ],
+   [
+    "    var also=(side===\"top\"?named:[]).concat(TURN_ALSO[side]||[]);\n    /* data-jh-findbar keeps jh-chart-find.js from turning this short list into the full indicator search (and from moving focus) */\n    var html=\"<div data-jh-findbar=1 data-turnmenu='\"+side+\"' style='display:none'></div><div class=lab>\"+title+\" · \"+(side===\"rev\"?\"TESTED ON THE S&amp;P 500 SINCE 1996 AND BITCOIN SINCE 2014\":\"TESTED ON THE S&amp;P 500 SINCE 1996\")+\"</div>\"+\n      mine.map(function(x){ return row(x.id, x.label, x.note); }).join(\"\")+\n",
+    "    var also=(side===\"top\"?named:[]).concat(TURN_ALSO[side]||[]);\n    var html=\"<div class=lab>\"+title+\" · \"+(side===\"rev\"?\"TESTED ON THE S&amp;P 500 SINCE 1996 AND BITCOIN SINCE 2014\":\"TESTED ON THE S&amp;P 500 SINCE 1996\")+\"</div>\"+\n      mine.map(function(x){ return row(x.id, x.label, x.note); }).join(\"\")+\n"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "de52e6ee8b334a1da516821a98656a8418566d04a8a5eff7f7f48602dc7a0f62",
+  "before": "38e84afc7ac9369195628f2513e5a5aac1ecf78a82a5c99a35faf0c8248a3f8c",
+  "pairs": [
+   [
+    "<script src=\"/jh-chart-reversal.js?v=20261211-r1\"></script><!-- early trend reversal radar (2026-12-11) -->\n<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&smfp=20261211&us10y=20261021c&wsts=20261211&kor=20261211&indc=20261212&unemp=20261212&mfg=20261212&rvx=20261213&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213b&fm=20261214&cp=20261214&xs=20261214&rsr=20261214b&sig=20261215&pat=20261215c&flc=20261216&trn=20261216b&rsl=20261216&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n<script src=\"/jh-chart-evr.js?v=20261012evr\"></script>\n",
+    "<script src=\"/jh-chart-reversal.js?v=20261211-r1\"></script><!-- early trend reversal radar (2026-12-11) -->\n<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&smfp=20261211&us10y=20261021c&wsts=20261211&kor=20261211&indc=20261212&unemp=20261212&mfg=20261212&rvx=20261213&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213b&fm=20261214&cp=20261214&xs=20261214&rsr=20261214b&sig=20261215&pat=20261215c&flc=20261216&trn=20261216&rsl=20261216&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n<script src=\"/jh-chart-evr.js?v=20261012evr\"></script>\n"
+   ]
+  ]
+ }
+}

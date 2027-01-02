@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 512,
+  "timeout": 300,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Bank of borrow cost and shares on offer for every US stock, from Interactive Brokers' public file of shortable stocks. One login a session; originals kept unpublished, the tables carry tickers only.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-borrow-bank-daily",
+    "cron": "cron(40 14 ? * MON-FRI *)",
+    "timezone": "America/New_York",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Borrow bank, weekdays 14:40 New York: one snapshot of the public file of shortable stocks a session (it cannot be had later)"
+  }
+}

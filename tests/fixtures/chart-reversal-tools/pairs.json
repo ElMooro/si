@@ -1,0 +1,47 @@
+{
+ "$comment": "2026-12-13 trend reversal tools (Khalid: \"Add what would catch trend reversal under indicators\"): TD Sequential 9 / 13 and Change of character on the price chart, a Williams VIX Fix (bottoms) window, a TREND REVERSAL group in the Indicators menu, and an &rvx cache-bust in chart.html's engine address. Each pair is [now, before]. The newest layer: taken off first, before the manufacturing layer.",
+ "jh-chart-engine.js": {
+  "after": "06b72f3f38dc0f110077984a5b191f8770a7ad53d371ae8cc7815f3fd144542c",
+  "before": "91140dd9ba84a201e68dfdb6ffd4109b49dba4e56c96006e867db3de325e5854",
+  "pairs": [
+   [
+    "    {id:\"erev\",n:\"Early reversal radar\",c:\"#f0b429\",on:0,k:\"erev\",cat:\"Reversal\"},\n    {id:\"tdseq\",n:\"TD Sequential 9 / 13\",c:\"#f0b429\",on:0,k:\"tdseq\",cat:\"Reversal\"},\n    {id:\"choch\",n:\"Change of character\",c:\"#26c6da\",on:0,k:\"choch\",cat:\"Reversal\"}\n  ];",
+    "    {id:\"erev\",n:\"Early reversal radar\",c:\"#f0b429\",on:0,k:\"erev\",cat:\"Reversal\"}\n  ];"
+   ],
+   [
+    "    {id:\"erevs\",n:\"Reversal score\",on:0,cat:\"Reversal\",ob:3,c:\"#f0b429\"},\n    {id:\"wvf\",n:\"Williams VIX Fix (bottoms)\",on:0,cat:\"Reversal\",p:22,c:\"#26c6da\"},",
+    "    {id:\"erevs\",n:\"Reversal score\",on:0,cat:\"Reversal\",ob:3,c:\"#f0b429\"},"
+   ],
+   [
+    "  /* 2026-12-13 trend reversal tools (Khalid: \"Add what would catch trend reversal under indicators\").\n     TD Sequential (Tom DeMark; the Bloomberg terminal's best-known exhaustion study): a 9 marks nine closes in a row\n     below (buy) or above (sell) the close four bars earlier, brighter when perfected (bar 8 or 9 reaches past bars 6\n     and 7); a 13 marks the countdown that follows (closes at or below the low, or at or above the high, two bars\n     earlier). Change of character: the first close through the last confirmed swing high in a falling market, or the\n     last confirmed swing low in a rising one (a swing is confirmed two bars after it). Both use closed bars only, so a\n     mark never moves once drawn. */\n  function tdSeqMarks(d){\n    var mk=[], n=(d||[]).length, bu=0, se=0, cdB=-1, cdS=-1, i, lo, perf;\n    for(i=4;i<n;i++){\n      var c=d[i].close;\n      if(c<d[i-4].close) bu++; else bu=0;\n      if(c>d[i-4].close) se++; else se=0;\n      if(bu===9){\n        lo=Math.min(d[i].low,d[i-1].low); perf=lo<=Math.min(d[i-2].low,d[i-3].low);\n        mk.push({time:d[i].time, position:\"belowBar\", color:perf?UP:\"rgba(8,153,129,.6)\", shape:\"circle\", text:perf?\"9\":\"9?\"});\n        bu=0; if(cdB<0) cdB=0; cdS=-1;\n      }\n      if(se===9){\n        lo=Math.max(d[i].high,d[i-1].high); perf=lo>=Math.max(d[i-2].high,d[i-3].high);\n        mk.push({time:d[i].time, position:\"aboveBar\", color:perf?DN:\"rgba(242,54,69,.6)\", shape:\"circle\", text:perf?\"9\":\"9?\"});\n        se=0; if(cdS<0) cdS=0; cdB=-1;\n      }\n      if(cdB>=0 && c<=d[i-2].low && ++cdB===13){ mk.push({time:d[i].time, position:\"belowBar\", color:UP, shape:\"arrowUp\", text:\"13\"}); cdB=-1; }\n      if(cdS>=0 && c>=d[i-2].high && ++cdS===13){ mk.push({time:d[i].time, position:\"aboveBar\", color:DN, shape:\"arrowDown\", text:\"13\"}); cdS=-1; }\n    }\n    return mk.slice(-60);\n  }\n  function chochMarks(d){\n    var mk=[], n=(d||[]).length, hi=-1, lo=-1, usedH=-1, usedL=-1, trend=0, i, j;\n    for(i=4;i<n;i++){\n      j=i-2;\n      if(d[j].high>d[j-1].high&&d[j].high>d[j-2].high&&d[j].high>d[j+1].high&&d[j].high>d[j+2].high) hi=j;\n      if(d[j].low<d[j-1].low&&d[j].low<d[j-2].low&&d[j].low<d[j+1].low&&d[j].low<d[j+2].low) lo=j;\n      var c=d[i].close;\n      if(hi>=0 && hi!==usedH && c>d[hi].high){ if(trend<0) mk.push({time:d[i].time, position:\"belowBar\", color:UP, shape:\"arrowUp\", text:\"CHoCH\"}); trend=1; usedH=hi; }\n      else if(lo>=0 && lo!==usedL && c<d[lo].low){ if(trend>0) mk.push({time:d[i].time, position:\"aboveBar\", color:DN, shape:\"arrowDown\", text:\"CHoCH\"}); trend=-1; usedL=lo; }\n    }\n    return mk.slice(-40);\n  }\n  /* Williams VIX Fix (Larry Williams): how far the low sits under the highest close of the last 22 bars, in percent.\n     It spikes at panic lows; a bar is lit when it clears its 20-bar Bollinger top or 85% of its 50-bar high. */\n  function vixFix(d,n){\n    n=n||22; var out=[], w=[], i, k;\n    for(i=0;i<(d||[]).length;i++){\n      var hc=-Infinity; for(k=Math.max(0,i-n+1);k<=i;k++) if(d[k].close>hc) hc=d[k].close;\n      w.push(hc>0?(hc-d[i].low)/hc*100:0);\n    }\n    for(i=0;i<w.length;i++){\n      var a=Math.max(0,i-19), s=0, s2=0, m, sd, top=-Infinity;\n      for(k=a;k<=i;k++){ s+=w[k]; s2+=w[k]*w[k]; }\n      m=s/(i-a+1); sd=Math.sqrt(Math.max(0,s2/(i-a+1)-m*m));\n      for(k=Math.max(0,i-49);k<=i;k++) if(w[k]>top) top=w[k];\n      out.push({time:d[i].time, value:w[i], hot:i>=20&&(w[i]>=m+2*sd||w[i]>=0.85*top)});\n    }\n    return out;\n  }\n  /* 2026-12-11: early trend reversal radar (jh-chart-reversal.js): eight early-warning signals scored per bar on the chart's own bars. */",
+    "  /* 2026-12-11: early trend reversal radar (jh-chart-reversal.js): eight early-warning signals scored per bar on the chart's own bars. */"
+   ],
+   [
+    "          if(INDS.some(function(i){ return i.id===\"erev\"&&i.on&&!i.hide; })) mk=mk.concat(reversalMarks(d));\n          if(INDS.some(function(i){ return i.id===\"tdseq\"&&i.on&&!i.hide; })) mk=mk.concat(tdSeqMarks(display));\n          if(INDS.some(function(i){ return i.id===\"choch\"&&i.on&&!i.hide; })) mk=mk.concat(chochMarks(display));\n          if(INDS.some(function(i){ return i.id===\"earn\"&&i.on&&!i.hide; })){",
+    "          if(INDS.some(function(i){ return i.id===\"erev\"&&i.on&&!i.hide; })) mk=mk.concat(reversalMarks(d));\n          if(INDS.some(function(i){ return i.id===\"earn\"&&i.on&&!i.hide; })){"
+   ],
+   [
+    "ind.k===\"struct\"||ind.k===\"rsidiv\"||ind.k===\"erev\"||ind.k===\"tdseq\"||ind.k===\"choch\"||",
+    "ind.k===\"struct\"||ind.k===\"rsidiv\"||ind.k===\"erev\"||"
+   ],
+   [
+    "      else if(o.id===\"wvf\"){\n        var wv=vixFix(d, o.p||22);\n        var hW=c.addHistogramSeries({lastValueVisible:true,priceLineVisible:false,title:\"VIX Fix\",priceFormat:{type:\"price\",precision:2,minMove:0.01}});\n        hW.setData(wv.map(function(p){ return {time:p.time,value:p.value,color:p.hot?UP:\"rgba(120,123,134,.45)\"}; }));\n        oscSeries.push(hW); railPts=wv.map(function(p){ return {time:p.time,value:p.value}; });\n        var lw=wv[wv.length-1], veW=head.querySelector(\".osc-v\");\n        if(veW&&lw) veW.textContent=lw.value.toFixed(2)+(lw.hot?\" panic low zone\":\"\");\n      }\n      else if(o.id===\"bop\"){ addO(bop(d), \"#3949ab\");",
+    "      else if(o.id===\"bop\"){ addO(bop(d), \"#3949ab\");"
+   ],
+   [
+    "      row(\"voldd\",\"Relative Volume\")+\n      row(\"rvol\",\"RVOL\")+\n      \"<div class=lab>TREND REVERSAL</div>\"+\n      row(\"erev\",\"Early reversal radar\")+\n      row(\"erevs\",\"Reversal score\")+\n      row(\"tdseq\",\"TD Sequential 9 / 13\")+\n      row(\"choch\",\"Change of character\")+\n      row(\"wvf\",\"Williams VIX Fix (bottoms)\")+\n      row(\"rsidiv\",\"Divergence\")+\n      row(\"pat\",\"Candle patterns\")+\n      row(\"pats\",\"Chart patterns\")+\n      row(\"wyckoff\",\"Wyckoff phases\")+\n      row(\"accum\",\"Accumulation\")+\n      row(\"distrib\",\"Distribution\")+\n      row(\"sar\",\"Parabolic SAR\")+",
+    "      row(\"voldd\",\"Relative Volume\")+\n      row(\"rvol\",\"RVOL\")+"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "c90932b537a3aff0a4765cebee552f09633fdaa882258fbc773e6a6ba4878fc6",
+  "before": "6e9381430581be375f8ec31f58dacf3a56fcbe81829720a5c54e0a8773ad6131",
+  "pairs": [
+   [
+    "&mfg=20261212&rvx=20261213&fit=20261112&wick=20261112",
+    "&mfg=20261212&fit=20261112&wick=20261112"
+   ]
+  ]
+ }
+}

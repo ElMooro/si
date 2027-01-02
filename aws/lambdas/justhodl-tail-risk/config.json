@@ -1,0 +1,19 @@
+{
+  "function_name": "justhodl-tail-risk",
+  "region": "us-east-1",
+  "runtime": "python3.12",
+  "handler": "lambda_function.lambda_handler",
+  "memory": 512,
+  "timeout": 180,
+  "architectures": [
+    "x86_64"
+  ],
+  "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Retained option snapshot research for SPY/QQQ/IWM: bounded pagination, contract identity, separate source clocks, explicit vendor-model limitations and no unvalidated crash or hedge-timing claims.",
+  "environment": {},
+  "schedule": {
+    "rule_name": "justhodl-tail-risk-daily",
+    "cron": "cron(0 13 ? * TUE-SAT *)",
+    "description": "Daily 13:00 UTC Tue-Sat \u2014 EOD-settled option smile"
+  }
+}

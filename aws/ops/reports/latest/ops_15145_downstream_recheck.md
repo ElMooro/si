@@ -1,0 +1,76 @@
+- `15:12:32` screener list | alpha-confluence         last run 2026-12-30T20:12 | after fix | schedule ['cron(12 23 * * ? *)']
+- `15:12:32` screener list | alpha-score              last run 2026-12-31T15:07 | after fix | schedule []
+**Status:** success  
+**Duration:** 8.1s  
+**Finished:** 2026-12-31T15:12:39+00:00  
+
+## Log
+- `15:12:32` screener list | asymmetric-scorer        last run 2026-08-04T21:36 | BEFORE fix | schedule []
+- `15:12:33` screener list | best-ideas               last run 2026-12-31T14:45 | after fix | schedule ['cron(45 14 * * ? *)']
+- `15:12:33` screener list | best-setups              last run 2026-12-30T23:42 | after fix | schedule []
+- `15:12:33` screener list | beta-laggard             last run 2026-12-31T13:30 | after fix | schedule ['cron(30 13 * * ? *)']
+- `15:12:33` screener list | capital-flow             last run 2026-12-30T16:31 | after fix | schedule []
+- `15:12:33` screener list | capital-return           last run 2026-12-31T13:45 | after fix | schedule ['cron(45 13 * * ? *)']
+- `15:12:33` screener list | debate-engine            last run 2026-12-31T12:21 | after fix | schedule ['cron(15 12 * * ? *)']
+- `15:12:33` screener list | deep-value-screener      last run 2026-12-31T11:00 | after fix | schedule []
+- `15:12:33` screener list | dislocation-detector     last run 2026-12-31T14:30 | after fix | schedule []
+- `15:12:33` screener list | dividend-growth          last run 2026-12-31T13:45 | after fix | schedule ['cron(45 13 * * ? *)']
+- `15:12:33` screener list | eps-revision-velocity    last run 2026-12-31T11:00 | after fix | schedule []
+- `15:12:34` screener list | flow-lookthrough         last run 2026-12-30T23:24 | after fix | schedule []
+- `15:12:34` screener list | history-snapshotter      last run 2026-12-31T13:05 | after fix | schedule []
+- `15:12:34` screener list | impact-graph             last run 2026-12-31T05:10 | after fix | schedule ['cron(10 5 * * ? *)']
+- `15:12:34` screener list | index-recon              last run 2026-12-31T14:10 | after fix | schedule ['cron(10 14 * * ? *)']
+- `15:12:34` screener list | master-ranker            last run 2026-12-30T21:40 | after fix | schedule ['cron(40 16 ? * MON-FRI *)']
+- `15:12:34` screener list | mean-reversion           last run 2026-12-31T13:30 | after fix | schedule ['cron(30 13 ? * MON-FRI *)']
+- `15:12:34` screener list | metals-miners            last run 2026-12-31T14:10 | after fix | schedule ['cron(10 14 * * ? *)']
+- `15:12:34` screener list | momentum-scanner         last run 2026-12-31T11:00 | after fix | schedule []
+- `15:12:34` screener list | morning-intelligence     last run 2026-12-30T16:44 | after fix | schedule []
+- `15:12:35` screener list | news-sentiment           last run 2026-12-30T16:45 | after fix | schedule []
+- `15:12:35` screener list | opportunity-engine       last run 2026-12-31T14:03 | after fix | schedule []
+- `15:12:35` screener list | opportunity-screener     last run 2026-12-31T14:00 | after fix | schedule ['cron(0 14 * * ? *)']
+- `15:12:35` screener list | pairs-arb                last run 2026-12-30T23:31 | after fix | schedule ['cron(31 23 * * ? *)']
+- `15:12:35` screener list | risk-radar               last run 2026-12-31T14:30 | after fix | schedule ['cron(30 14 * * ? *)']
+- `15:12:35` screener list | sector-heatmap           last run 2026-12-30T19:18 | after fix | schedule []
+- `15:12:35` screener list | signal-logger            last run 2026-12-30T22:07 | after fix | schedule []
+- `15:12:35` screener list | starmine                 last run 2026-12-30T23:34 | after fix | schedule ['cron(33 23 * * ? *)']
+- `15:12:36` screener list | trade-logger             last run 2026-12-30T20:50 | after fix | schedule ['cron(50 22 * * ? *)']
+- `15:12:36` screener list readers: 30 ran after the fix, 1 not yet: ['asymmetric-scorer']
+- `15:12:36` census | best-setups              last run 2026-12-30T23:42 | after fix | schedule []
+- `15:12:36` census | catalyst                 last run 2026-12-31T02:29 | after fix | schedule ['rate(24 hours)']
+- `15:12:36` census | chokepoint               last run 2026-12-30T15:31 | BEFORE fix | schedule ['cron(30 15 * * ? *)']
+- `15:12:36` census | comeback-screener        last run 2026-12-30T20:45 | after fix | schedule ['cron(45 20 * * ? *)']
+- `15:12:36` census | deal-scanner             last run 2026-12-30T22:05 | after fix | schedule []
+- `15:12:36` census | equity-research          last run 2026-12-31T08:00 | after fix | schedule []
+- `15:12:36` census | fortress                 last run 2026-12-31T03:31 | after fix | schedule ['cron(0 9 ? * SUN *)', 'cron(30 3 ? * TUE-SAT *)']
+- `15:12:37` census | impact-graph             last run 2026-12-31T05:10 | after fix | schedule ['cron(10 5 * * ? *)']
+- `15:12:37` census | industry-boom            last run 2026-12-31T12:06 | after fix | schedule ['cron(6 12 * * ? *)']
+- `15:12:37` census | katlin                   last run 2026-12-31T04:12 | after fix | schedule []
+- `15:12:37` census | master-ranker            last run 2026-12-30T21:40 | after fix | schedule ['cron(40 16 ? * MON-FRI *)']
+- `15:12:37` census | short-book               last run 2026-12-30T21:56 | after fix | schedule ['cron(56 21 ? * * *)']
+- `15:12:37` census | sp500                    last run 2026-12-30T22:03 | after fix | schedule ['cron(3 22 ? * MON-FRI *)']
+- `15:12:37` census | spx-ma                   last run 2026-12-30T21:56 | after fix | schedule ['cron(56 21 ? * MON-FRI *)']
+- `15:12:37` census | stock-buying             last run 2026-12-31T02:30 | after fix | schedule ['rate(24 hours)']
+- `15:12:38` census | trend-reversal           last run 2026-12-30T20:53 | after fix | schedule ['cron(50 20 ? * MON-FRI *)']
+- `15:12:38` census readers: 15 ran after the fix, 1 not yet: ['chokepoint']
+- `15:12:39` sp500.json 502 members; screener 503; in the screener but not in sp500.json: ['VYLR']
+- `15:12:39` sp500 history: 95 days, 2026-08-17 to 2026-12-30
+- `15:12:39`   2026-08-17 {'spx': 7746.97, 'pe': 24.73, 'fpe': 20.37, 'ey': 4.04, 'dy': 1.07, 'erp': None, 'r20': None, 'cap_t': 70865717819487.0, 'basis_note': 'Built while the company census was frozen on early-August 2026 figures (found and fixed Dec 30 2026). Kept exactly as calculated then.'}
+- `15:12:39`   2026-08-18 {'spx': 7693.26, 'pe': 24.6, 'fpe': 20.27, 'ey': 4.07, 'dy': 1.07, 'erp': -0.65, 'r20': 28.1, 'cap_t': 70503718790694.2, 'basis_note': 'Built while the company census was frozen on early-August 2026 figures (found and fixed Dec 30 2026). Kept exactly as calculated then.'}
+- `15:12:39`   2026-08-19 {'spx': 7708.03, 'pe': 24.44, 'fpe': 20.13, 'ey': 4.09, 'dy': 1.08, 'erp': None, 'r20': None, 'cap_t': 70039083669610.4, 'basis_note': 'Built while the company census was frozen on early-August 2026 figures (found and fixed Dec 30 2026). Kept exactly as calculated then.'}
+- `15:12:39`   2026-08-20 {'spx': 7642.21, 'pe': 24.5, 'fpe': 20.17, 'ey': 4.08, 'dy': 1.08, 'erp': -0.57, 'r20': 28.0, 'cap_t': 70212910509941.9, 'basis_note': 'Built while the company census was frozen on early-August 2026 figures (found and fixed Dec 30 2026). Kept exactly as calculated then.'}
+- `15:12:39`   2026-08-21 {'spx': 7674.1, 'pe': 24.26, 'fpe': 19.98, 'ey': 4.12, 'dy': 1.09, 'erp': -0.57, 'r20': None, 'cap_t': 69538414414403.5, 'basis_note': 'Built while the company census was frozen on early-August 2026 figures (found and fixed Dec 30 2026). Kept exactly as calculated then.'}
+- `15:12:39`   2026-08-24 {'spx': 7652.82, 'pe': 24.72, 'fpe': 20.37, 'ey': 4.05, 'dy': 1.07, 'erp': -0.69, 'r20': 28.3, 'cap_t': 70803809103267.5, 'basis_note': 'Built while the company census was frozen on early-August 2026 figures (found and fixed Dec 30 2026). Kept exactly as calculated then.'}
+- `15:12:39`   2026-08-25 {'spx': 7675.83, 'pe': 24.67, 'fpe': 20.33, 'ey': 4.05, 'dy': 1.07, 'erp': -0.65, 'r20': 28.2, 'cap_t': 70649795776109.2, 'basis_note': 'Built while the company census was frozen on early-August 2026 figures (found and fixed Dec 30 2026). Kept exactly as calculated then.'}
+- `15:12:39`   2026-08-26 {'spx': 7674.55, 'pe': 24.73, 'fpe': 20.38, 'ey': 4.04, 'dy': 1.07, 'erp': -0.6, 'r20': 28.3, 'cap_t': 70826915781009.0, 'basis_note': 'Built while the company census was frozen on early-August 2026 figures (found and fixed Dec 30 2026). Kept exactly as calculated then.'}
+- `15:12:39`   2026-12-21 {'spx': 7348.56, 'pe': 26.28, 'fpe': 21.84, 'ey': 3.81, 'dy': 0.99, 'erp': -1.17, 'r20': 30.0, 'cap_t': 74325519585806.8, 'basis_note': 'Built while the company census was frozen on early-August 2026 figures (found and fixed Dec 30 2026). Kept exactly as calculated then.'}
+- `15:12:39`   2026-12-22 {'spx': 7316.91, 'pe': 26.48, 'fpe': 22.01, 'ey': 3.78, 'dy': 0.98, 'erp': -1.24, 'r20': 30.2, 'cap_t': 74892635052725.0, 'basis_note': 'Built while the company census was frozen on early-August 2026 figures (found and fixed Dec 30 2026). Kept exactly as calculated then.'}
+- `15:12:39`   2026-12-23 {'spx': 7378.14, 'pe': 26.3, 'fpe': 21.85, 'ey': 3.8, 'dy': 0.99, 'erp': -1.22, 'r20': 30.0, 'cap_t': 74382861302750.9, 'basis_note': 'Built while the company census was frozen on early-August 2026 figures (found and fixed Dec 30 2026). Kept exactly as calculated then.'}
+- `15:12:39`   2026-12-24 {'spx': 7432.9, 'pe': 24.64, 'fpe': 20.48, 'ey': 4.06, 'dy': 1.06, 'erp': -0.96, 'r20': 28.4, 'cap_t': 69712933830934.4, 'basis_note': 'Built while the company census was frozen on early-August 2026 figures (found and fixed Dec 30 2026). Kept exactly as calculated then.'}
+- `15:12:39`   2026-12-25 {'spx': 7430.93, 'pe': 24.64, 'fpe': 20.48, 'ey': 4.06, 'dy': 1.06, 'erp': -0.96, 'r20': 28.4, 'cap_t': 69712933830934.4, 'basis_note': 'Built while the company census was frozen on early-August 2026 figures (found and fixed Dec 30 2026). Kept exactly as calculated then.'}
+- `15:12:39`   2026-12-28 {'spx': 7417.64, 'pe': 24.64, 'fpe': 20.48, 'ey': 4.06, 'dy': 1.06, 'erp': -0.98, 'r20': 28.4, 'cap_t': 69712933830934.4, 'basis_note': 'Built while the company census was frozen on early-August 2026 figures (found and fixed Dec 30 2026). Kept exactly as calculated then.'}
+- `15:12:39`   2026-12-29 {'spx': 7393.32, 'pe': 24.59, 'fpe': 20.43, 'ey': 4.07, 'dy': 1.06, 'erp': -0.97, 'r20': 28.3, 'cap_t': 69562668393470.9, 'basis_note': 'Built while the company census was frozen on early-August 2026 figures (found and fixed Dec 30 2026). Kept exactly as calculated then.'}
+- `15:12:39`   2026-12-30 {'spx': 7334.1, 'pe': 24.22, 'fpe': 19.71, 'ey': 4.13, 'dy': 1.0, 'erp': -0.94, 'r20': 27.9, 'cap_t': 75516076960020.9}
+- `15:12:39` days on the frozen census: 94 (2026-08-17 to 2026-12-29)
+- `15:12:39` data/fortress/history/ 81 snapshots, 81 written since Aug 4
+- `15:12:39` data/katlin/history/ 78 snapshots, 78 written since Aug 4
+- `15:12:39` ✅ downstream read

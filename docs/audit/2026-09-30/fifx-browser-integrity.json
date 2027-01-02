@@ -1,0 +1,3975 @@
+{
+  "schema": "fifx-browser-integrity.v1",
+  "prepared_at": "2026-09-30T19:44:53.318720+00:00",
+  "base_commit": "2855fe4ce45bee53b8ba94ad3ca17f0aaf3903b5",
+  "reproduction": {
+    "duplicate_source_identity_accepted": "DGS10",
+    "late_response_cancel_count": 0,
+    "older_failure_cleared_newer_original_proof": true,
+    "fixture_bytes": 2218066
+  },
+  "whole_invented_fixture": {
+    "path": "tests/fixtures/fifx-browser-whole-inputs.json",
+    "bytes": 2218066,
+    "sha256": "8046568ae9e18b871e875e0dc5e3cce88f545abca38a3f22cde7070ab834f8c7",
+    "publications": 2,
+    "whole_objects": 114,
+    "sources_per_publication": 18,
+    "original_rows_per_publication": 714
+  },
+  "source": [
+    {
+      "path": "jh-fifx-research.js",
+      "bytes": 20083,
+      "sha256": "fb8120293cbba476497462800f45d85a87033c231f490102e5ba68f3e068a5e3"
+    },
+    {
+      "path": "jh-fifx-research.css",
+      "bytes": 3258,
+      "sha256": "c4bd8647b135d462f365442a6c1178335856c326faf4e3e2a1de0d198e112bad"
+    },
+    {
+      "path": "fifx-vol.html",
+      "bytes": 5036,
+      "sha256": "403113c20964a9c3c7b57dab8402f81d9f338a82aaf3a9e25d356dd746461d59"
+    },
+    {
+      "path": "bond-desk.html",
+      "bytes": 16977,
+      "sha256": "85f335c08f2165dd16c9f2ac6651f4448d89a370f70af5e6cf876e7f73ddbf6f"
+    },
+    {
+      "path": "signal-board.html",
+      "bytes": 5668,
+      "sha256": "e9d6700613276f53fcef9b41c4b04a91d912f6dd1f723a57136cb4c3f07df428"
+    },
+    {
+      "path": "ici-flows.html",
+      "bytes": 4130,
+      "sha256": "ad3f94196cbbdc87eacc91e48a6e771a7c3b206a2c6cbd56cdf95ee1f2c7568b"
+    },
+    {
+      "path": "tests/fixtures/fifx-browser-whole-inputs.json",
+      "bytes": 2218066,
+      "sha256": "8046568ae9e18b871e875e0dc5e3cce88f545abca38a3f22cde7070ab834f8c7"
+    },
+    {
+      "path": "tests/fixtures/pre-fifx-browser-integrity.js.txt",
+      "bytes": 18502,
+      "sha256": "0500225270edb6010a965970d008a6b849009d17a3ac8847aeeb5f679ce60bc2"
+    },
+    {
+      "path": "tests/fixtures/pre-fifx-browser-integrity.html.txt",
+      "bytes": 4988,
+      "sha256": "e525f0a5dfc14a99e93b7675cedc5d063bc565922e577c88fa276a2ccf380fa3"
+    },
+    {
+      "path": "tests/fifx-browser-integrity.test.js",
+      "bytes": 12802,
+      "sha256": "4401f6e69ac1b84bfe5fc4c18696c6ec4affac48fbfac01145a95c39ece2adc6"
+    },
+    {
+      "path": "tests/fifx-native-view.test.js",
+      "bytes": 10095,
+      "sha256": "75c10437d0b24923d287000a6e0aaae438fb63eaf92cdd3e2a4f22e6fe1bc258"
+    }
+  ],
+  "tests": {
+    "new_browser_regressions": 14,
+    "full_frontend": 2165,
+    "deployment": 926,
+    "candidate_shell": 15,
+    "native": 32,
+    "focused_browser": 25,
+    "page_graphs": 599,
+    "companion_wires": 143
+  },
+  "isolated_browser": {
+    "origin": "http://127.0.0.1:8481",
+    "invented_only": true,
+    "fixed_clock": "2026-09-26T08:00:00Z",
+    "controls": [
+      "whole_original_proof",
+      "new_publication_clears_old_proof",
+      "calculated_history",
+      "source_filter",
+      "failure_clears_readings",
+      "refresh_recovers",
+      "precision_disclosure_preserved_across_age_tick"
+    ],
+    "mobile": {
+      "viewport_width": 390,
+      "document_scroll_width": 375,
+      "original_rows_displayed": 42,
+      "full_source_hash_wrapped": true
+    },
+    "desktop": {
+      "viewport_width": 1280,
+      "document_scroll_width": 1265,
+      "open_precision_disclosures": 1
+    },
+    "console_errors": [],
+    "console_warnings": [],
+    "discovered_and_fixed": "The complete 64-character source hash initially caused 534px document width on a 422px viewport. The evidence notice now wraps without hiding source identity."
+  },
+  "acceptance": {
+    "status": "exact_pages_build_complete_original_browser_verification_and_isolated_ui_accepted",
+    "source_commit": "69eb7e3106ddb9e6e1f57eccc83b751afe6aedff",
+    "pages_run": 36768902083,
+    "page_gate_run": 36768902165,
+    "static_platform": {
+      "checked_at": "2026-09-30T19:59:25.625383+00:00",
+      "intended_commit": "69eb7e3106ddb9e6e1f57eccc83b751afe6aedff",
+      "served_commit": "69eb7e3106ddb9e6e1f57eccc83b751afe6aedff",
+      "assets": {
+        "term-premium.html": {
+          "bytes": 11119,
+          "sha256": "5c0ec231032d9e5a0eab4848067f46851c5c8f9f222fae31f6f91f07f85765b8",
+          "matches_manifest": true
+        },
+        "index.html": {
+          "bytes": 18300,
+          "sha256": "f94c197f7ac40e2524e7557b3e1a3312beccaa5da7a94ddc7794c5688136d0e1",
+          "matches_manifest": true,
+          "embedded_home_configuration_hashes_match_exact_served_files": true
+        },
+        "portfolio-manager.html": {
+          "bytes": 30627,
+          "sha256": "f4379b858b115f7ad9371e58685f20947b9d5a7c8e217924a3aa50e84aabaa7a",
+          "matches_manifest": true
+        },
+        "portfolio/index.html": {
+          "bytes": 48427,
+          "sha256": "65182a6e8de7b3e395b31cc7e517fe24b638e20b650c6615b9d09572336b1268",
+          "matches_manifest": true,
+          "helper_content_version_matches_reviewed_source": true
+        },
+        "position-sizer.html": {
+          "bytes": 11687,
+          "sha256": "50dd2feaf054f095cb64376193b8552ef23590479f4b82e740dec772f5e6c038",
+          "matches_manifest": true,
+          "model_sri_matches_reviewed_source": true
+        },
+        "cb-injection.html": {
+          "bytes": 14823,
+          "sha256": "c3b61659f6ef06b93705062f5fc63ba2476b6685d2b559325328d4496c27e275",
+          "matches_manifest": true
+        },
+        "liquidity.html": {
+          "bytes": 68374,
+          "sha256": "03b1a954d500485f8f6e9ae48edf414e513bf69aea8f8bcc81665e1a144376f6",
+          "matches_manifest": true
+        },
+        "calls.html": {
+          "bytes": 28216,
+          "sha256": "590ed749a91d81e79a7428a68a66570854adc3a96d00ecf62ce830c328ea7d4e",
+          "matches_manifest": true
+        },
+        "engine-data.html": {
+          "bytes": 3125,
+          "sha256": "0c7d46f171ce8affe09206f5ee98b36f34a04150253b758408f44d3a2b32ad90",
+          "matches_manifest": true
+        },
+        "capitulation.html": {
+          "bytes": 9023,
+          "sha256": "7adbaddd2c14780853c067f7eca63144c723ed93e887af0975f2c68c82e35a51",
+          "matches_manifest": true,
+          "embedded_primary_contract_matches_source": true
+        },
+        "market-extremes.html": {
+          "bytes": 10103,
+          "sha256": "977a6c043543257f547cd45188996c17fcf276887b2e585df660aaf00381c926",
+          "matches_manifest": true,
+          "embedded_primary_contract_matches_source": true
+        },
+        "jh-term-premium-research.js": {
+          "bytes": 20425,
+          "sha256": "3c54790c0c4cda463c77f917643aa7112afc6b7c80de2e88f333ac6a73d43780",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "jh-term-premium-research.css": {
+          "bytes": 3683,
+          "sha256": "33d5380d45b69ac06505bc84bd455cf09d769cc1679385b717de22e76b9ba49d",
+          "matches_manifest": true
+        },
+        "jh-portfolio-research.js": {
+          "bytes": 5693,
+          "sha256": "c64ec474d1154f915eba5857e30191f0f4bade8ba56de2120867a0245e34f819",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "jh-portfolio-research-page.js": {
+          "bytes": 7876,
+          "sha256": "34e1fd819f4306ea98f8dcc8597bb0be3dc0f6ba1adcdb2664eee56edaaeb917",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "jh-portfolio-quotes.js": {
+          "bytes": 7020,
+          "sha256": "6cd0b549ffb9c4af2b729d1aad110c3f95dab6fe48bcc2ce6cee560e671d2de7",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "jh-portfolio-quotes-page.js": {
+          "bytes": 8073,
+          "sha256": "e41a803fb16bb70bf8a45b2f19bc8656384a4372c24aeee1edb69b38ae1b6358",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "private-artifacts.js": {
+          "bytes": 13930,
+          "sha256": "46c7756d1aca94b665018d061e69f31ee6c1bc78b78520032b185877b6d9fff7",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "jh-evidence-io.js": {
+          "bytes": 5002,
+          "sha256": "c9fe373a4b12ca8cb2e00b1d8836144e15f49460237e6dabfe126e8329a2c8fe",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "jh-portfolio-binding.js": {
+          "bytes": 3954,
+          "sha256": "6eacaae1b6c57623f6a1bcaa91550cbed7b15167e05e1ac7b92a1ce248d6fd88",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "jh-portfolio-risk-contract.js": {
+          "bytes": 11530,
+          "sha256": "733cfa9ebd22cc01fad56204b8f702cf9be916d1020e40b411bec11f5b17391b",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "jh-portfolio-scenario.js": {
+          "bytes": 7387,
+          "sha256": "b57f2ae734e5361da388e5821e0ebe0a6e4dc03fad0ed3e23db94c651d879512",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "jh-portfolio-scenario-io.js": {
+          "bytes": 3035,
+          "sha256": "d086206d726dc95a0dea5c4761a32265650c9682eddb60bfe7bf8b94471cfc1e",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "jh-portfolio-scenario-page.js": {
+          "bytes": 9325,
+          "sha256": "6956ee0c069450746e095d8b527f247fac11bfbc8c3d20d095cd907a0c51323f",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "jh-cb-research.js": {
+          "bytes": 15703,
+          "sha256": "257483f30ef8aa5dba8a02b618a801d3a57f4850fa119e84e0b0d122b6e95ce1",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "jh-cb-page.js": {
+          "bytes": 1072,
+          "sha256": "6b65197f31be70ddedf8de79eca973e9a793aeb14de21ada75e3ade099e82a78",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "jh-liquidity-research.js": {
+          "bytes": 6746,
+          "sha256": "5e5275e5ada32b104faba487f951c63222d90d2713bf83296ad868ac8ba90886",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "calls-page.js": {
+          "bytes": 13589,
+          "sha256": "7895b04c97165bbb512e23645f4f2a1abf7ea73016f4af15c9d8100be6e5b7c8",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "jh-public-brief.js": {
+          "bytes": 25766,
+          "sha256": "abcc09346c3aa21463b706524e029ae24906c9da10ca8f9a033beadf6604b05d",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "jh-extremes-research.js": {
+          "bytes": 16212,
+          "sha256": "2fd70fb891878b317f10de9aefc0dfc56f2caede3bcbc24b56539c1b55b99139",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "jh-data-inspector.js": {
+          "bytes": 34117,
+          "sha256": "dd7fc12b2955aa972257183b2e33fb69387f117538745b6e09a0c064637251d5",
+          "matches_manifest": true,
+          "matches_source_after_declared_build_transform": true
+        },
+        "engine-manifest.json": {
+          "bytes": 3070592,
+          "sha256": "28f72f84d777ecab9a7f4f76e2fa020f02ee8b4fe65992c91946cbde6df886eb",
+          "matches_manifest": true,
+          "complete_inventory_matches_excluding_generated_at": true,
+          "engines": 893
+        },
+        "nav-manifest.json": {
+          "bytes": 36854,
+          "sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05",
+          "matches_manifest": true
+        },
+        "assets/vendor/world-atlas-2.0.2-countries-110m.json": {
+          "bytes": 107761,
+          "sha256": "2516c915867c7baf18ddec727aec46c315541a07cfb3d79a6559b05d5e94eee8",
+          "matches_manifest": true
+        },
+        "config/home-layout.json": {
+          "bytes": 562,
+          "sha256": "63b3226fe39a929569d88af7959a7bf08ac04ccbc884a8f1a69081c581afcfe2",
+          "matches_manifest": true
+        },
+        "config/section-registry.json": {
+          "bytes": 1305504,
+          "sha256": "abbdc0a30ae93b3ef6edaa8ec39959b68232b9916bc0a42f346b7f7b705411c3",
+          "matches_manifest": true
+        },
+        "config/page-data-contracts.json": {
+          "bytes": 7666551,
+          "sha256": "585e3ceb218cec9b717f6490f78535cabd91ad11337f315a9b82ca6faaed16fe",
+          "matches_manifest": true,
+          "complete_contract_matches_source_and_exact_built_asset_bindings": true,
+          "pages": 599
+        },
+        "engines.html": {
+          "bytes": 954676,
+          "sha256": "97a2df8f495f6cb54b331147d25221f46b940eec78602bc3daeb5a9af9544097",
+          "matches_manifest": true
+        },
+        "config/engine-registry.json": {
+          "bytes": 194734,
+          "sha256": "a91b6c9f30ebc09166af83d0a19388d222ddb8efd57d3d5f0138d12e6059670e",
+          "matches_manifest": true
+        }
+      },
+      "scope": "Whole static HTML, existing scripts and generated source registries only. No execution or current/private/derived packet requests.",
+      "generated_asset_bindings": {
+        "navigation_replayed_from_source_at_recorded_build_date": true,
+        "rows": [
+          {
+            "page": "0dte/index.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "10kq-filings.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "13f.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "8k-items.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "aaii.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "about.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "accum-composite.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "accumulation.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "accuracy.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "activist-13d.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "activist-filings.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "agreement-terminations.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ai-rerating.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ai.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ai_predictions.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "alerts.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "allocator.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "alpha-atlas.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "alpha-compass.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "alpha-families.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "alpha-scoreboard.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "altseason.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "analogs.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "analyst-actions.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "analytics.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "apac.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "apex.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "api-docs.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ark.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ask.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "asset-compass.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "asymmetric.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ath.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "attention.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "auction-crisis.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "auctions.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "audit.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "backlog.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "backtest.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "backtests.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "baggers.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "beneish.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "benzinga.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "best-ideas.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "billings-crpo.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "bis-crossborder.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "blackout.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "bls.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "boj-detail.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "bond-desk.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "bond-vol.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "bonds.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "boom-board.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "boom-radar.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "boom-stage.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "bottleneck-boom.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "bottleneck.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "bottom.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "brain-compiler.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "brain.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "breadth-thrust.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "brief.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "buyback-scanner.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "buybacks.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "buzz-velocity.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "calibration-fleet.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "calls.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "canaries.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "capex-pulse.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "capital-flow.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "capital-inflows.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "capital-return.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "capture-gap.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "carry-surface.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "cash-conversion-cycle.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "catalyst-calendar.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "catalysts.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "catch-up.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "cb-injection.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "cds-monitor.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "census.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "cftc.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "chart-macro.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "chart-patterns.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "chart-pro.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "charts.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ciss.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "classic-dashboard.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "cockpit.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "comeback.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "compare.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "compass.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "compound-signals.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "compounders.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "confluence.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "consolidation.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "construction-housing.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "consumer-pulse.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "contact.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "conviction.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "correlation.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "cot-extremes.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "credit/index.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "credit-before-equity.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "credit-desk.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "crisis.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "cross-asset-flow.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "cross-asset-rv.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "cross-asset.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "crypto-confluence.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "crypto-emergence.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "crypto-liquidity.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "crypto-narratives.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "crypto-opportunities.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "crypto-risk.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "dark-pool.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "data.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "deal-scanner.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "dealer-survey.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "debt-wall.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "deep-value-overlap.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "deep-value.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "defcon.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "deferred-revenue.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "delisting-notices.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "dep-graph.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "desk-allocator.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "desk-v2.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "desk.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "dex.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "digest-archive.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "digest-trends.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "dilution.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "directory.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "dislocations.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "distribution-composite.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "divergence-v2.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "dividend-growth.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "dollar.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "dossier.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "download.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "downloads.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "dxy.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "early-signals.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "earnings-pead.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "earnings-quality.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "earnings-whisper.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ecb-detail.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ecb-history.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ecb.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "econ-calendar.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "edge-discovery.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "edge.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "eia.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "engine.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "engines.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "episode-compass.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "eps-velocity.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "equity-chokepoint.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "equity-confluence.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "equity-cyclical-bagger.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "errors.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "estimate-revisions.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "etf-census.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "etf-research.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "eu-dump-radar.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "euro-fragmentation.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "eva.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "event-study.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "factor-regime.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "factor-returns.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "factor-risk.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "fed-speak.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "feedback.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "fifx-vol.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "filing-cycle-tape.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "filing-redflags.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "financial-conditions.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "financial-obligations.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "finviz-signals.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "firm-book.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "firm-risk-board.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "firm-stress.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "fixed-income-census.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "fleet-audit.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "fleet-edge.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "fleet-health.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "flow-confluence.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "flow.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "fmp.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "foreign-flows.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "forensic.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "forward-orders.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "fred.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "freight-pulse.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "frontrun.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "fundamental-census.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "fundamental-graphs.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "fundamentals.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "funding-plumbing.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "fusion.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "future-intel.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "futures-research.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "fx-research.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "gdelt.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "geo-risk.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "gex/index.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "gf-value.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "global-cycle/index.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "global-cycle.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "global-flow-desk.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "global-liquidity.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "global-macro.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "global-recession.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "global-sovereign.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "global-stress.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "global-tide.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "glossary.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "gold-rotation.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "grid-queue.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "groups.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "gsi-calibration.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "health.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "heatmap.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "hedge-planner.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "hedge-pnl.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "highs-lows.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "hiring-velocity.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "holdings-research.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "horizons-gsi.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "horizons.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "hot-stocks.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "housing-predict-future.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "housing-tv-extras.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ici-flows.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ignition.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "impairments-8k.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "import-canary.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "index-recon.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "index.html",
+            "key": "config/home-layout.json",
+            "source_sha256": "0ead03947b9bb0b54ad1e10a45ab32ff8ac84ee388ec32fa45d31027000872d1",
+            "built_sha256": "63b3226fe39a929569d88af7959a7bf08ac04ccbc884a8f1a69081c581afcfe2"
+          },
+          {
+            "page": "index.html",
+            "key": "config/section-registry.json",
+            "source_sha256": "886996bb301b1bc9ed26d389931b273bd86b606a049de4d08826e0891a3a028e",
+            "built_sha256": "abbdc0a30ae93b3ef6edaa8ec39959b68232b9916bc0a42f346b7f7b705411c3"
+          },
+          {
+            "page": "index.html",
+            "key": "engine-manifest.json",
+            "source_sha256": "9b0f436a1866ef846333db49896cbf09ac7aa15dfc78fb1daad334b5a1afa7c7",
+            "built_sha256": "28f72f84d777ecab9a7f4f76e2fa020f02ee8b4fe65992c91946cbde6df886eb"
+          },
+          {
+            "page": "index.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "industry-rotation.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "industry-triad.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "inflection.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "insider-buys.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "insider-clusters.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "insider-desk.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "insider-drawdown.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "insider-industry-cluster.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "insider.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "insiders.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "institutional-footprint.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "intelligence.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "interpretation-scorecard.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "inventory-drawdown.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "investor.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ipo-pipeline.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "journal.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "jsi.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "katlin.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "khalid.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "khalidrisk.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "kill-theses.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "lce.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "leader-observations.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "leverage.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "liquidity-capacity.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "liquidity.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "live-pulse.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "live.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "livermore.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "llm-cost.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "lobbying.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ma-crosses.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ma-reversion.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ma200-radar.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "macro-data.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "macro-economic-data.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "macro-frontrun.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "macro-leads.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "macro-rooms.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "magic-formula.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "market-evidence.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "market-internals.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "market-leaders.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "market-map.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "master-allocator.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "master-board.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "master-rank.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "material-agreements.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "materials-orders.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "merger-arb-risk.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "merger-arb.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "metals-miners.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "methodology.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "microcap-float-squeeze.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ml-predictions.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "momentum-observations.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "momentum.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "my-portfolio.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "narrative.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "nasdaq-datalink.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "news.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "nobrainers.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "notifications.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "nowcast-desk.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ny-fed.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "observability.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "offexchange-research.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "officer-change.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "official-orders.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "official-pulse.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ofr.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "onchain.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "opex-calendar.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "opportunities.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "option-chain-research.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "options-analytics.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "options-confluence.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "options-flow.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "options-scanner.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "options.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "orderbook.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "pairs-arb.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "pairs-scanner.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "pairs.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "panels.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "paper-book.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "patent-velocity.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "patterns.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "pead-signals.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "performance.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "phases.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "physical-trade.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "plumbing.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "pm-decision.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "pnl-attribution.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "political.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "port-cargo.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "portfolio-manager.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "portfolio.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "portwatch.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "positioning.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ppi-acceleration.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "pre-pump-radar.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "predictability.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "pricing.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "privacy.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "proof.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "proven-alpha.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "proven-portfolio.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "provider.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "purchase-obligations.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "quality-cycle.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "quantum-desk.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "read.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "readthrough.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "real-economy-tape.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "rebalance-radar.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "regime-map.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "regime.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "reports.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "research.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "reserves-production.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "resilience.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "retail-edges.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "revenue-acceleration.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "risk-desk.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "risk-gate.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "risk-monitor.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "risk-radar.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "risk-regime.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "risk.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "rotation-chains.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "rotation-radar.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "russell-recon.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "rv-iv-scanner.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "scarcity-radar.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "scorecard.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "sec-filings.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "sector-emergence.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "sentiment.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "settings.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "short/index.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "short-book.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "short-interest-research.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "short-pressure.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "short-volume-research.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "signal-board.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "signal-genealogy.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "signal-halflife.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "signal-intelligence.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "signal-orthogonality.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "signal-replay.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "signal-scorecard.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "signals.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "sizing.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "skill.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "smart-beta.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "smart-money-13f.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "smart-money.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "snb-detail.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "sovereign-stress.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "sovereign.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "spinoff-desk.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "squeeze-fuel.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "squeeze.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "stablecoin-flow.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "starmine.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "statement-research.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "status.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "strategist.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "strategy-portfolio.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "stress.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "strong.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "supply-chain.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "supply-inflection.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "switzerland.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "system-health.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "system.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "systemic-stress.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "tail-hedge.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "tape-reader.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "targets.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "tax-plan.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "term-premium.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "terms.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "theme-tiers.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "themes.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "theses.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "ticker.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "today.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "track-public.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "track-record.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "trade-journal.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "trading-signals.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "treasury-auctions.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "treasury-desk.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "treasury-noise.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "treasury-rehypo.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "trend-engine.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "trend-reversal.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "tv-notes.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "tv-watchlist-tape.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "universe-heatmap.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "upside-radar.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "uptime.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "us-cycle.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "us-data-desk.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "valuations.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "vintages.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "vix-capitulation.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "vix-curve.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "vol-radar.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "vol-regime.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "vol-target-unwind.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "vol.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "volatility-observations.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "volatility.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "watchlist.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "watchlists.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "wealth-plan.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "weights.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "welcome.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "whales.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "why-cross-signal.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "why-now.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "why.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "workspace.html",
+            "key": "engine-manifest.json",
+            "source_sha256": "9b0f436a1866ef846333db49896cbf09ac7aa15dfc78fb1daad334b5a1afa7c7",
+            "built_sha256": "28f72f84d777ecab9a7f4f76e2fa020f02ee8b4fe65992c91946cbde6df886eb"
+          },
+          {
+            "page": "write-downs.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "wyckoff.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          },
+          {
+            "page": "yield-curve.html",
+            "key": "nav-manifest.json",
+            "source_sha256": "f19e7a2d625ba62cad3457e380dfc0ba9e2e2658c66ce3ee0061ea7bc654072e",
+            "built_sha256": "da1749d511974dff213f6e6d387caf00066788b71229bb8f9f5232a1d141ea05"
+          }
+        ]
+      },
+      "offline_build": {
+        "complete_engine_rows": 893,
+        "complete_source_registry_matches_manifest": true,
+        "all_concrete_outputs_unchecked_with_null_measurements": true,
+        "counts": {
+          "no-outs": 70,
+          "wired-unverified-feed": 670,
+          "declared-unverified": 153
+        },
+        "rails": [
+          {
+            "page": "calls.html",
+            "all_reference_modification_times_unknown": true,
+            "references": 1
+          },
+          {
+            "page": "liquidity.html",
+            "all_reference_modification_times_unknown": true,
+            "references": 1
+          }
+        ],
+        "source_references_are_not_runtime_health": true
+      },
+      "intended_static_commit": "69eb7e3106ddb9e6e1f57eccc83b751afe6aedff",
+      "static_sources_unchanged_between_commits": true,
+      "build_manifest_sha256": "4ec644baf781c361b4c80c8bb22d3009f6d2520d24c098eb523075937db53894",
+      "same_build_manifest_before_after": true
+    },
+    "static_fifx_and_consumers": {
+      "checked_at": "2026-09-30T19:59:25.445303+00:00",
+      "served_commit": "69eb7e3106ddb9e6e1f57eccc83b751afe6aedff",
+      "scope": "Whole FI/FX static HTML/script/style only, no page execution or current/private/consumer requests.",
+      "assets": {
+        "fifx-vol.html": {
+          "bytes": 11213,
+          "sha256": "cf44093ecfa0db5df1654590009e1153989519eab51144fdde0a2046dd0edc71",
+          "matches_exact_build": true,
+          "source_unchanged": true
+        },
+        "bond-desk.html": {
+          "bytes": 30701,
+          "sha256": "4a1dd084e20e7b552bbdae24668370227c54688954ecd6e73f7dd1d59c130d7e",
+          "matches_exact_build": true,
+          "source_unchanged": true
+        },
+        "ici-flows.html": {
+          "bytes": 12178,
+          "sha256": "a2e5357b63c3bb24f44d774996681da3f2946ea050bd51e992ce6924d31ba1aa",
+          "matches_exact_build": true,
+          "source_unchanged": true
+        },
+        "signal-board.html": {
+          "bytes": 20200,
+          "sha256": "f0b36221ab1a87a01c59286eedd73e9f9d4a1f9f08afa160791bcac2cf772c11",
+          "matches_exact_build": true,
+          "source_unchanged": true
+        },
+        "jh-fifx-research.js": {
+          "bytes": 20083,
+          "sha256": "fb8120293cbba476497462800f45d85a87033c231f490102e5ba68f3e068a5e3",
+          "matches_exact_build": true,
+          "source_unchanged": true
+        },
+        "jh-fifx-research.css": {
+          "bytes": 3258,
+          "sha256": "c4bd8647b135d462f365442a6c1178335856c326faf4e3e2a1de0d198e112bad",
+          "matches_exact_build": true,
+          "source_unchanged": true
+        }
+      },
+      "build_manifest_sha256": "4ec644baf781c361b4c80c8bb22d3009f6d2520d24c098eb523075937db53894"
+    },
+    "static_assets": 45,
+    "unchanged_public_native_receipt": {
+      "actor": "ElMooro",
+      "code_sha256": "tydnzBjioDHgXl+utd0sqsxWE0AIaGQmaKKM9cA4c1I=",
+      "commit": "88910febef1153e358e2edb506116d1db87ef4aa",
+      "deployed_at": "2026-09-30T19:39:53Z",
+      "function": "justhodl-fifx-vol-migration",
+      "run_id": "36766870749",
+      "run_url": "https://github.com/ElMooro/si/actions/runs/36766870749",
+      "schema": "release-receipt.v1",
+      "source": {
+        "fifx_acquire.py": {
+          "bytes": 6857,
+          "sha256": "6cec54424d8a64b9d1462ec7d99cc37ae06060820eca56e193cd4ddcc115f1a6"
+        },
+        "fifx_candidate.py": {
+          "bytes": 8455,
+          "sha256": "c4df8f0e925206609239438b2947f591eecb28963fb8e7c663bc0f46b5fc87b0"
+        },
+        "fifx_catalog.py": {
+          "bytes": 4744,
+          "sha256": "bb0948b28b9151c20d9067106058aeb5598102fdd7c80f2a7faf57210ea86243"
+        },
+        "fifx_model.py": {
+          "bytes": 6665,
+          "sha256": "06495c99be1984242619817f8dfc46df51a1898ed90de6edcdba97b0e7cb650f"
+        },
+        "fifx_originals.py": {
+          "bytes": 9034,
+          "sha256": "2df108390efde84a19f5e748888ca7ada6ba4c474cda3ed5fc6939d82ab1af51"
+        },
+        "fifx_qualification.py": {
+          "bytes": 777,
+          "sha256": "6cd54de9639b8b61822cccb7711437b8f5acb8cec17ef1ede322274e71b48c9c"
+        },
+        "fifx_store.py": {
+          "bytes": 17774,
+          "sha256": "5a77b910409bc0b8f90458a9ba7003bf3658a9d5fe5a2a4bdc5db3b3f3ebb27b"
+        },
+        "fifx_timezones.py": {
+          "bytes": 13766,
+          "sha256": "5683d75454c67f6e4a71e49d6ffc26d04f9ecf6ebdffc95dc98f6d212ea0d67a"
+        },
+        "lambda_function.py": {
+          "bytes": 1496,
+          "sha256": "5247bcdce1011b4cc07adb94ab7cf53bc2ea1b0599fc6923aed4ebb607680359"
+        },
+        "verify_fifx_arithmetic.py": {
+          "bytes": 13054,
+          "sha256": "d8a1a79f06472b635143f81d88467afedb3e274f1599998fe598767a00f19204"
+        }
+      },
+      "verified": true,
+      "workflow": "deploy-lambdas.yml",
+      "zip_bytes": 1052876,
+      "zip_sha256_hex": "b72767cc18e2a031e05e5faeb5dd2caacc5613400868642668a28cf5c0387352"
+    },
+    "current_packet_reads": 0,
+    "private_packet_reads": 0,
+    "consumer_packet_reads": 0,
+    "native_arithmetic_acceptance": "Stage 480 complete native original replay remains separate from browser hash/projection verification.",
+    "new_native_publication_verified": false,
+    "provider_recovery_verified": false
+  },
+  "whole_original_browser_module_acceptance": {
+    "checked_at": "2026-09-30T19:47:52.627Z",
+    "selected_manifest": "data/fifx-vol-research/runs/9416af324e5ad6593015044fdd1184e2443cfe48f415a1b827acc5de6cbb2d88.json",
+    "generated_at": "2026-09-29T21:20:56.057463+00:00",
+    "source_hash": "fb8120293cbba476497462800f45d85a87033c231f490102e5ba68f3e068a5e3",
+    "sources": {
+      "VIXCLS": {
+        "original_rows": 0,
+        "history_rows": 0,
+        "quality": "unavailable",
+        "original_proof": {
+          "bytes": 0,
+          "rows": 0,
+          "missing": true
+        }
+      },
+      "DGS10": {
+        "original_rows": 0,
+        "history_rows": 0,
+        "quality": "unavailable",
+        "original_proof": {
+          "bytes": 0,
+          "rows": 0,
+          "missing": true
+        }
+      },
+      "DEXUSEU": {
+        "original_rows": 0,
+        "history_rows": 0,
+        "quality": "unavailable",
+        "original_proof": {
+          "bytes": 0,
+          "rows": 0,
+          "missing": true
+        }
+      },
+      "DEXJPUS": {
+        "original_rows": 0,
+        "history_rows": 0,
+        "quality": "unavailable",
+        "original_proof": {
+          "bytes": 0,
+          "rows": 0,
+          "missing": true
+        }
+      },
+      "DEXUSUK": {
+        "original_rows": 0,
+        "history_rows": 0,
+        "quality": "unavailable",
+        "original_proof": {
+          "bytes": 0,
+          "rows": 0,
+          "missing": true
+        }
+      },
+      "DTWEXBGS": {
+        "original_rows": 0,
+        "history_rows": 0,
+        "quality": "unavailable",
+        "original_proof": {
+          "bytes": 0,
+          "rows": 0,
+          "missing": true
+        }
+      },
+      "^MOVE": {
+        "original_rows": 501,
+        "history_rows": 0,
+        "quality": "identity_mismatch",
+        "original_proof": {
+          "bytes": 51199,
+          "rows": 501,
+          "http_status": 200,
+          "sha256": "b6f2c89974ca5d2e482dd3460094d8b46d0904fea577e157e179f99cf61f6cf9",
+          "acquired_at": "2026-09-29T21:15:51.285097+00:00",
+          "missing": false
+        }
+      },
+      "^KS11": {
+        "original_rows": 7483,
+        "history_rows": 7313,
+        "quality": "missing_latest_value",
+        "original_proof": {
+          "bytes": 769808,
+          "rows": 7483,
+          "http_status": 200,
+          "sha256": "b989a0887d3fef479a274ae7754dd1b43ea3daec40219d4061ac32bda38225cf",
+          "acquired_at": "2026-09-29T21:20:36.203665+00:00",
+          "missing": false
+        }
+      },
+      "^HSI": {
+        "original_rows": 10061,
+        "history_rows": 9788,
+        "quality": "missing_latest_value",
+        "original_proof": {
+          "bytes": 909201,
+          "rows": 10061,
+          "http_status": 200,
+          "sha256": "58ecab6aac9036bf74b1c7dbb764c0cdfe1671d6ab22e8d2c670cf08d77d335c",
+          "acquired_at": "2026-09-29T21:20:36.293144+00:00",
+          "missing": false
+        }
+      },
+      "^N225": {
+        "original_rows": 11887,
+        "history_rows": 11471,
+        "quality": "missing_latest_value",
+        "original_proof": {
+          "bytes": 1076357,
+          "rows": 11887,
+          "http_status": 200,
+          "sha256": "dda30ca26f516fbde718ae38aecb945d4da134f46a8206607b9c9ba1d5b5c393",
+          "acquired_at": "2026-09-29T21:20:37.040103+00:00",
+          "missing": false
+        }
+      },
+      "^GDAXI": {
+        "original_rows": 9967,
+        "history_rows": 9779,
+        "quality": "within_age_ceiling",
+        "original_proof": {
+          "bytes": 973849,
+          "rows": 9967,
+          "http_status": 200,
+          "sha256": "9949018ebb5a6b2a9a31b9416352b5fd8bbe35c7ca0f46a52781a92812c1e52a",
+          "acquired_at": "2026-09-29T21:20:37.156035+00:00",
+          "missing": false
+        }
+      },
+      "^FTSE": {
+        "original_rows": 10980,
+        "history_rows": 10777,
+        "quality": "within_age_ceiling",
+        "original_proof": {
+          "bytes": 1009101,
+          "rows": 10980,
+          "http_status": 200,
+          "sha256": "f04d95cc3be19a186025dc392acb9c278ab8d32a07380d9936d88fee9cb9191b",
+          "acquired_at": "2026-09-29T21:20:37.840987+00:00",
+          "missing": false
+        }
+      },
+      "^FCHI": {
+        "original_rows": 9438,
+        "history_rows": 9271,
+        "quality": "within_age_ceiling",
+        "original_proof": {
+          "bytes": 898528,
+          "rows": 9438,
+          "http_status": 200,
+          "sha256": "ab72937d69f77946f48e6bd839165fd8e5dd3328da209f433d5095fa6ace8948",
+          "acquired_at": "2026-09-29T21:20:37.897954+00:00",
+          "missing": false
+        }
+      },
+      "000001.SS": {
+        "original_rows": 7258,
+        "history_rows": 7065,
+        "quality": "missing_latest_value",
+        "original_proof": {
+          "bytes": 737768,
+          "rows": 7258,
+          "http_status": 200,
+          "sha256": "b9c14e1fc02c4e72dafe8258071af786da7e9dfcdafc4221bb16d0a3356be63a",
+          "acquired_at": "2026-09-29T21:20:38.593689+00:00",
+          "missing": false
+        }
+      },
+      "^BSESN": {
+        "original_rows": 7337,
+        "history_rows": 7184,
+        "quality": "missing_latest_value",
+        "original_proof": {
+          "bytes": 661740,
+          "rows": 7337,
+          "http_status": 200,
+          "sha256": "5f7bbe8a5048545d08a43712c26278518add783b35969db8ede59ba25f4e0dcd",
+          "acquired_at": "2026-09-29T21:20:38.649532+00:00",
+          "missing": false
+        }
+      },
+      "^BVSP": {
+        "original_rows": 8458,
+        "history_rows": 8260,
+        "quality": "within_age_ceiling",
+        "original_proof": {
+          "bytes": 516622,
+          "rows": 8458,
+          "http_status": 200,
+          "sha256": "9d13361247f6413d1ebcb8ef1024e3e7dd0fc7527bbee1f8c94dc9e862a7c814",
+          "acquired_at": "2026-09-29T21:20:39.419564+00:00",
+          "missing": false
+        }
+      },
+      "^AXJO": {
+        "original_rows": 8659,
+        "history_rows": 8537,
+        "quality": "missing_latest_value",
+        "original_proof": {
+          "bytes": 767658,
+          "rows": 8659,
+          "http_status": 200,
+          "sha256": "2ce5014104c10a78fa64a0cd424cecf6be2df9b1aaf0465a1d124d47a40d4332",
+          "acquired_at": "2026-09-29T21:20:39.489463+00:00",
+          "missing": false
+        }
+      },
+      "^VHSI": {
+        "original_rows": 0,
+        "history_rows": 0,
+        "quality": "http_error",
+        "original_proof": {
+          "bytes": 108,
+          "rows": 0,
+          "http_status": 404,
+          "sha256": "f0b5f9feeac9f1fc93c31b1edc03fbc1fda4acb3ec5e233ebb39d6f8b66e1769",
+          "acquired_at": "2026-09-29T21:20:40.019315+00:00",
+          "missing": false
+        }
+      }
+    },
+    "original_rows": 92029,
+    "history_rows": 89445,
+    "artifacts": [
+      {
+        "key": "data/fifx-vol-research/views/78abe8d5ff392a12264113ae7c5a3ffc342c8add2814c50cec9026d5403202e9.json",
+        "bytes": 75020,
+        "sha256": "78abe8d5ff392a12264113ae7c5a3ffc342c8add2814c50cec9026d5403202e9"
+      },
+      {
+        "key": "data/fifx-vol-research/runs/9416af324e5ad6593015044fdd1184e2443cfe48f415a1b827acc5de6cbb2d88.json",
+        "bytes": 7354,
+        "sha256": "9416af324e5ad6593015044fdd1184e2443cfe48f415a1b827acc5de6cbb2d88"
+      },
+      {
+        "key": "data/fifx-vol-research/series/87c9b05375c16a98855a9d8cc331fa45aec1fd37204af119cfccd6d830671de9.json",
+        "bytes": 2578,
+        "sha256": "87c9b05375c16a98855a9d8cc331fa45aec1fd37204af119cfccd6d830671de9"
+      },
+      {
+        "key": "data/fifx-vol-research/inputs/cfc32fe6cf59afdabd1f1e8414300b5fb57e4d5b874d7689eff572e761adf592.json",
+        "bytes": 8918,
+        "sha256": "cfc32fe6cf59afdabd1f1e8414300b5fb57e4d5b874d7689eff572e761adf592"
+      },
+      {
+        "key": "data/fifx-vol-research/series/c19ce49386a3c70420a5d7b42c54f63a5be8b1efa862e26ac767e03e14b50bf9.json",
+        "bytes": 2585,
+        "sha256": "c19ce49386a3c70420a5d7b42c54f63a5be8b1efa862e26ac767e03e14b50bf9"
+      },
+      {
+        "key": "data/fifx-vol-research/series/8e6569275ceb02e603820f775c411917ac6b0f0dcc19b4668f6ade1a21211eb0.json",
+        "bytes": 2654,
+        "sha256": "8e6569275ceb02e603820f775c411917ac6b0f0dcc19b4668f6ade1a21211eb0"
+      },
+      {
+        "key": "data/fifx-vol-research/series/29d83ab975508b47e92481d8d1d7d965fba9afa53fca6e5608f79bdd689abe35.json",
+        "bytes": 2661,
+        "sha256": "29d83ab975508b47e92481d8d1d7d965fba9afa53fca6e5608f79bdd689abe35"
+      },
+      {
+        "key": "data/fifx-vol-research/series/92184aa9ce1baa19a9c1d18b0b2a66c8eeea5c1f75d87325ed10cb5bfd6e8a3e.json",
+        "bytes": 2669,
+        "sha256": "92184aa9ce1baa19a9c1d18b0b2a66c8eeea5c1f75d87325ed10cb5bfd6e8a3e"
+      },
+      {
+        "key": "data/fifx-vol-research/series/9e8a68d9eb9feadf5e801eb841ec35b74002ad1c14bc4fdfdd716490a969f80e.json",
+        "bytes": 2650,
+        "sha256": "9e8a68d9eb9feadf5e801eb841ec35b74002ad1c14bc4fdfdd716490a969f80e"
+      },
+      {
+        "key": "data/fifx-vol-research/series/3b46d61b6a440c500c187e65863b1aaffaa2953e6c57f964d94459bca78b9011.json",
+        "bytes": 50623,
+        "sha256": "3b46d61b6a440c500c187e65863b1aaffaa2953e6c57f964d94459bca78b9011"
+      },
+      {
+        "key": "data/fifx-vol-research/originals/b6f2c89974ca5d2e482dd3460094d8b46d0904fea577e157e179f99cf61f6cf9.bin",
+        "bytes": 51199,
+        "sha256": "b6f2c89974ca5d2e482dd3460094d8b46d0904fea577e157e179f99cf61f6cf9"
+      },
+      {
+        "key": "data/fifx-vol-research/receipts/cb46e8ded3de365e902ba760f7c4d6444e1f7f9b00d1266f14b62dcfce3dc1b2.json",
+        "bytes": 351,
+        "sha256": "cb46e8ded3de365e902ba760f7c4d6444e1f7f9b00d1266f14b62dcfce3dc1b2"
+      },
+      {
+        "key": "data/fifx-vol-research/series/9555133d86c8046164696b17fb733f5876d097feeb30948b536b3fdd7c427e63.json",
+        "bytes": 10295513,
+        "sha256": "9555133d86c8046164696b17fb733f5876d097feeb30948b536b3fdd7c427e63"
+      },
+      {
+        "key": "data/fifx-vol-research/originals/b989a0887d3fef479a274ae7754dd1b43ea3daec40219d4061ac32bda38225cf.bin",
+        "bytes": 769808,
+        "sha256": "b989a0887d3fef479a274ae7754dd1b43ea3daec40219d4061ac32bda38225cf"
+      },
+      {
+        "key": "data/fifx-vol-research/receipts/042179d22473560773d09466e08e90430c3494f162a11b3686e4edbd8746b403.json",
+        "bytes": 380,
+        "sha256": "042179d22473560773d09466e08e90430c3494f162a11b3686e4edbd8746b403"
+      },
+      {
+        "key": "data/fifx-vol-research/series/1bc594a4d3a6ced6060b86bea4e9bdb44ca1b8d18fe2c721f00db0dd0440ba49.json",
+        "bytes": 14247404,
+        "sha256": "1bc594a4d3a6ced6060b86bea4e9bdb44ca1b8d18fe2c721f00db0dd0440ba49"
+      },
+      {
+        "key": "data/fifx-vol-research/originals/58ecab6aac9036bf74b1c7dbb764c0cdfe1671d6ab22e8d2c670cf08d77d335c.bin",
+        "bytes": 909201,
+        "sha256": "58ecab6aac9036bf74b1c7dbb764c0cdfe1671d6ab22e8d2c670cf08d77d335c"
+      },
+      {
+        "key": "data/fifx-vol-research/receipts/de80992bd23c95c75c4e169683648b4957f78c448d83cd7f991dc5d4d77b1541.json",
+        "bytes": 379,
+        "sha256": "de80992bd23c95c75c4e169683648b4957f78c448d83cd7f991dc5d4d77b1541"
+      },
+      {
+        "key": "data/fifx-vol-research/series/d2d1474504b45c556f0bdf9fd3fa41998ffc7170c5869b639ebb1eb46e8abce0.json",
+        "bytes": 16327449,
+        "sha256": "d2d1474504b45c556f0bdf9fd3fa41998ffc7170c5869b639ebb1eb46e8abce0"
+      },
+      {
+        "key": "data/fifx-vol-research/originals/dda30ca26f516fbde718ae38aecb945d4da134f46a8206607b9c9ba1d5b5c393.bin",
+        "bytes": 1076357,
+        "sha256": "dda30ca26f516fbde718ae38aecb945d4da134f46a8206607b9c9ba1d5b5c393"
+      },
+      {
+        "key": "data/fifx-vol-research/receipts/d9861d79160fa70b796289a515e31c128a8c8456919f456a1983fed652d82011.json",
+        "bytes": 381,
+        "sha256": "d9861d79160fa70b796289a515e31c128a8c8456919f456a1983fed652d82011"
+      },
+      {
+        "key": "data/fifx-vol-research/series/6609b0f5eef239bdbc10edb590be7edec767f8cd9c580ea4e3a6123fded57263.json",
+        "bytes": 14242987,
+        "sha256": "6609b0f5eef239bdbc10edb590be7edec767f8cd9c580ea4e3a6123fded57263"
+      },
+      {
+        "key": "data/fifx-vol-research/originals/9949018ebb5a6b2a9a31b9416352b5fd8bbe35c7ca0f46a52781a92812c1e52a.bin",
+        "bytes": 973849,
+        "sha256": "9949018ebb5a6b2a9a31b9416352b5fd8bbe35c7ca0f46a52781a92812c1e52a"
+      },
+      {
+        "key": "data/fifx-vol-research/receipts/739a95064ced867398f1d5b6814f28f0f7a338f2f084d573b3dd40a56fc3fe76.json",
+        "bytes": 381,
+        "sha256": "739a95064ced867398f1d5b6814f28f0f7a338f2f084d573b3dd40a56fc3fe76"
+      },
+      {
+        "key": "data/fifx-vol-research/series/53ab073f71943417b3af6225159c7969d95e3c19b35ba3b13a4c87e886f27503.json",
+        "bytes": 15708854,
+        "sha256": "53ab073f71943417b3af6225159c7969d95e3c19b35ba3b13a4c87e886f27503"
+      },
+      {
+        "key": "data/fifx-vol-research/originals/f04d95cc3be19a186025dc392acb9c278ab8d32a07380d9936d88fee9cb9191b.bin",
+        "bytes": 1009101,
+        "sha256": "f04d95cc3be19a186025dc392acb9c278ab8d32a07380d9936d88fee9cb9191b"
+      },
+      {
+        "key": "data/fifx-vol-research/receipts/1ea94e7947b3a955a35c2ba7ae01b2233528524aef2fceb634d412394231591a.json",
+        "bytes": 381,
+        "sha256": "1ea94e7947b3a955a35c2ba7ae01b2233528524aef2fceb634d412394231591a"
+      },
+      {
+        "key": "data/fifx-vol-research/series/7d22e39353b34676b0432d70b5703049970f630b9c65b958749fa62de1c6cde3.json",
+        "bytes": 13492621,
+        "sha256": "7d22e39353b34676b0432d70b5703049970f630b9c65b958749fa62de1c6cde3"
+      },
+      {
+        "key": "data/fifx-vol-research/originals/ab72937d69f77946f48e6bd839165fd8e5dd3328da209f433d5095fa6ace8948.bin",
+        "bytes": 898528,
+        "sha256": "ab72937d69f77946f48e6bd839165fd8e5dd3328da209f433d5095fa6ace8948"
+      },
+      {
+        "key": "data/fifx-vol-research/receipts/d79fdabdf3ea42990fa25cdc68ebaa64839ecaf2175edb12666f48dfa51ce2de.json",
+        "bytes": 380,
+        "sha256": "d79fdabdf3ea42990fa25cdc68ebaa64839ecaf2175edb12666f48dfa51ce2de"
+      },
+      {
+        "key": "data/fifx-vol-research/series/66a625b6e28bc919cb7e8d2dd0af9d4d223a366f16c570850fd93ef7be9076ea.json",
+        "bytes": 8156149,
+        "sha256": "66a625b6e28bc919cb7e8d2dd0af9d4d223a366f16c570850fd93ef7be9076ea"
+      },
+      {
+        "key": "data/fifx-vol-research/originals/b9c14e1fc02c4e72dafe8258071af786da7e9dfcdafc4221bb16d0a3356be63a.bin",
+        "bytes": 737768,
+        "sha256": "b9c14e1fc02c4e72dafe8258071af786da7e9dfcdafc4221bb16d0a3356be63a"
+      },
+      {
+        "key": "data/fifx-vol-research/receipts/f31517f7223ecfe34f2f8bcb4c5a323f91873120f727b02ff7979b90366d0439.json",
+        "bytes": 382,
+        "sha256": "f31517f7223ecfe34f2f8bcb4c5a323f91873120f727b02ff7979b90366d0439"
+      },
+      {
+        "key": "data/fifx-vol-research/series/ce9dc54e694d97993ae811b76db22943cf4c5228d27981af4818d4e93545055c.json",
+        "bytes": 10420482,
+        "sha256": "ce9dc54e694d97993ae811b76db22943cf4c5228d27981af4818d4e93545055c"
+      },
+      {
+        "key": "data/fifx-vol-research/originals/5f7bbe8a5048545d08a43712c26278518add783b35969db8ede59ba25f4e0dcd.bin",
+        "bytes": 661740,
+        "sha256": "5f7bbe8a5048545d08a43712c26278518add783b35969db8ede59ba25f4e0dcd"
+      },
+      {
+        "key": "data/fifx-vol-research/receipts/8504602ae27c401bc477a1238a43c93fc02575bf420cdf729e66a6b0725e843a.json",
+        "bytes": 381,
+        "sha256": "8504602ae27c401bc477a1238a43c93fc02575bf420cdf729e66a6b0725e843a"
+      },
+      {
+        "key": "data/fifx-vol-research/series/ec80854cbcd42072d69b305bb86e746e6ac685243da855c1127f2f7fbab7e7c5.json",
+        "bytes": 11942018,
+        "sha256": "ec80854cbcd42072d69b305bb86e746e6ac685243da855c1127f2f7fbab7e7c5"
+      },
+      {
+        "key": "data/fifx-vol-research/originals/9d13361247f6413d1ebcb8ef1024e3e7dd0fc7527bbee1f8c94dc9e862a7c814.bin",
+        "bytes": 516622,
+        "sha256": "9d13361247f6413d1ebcb8ef1024e3e7dd0fc7527bbee1f8c94dc9e862a7c814"
+      },
+      {
+        "key": "data/fifx-vol-research/receipts/de65b71b39017005d45e59ec2e659e930cdd3a82e1e0e74ef09f5be87fd224b3.json",
+        "bytes": 380,
+        "sha256": "de65b71b39017005d45e59ec2e659e930cdd3a82e1e0e74ef09f5be87fd224b3"
+      },
+      {
+        "key": "data/fifx-vol-research/series/94826897d5195532a9170f7a6c31ff010de28eabaff73bf852c7c13da6093b24.json",
+        "bytes": 12410429,
+        "sha256": "94826897d5195532a9170f7a6c31ff010de28eabaff73bf852c7c13da6093b24"
+      },
+      {
+        "key": "data/fifx-vol-research/originals/2ce5014104c10a78fa64a0cd424cecf6be2df9b1aaf0465a1d124d47a40d4332.bin",
+        "bytes": 767658,
+        "sha256": "2ce5014104c10a78fa64a0cd424cecf6be2df9b1aaf0465a1d124d47a40d4332"
+      },
+      {
+        "key": "data/fifx-vol-research/receipts/4095babaedff2fca8f9e0534c25aa23fedd64b00bf013fa4bb9aca65ff10fe94.json",
+        "bytes": 380,
+        "sha256": "4095babaedff2fca8f9e0534c25aa23fedd64b00bf013fa4bb9aca65ff10fe94"
+      },
+      {
+        "key": "data/fifx-vol-research/series/12fb3e19e4f59ad4082442b31318ee7ad514d6e8eeb2db3be29708d0e8ca5459.json",
+        "bytes": 3035,
+        "sha256": "12fb3e19e4f59ad4082442b31318ee7ad514d6e8eeb2db3be29708d0e8ca5459"
+      },
+      {
+        "key": "data/fifx-vol-research/originals/f0b5f9feeac9f1fc93c31b1edc03fbc1fda4acb3ec5e233ebb39d6f8b66e1769.bin",
+        "bytes": 108,
+        "sha256": "f0b5f9feeac9f1fc93c31b1edc03fbc1fda4acb3ec5e233ebb39d6f8b66e1769"
+      },
+      {
+        "key": "data/fifx-vol-research/receipts/46f3a1e71ffd889e602772ca12f5d2c33a1630dd3a267ad36686ebbfeb00a61c.json",
+        "bytes": 349,
+        "sha256": "46f3a1e71ffd889e602772ca12f5d2c33a1630dd3a267ad36686ebbfeb00a61c"
+      }
+    ],
+    "bytes_read": 135781097,
+    "current_packet_reads": 0,
+    "private_packet_reads": 0,
+    "provider_requests": 0,
+    "scope": "Browser module verifies whole retained view, all 18 source projections and original acquisition hashes. Native independent arithmetic proof remains separate."
+  },
+  "generated_metadata_changes": {
+    "engine-manifest.json": [
+      [
+        "/generated_at",
+        "2026-09-30T19:30:06.422696+00:00",
+        "2026-09-30T19:47:59.044047+00:00"
+      ]
+    ],
+    "config/page-data-contracts.json": [
+      [
+        "/pages/index.html/repository_assets/2/sha256",
+        "d9efb4299b3bec6b16e8ac3197edda84a816cb42fda7521792b4877170c212e4",
+        "9b0f436a1866ef846333db49896cbf09ac7aa15dfc78fb1daad334b5a1afa7c7"
+      ],
+      [
+        "/pages/workspace.html/repository_assets/0/sha256",
+        "d9efb4299b3bec6b16e8ac3197edda84a816cb42fda7521792b4877170c212e4",
+        "9b0f436a1866ef846333db49896cbf09ac7aa15dfc78fb1daad334b5a1afa7c7"
+      ]
+    ],
+    "docs/audit/dependency-map.json": [
+      [
+        "/generated_at",
+        "2026-09-30T19:31:07.725718+00:00",
+        "2026-09-30T19:48:59.374370+00:00"
+      ],
+      [
+        "/input_identity/files/2734/bytes",
+        16935,
+        16977
+      ],
+      [
+        "/input_identity/files/2734/sha256",
+        "247198f568400a09c34334e1b562ea7fb2d4b2d767fc09a811a6da960589c53d",
+        "85f335c08f2165dd16c9f2ac6651f4448d89a370f70af5e6cf876e7f73ddbf6f"
+      ],
+      [
+        "/input_identity/files/2881/sha256",
+        "d9efb4299b3bec6b16e8ac3197edda84a816cb42fda7521792b4877170c212e4",
+        "9b0f436a1866ef846333db49896cbf09ac7aa15dfc78fb1daad334b5a1afa7c7"
+      ],
+      [
+        "/input_identity/files/2912/bytes",
+        4988,
+        5036
+      ],
+      [
+        "/input_identity/files/2912/sha256",
+        "e525f0a5dfc14a99e93b7675cedc5d063bc565922e577c88fa276a2ccf380fa3",
+        "403113c20964a9c3c7b57dab8402f81d9f338a82aaf3a9e25d356dd746461d59"
+      ],
+      [
+        "/input_identity/files/2990/bytes",
+        4082,
+        4130
+      ],
+      [
+        "/input_identity/files/2990/sha256",
+        "ee6c0570c0ef334dffc08ec40d1fd435eac8c1919eaae04eb031794e1310974e",
+        "ad3f94196cbbdc87eacc91e48a6e771a7c3b206a2c6cbd56cdf95ee1f2c7568b"
+      ],
+      [
+        "/input_identity/files/3121/bytes",
+        18502,
+        20083
+      ],
+      [
+        "/input_identity/files/3121/sha256",
+        "0500225270edb6010a965970d008a6b849009d17a3ac8847aeeb5f679ce60bc2",
+        "fb8120293cbba476497462800f45d85a87033c231f490102e5ba68f3e068a5e3"
+      ],
+      [
+        "/input_identity/files/3453/bytes",
+        5620,
+        5668
+      ],
+      [
+        "/input_identity/files/3453/sha256",
+        "824f9ba18ac23714fc9da612031374b2f7c8dd352fd90e2e0b714a8cac5d2761",
+        "e9d6700613276f53fcef9b41c4b04a91d912f6dd1f723a57136cb4c3f07df428"
+      ],
+      [
+        "/input_identity/sha256",
+        "a2dcffac19520956bffe7383816f446202197e27b749b0ca29a706b4685b06ea",
+        "9610c09c2c8e71675d3fbcac22bd4c3dd4df6ed3d489fc3c8491c7b595f6bc7e"
+      ],
+      [
+        "/pages/bond-desk.html/key_sources/KEYS",
+        [
+          "bond-desk.html",
+          "jh-bond-cohorts.js",
+          "jh-bond-credit.js",
+          "jh-fifx-research.js",
+          "jh-nav-drawer.js",
+          "sidebar.js"
+        ],
+        [
+          "bond-desk.html",
+          "jh-bond-cohorts.js",
+          "jh-bond-credit.js",
+          "jh-evidence-io.js",
+          "jh-fifx-research.js",
+          "jh-nav-drawer.js",
+          "sidebar.js"
+        ]
+      ],
+      [
+        "/pages/bond-desk.html/scripts/LENGTH",
+        5,
+        6
+      ],
+      [
+        "/pages/fifx-vol.html/key_sources/KEYS",
+        [
+          "fifx-vol.html",
+          "jh-fifx-research.js",
+          "jh-nav-drawer.js",
+          "sidebar.js"
+        ],
+        [
+          "fifx-vol.html",
+          "jh-evidence-io.js",
+          "jh-fifx-research.js",
+          "jh-nav-drawer.js",
+          "sidebar.js"
+        ]
+      ],
+      [
+        "/pages/fifx-vol.html/scripts/LENGTH",
+        3,
+        4
+      ],
+      [
+        "/pages/ici-flows.html/key_sources/KEYS",
+        [
+          "ici-flows.html",
+          "jh-fifx-research.js",
+          "jh-ici-research.js",
+          "jh-nav-drawer.js",
+          "sidebar.js"
+        ],
+        [
+          "ici-flows.html",
+          "jh-evidence-io.js",
+          "jh-fifx-research.js",
+          "jh-ici-research.js",
+          "jh-nav-drawer.js",
+          "sidebar.js"
+        ]
+      ],
+      [
+        "/pages/ici-flows.html/scripts/LENGTH",
+        4,
+        5
+      ],
+      [
+        "/pages/signal-board.html/key_sources/KEYS",
+        [
+          "jh-fifx-board.js",
+          "jh-fifx-research.js",
+          "jh-nav-drawer.js",
+          "jh-signal-board-research.js",
+          "sidebar.js",
+          "signal-board.html"
+        ],
+        [
+          "jh-evidence-io.js",
+          "jh-fifx-board.js",
+          "jh-fifx-research.js",
+          "jh-nav-drawer.js",
+          "jh-signal-board-research.js",
+          "sidebar.js",
+          "signal-board.html"
+        ]
+      ],
+      [
+        "/pages/signal-board.html/scripts/LENGTH",
+        5,
+        6
+      ]
+    ]
+  }
+}

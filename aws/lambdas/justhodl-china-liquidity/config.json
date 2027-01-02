@@ -1,0 +1,20 @@
+{
+  "memory": 256,
+  "timeout": 120,
+  "runtime": "python3.12",
+  "description": "China monetary definitions, retained source calendars and unqualified financing context",
+  "environment": {},
+  "inherit_env": [
+    {
+      "from_function": "justhodl-vol-surface",
+      "keys": [
+        "FRED_API_KEY"
+      ]
+    }
+  ],
+  "schedule": {
+    "rule_name": "china-liquidity-daily",
+    "cron": "cron(30 14 ? * MON-FRI *)",
+    "description": "China liquidity + credit impulse daily refresh"
+  }
+}

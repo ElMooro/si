@@ -1,0 +1,4 @@
+Add three things to sheet.js. Everything that works now has to go on working.
+1. & joins two values to a text ("a"&1 is "a1"); it binds weaker than + and stronger than the comparisons. true and false become TRUE and FALSE in a text.
+2. ROUND(x, places), COUNT(...) (how many numbers there are in the cells and areas) and SUMIF(area, test, area2): adds the cells of area2 whose partner in area fits test. test is a value ("Food" or 3) or a text such as ">10", "<=5", "<>0"; without area2 it adds the cells of area themselves. Texts are compared without regard to upper and lower case.
+3. node sheet.js cells.json --set A1=7 --set "B2==A1*2" changes cells before working out (what stands after the first = is the new content; it is a number if it reads as one) and prints only the cells whose worked-out value is different from before, new cells too, in the order of the file with new cells last.

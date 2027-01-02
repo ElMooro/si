@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>News Sentiment & Trends · JustHodl.AI</title>
+<meta name="description" content="News sentiment · Google search trends · crypto and finance behavioral signals">
+<style>
+:root{
+  --bg-base:#07090f; --bg-raised:#0e1320; --bg-sunken:#04050a; --bg-elevated:#131a2a;
+  --bg-glow:rgba(0,212,255,0.04);
+  --border:rgba(120,145,180,0.12); --border-hover:rgba(120,145,180,0.28); --border-strong:rgba(120,145,180,0.40);
+  --fg-1:#e6ecf5; --fg-2:#a8b3c7; --fg-3:#6b7a92; --fg-4:#3a4458;
+  --green:#38ffa8; --green-dim:#1b8a5c;
+  --amber:#ffb13d; --amber-dim:#8a5e10;
+  --red:#ff5c7a; --red-dim:#8a2c44;
+  --cyan:#00d4ff; --cyan-dim:#0a6080;
+  --violet:#a78bfa;
+  --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  --font-sans:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;
+  --radius:4px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg-base);color:var(--fg-1);font-family:var(--font-sans);font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{min-height:100vh;background-image:repeating-linear-gradient(0deg,rgba(0,212,255,0.012) 0,rgba(0,212,255,0.012) 1px,transparent 1px,transparent 3px)}
+a{color:var(--cyan);text-decoration:none}a:hover{color:var(--fg-1)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg-sunken)}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:4px}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(7,9,15,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;height:52px;gap:28px}
+.brand{font-family:var(--font-mono);font-weight:700;font-size:14px;letter-spacing:1.5px;color:var(--fg-1);display:flex;align-items:center;gap:8px}
+.brand .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 2.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.brand span{color:var(--cyan);font-weight:500}
+.nav-links{display:flex;gap:0;flex:1;overflow-x:auto}
+.nav-links a{font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:1px;color:var(--fg-3);text-transform:uppercase;padding:0 14px;height:52px;display:flex;align-items:center;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
+.nav-links a:hover{color:var(--fg-1);border-bottom-color:var(--cyan-dim);background:var(--bg-glow)}
+.nav-links a.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+.topbar-meta{font-family:var(--font-mono);font-size:10px;color:var(--fg-3);letter-spacing:1px;display:flex;align-items:center;gap:14px}
+.status-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:3px;font-weight:600;border:1px solid currentColor}
+.status-pill.green{background:rgba(56,255,168,.06);color:var(--green)}
+.status-pill.red{background:rgba(255,92,122,.06);color:var(--red)}
+.status-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+
+.page{max-width:1620px;margin:0 auto;padding:24px}
+.page-head{margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.page-head h1{font-family:var(--font-mono);font-size:18px;font-weight:600;letter-spacing:2.5px;color:var(--fg-1);text-transform:uppercase;margin-bottom:6px}
+.page-head .sub{font-family:var(--font-mono);font-size:11px;color:var(--fg-3);letter-spacing:1px}
+
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-bottom:24px;background:var(--border);border:1px solid var(--border-strong);border-radius:var(--radius);overflow:hidden}
+.strip-cell{background:var(--bg-raised);padding:18px 20px}
+.strip-cell .label{font-family:var(--font-mono);font-size:9px;letter-spacing:2px;color:var(--fg-3);text-transform:uppercase;margin-bottom:8px}
+.strip-cell .value{font-family:var(--font-mono);font-size:30px;font-weight:600;line-height:1;margin-bottom:4px}
+.strip-cell .sub{font-family:var(--font-mono);font-size:10px;color:var(--fg-3);letter-spacing:.5px}
+.strip-cell.green .value{color:var(--green)}.strip-cell.amber .value{color:var(--amber)}.strip-cell.red .value{color:var(--red)}.strip-cell.cyan .value{color:var(--cyan)}
+@media (max-width:1024px){.strip{grid-template-columns:repeat(2,1fr)}}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:24px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:24px}
+.grid-1{display:grid;grid-template-columns:1fr;gap:18px;margin-bottom:24px}
+@media (max-width:1100px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+.card{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative}
+.card::before,.card::after{content:'';position:absolute;width:10px;height:10px;border-color:var(--border-strong);border-style:solid}
+.card::before{top:6px;left:6px;border-width:1px 0 0 1px}
+.card::after{bottom:6px;right:6px;border-width:0 1px 1px 0}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px}
+.card-title{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:2.5px;color:var(--fg-2);text-transform:uppercase}
+.card-subtitle{font-family:var(--font-mono);font-size:9px;color:var(--fg-3);letter-spacing:1px}
+
+table.tbl{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:11px}
+table.tbl th{text-align:left;font-weight:500;letter-spacing:1.5px;color:var(--fg-3);font-size:9px;padding:8px 6px;border-bottom:1px solid var(--border);text-transform:uppercase}
+table.tbl th.r{text-align:right}
+table.tbl td{padding:9px 6px;border-bottom:1px solid rgba(120,145,180,.06);color:var(--fg-2);vertical-align:middle}
+table.tbl td.r{text-align:right;font-variant-numeric:tabular-nums}
+table.tbl tr:hover td{background:rgba(120,145,180,.04)}
+table.tbl tr:last-child td{border-bottom:none}
+.metric-name{color:var(--fg-1);font-weight:500}
+.chg-pos{color:var(--green)}.chg-neg{color:var(--red)}
+
+.signal-badge{display:inline-block;padding:2px 7px;font-family:var(--font-mono);font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;border-radius:2px;border:1px solid var(--border);background:var(--bg-elevated);color:var(--fg-2)}
+.signal-badge.high,.signal-badge.strong{color:var(--red);border-color:var(--red-dim);background:rgba(255,92,122,.05)}
+.signal-badge.elevated{color:var(--amber);border-color:var(--amber-dim);background:rgba(255,177,61,.05)}
+.signal-badge.weak,.signal-badge.normal{color:var(--green);border-color:var(--green-dim);background:rgba(56,255,168,.05)}
+.signal-badge.expansion{color:var(--green);border-color:var(--green-dim);background:rgba(56,255,168,.05)}
+.signal-badge.contraction{color:var(--red);border-color:var(--red-dim);background:rgba(255,92,122,.05)}
+.signal-badge.spike{color:var(--cyan);border-color:var(--cyan-dim);background:rgba(0,212,255,.05)}
+
+.empty-state{font-family:var(--font-mono);font-size:11px;color:var(--fg-3);font-style:italic;padding:18px;text-align:center}
+.skel{background:linear-gradient(90deg,var(--bg-elevated) 0%,var(--bg-raised) 50%,var(--bg-elevated) 100%);background-size:200% 100%;animation:shimmer 1.6s linear infinite;border-radius:3px;height:14px;margin-bottom:8px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.err{color:var(--red);font-family:var(--font-mono);font-size:11px;padding:12px;background:rgba(255,92,122,.04);border:1px solid var(--red-dim);border-radius:3px}
+
+.footer{border-top:1px solid var(--border);padding:24px;margin-top:16px;text-align:center;font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;color:var(--fg-3);text-transform:uppercase}
+
+</style>
+<script src="/tenor-signals.js" defer></script>
+<script src="/liquidity-credit.js" defer></script>
+<script src="/liquidity-pulse.js" defer></script>
+<script src="/jh-ai-insights.js?v=20261001-status" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="/"><span class="dot"></span>JUSTHODL<span>·AI</span></a>
+  <nav class="nav-links">
+    <a href="/">DESK</a>
+    <a href="/stock/">STOCK</a>
+    <a href="/screener/">SCREENER</a>
+    <a href="/edge.html">EDGE</a>
+    <a href="/intelligence.html">INTEL</a>
+    <a href="/liquidity.html">LIQUIDITY</a>
+    <a href="/flow.html">FLOW</a>
+    <a href="/crypto/">CRYPTO</a>
+    <a href="/positioning/">COT</a>
+    <a href="/risk.html">RISK</a>
+    <a href="/stress.html" style="color:#ef4444;font-weight:600">🌪 STRESS</a>
+    <a href="/auctions.html" style="color:#3b82f6;font-weight:600">🏛 AUCTIONS</a>
+    <a href="/bonds.html" style="color:#06b6d4;font-weight:600">📈 BONDS</a>
+    <a href="/volatility.html">VOL</a>
+    <a href="/system.html">SYSTEM</a>
+    <a href="/investor.html">INVESTORS</a>
+  </nav>
+  <div class="topbar-meta">
+    <span id="clock">—</span>
+    <span class="status-pill green" id="statusPill">LIVE</span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <h1>SENTIMENT &amp; TRENDS</h1>
+    <div class="sub">News sentiment cache · real Google Trends search attention (justhodl-google-trends, daily) · auto-refresh 5min</div>
+  </div>
+
+  <div class="strip" id="strip">
+    <div class="strip-cell cyan"><div class="label">NEWS COUNT</div><div class="value" id="newsCount">—</div><div class="sub" id="newsSub">last scan</div></div>
+    <div class="strip-cell"><div class="label">CACHE AGE</div><div class="value" id="cacheAge">—</div><div class="sub">hours</div></div>
+    <div class="strip-cell"><div class="label">SEARCH FEAR INDEX</div><div class="value" id="fearIdx">—</div><div class="sub" id="fearSub">Google Trends</div></div>
+    <div class="strip-cell"><div class="label">TRENDING NOW</div><div class="value" id="trendCount">—</div><div class="sub" id="trendSub">US searches</div></div>
+  </div>
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-head">
+        <div><div class="card-title">SEARCH ATTENTION INDICES</div><div class="card-subtitle" id="idxSub">Google Trends · last complete day vs a week earlier · 0-100, 100 = busiest day in 90 days</div></div>
+      </div>
+      <div id="indexBody"><div class="skel"></div><div class="skel"></div></div>
+    </section>
+    <section class="card">
+      <div class="card-head">
+        <div><div class="card-title">TRENDING SEARCHES · US</div><div class="card-subtitle">Google Trends trending-searches feed · approximate search volume · top story</div></div>
+      </div>
+      <div id="trendingBody"><div class="skel"></div><div class="skel"></div></div>
+    </section>
+  </div>
+  <div class="grid-1">
+    <section class="card">
+      <div class="card-head">
+        <div><div class="card-title">NEWS SENTIMENT</div><div class="card-subtitle">503 articles cached · sentiment scoring · news endpoint summary</div></div>
+      </div>
+      <div id="newsBody"><div class="empty-state">News sentiment is cached at the agent · summary metadata only</div></div>
+    </section>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div>JUSTHODL · AI · SENTIMENT &amp; TRENDS</div>
+  <div style="margin-top:8px;color:var(--fg-4)">Powered by justhodl-news-sentiment + justhodl-google-trends · search data from Google Trends</div>
+</footer>
+
+<script>
+const URLS = {"sentiment": "https://api.justhodl.ai/agent/sentiment", "trends": "/data/google-trends.json"};
+
+function escHtml(s){if(s==null)return'';return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmtNum(n,d=2){if(n==null||isNaN(n))return'—';return Number(n).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d})}
+function fmtSigned(n,d=2){if(n==null||isNaN(n))return'—';const s=Number(n)>=0?'+':'';return s+Number(n).toFixed(d)+'%'}
+function chgClass(n){if(n==null||isNaN(n))return'';return Number(n)>=0?'chg-pos':'chg-neg'}
+function updateClock(){document.getElementById('clock').textContent = new Date().toISOString().slice(11,16) + ' UTC'}
+function signalCls(s){
+  const u = String(s||'').toUpperCase();
+  if(/HIGH|CRISIS|STRESS|VERY_STRONG|STRONG/.test(u))return 'strong';
+  if(/ELEVATED|CAUTION|WARNING/.test(u))return 'elevated';
+  if(/WEAK|NORMAL/.test(u))return 'weak';
+  if(/EXPANSION/.test(u))return 'expansion';
+  if(/CONTRACTION/.test(u))return 'contraction';
+  if(/SPIKE/.test(u))return 'spike';
+  return '';
+}
+async function fetchAgent(url){
+  const r = await fetch(url);
+  if(!r.ok) throw new Error('HTTP '+r.status+' '+url);
+  const wrapped = await r.json();
+  if(wrapped.statusCode && typeof wrapped.body === 'string'){
+    return JSON.parse(wrapped.body);
+  }
+  return wrapped;
+}
+
+function renderMetricsTable(targetId, dataDict, opts){
+  opts = opts || {};
+  const target = document.getElementById(targetId);
+  if(!target) return;
+  if(!dataDict || Object.keys(dataDict).length === 0){
+    target.innerHTML = `<div class="empty-state">${escHtml(opts.empty || 'No data')}</div>`;
+    return;
+  }
+  const cols = opts.cols || ['1D','1W','1M'];
+  let html = `<table class="tbl"><thead><tr><th>METRIC</th><th class="r">CURRENT</th>`;
+  for(const c of cols) html += `<th class="r">${escHtml(c)}</th>`;
+  html += `<th>SIGNAL</th></tr></thead><tbody>`;
+  for(const [k, v] of Object.entries(dataDict)){
+    if(!v || typeof v !== 'object') continue;
+    const ch = v.changes || {};
+    const cur = v.current;
+    let curDisp = '—';
+    if(cur != null){
+      curDisp = Math.abs(cur) >= 1000 ? fmtNum(cur, 0) : fmtNum(cur, 2);
+    }
+    html += `<tr><td class="metric-name">${escHtml(k.replace(/_/g,' '))}</td><td class="r">${curDisp}</td>`;
+    for(const c of cols){
+      const x = ch[c];
+      html += `<td class="r ${chgClass(x)}">${fmtSigned(x)}</td>`;
+    }
+    html += `<td><span class="signal-badge ${signalCls(v.signal)}">${escHtml(v.signal||'—')}</span></td></tr>`;
+  }
+  html += '</tbody></table>';
+  target.innerHTML = html;
+}
+
+
+const IDX_NAMES = {crypto_fear:'Crypto fear', employment_stress:'Employment stress', recession_fear:'Recession fear',
+  melt_up_attention:'Melt-up attention', fed_attention:'Fed attention', ai_hype:'AI hype'};
+function regimeCls(r){return ({SPIKE:'strong',ELEVATED:'elevated',WATCHING:'spike',TRANQUIL:'weak'})[r]||''}
+function ageText(iso){if(!iso)return'';const h=(Date.now()-Date.parse(iso))/36e5;if(!isFinite(h))return'';return h<1?Math.round(h*60)+' min ago':h<48?h.toFixed(1)+' h ago':(h/24).toFixed(1)+' days ago'}
+
+function renderIndices(t){
+  const target = document.getElementById('indexBody');
+  const idx = t.indices || {};
+  const rows = Object.entries(idx);
+  if(!rows.length){ target.innerHTML = '<div class="empty-state">No index data in the last Google Trends run</div>'; return; }
+  let html = `<table class="tbl"><thead><tr><th>INDEX</th><th class="r">CURRENT</th><th class="r">WEEK AGO</th><th class="r">CHANGE</th><th>REGIME</th><th>TERMS</th></tr></thead><tbody>`;
+  for(const [k, v] of rows){
+    if(!v || typeof v !== 'object') continue;
+    const loaded = v.current != null;
+    const terms = (v.terms || []).join(', ');
+    const d = v.delta_pp;
+    html += `<tr><td class="metric-name">${escHtml(IDX_NAMES[k] || k.replace(/_/g,' '))}</td>
+      <td class="r">${loaded ? fmtNum(v.current,1) : '—'}</td>
+      <td class="r">${loaded ? fmtNum(v.prior_7d,1) : '—'}</td>
+      <td class="r ${chgClass(d)}">${d == null ? '—' : (d >= 0 ? '+' : '') + Number(d).toFixed(1) + ' pts'}</td>
+      <td>${loaded ? `<span class="signal-badge ${regimeCls(v.regime)}">${escHtml(v.regime)}</span>` : '<span class="signal-badge">NO DATA</span>'}</td>
+      <td style="color:var(--fg-3)" title="${escHtml(terms)}">${escHtml(loaded ? (v.n_terms_loaded + ' of ' + (v.terms||[]).length) : 'Google returned nothing')}</td></tr>`;
+  }
+  html += '</tbody></table>';
+  target.innerHTML = html;
+}
+
+function renderTrending(t){
+  const target = document.getElementById('trendingBody');
+  const items = t.daily_trending_us || [];
+  if(!items.length){ target.innerHTML = '<div class="empty-state">No trending searches in the last Google Trends run</div>'; return; }
+  let html = `<table class="tbl"><thead><tr><th>SEARCH</th><th class="r">SEARCHES</th><th>TOP STORY</th></tr></thead><tbody>`;
+  for(const it of items.slice(0, 20)){
+    const n = (it.news || [])[0];
+    const story = n ? `${escHtml(n.title)}${n.source ? ' <span style="color:var(--fg-3)">· ' + escHtml(n.source) + '</span>' : ''}` : '—';
+    html += `<tr><td class="metric-name">${escHtml(it.title)}</td><td class="r">${escHtml(it.traffic_estimate || '—')}</td><td>${story}</td></tr>`;
+  }
+  html += '</tbody></table>';
+  target.innerHTML = html;
+}
+
+async function fetchTrends(){
+  const r = await fetch(URLS.trends + '?ts=' + Date.now(), {cache:'no-store'});
+  if(!r.ok) throw new Error('HTTP ' + r.status + ' google-trends.json');
+  return r.json();
+}
+
+async function load(){
+  // Each source renders as soon as it answers: the news agent can take a while, Google Trends is a static file.
+  let newsOk = null, trendsOk = null;
+  const pill = () => {
+    if(newsOk === null || trendsOk === null) return;
+    const ok = newsOk && trendsOk;
+    document.getElementById('statusPill').textContent = ok ? 'LIVE' : 'PARTIAL';
+    document.getElementById('statusPill').className = ok ? 'status-pill green' : 'status-pill red';
+  };
+  const news = fetchAgent(URLS.sentiment).then(n => {
+    document.getElementById('newsCount').textContent = fmtNum(n.count, 0);
+    document.getElementById('newsSub').textContent = n.from_cache ? 'from cache' : 'fresh scan';
+    document.getElementById('cacheAge').textContent = n.age_hours != null ? n.age_hours.toFixed(1) : '—';
+    newsOk = true;
+  }, () => {
+    document.getElementById('newsCount').textContent = '—';
+    document.getElementById('newsSub').textContent = 'agent offline';
+    newsOk = false;
+  }).then(pill);
+  const trends = fetchTrends().then(t => {
+    t = t || {};
+    const fear = t.market_fear_index;
+    document.getElementById('fearIdx').textContent = fear == null ? '—' : fmtNum(fear, 1);
+    document.getElementById('fearSub').textContent = (t.composite_regime || 'no reading').replace(/_/g,' ') + (t.generated_at ? ' · ' + ageText(t.generated_at) : '');
+    document.getElementById('trendCount').textContent = t.n_daily_trending != null ? t.n_daily_trending : '—';
+    document.getElementById('idxSub').textContent = 'Google Trends · ' + (t.n_indices_loaded != null ? t.n_indices_loaded + ' of ' + (t.n_indices || 6) + ' indices loaded · ' : '') + 'last complete day vs a week earlier · 0-100, 100 = busiest day in 90 days';
+    renderIndices(t);
+    renderTrending(t);
+    trendsOk = !!t.n_indices_loaded;
+  }, e => {
+    document.getElementById('indexBody').innerHTML = `<div class="err">⚠ Google Trends: ${escHtml(e.message)}</div>`;
+    document.getElementById('trendingBody').innerHTML = `<div class="err">⚠ Google Trends: ${escHtml(e.message)}</div>`;
+    trendsOk = false;
+  }).then(pill);
+  await Promise.allSettled([news, trends]);
+}
+
+
+updateClock();
+setInterval(updateClock, 1000);
+load();
+setInterval(load, 300000);
+</script>
+
+
+<div style="max-width:1180px;margin:0 auto;padding:0 20px 26px"><h2 style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#00d4ff;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid #1c2433">Historical Context — vs Crises, Tops &amp; Bottoms</h2><div id="jhk-hist"><div style="text-align:center;padding:24px;color:#6f7b91;font-family:monospace;font-size:12px">BENCHMARKING vs HISTORY…</div></div></div>
+<script src="/interp-kit.js"></script>
+<script>document.addEventListener("DOMContentLoaded",function(){if(window.JHKit)JHKit.mountHistContext("jhk-hist",['VIXCLS','T10Y2Y','BAMLH0A0HYM2']);});</script>
+  <script src="/jh-page-ai.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

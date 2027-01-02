@@ -1,0 +1,95 @@
+{
+ "ECONOMICS:ARMGDPYY": {
+  "kind": "route",
+  "target": "lib:ns-argentina/143.3_NO_PR_2004_A_21",
+  "name": "Argentina Monthly GDP YoY",
+  "why": "INDEC's monthly activity estimate (EMAE), change on a year (matched TradingView's Dec 20 value, ops 15706)",
+  "transform": "yoy"
+ },
+ "ECONOMICS:AULG": {
+  "kind": "route",
+  "target": "lib:ns-rba/DGFACNF12",
+  "name": "Australia Loan Growth YoY",
+  "why": "RBA table D1, total credit excluding financial businesses, 12-month growth (matched TradingView's Dec 20 value, ops 15706)"
+ },
+ "ECONOMICS:AUM0": {
+  "kind": "route",
+  "target": "lib:ns-rba/DMAMMB",
+  "name": "Australia Money Supply M0",
+  "why": "RBA table D3, money base, billions (matched TradingView's Dec 20 value, ops 15706)",
+  "scale": 1000000000.0
+ },
+ "ECONOMICS:AUUP": {
+  "kind": "route",
+  "target": "lib:ns-rba/GLFSUPSA",
+  "name": "Australia Unemployed Persons",
+  "why": "RBA table H5 (ABS labour force), seasonally adjusted, thousands (matched TradingView's Dec 20 value, ops 15706)",
+  "scale": 1000
+ },
+ "ECONOMICS:DKBR": {
+  "kind": "route",
+  "target": "lib:ns-denmark/KONK9.EJS_SON",
+  "name": "Denmark Bankruptcies",
+  "why": "Statistics Denmark table KONK9, not seasonally adjusted (matched TradingView's Dec 20 value, ops 15706)"
+ },
+ "ECONOMICS:GEUP": {
+  "kind": "route",
+  "target": "lib:ns-georgia/LFS_by_sex_and_urban__Quarter_II__2026.6",
+  "name": "Georgia Unemployed Persons",
+  "why": "Geostat labour force survey, thousands (matched TradingView's Dec 20 value, ops 15706)",
+  "scale": 1000
+ },
+ "ECONOMICS:JPMO": {
+  "kind": "route",
+  "target": "lib:ns-japan/0701030000000010010.MSA",
+  "name": "Japan Machinery Orders MoM",
+  "why": "Cabinet Office core machinery orders, seasonally adjusted, change on a month (matched TradingView's Dec 20 value, ops 15706)",
+  "transform": "mom"
+ },
+ "ECONOMICS:JPUP": {
+  "kind": "route",
+  "target": "lib:ns-japan/0301010000020010010.MSA",
+  "name": "Japan Unemployed Persons",
+  "why": "Statistics Bureau labour force survey, seasonally adjusted, ten thousands (matched TradingView's Dec 20 value, ops 15706)",
+  "scale": 10000
+ },
+ "ECONOMICS:MYIPMM": {
+  "kind": "route",
+  "target": "lib:ns-malaysia/ipi.index.growth_mom",
+  "name": "Malaysia Industrial Production MoM",
+  "why": "DOSM industrial production index, change on a month (matched TradingView's Dec 20 value, ops 15706)"
+ },
+ "ECONOMICS:MYLEI": {
+  "kind": "route",
+  "target": "lib:ns-malaysia/economic_indicators.leading",
+  "name": "Malaysia Leading Economic Index MoM",
+  "why": "DOSM leading index, change on a month (matched TradingView's Dec 20 value, ops 15706)",
+  "transform": "mom"
+ },
+ "ECONOMICS:MYMPRYY": {
+  "kind": "route",
+  "target": "lib:ns-malaysia/ipi_1d.index.growth_yoy.C",
+  "name": "Malaysia Manufacturing Production YoY",
+  "why": "DOSM industrial production index, manufacturing, change on a year (matched TradingView's Dec 20 value, ops 15706)"
+ },
+ "ECONOMICS:PEBCOI": {
+  "kind": "route",
+  "target": "lib:ns-peru/PD38044AM",
+  "name": "Peru Business Confidence Index",
+  "why": "BCRP expectations survey, current business situation (matched TradingView's Dec 20 value, ops 15706)"
+ },
+ "ECONOMICS:PEM0": {
+  "kind": "route",
+  "target": "lib:ns-peru/PN00178MM",
+  "name": "Peru Money Supply M0",
+  "why": "BCRP currency in circulation, millions of soles (matched TradingView's Dec 20 value, ops 15706)",
+  "scale": 1000000.0
+ },
+ "ECONOMICS:PHUP": {
+  "kind": "route",
+  "target": "lib:ns-philippines/0011B3FKEI1.3",
+  "name": "Philippines Unemployed Persons",
+  "why": "PSA labour force survey, thousands (matched TradingView's Dec 20 value, ops 15706)",
+  "scale": 1000
+ }
+}

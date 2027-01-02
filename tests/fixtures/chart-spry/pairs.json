@@ -1,0 +1,17 @@
+{
+ "$comment": "Khalid, Dec 20 2026 14:21 UTC: \"Add another indicator for price spread and in it add the option for percentage change from a year ago and add its icon to quant\". OSC entry xspry (k:\"quant\", drawn by jh-chart-quant.js 1.9.0) after xvoly, and its QUANT menu row. chart.html is unchanged. Peeled first inside peelRegimeVerdict.",
+ "jh-chart-engine.js": {
+  "after": "2c658b1a9dd23a7d1e413649bdcfb822e93c249babefa5f5f7768e8a87ac6808",
+  "before": "0dee8e0ddede81656ddc291cc12de392eee430175054594616e1687565f2ee2f",
+  "pairs": [
+   [
+    "    {id:\"xvoly\",n:\"Volume, change on a year\",on:0,cat:\"Quant\",k:\"quant\",c:\"#26a69a\"},\n    {id:\"xspry\",n:\"Price spread (and its change on a year)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#7890c8\"},\n",
+    "    {id:\"xvoly\",n:\"Volume, change on a year\",on:0,cat:\"Quant\",k:\"quant\",c:\"#26a69a\"},\n"
+   ],
+   [
+    "      row(\"xvoly\",\"Volume, change on a year\")+\n      row(\"xspry\",\"Price spread (and its change on a year)\")+\n",
+    "      row(\"xvoly\",\"Volume, change on a year\")+\n"
+   ]
+  ]
+ }
+}

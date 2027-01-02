@@ -1,0 +1,99 @@
+{
+"ECONOMICS:EUCCP": {
+"kind": "route",
+"target": "fred:TOTNRGFOODEA20MI15XM",
+"name": "Euro Area Core Consumer Prices",
+"why": "same measure for Euro Area Core Consumer Prices; value equals TradingView's (ops 10370)"
+},
+"ECONOMICS:EUCPIHU": {
+"kind": "route",
+"target": "fred:CP0400EZ19M086NEST",
+"name": "Euro Area CPI Housing Utilities",
+"why": "same measure for Euro Area CPI Housing Utilities; value equals TradingView's (ops 10370)"
+},
+"ECONOMICS:GRUP": {
+"kind": "route",
+"target": "eurostat:UNE_RT_M:M.SA.TOTAL.THS_PER.T.EL",
+"scale": 1000,
+"name": "Greece Unemployed Persons",
+"why": "same measure for Greece Unemployed Persons; value equals TradingView's (ops 10370)"
+},
+"ECONOMICS:MERSYY": {
+"kind": "route",
+"target": "eurostat:STS_TRTU_M:M.VOL_SLS.G47.CA.PCH_SM.ME",
+"name": "Montenegro Retail Sales YoY",
+"why": "same measure for Montenegro Retail Sales YoY; value equals TradingView's (ops 10370)"
+},
+"ECONOMICS:MKUP": {
+"kind": "route",
+"target": "eurostat:UNE_RT_M:M.SA.TOTAL.THS_PER.T.MK",
+"scale": 1000,
+"name": "Macedonia Unemployed Persons",
+"why": "same measure for Macedonia Unemployed Persons; value equals TradingView's (ops 10370)"
+},
+"ECONOMICS:MTIPMM": {
+"kind": "route",
+"target": "eurostat:STS_INPR_M:M.PRD.B-D.SCA.PCH_PRE.MT",
+"name": "Malta Industrial Production MoM",
+"why": "same measure for Malta Industrial Production MoM; value equals TradingView's (ops 10370)"
+},
+"ECONOMICS:MTIPYY": {
+"kind": "route",
+"target": "eurostat:STS_INPR_M:M.PRD.B-D.CA.PCH_SM.MT",
+"name": "Malta Industrial Production YoY",
+"why": "same measure for Malta Industrial Production YoY; value equals TradingView's and the last Trading Economics value (ops 10370)"
+},
+"ECONOMICS:MTMPRYY": {
+"kind": "route",
+"target": "eurostat:STS_INPR_M:M.PRD.C.CA.PCH_SM.MT",
+"name": "Malta Manufacturing Production YoY",
+"why": "same measure for Malta Manufacturing Production YoY; value equals TradingView's (ops 10370)"
+},
+"ECONOMICS:MTRSYY": {
+"kind": "route",
+"target": "eurostat:STS_TRTU_M:M.VOL_SLS.G47.CA.PCH_SM.MT",
+"name": "Malta Retail Sales YoY",
+"why": "same measure for Malta Retail Sales YoY; value equals TradingView's (ops 10370)"
+},
+"ECONOMICS:NLUP": {
+"kind": "route",
+"target": "eurostat:UNE_RT_M:M.SA.TOTAL.THS_PER.T.NL",
+"scale": 1000,
+"name": "Netherlands Unemployed Persons",
+"why": "same measure for Netherlands Unemployed Persons; value equals TradingView's and the last Trading Economics value (ops 10370)"
+},
+"ECONOMICS:RSRSYY": {
+"kind": "route",
+"target": "eurostat:STS_TRTU_M:M.VOL_SLS.G47.CA.PCH_SM.RS",
+"name": "Serbia Retail Sales YoY",
+"why": "same measure for Serbia Retail Sales YoY; value equals TradingView's (ops 10370)"
+},
+"ECONOMICS:USGDPA": {
+"kind": "route",
+"target": "fred:USAGRRQGSP",
+"scale": 1000000,
+"name": "United States GDP From Agriculture",
+"why": "same measure for United States GDP From Agriculture; value equals TradingView's (ops 10370)"
+},
+"ECONOMICS:USGDPC": {
+"kind": "route",
+"target": "fred:USCONSTRQGSP",
+"scale": 1000000,
+"name": "United States GDP From Construction",
+"why": "same measure for United States GDP From Construction; value equals TradingView's (ops 10370)"
+},
+"ECONOMICS:USGDPMAN": {
+"kind": "route",
+"target": "fred:USMANRQGSP",
+"scale": 1000000,
+"name": "United States GDP From Manufacturing",
+"why": "same measure for United States GDP From Manufacturing; value equals TradingView's (ops 10370)"
+},
+"ECONOMICS:USGDPMIN": {
+"kind": "route",
+"target": "fred:USMINRQGSP",
+"scale": 1000000,
+"name": "United States GDP From Mining",
+"why": "same measure for United States GDP From Mining; value equals TradingView's (ops 10370)"
+}
+}

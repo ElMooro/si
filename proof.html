@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Proof · JustHodl AI</title>
+<meta name="description" content="The honest track record: live paper-book P&amp;L vs SPY, signal hit rates with Wilson lower bounds, FDR-gated engine alpha, and the mature signal backtest — including the results that aren't flattering.">
+<meta property="og:title" content="Proof · JustHodl AI">
+<meta property="og:description" content="Institutional Market Intelligence — the edge hedge funds pay for, free during early access.">
+<meta name="theme-color" content="#F0B429">
+<link rel="stylesheet" href="/jh-theme.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--jh-bg);color:var(--jh-ink);font-family:"IBM Plex Sans",sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 24px 40px}
+  .crumb{font:11px var(--jh-mono);letter-spacing:.08em;color:var(--jh-dim);margin-bottom:10px}
+  .crumb a{color:var(--jh-dim);text-decoration:none}
+  .crumb a:hover{color:var(--jh-amber)}
+  .ptitle{font:600 22px/1.2 var(--jh-mono);letter-spacing:.02em;margin:0 0 4px}
+  .pstamp{font:11px var(--jh-mono);color:var(--jh-dim);margin-bottom:22px}
+  .lede{font:14px/1.6 "IBM Plex Sans",sans-serif;color:#d8d1bf;max-width:760px;margin-bottom:28px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--jh-line);
+    border:1px solid var(--jh-line);margin-bottom:34px}
+  .kpi{background:var(--jh-panel);padding:16px 18px}
+  .kpi .l{font:10px var(--jh-mono);letter-spacing:.1em;color:var(--jh-dim);margin-bottom:8px}
+  .kpi .v{font:600 21px var(--jh-mono);font-variant-numeric:tabular-nums}
+  .kpi .v.up{color:#6fce8a}.kpi .v.down{color:#e07a6a}
+  .kpi .s{font:10.5px var(--jh-mono);color:var(--jh-dim);margin-top:4px}
+  .panel{background:var(--jh-panel);border:1px solid var(--jh-line);margin-bottom:22px}
+  .panel-h{display:flex;justify-content:space-between;align-items:baseline;padding:13px 18px;
+    border-bottom:1px solid var(--jh-line)}
+  .panel-h h2{font:600 11px var(--jh-mono);letter-spacing:.1em;margin:0;color:var(--jh-ink)}
+  .panel-h span{font:10.5px var(--jh-mono);color:var(--jh-dim)}
+  .panel-body{padding:16px 18px}
+  .note{font:12.5px/1.55 "IBM Plex Sans",sans-serif;color:#b5ad99;margin:0 0 14px}
+  .note b{color:var(--jh-ink)}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font:10px var(--jh-mono);letter-spacing:.08em;color:#6a6455;
+    padding:6px 10px;border-bottom:1px solid var(--jh-line)}
+  th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+  td{font:12px var(--jh-mono);padding:7px 10px;border-bottom:1px solid #1e1c15}
+  tr:hover td{background:var(--jh-panel-2)}
+  .pos{color:#6fce8a}.neg{color:#e07a6a}
+  .flag{display:inline-block;font:10px var(--jh-mono);letter-spacing:.06em;padding:2px 7px;
+    border:1px solid var(--jh-line);color:var(--jh-dim);margin-left:8px}
+  .honest{border-left:2px solid var(--jh-amber);padding:10px 14px;margin:0 0 16px;
+    background:rgba(240,180,41,.06);font:12.5px/1.55 "IBM Plex Sans",sans-serif;color:#d8d1bf}
+  .cta-link{display:inline-block;margin-top:6px;font:11px var(--jh-mono);color:var(--jh-amber);
+    text-decoration:none;letter-spacing:.03em}
+  .cta-link:hover{color:#ffd45e}
+  @media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="/">SYSTEM &amp; META</a> / PROOF</div>
+  <h1 class="ptitle">Proof</h1>
+  <div class="pstamp" id="stamp">UPDATED —</div>
+  <p class="lede">The honest track record. Not the numbers that make the best pitch — the actual numbers, including the ones that don't flatter. A live paper book marked daily against SPY, every signal's real hit rate down to the Wilson lower bound, which engines have proven statistically significant alpha net of trading costs after correcting for testing hundreds of them, and a 39,000-observation backtest with results broken out by verdict tier.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="l">PAPER BOOK EXCESS VS SPY</div><div class="v neg" id="k-excess">—</div><div class="s" id="k-days">since inception</div></div>
+    <div class="kpi"><div class="l">SIGNALS PROMOTED / DEPRECATED</div><div class="v" id="k-promo">—</div><div class="s">of signals graded</div></div>
+    <div class="kpi"><div class="l">ENGINES: PROVEN ALPHA</div><div class="v" id="k-alpha">—</div><div class="s">FDR-gated, net of cost</div></div>
+    <div class="kpi"><div class="l">BACKTEST WIN RATE</div><div class="v" id="k-winrate">—</div><div class="s" id="k-nobs">observations</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h2>PAPER BOOK — LIVE, MARKED DAILY VS SPY</h2><span id="pb-stamp"></span></div>
+    <div class="panel-body">
+      <div class="honest" id="pb-honest">Loading…</div>
+      <table>
+        <tr><th>NAV</th><th class="num">Total Return</th><th class="num">SPY Return</th><th class="num">Excess</th><th class="num">Sharpe</th><th class="num">Max DD</th></tr>
+        <tr id="pb-row"><td colspan="6">Loading…</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h2>SIGNAL SCORECARD — WILSON LOWER-BOUND HIT RATES</h2><span id="sc-stamp"></span></div>
+    <div class="panel-body">
+      <p class="note" id="sc-note">Loading…</p>
+      <table>
+        <thead><tr><th>Signal</th><th class="num">n</th><th class="num">Hit Rate</th><th class="num">Wilson LB</th></tr></thead>
+        <tbody id="sc-body"><tr><td colspan="4">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h2>ENGINE ALPHA — FDR-GATED, NET OF TRADING COST</h2><span id="ea-stamp"></span></div>
+    <div class="panel-body">
+      <p class="note" id="ea-note">Loading…</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h2>SIGNAL BACKTEST — BY VERDICT TIER</h2><span id="bt-stamp"></span></div>
+    <div class="panel-body">
+      <p class="note" id="bt-note">Loading…</p>
+      <table>
+        <thead><tr><th>Verdict</th><th class="num">n</th><th class="num">Avg Fwd</th><th class="num">Median</th><th class="num">Win Rate</th><th class="num">Best</th><th class="num">Worst</th></tr></thead>
+        <tbody id="bt-body"><tr><td colspan="7">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h2>AUDIT TRAIL</h2></div>
+    <div class="panel-body">
+      <p class="note">Every desk publishes to timestamped storage. The audit trail lets you query what the system actually showed at any point in time — not a screenshot, the real published state.</p>
+      <a class="cta-link" href="/audit.html">OPEN THE AUDIT TRAIL →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+function fmtPct(v, dp){ dp = dp==null?2:dp; return (v>0?"+":"") + v.toFixed(dp) + "%"; }
+function cls(v){ return v>=0 ? "pos" : "neg"; }
+function esc(s){ return String(s).replace(/[&<>]/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];}); }
+
+function J(path){
+  return fetch("/" + path + "?t=" + Date.now(), {cache:"no-store"})
+    .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+}
+
+document.getElementById("stamp").textContent = "UPDATED " + new Date().toLocaleString("en-US",
+  {timeZone:"America/New_York", hour:"2-digit", minute:"2-digit"}) + " ET";
+
+J("data/paper-book.json").then(function(pb){
+  if (!pb) { document.getElementById("pb-row").innerHTML = '<td colspan="6">Feed unavailable.</td>'; return; }
+  var excess = pb.excess_vs_spy_pct;
+  var k = document.getElementById("k-excess");
+  k.textContent = fmtPct(excess); k.className = "v " + (excess>=0?"up":"down");
+  /* n_days counts every calendar day the book was marked; a trading day is one on which the S&P 500 mark moved */
+  var hist = pb.history || [], nTrade = pb.n_trading_days != null ? pb.n_trading_days :
+    hist.filter(function(h, i){ return i && h.bench !== hist[i - 1].bench; }).length;
+  document.getElementById("k-days").textContent = nTrade + " trading days since " + pb.inception;
+  document.getElementById("pb-stamp").textContent = "as of " + (pb.last_rebalance||"");
+  document.getElementById("pb-honest").innerHTML =
+    "<b>" + (excess>=0 ? "Ahead of SPY" : "Behind SPY") + " so far.</b> " + nTrade +
+    " trading days is a very small sample — not enough to draw conclusions either way, and we're not " +
+    "going to pretend otherwise. This number gets harder to game the longer it runs, which is the point.";
+  document.getElementById("pb-row").innerHTML =
+    "<td>$" + pb.nav.toLocaleString(undefined,{maximumFractionDigits:0}) + "</td>" +
+    '<td class="num ' + cls(pb.total_return_pct) + '">' + fmtPct(pb.total_return_pct) + "</td>" +
+    '<td class="num ' + cls(pb.benchmark_return_pct) + '">' + fmtPct(pb.benchmark_return_pct) + "</td>" +
+    '<td class="num ' + cls(excess) + '">' + fmtPct(excess) + "</td>" +
+    '<td class="num ' + cls(pb.sharpe) + '">' + pb.sharpe.toFixed(2) + "</td>" +
+    '<td class="num neg">' + fmtPct(pb.max_drawdown_pct) + "</td>";
+});
+
+J("data/signal-scorecard.json").then(function(sc){
+  if (!sc) { document.getElementById("sc-body").innerHTML = '<tr><td colspan="4">Feed unavailable.</td></tr>'; return; }
+  document.getElementById("k-promo").textContent = sc.n_promoted + " / " + sc.n_deprecated;
+  document.getElementById("sc-stamp").textContent = sc.n_signals_graded + " graded";
+  document.getElementById("sc-note").innerHTML =
+    sc.n_outcomes_scored.toLocaleString() + " outcomes scored across " + sc.n_signals_tracked +
+    " tracked signals. <b>" + sc.n_deprecated + " were deprecated</b> for failing to clear the bar — " +
+    "more than the " + sc.n_promoted + " that were kept. Average Wilson lower-bound across every graded " +
+    "signal (promoted and deprecated together): " + sc.avg_graded_wilson_lb.toFixed(3) + ".";
+  var rows = (sc.scorecard||[]).filter(function(r){ return (sc.promoted_signals||[]).indexOf(r.signal_type)>=0; })
+    .sort(function(a,b){ return b.wilson_lb - a.wilson_lb; }).slice(0,15);
+  document.getElementById("sc-body").innerHTML = rows.length ? rows.map(function(row){
+    return "<tr><td>" + esc(row.signal_type) + '</td><td class="num">' + row.n_scored +
+      '</td><td class="num">' + (row.hit_rate*100).toFixed(1) + '%</td><td class="num pos">' +
+      (row.wilson_lb*100).toFixed(1) + "%</td></tr>";
+  }).join("") : '<tr><td colspan="4">No promoted signals matched.</td></tr>';
+});
+
+J("data/engine-alpha.json").then(function(ea){
+  if (!ea) { document.getElementById("ea-note").textContent = "Feed unavailable."; return; }
+  document.getElementById("k-alpha").textContent = ea.n_alpha_proven;
+  document.getElementById("ea-stamp").textContent = "q=" + ea.fdr_q + " vs " + ea.benchmark;
+  document.getElementById("ea-note").innerHTML =
+    "Of the engines tested for genuine alpha (net of a 0.30% round-trip cost assumption, Benjamini-Hochberg " +
+    "FDR correction at q=" + ea.fdr_q + " across the full set), <b>" + ea.n_alpha_proven + " proved positive</b> " +
+    "and <b>" + ea.n_alpha_negative + " proved negative</b> — more failed than passed. That's the honest split " +
+    "after correcting for the fact that testing enough signals will always turn up some by chance.";
+});
+
+J("data/signal-backtest.json").then(function(bt){
+  if (!bt || !bt.overall) { document.getElementById("bt-body").innerHTML = '<tr><td colspan="7">Feed unavailable.</td></tr>'; return; }
+  var o = bt.overall;
+  document.getElementById("k-winrate").textContent = o.win_rate.toFixed(1) + "%";
+  document.getElementById("k-nobs").textContent = o.n.toLocaleString() + " observations";
+  document.getElementById("bt-stamp").textContent = bt.maturity + " · " + (bt.snapshots_used||"") + " snapshots";
+  document.getElementById("bt-note").innerHTML =
+    o.n.toLocaleString() + " graded observations, average forward outcome " + fmtPct(o.avg) +
+    " (median " + fmtPct(o.median) + "), " + o.win_rate.toFixed(1) + "% win rate. Range spans " +
+    fmtPct(o.best) + " to " + fmtPct(o.worst) + " — the tails are real and we're not clipping them.";
+  var order = ["STRONG OPPORTUNITY","OPPORTUNITY","FAIR VALUE","HIGH RISK","EXPENSIVE","HOLD / NEUTRAL"];
+  var keys = Object.keys(bt.by_verdict||{}).sort(function(a,b){
+    var ia = order.indexOf(a), ib = order.indexOf(b);
+    return (ia<0?99:ia) - (ib<0?99:ib);
+  });
+  document.getElementById("bt-body").innerHTML = keys.map(function(k){
+    var v = bt.by_verdict[k];
+    return "<tr><td>" + esc(k) + '</td><td class="num">' + v.n.toLocaleString() +
+      '</td><td class="num ' + cls(v.avg) + '">' + fmtPct(v.avg) + '</td><td class="num">' + fmtPct(v.median) +
+      '</td><td class="num">' + v.win_rate.toFixed(1) + '%</td><td class="num pos">' + fmtPct(v.best) +
+      '</td><td class="num neg">' + fmtPct(v.worst) + "</td></tr>";
+  }).join("");
+});
+})();
+</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

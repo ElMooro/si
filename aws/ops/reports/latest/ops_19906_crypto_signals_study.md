@@ -1,0 +1,102 @@
+- `21:53:19` inputs 5 s; days 2010-07-18 to 2026-12-30; funding from 2020-01-01; stablecoins from 2017-11-29
+- `21:53:23` rules 9 s
+**Status:** success  
+**Duration:** 28.0s  
+**Finished:** 2026-12-31T21:53:42+00:00  
+
+## Log
+- `21:53:37` picks 23 s
+- `21:53:42` signals 28 s
+- `21:53:42` notes []
+- `21:53:42` DOM now {'btc': {'v': 55.49, 'm': -2.87, 'q': -3.49, 'y': -3.58, 'rank': 40, 'hi': 94.6, 'lo': 32.8, 'from': '2014-01-01'}, 'stable': {'v': 15.85, 'm': 1.94, 'q': 4.91, 'y': 5.28, 'rank': 96, 'hi': 18.1, 'lo': 0.0, 'from': '2017-01-01'}, 'eth': {'v': 10.83, 'm': 0.93, 'q': -0.6, 'y': -1.16, 'rank': 39, 'hi': 29.4, 'lo': 0.9, 'from': '2015-08-08'}, 'usdt': {'v': 9.54, 'm': 0.99, 'q': 3.17, 'y': 3.28, 'rank': 99, 'hi': 10.6, 'lo': 0.0, 'from': '2017-01-01'}, 'usdc': {'v': 3.89, 'm': 0.48, 'q': 1.33, 'y': 1.35, 'rank': 90, 'hi': 6.4, 'lo': 0.0, 'from': '2018-09-28'}, 'alts': {'v': 8.81, 'm': 0.42, 'q': 0.01, 'y': 0.84, 'rank': 17, 'hi': 22.4, 'lo': 1.5, 'from': '2017-01-01'}, 'alt': {'v': 30.0, 'm': -26.0, 'q': -34.0, 'y': 16.0, 'rank': 31, 'hi': 100.0, 'lo': 3.8, 'from': '2019-07-25'}, 'breadth': {'v': 42.86, 'm': -12.24, 'q': -8.16, 'y': 23.34, 'rank': 59, 'hi': 96.0, 'lo': 0, 'from': '2017-12-26'}}
+- `21:53:42` season neither spells [['2020-07-16', '2020-09-03', 49, 0.11, -0.391], ['2021-03-25', '2021-06-24', 91, 0.095, 0.397], ['2022-08-11', '2022-09-22', 42, -0.088, -0.251], ['2024-01-18', '2024-02-01', 14, -0.074, -0.119]]
+- `21:53:42` TEST Altseason: three in four coins beat Bitcoin    NONE on=False since 2026-10-22 want 1
+- `21:53:42`    30 d | early 196d/5 avg -1% vs +4% mid -6% vs +1% p0.352 | late 56d/10 avg -14% vs -5% mid -14% vs -5% p0.017
+- `21:53:42`    90 d | early 196d/5 avg -15% vs +19% mid -16% vs +0% p0.080 | late 47d/6 avg -26% vs -15% mid -22% vs -15% p0.082
+- `21:53:42`    180 d | early 196d/5 avg -6% vs +24% mid -10% vs -12% p0.224 | late 42d/5 avg -44% vs -28% mid -41% vs -31% p0.135
+- `21:53:42` TEST Bitcoin season: one in four or fewer beat it   HINT on=False since 2026-04-29 want 1
+- `21:53:42`    30 d | early 245d/6 avg +10% vs +1% mid +9% vs -4% p0.234 | late 364d/18 avg -5% vs -5% mid -4% vs -6% p0.397
+- `21:53:42`    90 d | early 245d/6 avg +47% vs +3% mid +22% vs -9% p0.152 | late 364d/18 avg -13% vs -16% mid -13% vs -16% p0.267
+- `21:53:42`    180 d | early 245d/6 avg +65% vs +4% mid -2% vs -14% p0.090 | late 364d/18 avg -21% vs -31% mid -22% vs -36% p0.132
+- `21:53:42` TEST Bitcoin dominance falling                      NONE on=True since 2026-11-17 want 1
+- `21:53:42`    30 d | early 717d/13 avg -0% vs +10% mid -4% vs +8% p0.090 | late 408d/41 avg -9% vs -3% mid -7% vs -4% p0.002
+- `21:53:42`    90 d | early 717d/13 avg +1% vs +38% mid -9% vs +17% p0.075 | late 393d/39 avg -20% vs -13% mid -17% vs -15% p0.080
+- `21:53:42`    180 d | early 717d/13 avg +0% vs +56% mid -18% vs -1% p0.002 | late 346d/35 avg -33% vs -27% mid -37% vs -31% p0.152
+- `21:53:42` TEST Stablecoin dominance high                      NONE on=True since 2026-11-14 want 1
+- `21:53:42`    30 d | early 1841d/13 avg +12% vs +0% mid +7% vs -2% p0.065 | late 696d/6 avg -3% vs +4% mid -2% vs +3% p0.090
+- `21:53:42`    90 d | early 1841d/13 avg +44% vs -2% mid +28% vs -15% p0.015 | late 679d/5 avg -5% vs +14% mid -12% vs +8% p0.102
+- `21:53:42`    180 d | early 1841d/13 avg +98% vs +4% mid +59% vs -10% p0.002 | late 632d/5 avg -7% vs +29% mid -16% vs +27% p0.192
+- `21:53:42` TEST Stablecoin dominance low                       SHORT on=False since 2025-02-02 want -1
+- `21:53:42`    30 d | early {'days': 0, 'runs': 0} | late 364d/4 avg +6% vs +0% mid +3% vs +0% p0.222
+- `21:53:42`    90 d | early {'days': 0, 'runs': 0} | late 364d/4 avg +12% vs +5% mid +2% vs +1% p0.409
+- `21:53:42`    180 d | early {'days': 0, 'runs': 0} | late 364d/4 avg +31% vs +11% mid +25% vs +7% p0.324
+- `21:53:42` TEST Stablecoin dominance falling                   NONE on=False since 2026-11-10 want 1
+- `21:53:42`    30 d | early 903d/25 avg +12% vs +8% mid +8% vs +4% p0.224 | late 830d/39 avg +2% vs +1% mid -1% vs +2% p0.322
+- `21:53:42`    90 d | early 903d/25 avg +39% vs +28% mid +29% vs +13% p0.239 | late 792d/38 avg +6% vs +7% mid +3% vs +1% p0.501
+- `21:53:42`    180 d | early 903d/25 avg +60% vs +82% mid +33% vs +45% p0.274 | late 746d/37 avg +17% vs +14% mid +14% vs +14% p0.421
+- `21:53:42` ROT Bitcoin only False | {'ann': 0.1808, 'worst': -0.7667} | {'ann': 0.3165, 'worst': -0.6568}
+- `21:53:42` ROT All 100 coins, always True | {'ann': 0.2662, 'worst': -0.8808} | {'ann': -0.3279, 'worst': -0.9382}
+- `21:53:42` ROT Coins while most beat Bitcoin False | {'ann': 0.1961, 'worst': -0.8912} | {'ann': -0.1415, 'worst': -0.8831}
+- `21:53:42` ROT Coins in altseason False | {'ann': 0.1644, 'worst': -0.8328} | {'ann': 0.1117, 'worst': -0.7727}
+- `21:53:42` ROT Coins while dominance falls True | {'ann': 0.0059, 'worst': -0.9337} | {'ann': -0.2346, 'worst': -0.9225}
+- `21:53:42` MINERS now {'hash': 938.9, 'hash30': 938.6, 'hash60': 963.2, 'hash_high': 1151.5, 'cap': True, 'puell': 0.7, 'per': 23.92, 'per_y': -0.359, 'per_rank': 2, 'per_q': -0.403, 'rev': 22460702, 'rev_y': -0.438, 'coins': 429.6, 'fees': 0.84, 'new_usd': 20691960} stress {'on': 1, 'of': 3}
+- `21:53:42` TEST Miners giving up                               NONE on=True since 2026-11-24 want 1
+- `21:53:42`    30 d | early 256d/10 avg +17% vs +16% mid +5% vs +5% p0.327 | late 765d/31 avg +3% vs +3% mid +1% vs +1% p0.392
+- `21:53:42`    90 d | early 256d/10 avg +153% vs +54% mid +67% vs +23% p0.072 | late 758d/30 avg +16% vs +12% mid +7% vs +1% p0.421
+- `21:53:42`    180 d | early 256d/10 avg +144% vs +148% mid +74% vs +65% p0.579 | late 705d/30 avg +38% vs +29% mid +28% vs +7% p0.312
+- `21:53:42` TEST First month after they stop giving up          HINT on=False since 2026-09-25 want 1
+- `21:53:42`    30 d | early 210d/7 avg +35% vs +14% mid +23% vs +4% p0.112 | late 420d/14 avg +5% vs +3% mid +2% vs +1% p0.327
+- `21:53:42`    90 d | early 210d/7 avg +75% vs +64% mid +29% vs +24% p0.354 | late 420d/14 avg +17% vs +12% mid +7% vs +2% p0.342
+- `21:53:42`    180 d | early 210d/7 avg +100% vs +153% mid +82% vs +64% p0.347 | late 390d/13 avg +48% vs +28% mid +24% vs +8% p0.172
+- `21:53:42` TEST Miner income under 60% of its year             NONE on=False since 2026-12-27 want 1
+- `21:53:42`    30 d | early 345d/9 avg +7% vs +18% mid +1% vs +6% p0.267 | late 367d/15 avg +3% vs +3% mid +1% vs +1% p0.499
+- `21:53:42`    90 d | early 345d/9 avg +18% vs +73% mid +3% vs +29% p0.187 | late 367d/15 avg +20% vs +12% mid +14% vs +1% p0.367
+- `21:53:42`    180 d | early 345d/9 avg +28% vs +169% mid +18% vs +79% p0.160 | late 367d/15 avg +86% vs +23% mid +63% vs +5% p0.152
+- `21:53:42` TEST Miner income over 2.5 times its year           HINT on=False since 2021-05-14 want -1
+- `21:53:42`    30 d | early 339d/9 avg +30% vs +14% mid -3% vs +6% p0.182 | late 112d/4 avg -4% vs +3% mid -2% vs +1% p0.254
+- `21:53:42`    90 d | early 339d/9 avg +34% vs +70% mid -3% vs +28% p0.379 | late 112d/4 avg -23% vs +14% mid -31% vs +4% p0.035
+- `21:53:42`    180 d | early 339d/9 avg +99% vs +156% mid +35% vs +72% p0.409 | late 112d/4 avg -18% vs +33% mid -15% vs +14% p0.115
+- `21:53:42` TEST Income per machine falling fast                NONE on=False since 2018-04-14 want 1
+- `21:53:42`    30 d | early 172d/9 avg +47% vs +16% mid +14% vs +6% p0.127 | late 32d/1 avg +17% vs +3% mid +14% vs +1% p0.200
+- `21:53:42`    90 d | early 172d/9 avg +226% vs +56% mid +94% vs +24% p0.072 | late 32d/1 avg -16% vs +13% mid -20% vs +3% p0.229
+- `21:53:42`    180 d | early 172d/9 avg +268% vs +144% mid +192% vs +70% p0.157 | late 32d/1 avg -15% vs +31% mid -17% vs +12% p0.299
+- `21:53:42` spells [{'from': '2011-09-02', 'to': '2011-12-26', 'days': 115, 'px': 8.62, 'end_px': 4.0, 'buy': '2011-12-26', 'after': [0.453, 0.138, 0.612]}, {'from': '2012-04-24', 'to': '2012-05-06', 'days': 12, 'px': 5.09, 'end_px': 5.05, 'buy': '2012-05-21', 'after': [0.314, 0.537, 1.307]}, {'from': '2012-06-07', 'to': '2012-06-21', 'days': 14, 'px': 5.59, 'end_px': 6.67, 'buy': '2012-06-21', 'after': [0.33, 0.874, 0.989]}, {'from': '2012-12-16', 'to': '2013-02-04', 'days': 50, 'px': 13.33, 'end_px': 20.44, 'buy': '2013-02-04', 'after': [1.118, 4.699, 3.672]}, {'from': '2014-12-18', 'to': '2014-12-31', 'days': 13, 'px': 313.51, 'end_px': 320.66, 'buy': '2015-01-28', 'after': [0.082, -0.043, 0.249]}, {'from': '2015-05-02', 'to': '2015-05-24', 'days': 22, 'px': 235.54, 'end_px': 240.71, 'buy': '2015-05-29', 'after': [0.052, -0.049, 0.39]}, {'from': '2016-07-30', 'to': '2016-08-22', 'days': 23, 'px': 655.36, 'end_px': 584.97, 'buy': '2016-09-04', 'after': [-0.001, 0.255, 1.112]}, {'from': '2018-10-30', 'to': '2019-01-10', 'days': 72, 'px': 6272.17, 'end_px': 3627.9, 'buy': '2019-01-10', 'after': [-0.002, 0.464, 2.467]}, {'from': '2019-11-20', 'to': '2019-12-21', 'days': 31, 'px': 8076.55, 'end_px': 7140.3, 'buy': '2019-12-27', 'after': [0.185, -0.067, 0.284]}, {'from': '2020-03-19', 'to': '2020-04-24', 'days': 36, 'px': 6203.55, 'end_px': 7506.44, 'buy': '2020-04-24', 'after': [0.173, 0.28, 0.712]}, {'from': '2020-05-24', 'to': '2020-06-23', 'days': 30, 'px': 8806.23, 'end_px': 9611.73, 'buy': '2020-07-12', 'after': [0.226, 0.217, 3.39]}, {'from': '2020-10-29', 'to': '2020-12-02', 'days': 34, 'px': 13475.22, 'end_px': 19214.87, 'buy': '2020-12-02', 'after': [0.529, 1.514, 0.942]}, {'from': '2021-04-26', 'to': '2021-05-17', 'days': 21, 'px': 53943.35, 'end_px': 43492.4, 'buy': '2021-08-07', 'after': [0.183, 0.371, -0.167]}, {'from': '2021-06-03', 'to': '2021-08-07', 'days': 65, 'px': 39160.15, 'end_px': 44484.9, 'buy': '2021-08-07', 'after': [0.183, 0.371, -0.167]}, {'from': '2022-06-09', 'to': '2022-07-04', 'days': 25, 'px': 30064.49, 'end_px': 20226.3, 'buy': '2022-08-19', 'after': [-0.071, -0.202, 0.163]}, {'from': '2022-07-05', 'to': '2022-08-19', 'days': 45, 'px': 20193.34, 'end_px': 20906.77, 'buy': '2022-08-19', 'after': [-0.071, -0.202, 0.163]}, {'from': '2022-11-27', 'to': '2023-01-14', 'days': 48, 'px': 16436.07, 'end_px': 21010.92, 'buy': '2023-01-14', 'after': [0.037, 0.45, 0.496]}, {'from': '2024-05-14', 'to': '2024-06-17', 'days': 34, 'px': 61555.57, 'end_px': 66483.88, 'buy': '2024-07-23', 'after': [-0.084, 0.023, 0.532]}, {'from': '2024-06-19', 'to': '2024-07-23', 'days': 34, 'px': 64878.71, 'end_px': 65916.41, 'buy': '2024-07-23', 'after': [-0.084, 0.023, 0.532]}, {'from': '2025-06-27', 'to': '2025-07-23', 'days': 26, 'px': 107090.96, 'end_px': 118650.59, 'buy': '2025-07-23', 'after': [-0.016, -0.084, -0.22]}, {'from': '2025-11-29', 'to': '2026-01-04', 'days': 36, 'px': 90842.07, 'end_px': 91359.76, 'buy': '2026-01-04', 'after': [-0.172, -0.263, -0.315]}, {'from': '2026-01-06', 'to': '2026-02-26', 'days': 51, 'px': 93574.29, 'end_px': 67519.26, 'buy': '2026-03-05', 'after': [-0.052, -0.095, 0.09]}, {'from': '2026-03-27', 'to': '2026-05-10', 'days': 44, 'px': 66214.17, 'end_px': 82256.78, 'buy': '2026-05-10', 'after': [-0.251, -0.211, -0.078]}, {'from': '2026-05-13', 'to': '2026-05-23', 'days': 10, 'px': 79291.91, 'end_px': 76619.87, 'buy': '2026-08-26', 'after': [0.065, -0.243, None]}, {'from': '2026-06-08', 'to': '2026-08-26', 'days': 79, 'px': 63109.62, 'end_px': 78955.04, 'buy': '2026-08-26', 'after': [0.065, -0.243, None]}, {'from': '2026-11-24', 'to': None, 'days': 36, 'px': 59790.66, 'end_px': 49853.65, 'buy': None, 'after': [None, None, None]}]
+- `21:53:42` companies [('MARA', 20415.0), ('HUT', 13696.0), ('CLSK', 13470.0), ('ABTC', 8427.0), ('RIOT', 2418.0), ('FUFU', 1830.0), ('CIFR', 1500.0), ('CANG', 1025.7), ('CORZ', 848.0), ('SOS', 802.8), ('DMGI', 398.0), ('CMSG', 346.0), ('HIVE', 166.0), ('BTBT', 4.0), ('WULF', 4.0), ('GEM', 4.0)]
+- `21:53:42` FLOW BTC now {'in': 17458, 'out': 20497, 'net': -3039, 'net_usd': -151504278, 'net7': 3937, 'net7_usd': 196268978, 'net30': -558009, 'net30_usd': -27818773267, 'rank7': 79, 'rank30': 0, 'held': 2418675, 'held_share': 12.01, 'held_y': -0.0995, 'huge': False, 'relabel365': 20} count 4/12 last 2026-12-24
+- `21:53:42` TEST A huge day into exchanges                      NONE on=True since 2026-12-24 want -1
+- `21:53:42`    7 d | early 350d/46 avg +4% vs +4% mid +3% vs +1% p0.409 | late 414d/50 avg +1% vs +1% mid -0% vs +0% p0.496
+- `21:53:42`    30 d | early 350d/46 avg +28% vs +17% mid +8% vs +5% p0.110 | late 397d/49 avg +4% vs +3% mid -0% vs +1% p0.404
+- `21:53:42`    90 d | early 350d/46 avg +80% vs +65% mid +15% vs +25% p0.269 | late 389d/48 avg +17% vs +12% mid +4% vs +2% p0.222
+- `21:53:42` TEST A heavy week in                                NONE on=False since 2026-12-10 want -1
+- `21:53:42`    7 d | early 97d/32 avg +5% vs +4% mid +3% vs +1% p0.314 | late 213d/56 avg -0% vs +1% mid -1% vs +0% p0.279
+- `21:53:42`    30 d | early 97d/32 avg +21% vs +19% mid +10% vs +5% p0.409 | late 204d/55 avg +8% vs +3% mid +2% vs +1% p0.080
+- `21:53:42`    90 d | early 97d/32 avg +46% vs +69% mid +24% vs +24% p0.362 | late 203d/54 avg +26% vs +12% mid +7% vs +2% p0.047
+- `21:53:42` TEST A heavy month in                               HINT on=False since 2026-12-10 want -1
+- `21:53:42`    7 d | early 65d/13 avg +9% vs +3% mid +5% vs +1% p0.137 | late 205d/39 avg +1% vs +1% mid +1% vs +0% p0.374
+- `21:53:42`    30 d | early 65d/13 avg +8% vs +19% mid +5% vs +6% p0.434 | late 198d/38 avg +1% vs +3% mid -1% vs +1% p0.347
+- `21:53:42`    90 d | early 65d/13 avg +42% vs +69% mid +2% vs +24% p0.499 | late 198d/38 avg +12% vs +13% mid +9% vs +2% p0.469
+- `21:53:42` TEST A heavy month out                              NONE on=True since 2026-12-10 want 1
+- `21:53:42`    7 d | early 222d/21 avg +1% vs +4% mid +0% vs +2% p0.177 | late 426d/36 avg +2% vs +0% mid +1% vs +0% p0.172
+- `21:53:42`    30 d | early 222d/21 avg +7% vs +20% mid +4% vs +6% p0.272 | late 412d/35 avg +7% vs +3% mid +3% vs +0% p0.204
+- `21:53:42`    90 d | early 222d/21 avg +28% vs +74% mid +21% vs +25% p0.282 | late 411d/34 avg +34% vs +10% mid +12% vs +1% p0.047
+- `21:53:42` days [{'d': '2026-12-24', 'net': 17664, 'usd': 869303861, 'in': 24324, 'px': 49214.6, 'after': [None, None, None]}, {'d': '2026-12-12', 'net': 87868, 'usd': 4179687329, 'in': 96556, 'px': 47567.58, 'after': [-0.01, None, None]}, {'d': '2026-12-04', 'net': 27522, 'usd': 1243100161, 'in': 91853, 'px': 45168.27, 'after': [0.038, None, None]}, {'d': '2026-12-03', 'net': 20267, 'usd': 1073825887, 'in': 98270, 'px': 52984.74, 'after': [-0.113, None, None]}, {'d': '2026-11-30', 'net': 9207, 'usd': 548610089, 'in': 29874, 'px': 59584.42, 'after': [-0.2, -0.163, None]}, {'d': '2026-11-23', 'net': 9379, 'usd': 574498050, 'in': 40663, 'px': 61253.22, 'after': [-0.027, -0.233, None]}, {'d': '2026-06-02', 'net': 10514, 'usd': 699591713, 'in': 43871, 'px': 66540.69, 'after': [-0.074, -0.077, 0.18]}, {'d': '2026-04-27', 'net': 10791, 'usd': 833634869, 'in': 28376, 'px': 77256.3, 'after': [0.033, -0.039, -0.154]}]
+- `21:53:42` FLOW ETH now {'in': 232859, 'out': 189220, 'net': 43632, 'net_usd': 69293638, 'net7': 109337, 'net7_usd': 173640622, 'net30': 764259, 'net30_usd': 1213739310, 'rank7': 86, 'rank30': 98, 'held': 16009440, 'held_share': 13.08, 'held_y': -0.0993, 'huge': False, 'relabel365': 3} count 2/8 last 2026-12-28
+- `21:53:42` TEST A huge day into exchanges                      NONE on=True since 2026-12-28 want -1
+- `21:53:42`    7 d | early 150d/19 avg +5% vs +3% mid +2% vs +1% p0.297 | late 311d/38 avg +0% vs +1% mid -1% vs +0% p0.354
+- `21:53:42`    30 d | early 150d/19 avg +6% vs +20% mid -1% vs +7% p0.147 | late 304d/37 avg +3% vs +3% mid -1% vs -0% p0.499
+- `21:53:42`    90 d | early 150d/19 avg +68% vs +86% mid +3% vs +26% p0.451 | late 304d/37 avg +12% vs +7% mid -2% vs +3% p0.284
+- `21:53:42` TEST A heavy week in                                HINT on=False since 2026-12-30 want -1
+- `21:53:42`    7 d | early 74d/16 avg +3% vs +3% mid +1% vs +1% p0.504 | late 248d/53 avg -0% vs +1% mid -1% vs +0% p0.204
+- `21:53:42`    30 d | early 74d/16 avg +7% vs +19% mid +4% vs +6% p0.257 | late 231d/52 avg +1% vs +3% mid -4% vs +0% p0.227
+- `21:53:42`    90 d | early 74d/16 avg +35% vs +87% mid +11% vs +24% p0.327 | late 216d/49 avg +11% vs +8% mid -5% vs +3% p0.304
+- `21:53:42` TEST A heavy month in                               HINT on=True since 2026-12-01 want -1
+- `21:53:42`    7 d | early 62d/2 avg +1% vs +3% mid +2% vs +1% p0.392 | late 197d/20 avg -1% vs +1% mid -1% vs +0% p0.117
+- `21:53:42`    30 d | early 62d/2 avg -2% vs +19% mid -10% vs +7% p0.254 | late 174d/19 avg -0% vs +3% mid -3% vs -0% p0.384
+- `21:53:42`    90 d | early 62d/2 avg -34% vs +89% mid -52% vs +28% p0.090 | late 167d/17 avg +11% vs +8% mid +8% vs +2% p0.359
+- `21:53:42` TEST A heavy month out                              NONE on=False since 2026-11-25 want 1
+- `21:53:42`    7 d | early 152d/17 avg +12% vs +2% mid +6% vs +1% p0.015 | late 260d/35 avg +0% vs +1% mid -1% vs +0% p0.411
+- `21:53:42`    30 d | early 152d/17 avg +69% vs +13% mid +33% vs +3% p0.012 | late 260d/35 avg +2% vs +3% mid -0% vs -0% p0.419
+- `21:53:42`    90 d | early 152d/17 avg +145% vs +78% mid +113% vs +12% p0.214 | late 246d/34 avg +9% vs +8% mid +10% vs +2% p0.541
+- `21:53:42` days [{'d': '2026-12-28', 'net': 160435, 'usd': 251977902, 'in': 355363, 'px': 1570.6, 'after': [None, None, None]}, {'d': '2026-12-01', 'net': 205807, 'usd': 341887026, 'in': 379636, 'px': 1661.2, 'after': [-0.139, None, None]}, {'d': '2026-09-18', 'net': 143843, 'usd': 375801046, 'in': 362609, 'px': 2612.57, 'after': [0.03, -0.08, -0.448]}, {'d': '2026-06-18', 'net': 176157, 'usd': 300824026, 'in': 370455, 'px': 1707.71, 'after': [-0.081, 0.09, 0.413]}, {'d': '2026-05-10', 'net': 260278, 'usd': 618105694, 'in': 370167, 'px': 2374.79, 'after': [-0.098, -0.311, -0.193]}, {'d': '2026-02-15', 'net': 149473, 'usd': 293009107, 'in': 402283, 'px': 1960.28, 'after': [-0.004, 0.185, 0.112]}, {'d': '2026-02-13', 'net': 169486, 'usd': 347193506, 'in': 420760, 'px': 2048.51, 'after': [-0.04, 0.063, 0.117]}, {'d': '2026-02-06', 'net': 188755, 'usd': 389605487, 'in': 875357, 'px': 2064.08, 'after': [-0.008, -0.059, 0.11]}]
+- `21:53:42` PICKS today {'big': ['BTC', 'ETH', 'SOL', 'ZEC', 'XRP', 'BNB', 'NEAR', 'ENA', 'STRK', 'DOGE'], 'mom28': ['STRK', 'INIT', 'ALGO', 'CKB', 'ALLO', 'BARD', 'MMT', 'PORTAL', 'ZEC', 'PUMP'], 'mom91': ['INIT', 'STRK', 'BEAMX', 'JST', 'SENT', 'NIGHT', 'ALGO', 'PORTAL', 'PEPE', 'CKB'], 'smooth': ['BEAMX', 'JST', 'INIT', 'SENT', 'STRK', 'NIGHT', 'PORTAL', 'ALGO', 'CKB', 'EDEN'], 'high': ['JST', 'ALGO', 'NIGHT', 'TRX', 'INIT', 'BEAMX', 'SENT', 'STRK', 'ZEC', 'INJ'], 'calm': ['TRX', 'JST', 'POL', 'SHIB', 'BNB', 'LINK', 'XRP', 'CAKE', 'ADA', 'BTC'], 'dip7': ['FF', 'EDEN', 'FET', 'ARB', 'INIT', 'EIGEN', 'ONDO', 'ZRO', 'TAO', 'ALLO'], 'beaten': ['WLFI', 'BARD', 'XPL', 'TRUMP', 'FF', 'EIGEN', 'BONK', 'APT', 'OP', 'CHIP'], 'surge': ['AT', 'FF', 'MEME', 'STRK', 'BARD', 'ALGO', 'TAO', 'ALLO', 'PUMP', 'DASH'], 'new': ['AERO', 'GRAM', 'CHIP', 'NIGHT', 'ZAMA', 'SENT'], 'strongbig': ['STRK', 'ALGO', 'PEPE', 'TRX', 'EDEN', 'ZEC', 'AAVE', 'BCH', 'BNB', 'BTC']}
+- `21:53:42` sure ['halving', 'mom28', 'three']; sizes {'doc': 126, 'dominance': 225, 'miners': 238, 'transfers': 253}

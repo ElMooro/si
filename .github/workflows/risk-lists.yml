@@ -1,0 +1,39 @@
+# Every ticker of his risk on, risk off TradingView lists against the crises of 1998, 2008 and 2020 (Khalid, 2027-01-01: "I have a trading
+# view list that might help you with that but you need to test them against history"). Once a week it picks the lists by their full name,
+# so a list he adds or changes is tested by itself, and writes data/risk-on-off/lists.json for risk-on-off.html. It runs on GitHub's own
+# machine, reads only, starts no engine and asks nothing of a paid plan. A failed run leaves last week's document in place.
+name: Risk lists against the crises
+on:
+  schedule:
+    - cron: '23 6 * * 6'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: risk-lists
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the exact packages
+        run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/watch_barometers/requirements.txt
+      - name: Test before reading
+        run: python3 scripts/risk_lists/tests.py
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Test the lists
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: python3 scripts/risk_lists/run.py

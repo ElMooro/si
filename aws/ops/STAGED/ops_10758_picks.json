@@ -1,0 +1,10 @@
+{
+ "ECONOMICS:PLDIR": {"kind": "route", "target": "lib:ns-poland-nbp/rates.dep", "name": "Poland Deposit Interest Rate",
+  "why": "National Bank of Poland, deposit rate in force at month end (3.25 since March 5 2026, the same as TradingView's, ops 10756)"},
+ "ECONOMICS:GBHS": {"kind": "route", "target": "lib:ns-uk-boe/LPMVTVJ", "name": "United Kingdom Home Loans",
+  "why": "Bank of England LPMVTVJ, net secured lending to individuals, monthly change, seasonally adjusted (3,987 million pounds in October, the same as TradingView's 3.987 billion, ops 10756)", "scale": 1000000.0},
+ "ECONOMICS:HKBCOI": {"kind": "route", "target": "lib:ns-hong-kong-csd/qbts.net.total", "name": "Hong Kong Business Confidence",
+  "why": "Hong Kong C&SD quarterly business tendency survey, expected business situation, net balance, all sectors (+5 for Q4 2026, the same as TradingView's, ops 10756)"},
+ "ECONOMICS:EUNGIR": {"kind": "route", "target": "eurostat:NRG_TI_GASM:M.G3000.RU.TJ_GCV.EU27_2020", "name": "Euro Area Natural Gas Imports from Russia",
+  "why": "Eurostat nrg_ti_gasm, natural gas imports from Russia, terajoules (gross calorific value); the EU-27 figure, which is the one TradingView shows under this name (67,639.78, ops 10753)"}
+}

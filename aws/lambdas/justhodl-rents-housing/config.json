@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 512,
+  "timeout": 300,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Rents and the housing market in one reading (data/rents-housing.json): rent in the price index, the for-sale market, home values, vacancy, the mortgage rate - from the system's own series store and the BLS research workbook. No other provider is asked.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-rents-housing-daily",
+    "cron": "cron(40 16 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Rents and housing reading, daily 16:40 UTC: after the morning's US releases have reached the series store"
+  }
+}

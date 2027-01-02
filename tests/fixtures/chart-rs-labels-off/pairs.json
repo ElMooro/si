@@ -1,0 +1,31 @@
+{
+ "$comment": "RS Line words off (2026-12-16 21:18 UTC, Khalid: \"On the RS Line indicator remove rs line top and rs rolling writings\"): marks keep their amber dot / red arrow with no text, the readout keeps its colour only; chart.html &rsl=20261216b. Newest layer, peeled first inside peelTopBand.",
+ "jh-chart-engine.js": {
+  "after": "bb59a5ffff9863840367590b43499f8ae434b7e24187d42bb6a650a8b4252aef",
+  "before": "15fb1a0d8a0e1aad0ec2718eb5efa1f6dbbd4be0a0c7f3e74a81d909894d8ea8",
+  "pairs": [
+   [
+    "color:\"#ffab00\",shape:\"circle\",text:\"\"};",
+    "color:\"#ffab00\",shape:\"circle\",text:\"RS rolling\"};"
+   ],
+   [
+    "color:\"#ff1744\",shape:\"arrowDown\",text:\"\"};",
+    "color:\"#ff1744\",shape:\"arrowDown\",text:\"RS Line top\"};"
+   ],
+   [
+    "if(rL){ /* Dec 16 21:18 UTC, Khalid: no \"RS Line top\" / \"RS rolling\" words on the indicator; colour only */ if(rL.red)",
+    "if(rL){ veL.textContent+=rL.red?\" \u00b7 TOP WARNING\":(rL.amber?\" \u00b7 RS rolling\":\"\"); if(rL.red)"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "3bfc0fac874db91ae98f398940e1e54be10716ca3f23d9ebc63403653e3f4cb6",
+  "before": "0f9b25ff093ad4a5f4c5e816f8f4ab4ea5874c771554abda265441216851f2e7",
+  "pairs": [
+   [
+    "&rsl=20261216b&",
+    "&rsl=20261216&"
+   ]
+  ]
+ }
+}

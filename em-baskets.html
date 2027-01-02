@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emerging and frontier markets — currency and bond baskets — JustHodl AI</title>
+<meta name="description" content="Emerging market currencies, emerging market bonds, frontier market currencies and frontier market bonds, each as one basket: today, every window, change on a year, history since 1994, yields and spreads over US Treasuries, country by country.">
+<meta name="jh-primary-engine" content="justhodl-em-baskets">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🌍</text></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#7a8190;--acc:#4da3ff;--up:#39ff14;--dn:#ff1744;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.em-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--acc)}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:28px 0 6px}section{scroll-margin-top:64px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+a{color:var(--acc)}.mut{color:var(--tx3)}.up{color:var(--up)}.dn{color:var(--dn)}
+#em-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}#em-read{font-size:14px;margin:4px 0 10px;line-height:1.5;max-width:1100px}
+#em-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.em-tile{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:var(--mono);cursor:pointer;text-align:left;color:inherit;font-size:12px}
+.em-tile.on{border-color:var(--acc)}.em-tile h3{margin:0 0 4px;font-size:11px;color:var(--tx2);font-weight:600;line-height:1.35;min-height:30px}.em-tile b{font-size:21px;display:block}.em-tile div{font-size:11px;color:var(--tx3);margin-top:3px}
+.em-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}.em-bar label{font-family:var(--mono);font-size:10px;letter-spacing:.6px;color:var(--tx3);margin:0 4px 0 6px}
+.em-chips{display:flex;flex-wrap:wrap;gap:4px}.em-chip{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}
+.em-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+.em-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:760px}
+table.em-t{border-collapse:separate;border-spacing:2px;font-family:var(--mono);font-size:12px;min-width:100%}
+.em-t th,.em-t td{padding:5px 8px;text-align:right;white-space:nowrap}.em-t thead th{font-size:10.5px;color:var(--tx3);font-weight:600;background:#000;position:sticky;top:0;z-index:3;cursor:pointer}
+.em-t thead th.on{color:var(--acc)}.em-t th.em-n{text-align:left;position:sticky;left:0;background:#000;z-index:2;color:var(--tx);font-weight:600;max-width:210px;overflow:hidden;text-overflow:ellipsis}
+.em-t th.em-long{max-width:none}.em-t thead th.em-n{z-index:4}.em-t tr.bench th.em-n{color:var(--acc)}.em-t td.c{border-radius:4px;font-weight:700}.em-t tbody tr{cursor:pointer}.em-t tbody tr:hover td{background-color:#14161c}
+.em-svg{width:100%;height:340px;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px;touch-action:pan-y}
+.em-svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.em-svg .g{stroke:#1a1d24;stroke-width:1}.em-svg .z{stroke:#5d6472;stroke-width:1.2}
+.em-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.em-two>*{min-width:0}
+.em-note{font-family:var(--mono);font-size:11px;color:var(--tx3);margin:6px 0 0;line-height:1.5}#em-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}header.em-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
+  h1{font-size:19px}#em-tiles{grid-template-columns:1fr 1fr}.em-tile b{font-size:17px}.em-svg{height:250px}.em-two{grid-template-columns:1fr}.em-grid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}.em-t th.em-n{max-width:120px}.em-t th.em-long{max-width:150px;white-space:normal;font-size:11px;line-height:1.3}.em-find{width:100%}.em-scroll{max-height:560px}}
+#em-read p{margin:0 0 4px}.em-lines{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.em-key{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx3);background:var(--bg1)}
+.em-key i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;background:#3a3f4a}.em-key.on{color:var(--tx)}.em-t td.l,.em-t th.l{text-align:left}.em-t td.w{white-space:normal;min-width:220px;text-align:left}
+.em-tile{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start}.em-tile h3{min-height:0}
+.v-edge{color:var(--up)}.v-part{color:#ffb300}.v-none{color:var(--tx3)}
+</style></head><body>
+<header class="em-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/em-baskets.html" class="on">Emerging and frontier baskets</a><a href="/dollar-indexes.html">Dollar</a><a href="/bonds.html">Bonds</a><a href="/global-markets.html">Global markets</a><a href="/carry-trade.html">Carry trade</a></nav></header>
+<div class="wrap" data-jh-own-order="1">
+<h1>Emerging and frontier market baskets</h1>
+<p class="sub">Four markets, one line each: emerging currencies, emerging bonds, frontier currencies, frontier bonds. A currency basket that falls means the dollar is winning. Bond baskets include the interest they pay.</p>
+<div id="em-status">Reading the document…</div>
+<div id="em-read"></div>
+<div id="em-tiles"></div>
+
+<section id="s-hist" data-jh-sec="1">
+  <h2>History <span id="em-hist-sub"></span></h2>
+  <div class="em-bar"><div class="em-chips" id="em-group"></div><label>View</label><div class="em-chips" id="em-mode"></div><label>Range</label><div class="em-chips" id="em-range"></div></div>
+  <div id="em-keys" class="em-lines"></div>
+  <svg class="em-svg" id="em-chart" viewBox="0 0 1000 380" preserveAspectRatio="none" role="img" aria-label="History of the baskets"></svg>
+  <p class="em-note" id="em-chart-note"></p>
+</section>
+
+<section id="s-board" data-jh-sec="2">
+  <h2>Every basket <span>the S&amp;P 500 first; tap a row to draw it</span></h2>
+  <div class="em-scroll" id="em-board"></div>
+</section>
+
+<section id="s-map" data-jh-sec="3"><div id="em-map"></div></section>
+
+<section id="s-members" data-jh-sec="4">
+  <h2>Country by country <span id="em-mem-sub"></span></h2>
+  <div class="em-bar"><div class="em-chips" id="em-set"></div></div>
+  <div class="em-scroll" id="em-members"></div>
+  <p class="em-note" id="em-mem-note"></p>
+</section>
+
+<section id="s-tests" data-jh-sec="5">
+  <h2>Do they warn of falls in the S&amp;P 500? <span>a fall = 7% or more within three months</span></h2>
+  <div class="em-scroll" id="em-tests"></div>
+  <p class="em-note" id="em-tests-note"></p>
+</section>
+
+<section id="s-method" data-jh-sec="9"><h2>Method, limits and sources</h2><div id="em-method"></div></section>
+</div>
+<script src="/jh-world-map.js?v=20261129d"></script>
+<script src="/jh-em-baskets.js?v=20261223a"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

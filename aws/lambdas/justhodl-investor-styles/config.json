@@ -1,0 +1,22 @@
+{
+ "runtime": "python3.12",
+ "memory": 3008,
+ "timeout": 900,
+ "architectures": [
+  "arm64"
+ ],
+ "update_architecture": true,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "What the published rules of 13 famous investors would buy, hold and sell today and why (data/investor-styles.json, /trades.json): running books, never rewritten; styles, not the investors' own picks",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-investor-styles-daily",
+  "cron": "cron(35 7 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Investor styles, daily 07:35 UTC: after the closes bank (03:10) and the factor book (02:50), before the US open"
+ }
+}

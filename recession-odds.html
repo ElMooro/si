@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>US recession odds: the yield curve, the Sahm rule and a tested model — JustHodl AI</title>
+<meta name="description" content="The chance of a US recession within 12 months, the way macro desks read it: the New York Fed's yield-curve model, the Sahm rule on the jobless rate and a model on both re-fitted on what was known at the time, every month since 1960, scored against every recession.">
+<meta name="jh-primary-engine" content="justhodl-recession-odds">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M18 78V52h12v26zM38 78V34h12v44zM58 78V44h12v34zM78 78V22h-0z' fill='%234da3ff'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}h3{font-size:13.5px;margin:14px 0 4px}section{scroll-margin-top:64px}
+a{color:var(--acc)}#ro-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#ro-read{background:var(--bg1);border:1px solid var(--line);border-left:3px solid #ff5c6c;border-radius:10px;padding:12px 14px;margin:8px 0;max-width:1100px;font-size:14px;line-height:1.55}
+#ro-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:10px 0}.ro-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ro-tile .k{font-size:11.5px;color:var(--tx3)}.ro-tile .v{font:600 18px var(--mono);margin:3px 0}.ro-tile .x{font-size:11.5px;color:var(--tx2)}
+.ro-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
+.ro-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+#ro-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--tx)}#ro-tip[hidden]{display:none}
+.ro-t{border-collapse:collapse;width:100%;font-size:12.5px;font-family:var(--mono)}.ro-t th,.ro-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.ro-t thead th{position:sticky;top:0;background:var(--bg1);color:var(--tx2);font-weight:500;z-index:1}.ro-t .l{text-align:left}.ro-t tbody th{font-weight:500}
+.ro-t tr.bench th,.ro-t tr.bench td{background:#0f1622}.ro-t tr.pick{cursor:pointer}.ro-t tr.pick:hover{background:#121621}.up{color:#2fbf71}.dn{color:#ff5c6c}.mut{color:var(--tx3)}
+.ro-svg{width:100%;height:auto;display:block;margin:6px 0}.ro-svg .ax{fill:var(--tx3);font:10.5px var(--mono)}
+.ro-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:860px){.ro-two{grid-template-columns:1fr}}
+.ro-bar{display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;font:12.5px var(--mono);padding:3px 0;cursor:pointer}.ro-bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ro-bar .bk{background:#11141a;border-radius:4px;height:12px;overflow:hidden}.ro-bar .bk i{display:block;height:100%}.buy .bk i{background:#2fbf71}.sell .bk i{background:#ff5c6c}.ro-bar .vl{text-align:right}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}h1{font-size:19px}.ro-bar{grid-template-columns:110px 1fr 80px}}
+.ro-key{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--tx2);margin:2px 0 8px}.ro-key i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
+.am{color:#d28e05}.ro-btns{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.ro-btns button{background:var(--bg1);border:1px solid var(--line);color:var(--tx2);border-radius:7px;padding:5px 10px;font-size:12.5px;cursor:pointer}.ro-btns button.on{border-color:#ff9f43;color:var(--tx)}
+.ro-heat td{padding:3px 4px;font-size:11px;text-align:center;min-width:26px}.ro-heat th{padding:3px 6px}
+.ro-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:860px){.ro-two{grid-template-columns:1fr}}
+.ro-mv{display:grid;grid-template-columns:1fr 150px 60px;gap:8px;font:12.5px var(--mono);padding:4px 0;border-bottom:1px solid var(--line);cursor:pointer}.ro-mv .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ro-mv .vl{text-align:right}.ro-mv.upm .vl{color:#ff5c6c}.ro-mv.dnm .vl{color:#2fbf71}
+
+.ro-t tr.sec th{background:#0b0e14;color:var(--tx2);text-align:left;font-family:Inter,system-ui,sans-serif;font-size:12px;padding-top:9px}
+.ro-t th.l1{padding-left:18px}.ro-t th.l2{padding-left:30px}.ro-t th.l3{padding-left:42px;color:var(--tx2)}
+.ro-pct{display:inline-block;width:46px;height:8px;background:#11141a;border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden}.ro-pct i{display:block;height:100%;background:#ff9f43}
+.ro-lg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--tx2);margin:2px 0 8px}.ro-lg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.ro-bar.pos .bk i{background:#2fbf71}.ro-bar.neg .bk i{background:#ff5c6c}
+</style></head><body>
+<div class="wrap">
+<h1>US recession odds</h1>
+<p class="sub">The chance of a US recession within the next 12 months, the way macro desks read it: the New York Fed's yield-curve model (10-year Treasury yield less the 3-month bill), the Sahm rule on the jobless rate, and JustHodl's model on both, re-fitted each year only on what was known then. Every month since 1960, with past recessions shaded, and each model scored on the recessions that followed.</p>
+<div id="ro-status">Loading…</div>
+<div id="ro-read">Loading the odds…</div>
+<div id="ro-tiles"></div>
+
+<section id="s-odds" data-jh-sec="1">
+  <h2>Recession odds since 1960 <span>chance of a recession within 12 months, %; shaded: recessions (NBER)</span></h2>
+  <div id="ro-odds"></div>
+</section>
+
+<section id="s-inputs" data-jh-sec="2">
+  <h2>What drives them <span>10-year less 3-month spread (points, below zero = inverted) and the Sahm gap (points, 0.5 = recession signal)</span></h2>
+  <div id="ro-inputs"></div>
+</section>
+
+<section id="s-leads" data-jh-sec="3">
+  <h2>Every recession: how early each model spoke <span>months before the recession began when each first said 30% or more (Sahm: a gap of 0.5); after = it spoke only once the recession had begun</span></h2>
+  <div class="ro-scroll" id="ro-leads"></div>
+</section>
+
+<section id="s-score" data-jh-sec="4">
+  <h2>How good were the odds? <span>Brier score against always saying the average rate (skill above 0 = better than that); warnings = months at 30% or more (Sahm: gap 0.5) before a recession; false = the same with none following</span></h2>
+  <div class="ro-scroll" id="ro-score"></div>
+</section>
+
+<section id="s-method" data-jh-sec="5"><h2>Method and sources</h2>
+  <p class="ro-note" id="ro-method">New York Fed model: chance = normal distribution at (-0.5333 - 0.6330 x spread), with the spread as the month's average 10-year yield less the 3-month bill rate. The Sahm rule fires when the 3-month average jobless rate is 0.5 points or more above its lowest 3-month average of the previous 12 months. JustHodl's model is a probit on both, re-fitted each January only on months whose next 12 months were already known, and scored from 1975. A month counts as "ahead of a recession" when any of the next 12 months is a recession month. Sources: FRED (10-year yield and 3-month bill rate from the Federal Reserve Board, jobless rate from the BLS, recession months from the NBER); the yield-curve model as published by the Federal Reserve Bank of New York. There have been only a few recessions since 1960, so every score rests on few cases. See also <a href="/yield-curve.html">Yield curve</a>, <a href="/jobs.html">Jobs breakdown</a> and <a href="/global-recession.html">Global recession research</a>.</p>
+</section>
+</div>
+<div id="ro-tip" hidden></div>
+<script src="/jh-recession-odds.js?v=20261231"></script>
+<script>JHRecessionOdds.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

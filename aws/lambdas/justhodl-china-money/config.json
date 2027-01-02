@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 512,
+  "timeout": 600,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Bank of China's money supply and aggregate financing from the People's Bank's own monthly tables (history from 2016) and the reading data/china-money.json. Asks as itself, one request a second.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-china-money-daily",
+    "cron": "cron(10 11 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "China money and credit bank, daily 11:10 UTC (19:10 in Beijing): the bank publishes a month about the 10th to the 15th of the next, late afternoon"
+  }
+}

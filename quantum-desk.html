@@ -1,0 +1,274 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quantum Desk — Research Aggregation · JustHodl.AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0d12;--bg1:#10141b;--bg2:#161b24;--brd:#232a36;--tx:#e8ebf0;--tx2:#9aa3b2;--acc:#e8b34a;--buy:#3fd08c;--acc2:#7fd0a8;--neu:#8fa3c0;--avd:#ff6b6b;--mono:"IBM Plex Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "IBM Plex Sans",sans-serif}
+.wrap{max-width:1220px;margin:0 auto;padding:26px 18px 90px}
+h1{font-family:Fraunces,serif;font-weight:900;font-size:34px;margin:6px 0 2px}
+.meta{color:var(--tx2);font:12px var(--mono)}
+.sub{color:var(--tx2);max-width:900px;margin-top:6px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin-top:20px}
+.card{background:var(--bg1);border:1px solid var(--brd);border-radius:12px;padding:14px 16px}
+.k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.v{font-family:Fraunces,serif;font-size:24px;font-weight:700;margin-top:4px}
+.vs{color:var(--tx2);font-size:12.5px;margin-top:3px}
+.sec{margin-top:34px}
+h2{font-family:Fraunces,serif;font-size:21px;margin:0 0 6px}
+.note{color:var(--tx2);font-size:13px;margin-bottom:12px;max-width:920px}
+.pill{display:inline-block;border:1px solid var(--brd);background:var(--bg2);border-radius:999px;padding:2px 10px;font:12px var(--mono)}
+.p-buy{border-color:var(--buy);color:var(--buy)}.p-acc{border-color:var(--acc2);color:var(--acc2)}
+.p-neu{border-color:var(--neu);color:var(--neu)}.p-avd{border-color:var(--avd);color:var(--avd)}.p-abs{opacity:.65}
+.tl{display:flex;gap:2px;align-items:flex-end;height:46px;margin:6px 0 2px}
+.tl i{flex:1;min-width:3px;border-radius:2px 2px 0 0;opacity:.85}
+.tl2{height:34px;margin-top:2px}
+details.row{background:var(--bg1);border:1px solid var(--brd);border-radius:12px;margin-bottom:10px;overflow:hidden}
+details.row>summary{display:grid;grid-template-columns:150px 120px 1fr 130px auto;gap:14px;align-items:center;padding:12px 16px;cursor:pointer;list-style:none}
+details.row>summary::-webkit-details-marker{display:none}
+.bar{height:9px;background:var(--bg2);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.legs{padding:4px 16px 14px;border-top:1px dashed var(--brd)}
+.leg{display:grid;grid-template-columns:150px 1fr 92px;gap:10px;align-items:center;margin:7px 0;font:12.5px var(--mono);color:var(--tx2)}
+.leg .bar i{background:var(--neu)}
+.aud{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:12px}
+.aud div{background:var(--bg2);border:1px solid var(--brd);border-radius:8px;padding:7px 10px;font:12px var(--mono);color:var(--tx2)}
+.aud b{color:var(--tx)}
+.spark{width:110px;height:26px}
+.mmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.mm{background:var(--bg1);border:1px solid var(--brd);border-radius:12px;padding:14px 16px;position:relative}
+.mm .tk{font-family:Fraunces,serif;font-size:21px;font-weight:700}
+.mm .nm{color:var(--tx2);font-size:12.5px;margin-left:8px}
+.fit{position:absolute;top:12px;right:14px;font:12px var(--mono);color:var(--acc)}
+.xeng{position:absolute;top:32px;right:14px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ev summary{cursor:pointer;color:var(--tx2);font-size:12px;margin-top:8px;list-style:none}
+.ev summary::-webkit-details-marker{display:none}
+.ev table{width:100%;border-collapse:collapse;font:11.5px var(--mono);margin-top:6px}
+.ev td{border-top:1px dashed var(--brd);padding:4px 6px;color:var(--tx2);vertical-align:top}
+.ev td:first-child{color:var(--acc2);white-space:nowrap}
+.health{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px}
+.health div{background:var(--bg1);border:1px solid var(--brd);border-radius:8px;padding:8px 11px;font:12px var(--mono)}
+.ok{color:var(--buy)}.stale{color:var(--acc)}.dead{color:var(--avd)}
+.wline{color:var(--tx2);font:12px var(--mono);margin-top:10px}
+.abstain{background:var(--bg1);border:1px dashed var(--brd);border-radius:12px;padding:18px;color:var(--tx2)}
+.err{color:var(--avd);font-family:var(--mono);font-size:13px;margin-top:20px}
+@media(max-width:760px){details.row>summary{grid-template-columns:1fr 1fr;grid-auto-rows:auto}}
+</style></head><body><div class="wrap">
+<h1>Quantum Desk</h1>
+<div class="meta" id="meta">loading…</div>
+<div class="sub">Existing engine observations and heuristic rankings, with their inputs and disagreements. These scores have not qualified as return forecasts or position-sizing models. Engines may share sources; their count does not establish independent confirmation.</div>
+<div class="card" style="margin-top:16px"><b>WAIT · research only</b><p>No new trade or position size is authorized here. Abstention does not direct liquidation. <a href="/signal-scorecard.html">Review model validation</a> · <a href="/risk-gate.html">Inspect source-backed Risk Gate</a> · <a href="/data/quantum-desk.json">Original desk packet</a></p></div>
+<div class="hero" id="hero"></div>
+
+<div class="sec" id="histsec" style="display:none">
+  <h2>Desk history</h2>
+  <div class="note" id="histnote"></div>
+  <div class="tl" id="tl"></div>
+  <div class="tl tl2" id="tlsz" title="risk-gate sizing multiplier"></div>
+</div>
+
+<div class="sec" id="decsec" style="display:none">
+  <h2>Research checklist, permission limits and changes</h2>
+  <div class="note">The 0.50 checklist is a heuristic diagnostic. Passing it does not establish an investment edge or authorize a trade.</div>
+  <div id="decision"></div>
+</div>
+
+<div class="sec" id="macrosec" style="display:none">
+  <h2>Macro board</h2>
+  <div class="note">The macro state behind the regime label — nowcast extremes, cycle stress, credit, and rates vol, each from its own engine.</div>
+  <div class="health" id="macro"></div>
+</div>
+
+<div class="sec" id="risksec" style="display:none">
+  <h2>Risk panel — gate legs & veto stack</h2>
+  <div id="riskpanel"></div>
+</div>
+
+<div class="sec">
+  <h2>Asset ladder — six-component research ranking</h2>
+  <div class="note">Open a row for its reported components. Fixed weights and missing-component renormalization are unvalidated model choices. Scores are not probabilities; source and model qualification remain incomplete.</div>
+  <div id="ladder"></div>
+  <div class="wline" id="weights"></div>
+  <div class="wline" id="labst"></div>
+</div>
+
+<div class="sec">
+  <h2>Money map — names and source-engine context</h2>
+  <div class="note" id="mmnote">Research candidates from best-setups and available per-name engines. Shared-source overlap has not been qualified; no position size follows from the ranking.</div>
+  <div class="mmgrid" id="mm"></div>
+</div>
+
+<div class="sec">
+  <h2>Input packet availability</h2>
+  <div class="note">These ages describe upstream packets at the desk build time. They do not verify original observation freshness, completeness or predictive value.</div>
+  <div class="health" id="health"></div>
+  <div class="wline" id="evstats"></div>
+</div>
+<div class="err" id="err"></div>
+</div>
+<script src="/jh-enhance.js" defer></script><script src="/jh-nav-drawer.js" defer></script>
+<script>
+const FEED="/data/quantum-desk.json";
+const HIST="/data/quantum-desk-history.json";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=x=>x==null?"—":(x*100).toFixed(0)+"%";
+const vp=v=>v==="BUY_ZONE"?"p-buy":v==="ACCUMULATE"?"p-acc":v==="NEUTRAL"?"p-neu":v==="AVOID"?"p-avd":"p-abs";
+const RC={"GOLDILOCKS":"#3fd08c","REFLATION":"#7fd0a8","STAGFLATION":"#e8b34a","RECESSION_BUST":"#ff6b6b","RISK_OFF":"#ff6b6b","LATE_CYCLE":"#e8b34a"};
+const LEGDESC={discount:"below 200dma / drawdown depth",asymmetry:"modeled upside vs downside",strategic:"10y expected return vs own history",regime:"playbook base rate for this regime",plumbing:"liquidity slope × class beta",cycle:"on-chain floor / blow-off (crypto)"};
+function spark(vals,w=110,h=26){if(!vals||vals.length<5)return"";const mn=Math.min(...vals),mx=Math.max(...vals),sp=mx-mn||1;
+ const pts=vals.map((v,i)=>`${(i/(vals.length-1)*w).toFixed(1)},${(h-3-(v-mn)/sp*(h-6)).toFixed(1)}`).join(" ");
+ return `<svg class="spark" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="var(--acc2)" stroke-width="1.6"/></svg>`}
+function researchOnly(input){
+ const d=structuredClone(input),note="No qualified portfolio-sizing model; research only. WAIT does not direct liquidation.";
+ d.risk_gate={...(d.risk_gate||{}),posture:"UNAVAILABLE",composite:null,sizing_multiplier:null,allows_new_entries:false,sizing_eligible:false,note};
+ for(const row of d.asset_ladder||[])row.verdict="ABSTAIN";
+ for(const row of d.money_map||[]){row.size_hint_x=null;row.sizing_eligible=false;row.setup_verdict="ABSTAIN";}
+ if(d.best_asset_class)d.best_asset_class.verdict="ABSTAIN";
+ if(d.decision){d.decision.verdict="ABSTAIN";d.decision.blockers=[note,...(d.decision.blockers||[])];}
+ for(const row of d.risk_panel?.veto_stack||[])if(row.name==="risk-gate")Object.assign(row,{state:"UNAVAILABLE",active:true,sizing_x:null,flips_when:"A reviewed sizing model must qualify with reproducible out-of-sample evidence; no threshold alone grants permission."});
+ d.doctrine="Heuristic research only; source, dependency and model qualification remain incomplete. No position size is authorized.";
+ return d;
+}
+function sizingHistory(rows){return rows.map(r=>{
+ const x=r.sizing_x,stamp=esc((r.t||"").slice(0,10));
+ if(typeof x!=="number"||!Number.isFinite(x)||x<0||x>1)return `<i style="background:transparent;border:1px dashed var(--dim);height:8%" title="${stamp} · sizing unavailable"></i>`;
+ return `<i style="background:var(--neu);opacity:.7;height:${Math.max(8,x*100)}%" title="${stamp} · historical sizing ×${x} (not a current recommendation)"></i>`;
+}).join("")}
+Promise.all([fetch(FEED,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("feed "+r.status);return r.json()}),
+             fetch(HIST,{cache:"no-store"}).then(r=>r.ok?r.json():{rows:[]}).catch(()=>({rows:[]}))])
+.then(([d,hd])=>{
+  d=researchOnly(d);
+  const H=(hd.rows||[]).slice(-90);
+  document.getElementById("meta").textContent=`v${d.version} · ops ${d.ops} · ${d.generated_at} · sources ${d.data_health?.sources_ok}/${d.data_health?.sources_total} · ${d.elapsed_s}s`;
+  const reg=d.regime||{},rk=d.risk_gate||{},best=d.best_asset_class,ki=d.khalid_index,cb=d.canary_barometer||{},cov=d.fleet_coverage,es=d.evidence_stats;
+  const votes=(reg.votes||[]).map(v=>`<span class="pill p-neu" style="margin:2px 3px 0 0">${esc(v.source)}: ${esc(v.regime)}</span>`).join("");
+  const abst=(reg.abstained||[]).map(a=>{const n=typeof a==="object"?(a.source||a.name||JSON.stringify(a)):a;return `<span class="pill p-abs" style="margin:2px 3px 0 0" title="${esc(typeof a==="object"?(a.reason||""):"")}">${esc(n)} abstained</span>`}).join("");
+  document.getElementById("hero").innerHTML=`
+    <div class="card"><div class="k">Regime consensus</div><div class="v">${esc(reg.regime||"—")}</div>
+      <div class="vs">${reg.unanimous?"unanimous":reg.disagreement?"⚠ split vote":""}</div><div style="margin-top:6px">${votes}${abst}</div></div>
+    <div class="card"><div class="k">Risk-gate</div><div class="v">${esc(rk.posture||"—")}</div>
+      <div class="vs">composite ${rk.composite??"—"} · sizing ×${rk.sizing_multiplier??"—"}${rk.note?" · "+esc(rk.note):""}</div></div>
+    <div class="card"><div class="k">Canary barometer</div><div class="v">${esc(cb.level||"—")}${cb.score!=null?` · ${cb.score}`:""}${cb.veto_active?` <span class="pill p-avd">VETO</span>`:""}</div>
+      <div class="vs">${cb.headline?esc(cb.headline):(cb.n_firing!=null?`${cb.n_firing}/${cb.n_canaries} firing`:"")}</div>
+      <div class="vs">${(cb.triggered||[]).slice(0,4).map(esc).join(", ")}</div></div>
+    <div class="card"><div class="k">Khalid Index</div><div class="v">${ki&&ki.risk_index!=null?ki.risk_index:"—"}${ki&&ki.grade?` <span class="pill p-neu">${esc(ki.grade)}</span>`:""}</div>
+      <div class="vs">${esc((ki&&ki.phase)||"")}${ki&&ki.llm_status==="unavailable"?" · llm analysis off":""}</div></div>
+    <div class="card"><div class="k">Highest heuristic rank</div><div class="v">${best?esc(best.class):"ABSTAIN"}</div>
+      <div class="vs">${best?`score ${best.score} · <span class="pill ${vp(best.verdict)}">${best.verdict}</span>`:"insufficient live sources"}</div></div>
+    <div class="card"><div class="k">Research boundary</div><div class="vs" style="margin-top:6px">${esc(d.doctrine||"")}</div>
+      <div class="vs" style="margin-top:6px;opacity:.8">fed by ${cov?.engines??"—"} engines · ${cov?.live_artifacts??"—"} artifacts · ${cov?.ticker_sources_consulted??0} per-name sources</div></div>`;
+
+  if(H.length>=2){
+    document.getElementById("histsec").style.display="";
+    document.getElementById("histnote").textContent=`Last ${H.length} daily snapshots — regime band (hover for the day's read) and risk-gate sizing.`;
+    document.getElementById("tl").innerHTML=H.map(r=>{const c=RC[r.regime]||"#8fa3c0";
+      return `<i style="background:${c};height:${r.barometer!=null?Math.max(18,r.barometer):34}%" title="${esc((r.t||"").slice(0,10))} · ${esc(r.regime||"?")} · top ${esc(r.top_class||"—")} · ${(r.top_names||[]).join("/")}"></i>`}).join("");
+    document.getElementById("tlsz").innerHTML=sizingHistory(H);
+  }
+
+  const dec=d.decision;
+  if(dec){document.getElementById("decsec").style.display="";
+    const cl=(dec.checklist||[]).map(c=>`<span class="pill ${c.ok?"p-buy":"p-avd"}" style="margin:2px 4px 2px 0">${c.ok?"✓":"✗"} ${esc(c.leg)} ${c.value!=null?pct(c.value):"—"}</span>`).join("");
+    const bl=(dec.blockers||[]).map(b=>`<span class="pill p-avd" style="margin:2px 4px 2px 0">⛔ ${esc(b)}</span>`).join("")||'<span class="pill p-buy">no live vetoes</span>';
+    const sy=dec.since_yesterday||{};
+    const dd=(sy.score_deltas||[]).map(x=>`<span class="pill ${x.d>0?"p-buy":x.d<0?"p-avd":"p-neu"}" style="margin:2px 4px 2px 0">${esc(x.class)} ${x.d>0?"+":""}${x.d}</span>`).join("");
+    document.getElementById("decision").innerHTML=`<div class="card">
+      <div class="v">${esc(dec.class)} · ${dec.score} <span class="pill ${vp(dec.verdict)}">${dec.verdict}</span> <span class="vs">${dec.n_ok}/${(dec.checklist||[]).length} legs clear</span></div>
+      <div style="margin-top:10px">${cl}</div>
+      <div style="margin-top:10px"><span class="k">blockers</span><div style="margin-top:4px">${bl}</div></div>
+      ${sy&&(sy.regime_prev||dd)?`<div style="margin-top:10px"><span class="k">since previous snapshot</span><div class="vs" style="margin-top:4px">regime ${esc(sy.regime_prev||"—")} → now · sizing ×${sy.sizing_prev??"—"} → ×${(d.risk_gate||{}).sizing_multiplier??"—"}${sy.names_in?` · in: ${sy.names_in.map(esc).join(", ")}`:""}${sy.names_out?` · out: ${sy.names_out.map(esc).join(", ")}`:""}</div><div style="margin-top:6px">${dd}</div></div>`:""}
+      <div class="vs" style="margin-top:8px;opacity:.7">${esc(dec.note||"")}</div></div>`;}
+  const mb=d.macro_board;
+  if(mb){document.getElementById("macrosec").style.display="";
+    const cards=[];
+    if(mb.nowcast)cards.push(`<div><b>nowcast${mb.nowcast.regime?" · "+esc(mb.nowcast.regime):""}</b><br>${(mb.nowcast.top||[]).map(t=>`<span class="vs">${esc(t.name)} z ${t.z>0?"+":""}${t.z}</span>`).join("<br>")}</div>`);
+    if(mb.us_cycle)cards.push(`<div><b>US cycle · ${esc(mb.us_cycle.level||"")} ${mb.us_cycle.score??""}</b><br>${(mb.us_cycle.worst||[]).map(t=>`<span class="vs">${esc(t.name)} z ${t.z>0?"+":""}${t.z}</span>`).join("<br>")}</div>`);
+    if(mb.credit)cards.push(`<div><b>credit / factor spreads</b><br>${mb.credit.map(t=>`<span class="vs ${Math.abs(t.z)>=2?"stale":""}">${esc(t.name)} z ${t.z>0?"+":""}${t.z}</span>`).join("<br>")}</div>`);
+    if(mb.bond_vol_z!=null)cards.push(`<div><b>bond vol</b><br><span class="vs">z ${mb.bond_vol_z>0?"+":""}${mb.bond_vol_z}</span></div>`);
+    if(d.boom_stage&&(d.boom_stage.n_signals!=null||d.boom_stage.stage))cards.push(`<div><b>boom stage · ${d.boom_stage.n_signals??0} signals</b><br>${(d.boom_stage.top||[]).map(t=>`<span class="vs">${esc(t)}</span>`).join("<br>")||`<span class="vs">${esc(d.boom_stage.stage||"—")}</span>`}</div>`);
+    if(mb.global_recession)cards.push(`<div><b>global recession</b><br><span class="vs">${esc(mb.global_recession.status||"—")}${mb.global_recession.confirmed!=null?` · confirmed ${mb.global_recession.confirmed}`:""}${mb.global_recession.watch!=null?` · watch ${mb.global_recession.watch}`:""}</span></div>`);
+    document.getElementById("macro").innerHTML=cards.join("");}
+  const rp=d.risk_panel;
+  if(rp){document.getElementById("risksec").style.display="";
+    const legs=(rp.gate_legs||[]).map(l=>`<div>${esc(l.name)}<br><b>${esc(l.value??"—")}</b> <span class="vs">${esc(l.state||"")}</span></div>`).join("");
+    const vs2=(rp.veto_stack||[]).map(v=>`<div><span class="${v.active?"dead":"ok"}">●</span> <b>${esc(v.name)}</b> · ${esc(v.state||"")}${v.sizing_x!=null?` · ×${v.sizing_x}`:""}<br><span class="vs">permission condition: ${esc(v.flips_when||"")}</span></div>`).join("");
+    const extras=[];
+    if(rp.tail_risk)extras.push(`<div><b>tail risk</b><br><span class="vs">${esc(rp.tail_risk.level||"—")}${rp.tail_risk.score!=null?" · "+rp.tail_risk.score:""}</span></div>`);
+    if(rp.treasury)extras.push(`<div><b>treasury stress</b><br><span class="vs">${esc(rp.treasury.level||"—")}${rp.treasury.score!=null?" · "+rp.treasury.score:""}</span></div>`);
+    if(rp.rehypo)extras.push(`<div><b>rehypo stress</b><br><span class="vs ${rp.rehypo.band==="STRAINED"||rp.rehypo.band==="SEIZING"?"stale":""}">${esc(rp.rehypo.band||"—")}${rp.rehypo.composite!=null?" · "+rp.rehypo.composite:""}</span><br><span class="vs">${Object.entries(rp.rehypo.legs||{}).filter(([,z])=>z!=null).map(([k,z])=>`${esc(k)} z${z>0?"+":""}${z}`).join(" · ")}</span></div>`);
+    if(rp.signal_health)extras.push(`<div><b>signal health</b><br><span class="vs">${rp.signal_health.n_checked} checked${rp.signal_health.decayed?` · <span class="stale">decayed: ${rp.signal_health.decayed.map(esc).join(", ")}</span>`:" · none decayed"}</span></div>`);
+    document.getElementById("riskpanel").innerHTML=(extras.length?`<div class="health" style="margin-bottom:12px">${extras.join("")}</div>`:"")+`${rp.gate_legs?`<div class="health" style="margin-bottom:12px">${legs}</div>`:""}<div class="health">${vs2}</div>`;}
+  const W=(d.weights||{}).ladder||{};
+  const rows=(d.asset_ladder||[]).map(r=>{
+    const L=r.legs||{},a=r.audit||{},cp=a.compass||{};
+    const hotchips=[a.discount&&a.discount.pct_vs_trend!=null?`${a.discount.pct_vs_trend}% ${a.discount.basis||"vs trend"}`:null,
+      a.asymmetry_ratio>=25?"upside against downside: not measured":a.asymmetry_ratio!=null?`asym ${a.asymmetry_ratio}:1${a.asym_status?" ("+a.asym_status+")":""}`:null,
+      a.dd_now_pct!=null?`dd ${a.dd_now_pct}%`:null,
+      r.etf_flow?`ETF ${r.etf_flow}`:null,
+      r.stress_er_pct!=null?`stress ${r.stress_er_pct>0?"+":""}${r.stress_er_pct}%`:null,
+      r.cftc?`CFTC ${r.cftc.pctile!=null?r.cftc.pctile+"p":(r.cftc.net>0?"net+":"net-")}`:null,
+      r.rrg?`RRG ${r.rrg.quadrant||("#"+r.rrg.rank)}`:null,
+      r.reversal?`⚠ ${r.reversal.direction==="TOP_FORMING"?"top?":"bottom?"} ${r.reversal.score}`:null].filter(Boolean).map(t=>`<span class="pill" style="font-size:11px">${esc(t)}</span>`).join(" ");
+    const svals=H.map(h=>(h.scores||{})[r.class]).filter(v=>v!=null);
+    const legbars=Object.entries(LEGDESC).map(([k,desc])=>{const v=L[k];
+      return `<div class="leg"><span>${k} <b style="color:var(--tx)">${v==null?"ABSTAIN":pct(v)}</b> · w ${W[k]!=null?(W[k]*100).toFixed(0)+"%":"—"}</span>
+        <div class="bar"><i style="width:${(v||0)*100}%"></i></div><span>${esc(desc)}</span></div>`}).join("");
+    const audits=[["discount basis",a.discount?.basis],["vs trend",a.discount?.pct_vs_trend!=null?a.discount.pct_vs_trend+"%":null],
+      ["asymmetry",a.asymmetry_ratio>=25?"not measured: the price is already below this asset's usual worst fall, so there is no downside to divide by. The score still counts it as full marks":a.asymmetry_ratio!=null?a.asymmetry_ratio+":1":null],["asym status",a.asym_status],
+      ["drawdown now",a.dd_now_pct!=null?a.dd_now_pct+"%":null],["strategic pctile",a.strategic],
+      ["liquidity",a.liquidity],["cycle",a.cycle],["price",cp.price],
+      ["Reported annualized ER (unvalidated)",cp.er_1y_pct!=null?cp.er_1y_pct+"%":null],["excess vs cash",cp.excess_vs_cash_pp!=null?cp.excess_vs_cash_pp+"pp":null],
+      ["legs used",r.legs_used]].filter(([,v])=>v!=null&&v!=="")
+      .map(([k,v])=>`<div>${esc(k)}<br><b>${esc(v)}</b></div>`).join("");
+    return `<details class="row"><summary>
+      <span><b>${esc(r.class)}</b><div class="vs">${esc(r.asset)}</div></span>
+      <span>${spark(svals)||'<span class="vs">history building</span>'}</span>
+      <span><div class="bar"><i style="width:${(r.score||0)*100}%"></i></div><div class="vs" style="font-family:var(--mono)">${r.score??"—"}</div></span>
+      <span><span class="pill ${vp(r.verdict)}">${r.verdict}</span></span>
+      <span>${hotchips}</span></summary>
+      <div class="legs">${legbars}<div class="aud">${audits}</div></div></details>`;
+  }).join("");
+  document.getElementById("ladder").innerHTML=rows||`<div class="abstain">Ladder ABSTAINS — asset-compass unreadable this run. No ranking is shown rather than a guessed one.</div>`;
+  document.getElementById("weights").textContent="Blend weights (env-tunable): "+Object.entries(W).map(([k,v])=>`${k} ${(v*100).toFixed(0)}%`).join(" · ")+(d.weights?.money_map?"   |   money-map: "+Object.entries(d.weights.money_map).map(([k,v])=>`${k} ${(v*100).toFixed(0)}%`).join(" · "):"");
+  const labst=(d.asset_ladder||[]).filter(r=>r.verdict==="ABSTAIN").map(r=>r.class);
+  if(labst.length)document.getElementById("labst").textContent="Abstaining classes (model authority unavailable): "+labst.join(", ");
+
+  document.getElementById("mm").innerHTML=(d.money_map||[]).map(m=>{
+    const evt=(m.evidence||[]).map(c=>`<tr><td>${esc(c.src)}</td><td>${Object.entries(c).filter(([k])=>k!=="src").map(([k,v])=>`${esc(k)}=${esc(v)}`).join(" · ")||"—"}</td></tr>`).join("");
+    return `<div class="mm"><span class="fit">fit ${m.khalid_fit}</span>
+      ${m.n_corroborating?`<span class="pill p-buy xeng">×${m.n_corroborating} engines</span>`:""}
+      <span class="tk">${esc(m.ticker)}</span><span class="nm">${esc(m.name||"")}</span>
+      <div class="row">
+        <span class="pill">${esc(m.class)}</span>
+        ${m.setup_verdict?`<span class="pill ${/BUY/.test(m.setup_verdict)?"p-buy":"p-neu"}">${esc(m.setup_verdict)}</span>`:""}
+        ${m.conviction!=null?`<span class="pill p-neu">conv ${m.conviction}</span>`:""}
+        ${m.flow_quadrant?`<span class="pill ${m.flow_quadrant==="DISTRIBUTION_RALLY"?"p-avd":m.flow_quadrant==="TREND_CONFIRMED"?"p-neu":"p-buy"}">${esc(m.flow_quadrant)}</span>`:""}
+        ${m.squeeze_fuel?'<span class="pill p-acc">squeeze fuel</span>':""}
+        <span class="pill">size ×${m.size_hint_x??"—"}</span>
+        ${m.earnings_in_days!=null?`<span class="pill p-neu">earnings ${m.earnings_in_days}d</span>`:""}
+      </div>
+      ${m.why?`<div class="vs" style="margin-top:8px">${esc(m.why)}</div>`:""}
+      <div class="row" style="margin-top:6px">
+        ${m.price!=null?`<span class="pill">$${m.price}</span>`:""}
+        ${m.stress_er_pct!=null?`<span class="pill ${m.stress_er_pct>=0?"p-buy":"p-avd"}">stress ER ${m.stress_er_pct>0?"+":""}${m.stress_er_pct}%</span>`:""}
+        ${m.verdict_hist_winrate!=null?`<span class="pill p-neu">verdict hist win ${m.verdict_hist_winrate}%</span>`:""}
+        ${m.reversal?`<span class="pill p-avd">⚠ ${m.reversal.direction==="TOP_FORMING"?"top forming":"bottom forming"} ${m.reversal.score}</span>`:""}
+        ${m.sector_boom?`<span class="pill ${m.sector_boom.score>=70?"p-buy":"p-neu"}" title="${esc(m.sector_boom.industry)}">sector boom ${m.sector_boom.score}</span>`:""}
+      </div>
+      <div class="legchips" style="margin-top:9px">${Object.entries(m.legs||{}).map(([k,v])=>`<span class="pill" style="font-size:11px;margin:2px 3px 0 0">${esc(k)} ${pct(v)}</span>`).join("")}</div>
+      <details class="ev"><summary>evidence from ${(m.evidence||[]).length} engines ▾</summary><table>${evt||"<tr><td>—</td><td>no per-name corroboration this run</td></tr>"}</table></details>
+    </div>`}).join("")||`<div class="abstain">Money map empty this run — see abstention note.</div>`;
+  if(d.money_map_note)document.getElementById("mmnote").textContent=d.money_map_note;
+
+  const det=d.data_health?.detail;
+  const items=Array.isArray(det)?det:Object.entries(det||{}).map(([k,v])=>({source:k,...(typeof v==="object"?v:{status:v})}));
+  document.getElementById("health").innerHTML=items.map(h=>{
+    const st=String(h.status||h.state||"?").toLowerCase();
+    const cls=st.includes("ok")||st.includes("fresh")?"ok":st.includes("stale")?"stale":"dead";
+    return `<div><span class="${cls}">●</span> ${esc(h.source||h.name)}<br><span class="vs">${esc(h.status||"")}${h.age_h!=null?` · ${h.age_h}h`:""}${h.max_age_h?` / ${h.max_age_h}h`:""}</span></div>`}).join("");
+  if(es)document.getElementById("evstats").textContent=`Evidence join: ${es.consulted} per-name sources consulted · ${es.hit_sources} corroborated at least one name · ${es.skipped_stale_or_err} skipped (stale/error).`;
+}).catch(e=>{document.getElementById("err").textContent="Load failed: "+e});
+</script><script src="/sidebar.js" defer></script>
+</body></html>

@@ -1,0 +1,41 @@
+{
+ "$comment": "2026-12-11 Korea chip sales charts (Khalid: \"Global business cycle and taiwan chip sales and korea chip sales should have charts too just like world chip sales\"): a Korea chips button right after World chips with its click, its workspace entry (korea-trade.html) and a &kor cache-bust in each of chart.html's two script addresses. Each pair is [now, before]. The newest layer: taken off first, before WSTS world chips.",
+ "jh-chart-engine.js": {
+  "after": "66972744bb9da5d36894ee04f422f725e31052c315bf124f5b9c6af8c8d5ffb8",
+  "before": "9d1c0d3bd9882f94dcfce6595b6d11f59d0ba2a4031a42469de90145b8a689af",
+  "pairs": [
+   [
+    "      \"<button class='wsico wsdesk' id=btn-wsts title='World chip sales · worldwide semiconductor sales by region, month by month since 1986, and the chip cycle (source: WSTS)'><span class=g>WS</span><span class=l>World chips</span></button>\"+\n      \"<button class='wsico wsdesk' id=btn-kor title='Korea chip exports · Korea’s exports and its semiconductor exports, month by month, from the trade ministry’s releases'><span class=g>KR</span><span class=l>Korea chips</span></button>\"+\n",
+    "      \"<button class='wsico wsdesk' id=btn-wsts title='World chip sales · worldwide semiconductor sales by region, month by month since 1986, and the chip cycle (source: WSTS)'><span class=g>WS</span><span class=l>World chips</span></button>\"+\n"
+   ],
+   [
+    "    var bwsts=document.getElementById(\"btn-wsts\"); if(bwsts) bwsts.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace(\"wstschips\"); };\n    var bkor=document.getElementById(\"btn-kor\"); if(bkor) bkor.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace(\"koreatrade\"); };\n",
+    "    var bwsts=document.getElementById(\"btn-wsts\"); if(bwsts) bwsts.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace(\"wstschips\"); };\n"
+   ]
+  ]
+ },
+ "jh-chart-tvrail.js": {
+  "after": "539302b7942132c2837b9fe96dcab83e29073452a20a0e3316fec354d54e6b2d",
+  "before": "39a5dfda226a346434ea36279de28074282c366a6e1255e952b48480bffd4f0f",
+  "pairs": [
+   [
+    "      wstschips: [\"World chip sales · worldwide semiconductor sales by region and the chip cycle (source: WSTS)\", \"/wsts-chip-sales.html\"],\n      koreatrade: [\"Korea chip exports · Korea's exports and semiconductor exports, month by month (source: Korea's trade ministry)\", \"/korea-trade.html\"],\n",
+    "      wstschips: [\"World chip sales · worldwide semiconductor sales by region and the chip cycle (source: WSTS)\", \"/wsts-chip-sales.html\"],\n"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "b83aebf9cc319f7a69f21fc60aa59d5992077030c80efd5b3c115e225eebe636",
+  "before": "2d6a08e6c0ce35ed275a32458dc43baaf14d3919f0636d8fab81f57de2b6510d",
+  "pairs": [
+   [
+    "<script src=\"/jh-chart-tvrail.js?v=20261001-snapshot&watch=watchlist-transaction-v1&auc=20261014&heat=20261014b&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&smfp=20261211&wsts=20261211&kor=20261211&marks=20261119&repo=20261121&rmap=20261124&sov=20261122&capit=20261105&ldr=20261105\"></script>",
+    "<script src=\"/jh-chart-tvrail.js?v=20261001-snapshot&watch=watchlist-transaction-v1&auc=20261014&heat=20261014b&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&smfp=20261211&wsts=20261211&marks=20261119&repo=20261121&rmap=20261124&sov=20261122&capit=20261105&ldr=20261105\"></script>"
+   ],
+   [
+    "<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&smfp=20261211&us10y=20261021c&wsts=20261211&kor=20261211&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>",
+    "<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&smfp=20261211&us10y=20261021c&wsts=20261211&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>"
+   ]
+  ]
+ }
+}

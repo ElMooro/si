@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""ops 7907 - read only, re-runnable: pictures of the new industry leaders heat map and the S&P 500 map.
+
+Khalid, 2026-12-14: "Add another heatmaps that show each industry leaders". Waits until the site serves
+industry-leaders-map.html, then takes desktop and phone pictures and fails on script errors or sideways overflow.
+"""
+import importlib.util
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location("ops_7900", next(HERE.glob("ops_7900_*.py")))
+base = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(base)
+
+if __name__ == "__main__":
+    base.run("ilm", "ops_7907_industry_leaders_shots", pages=["industry-leaders-map.html", "market-map.html"],
+             phone=["industry-leaders-map.html"], wait_for=("industry-leaders-map.html", "Industry Leaders Heat Map"), strict=True)

@@ -1,0 +1,6 @@
+{
+  "timeout": 600,
+  "schedule": "cron(0 22 ? * MON-FRI *)",
+  "description": "Per-security liquidity scoring (ADV, spread proxy, consistency)",
+  "memory": 1024
+}

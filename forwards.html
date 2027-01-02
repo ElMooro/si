@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forward rates and currency forwards — JustHodl AI</title>
+<meta name="description" content="Forward rates from every country's yield curve, the curve as priced one and five years ahead, what last year's curve foretold, and currency forwards from the rate gap with what currencies actually did.">
+<meta name="jh-primary-engine" content="justhodl-world-curves">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><rect x='16' y='22' width='68' height='62' rx='8' fill='none' stroke='%23338ced' stroke-width='8'/><path d='M16 42H84' stroke='%23338ced' stroke-width='8'/><circle cx='66' cy='66' r='9' fill='%23e76624'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}section{scroll-margin-top:64px}
+a{color:var(--acc)}#fw-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#fw-read{background:var(--bg1);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:12px 14px;margin:8px 0;max-width:1100px;font-size:14px;line-height:1.55}
+.fw-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
+.fw-key{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--tx2);margin-right:12px}.fw-key i{width:14px;height:3px;display:inline-block}
+.fw-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+#fw-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--tx)}#fw-tip[hidden]{display:none}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}h1{font-size:19px}}
+</style></head><body>
+<div class="wrap">
+<h1>Forward rates and currency forwards</h1>
+<p class="sub">What every government curve says rates will be later, the curve as priced one and five years ahead, what last year's curve foretold against what came, and each currency pair's forward price from its rate gap with what the currency really did.</p>
+<p id="fw-status"></p>
+<div id="fw-read">Loading the curves…</div>
+
+<section id="s-rates" data-jh-sec="1">
+  <h2>Forward rates by country <span>percent a year; click a country for its curves</span></h2>
+  <div class="fw-scroll" id="fw-rates"></div>
+  <p class="fw-note">"5Y in 5Y" is the 5-year rate starting five years from now, the gauge central banks watch for long-run inflation and rates. "Priced change" is the 1-year rate a year from now minus today's. "Told a year ago" is what the curve of a year ago priced for today's 1-year rate; "Off by" is today's rate minus that.</p>
+</section>
+
+<section id="s-curve" data-jh-sec="2">
+  <h2>The curve today, a year ago and as priced ahead <span id="fw-chart-h"></span></h2>
+  <div><span class="fw-key"><i style="background:#4da3ff"></i>today</span><span class="fw-key"><i style="background:#8a91a0"></i>a year ago</span><span class="fw-key"><i style="background:#e76624"></i>priced 1 year ahead</span><span class="fw-key"><i style="background:#d28e05"></i>priced 5 years ahead</span></div>
+  <div id="fw-chart"></div>
+</section>
+
+<section id="s-fx" data-jh-sec="3">
+  <h2>Currency forwards <span>price for delivery in 3 and 12 months, widest rate gap first</span></h2>
+  <div class="fw-scroll" id="fw-fx"></div>
+  <p class="fw-note">A forward price only passes on the rate gap: the currency with the higher rate is priced to lose that gap over a year. "Did, last 12 months" is what it really did; "Holding the gap paid" is how often owning the higher-rate side and earning the gap made money over 12-month stretches since the record starts. Forwards are a fair price, not a forecast.</p>
+</section>
+
+<section id="s-method" data-jh-sec="4"><h2>Method and sources</h2>
+  <p class="fw-note">Curves come from each country's own central bank, treasury or statistics office through the world yield curves engine (see the world curves page), newest published day. Forward rates are worked out from the published par yields with straight lines between maturities; they read the shape well but are not dealer prices. Currency forwards use the gap between the two overnight rates (the 2-year gap where no overnight rate is kept) as simple interest. Nothing here is fetched from anywhere else.</p>
+</section>
+</div>
+<div id="fw-tip" hidden></div>
+<script src="/jh-forwards.js?v=20261230"></script>
+<script>JHForwards.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

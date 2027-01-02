@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alert Sentinel — Live Watch State — JustHodl AI</title>
+<style>
+:root{--bg:#0a0e14;--bg1:#10151f;--bg2:#161d2a;--border:#1d2636;--fg-1:#e8edf5;--fg2:#a8b3c7;--fg3:#5d6b82;--mono:'IBM Plex Mono',monospace;--cyan:#22d3ee;--green:#34d399;--red:#ff5577;--violet:#a78bfa;--amber:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg-1);font-family:Inter,system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(10,14,20,.93);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--red);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--red)}
+nav a{color:var(--fg2);text-decoration:none;font-size:12.5px;margin-left:14px}nav a:hover,nav a.on{color:var(--red)}
+.wrap{max-width:1020px;margin:0 auto;padding:20px 22px}
+h1{font-size:23px;margin:4px 0}.grad{background:linear-gradient(90deg,var(--red),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--fg2);font-size:13px;max-width:880px;line-height:1.6}
+.hero{display:flex;gap:11px;flex-wrap:wrap;margin:14px 0}
+.g{background:var(--bg1);border:2px solid var(--border);border-radius:13px;padding:11px 16px;font-family:var(--mono);min-width:120px}
+.g b{font-size:20px}.g .m{font-size:10px;color:var(--fg3);margin-top:3px}
+.sec{font-family:var(--mono);font-size:11.5px;letter-spacing:2px;color:var(--fg3);margin:22px 0 9px;text-transform:uppercase}
+.changes{background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:6px 4px}
+.chg{font-family:var(--mono);font-size:12.5px;padding:8px 12px;border-bottom:1px solid var(--border)}
+.chg:last-child{border-bottom:none}
+.watch{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.w{background:var(--bg1);border:1px solid var(--border);border-radius:10px;padding:10px 13px;font-family:var(--mono);font-size:11.5px}
+.w .k{color:var(--fg3);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.w .v{color:var(--fg-1);font-size:13px}
+.hi{color:var(--green)}.lo{color:var(--red)}.am{color:var(--amber)}.on{color:var(--cyan)}
+.note{color:var(--fg3);font-size:11px;margin-top:16px;line-height:1.6}
+.loading{color:var(--fg3);font-family:var(--mono)}
+.tg{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:11px;color:var(--cyan);border:1px solid var(--border);border-radius:7px;padding:5px 11px}
+</style></head><body>
+<header><div class="brand"><i></i>JustHodl<span style="color:var(--fg3)">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/alerts.html" class="on">🛰 Alerts</a><a href="/insider.html">Insider</a><a href="/upside-radar.html">Upside</a><a href="/signal-board.html">Board</a></nav></header>
+<div class="wrap">
+<h1>Alert Sentinel — <span class="grad">live watch state</span></h1>
+<p class="sub">A stateful diff watcher: each session it snapshots the desk's actionable signals and pushes a Telegram alert <b>only when something changes</b> — new breakouts, an insider cluster after a decline, a rotation thrust firing, a breadth regime day, an altseason phase shift, a change in the top sizing call, or a crisis canary flipping RED (40+ early-warning metrics). No change, no noise.</p>
+<span class="tg" id="tg">📲 reading when an alert last went out…</span>
+<div class="hero" id="hero"><span class="loading">Loading…</span></div>
+<div class="sec">Most recent change set</div>
+<div class="changes" id="changes"><span class="loading">…</span></div>
+<div class="sec">Full watch state</div>
+<div class="watch" id="watch"></div>
+<div class="note" id="note"></div>
+</div>
+<script>
+const PX='https://justhodl-data-proxy.raafouis.workers.dev';
+const esc=s=>String(s==null?'—':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+async function gj(p){try{const r=await fetch(`https://justhodl.ai/${p}?t=${Date.now()}`);if(r.ok)return await r.json();}catch(e){}try{const r=await fetch(`${PX}/${p}?t=${Date.now()}`);if(r.ok)return await r.json();}catch(e){}return null;}
+(async()=>{const D=await gj('data/alert-sentinel.json');
+  if(!D){document.getElementById('hero').innerHTML='<span class="loading">first run pending</span>';return;}
+  const s=D.snapshot||{};
+  // It said "delivered to Telegram" while Telegram had refused every message: say what the engine recorded.
+  document.getElementById('tg').textContent=D.last_sent_date?`📲 last sent to Telegram ${D.last_sent_date}`:'📲 no alert has reached Telegram; they show on this page';
+  const liveThrusts=Object.entries(s.thrusts||{}).filter(([k,v])=>v).map(([k])=>k);
+  document.getElementById('hero').innerHTML=
+   `<div class="g" style="border-color:var(--green)"><b class="hi">${(s.breakouts||[]).length}</b><div class="m">breakouts watched</div></div>
+    <div class="g" style="border-color:${(s.insider_decline||[]).length?'var(--amber)':'var(--border)'}"><b class="am">${(s.insider_decline||[]).length}</b><div class="m">insider clusters<br>after decline</div></div>
+    <div class="g" style="border-color:${liveThrusts.length?'var(--cyan)':'var(--border)'}"><b class="on">${liveThrusts.length}</b><div class="m">rotation thrusts live</div></div>
+    <div class="g" style="border-color:${s.breadth_regime_day?'var(--amber)':'var(--border)'}"><b class="${(s.breadth_capwtd||0)<0?'lo':'hi'}">${s.breadth_capwtd==null?'—':(s.breadth_capwtd>0?'+':'')+s.breadth_capwtd+'%'}</b><div class="m">S&P cap-wtd ${s.breadth_regime_day?'· REGIME DAY':''}</div></div>
+    <div class="g"><b style="font-size:15px">${esc(s.altseason_phase)}</b><div class="m">altseason phase</div></div>
+    <div class="g"><b style="font-size:15px">${esc(s.sizing_top)}</b><div class="m">top size · gross ${esc(s.sizing_gross)}%</div></div>`;
+  const ch=D.changes||[];
+  document.getElementById('changes').innerHTML=(ch.length&&ch[0]!=='(seed)')
+    ? ch.map(c=>`<div class="chg">${esc(c)}</div>`).join('')
+    : `<div class="chg loading">${ch[0]==='(seed)'?'State seeded — alerts will appear here on the next change.':'No changes in the latest run.'}</div>`;
+  const w=[];
+  const add=(k,v,cls)=>w.push(`<div class="w"><div class="k">${k}</div><div class="v ${cls||''}">${v}</div></div>`);
+  add('Breakouts',(s.breakouts||[]).slice(0,18).join(' ')||'—');
+  add('Insider decline clusters',(s.insider_decline||[]).join(' ')||'none',(s.insider_decline||[]).length?'am':'');
+  add('Rotation thrusts live',liveThrusts.join(' ')||'none',liveThrusts.length?'on':'');
+  add('Semis off 180d-low',s.semis_off_low==null?'—':s.semis_off_low+'%');
+  add('Smallcap vs 365d-high',s.smallcap_vs_high==null?'—':s.smallcap_vs_high+'%');
+  add('200DMA reclaim',(s.ma_reclaim_200||[]).join(' ')||'—','hi');
+  add('200DMA break',(s.ma_break_200||[]).join(' ')||'—','lo');
+  document.getElementById('watch').innerHTML=w.join('');
+  document.getElementById('note').textContent=`Watching breakouts · insider clusters · rotation thrusts · breadth · altseason · sizing · crisis canaries · 200DMA crossings. v${D.version} · ${D.generated_at} · first_run=${D.first_run} · Research, not advice.`;
+})();
+</script>  <script src="/jh-page-ai.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

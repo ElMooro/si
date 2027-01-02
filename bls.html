@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BLS Employment Crisis Detection Platform - Comprehensive</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<style>
+:root{--bg:#0a0e14;--panel:#0f131a;--panel2:#11161f;--line:#1c2433;
+--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--txt:#e6eaf2;--mute:#a8b3c7;--dim:#6f7b91;
+--green:#26ffaf;--red:#ff5577;--orange:#ff7a18;--yellow:#ffd266;--cyan:#00d4ff}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.55}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 16px 90px}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:.3px}
+.sub{color:var(--mute);font-size:13px;margin-bottom:14px}
+.meta{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin-bottom:16px}
+.meta b{color:var(--mute)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:8px 14px;font-size:12.5px;cursor:pointer;font-family:var(--mono)}
+.btn:hover{border-color:var(--dim)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.tab{background:transparent;border:1px solid var(--line);border-radius:20px;color:var(--mute);padding:6px 13px;font-size:12px;cursor:pointer}
+.tab.on{border-color:var(--cyan);color:var(--cyan)}
+.banner{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:20px}
+.banner .row{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+.score{font-family:var(--mono);font-size:34px;font-weight:700}
+.lvl{font-family:var(--mono);font-size:13px;padding:4px 12px;border-radius:6px;border:1px solid}
+.lvl.STABLE{color:var(--green);border-color:var(--green)}
+.lvl.WATCH{color:var(--yellow);border-color:var(--yellow)}
+.lvl.WARNING{color:var(--orange);border-color:var(--orange)}
+.lvl.CRISIS{color:var(--red);border-color:var(--red)}
+.bar{flex:1;min-width:180px;height:10px;background:var(--panel2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--yellow),var(--orange),var(--red))}
+.comp{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font-family:var(--mono);font-size:11px;padding:5px 10px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);color:var(--mute);cursor:pointer}
+.chip b{color:var(--txt)}
+.chip.OK{border-left:3px solid var(--green)}
+.chip.WATCH{border-left:3px solid var(--yellow)}
+.chip.ALERT{border-left:3px solid var(--red)}
+.sec{font-size:15px;font-weight:600;margin:26px 0 10px;letter-spacing:.3px}
+.sec .src{color:var(--dim);font-weight:400;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;position:relative}
+.card:hover{border-color:var(--dim)}
+.card.sel{border-color:var(--cyan)}
+.card .lbl{font-size:11.5px;color:var(--mute);min-height:30px}
+.card .big{font-family:var(--mono);font-size:19px;font-weight:600;margin:3px 0}
+.card .chg{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.dot{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%}
+.dot.OK{background:var(--green)}.dot.WATCH{background:var(--yellow)}.dot.ALERT{background:var(--red)}.dot.NA{background:var(--line)}
+.pos{color:var(--green)}.neg{color:var(--red)}.mute{color:var(--dim)}
+.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:18px 0;display:none}
+.chartbox.show{display:block}
+.chartbox .head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;font-size:12px;color:var(--mute)}
+.selchip{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:5px;border:1px solid var(--line)}
+canvas{max-height:360px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{font-family:var(--mono);font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;white-space:nowrap}
+td.lbl2{font-family:'Inter',sans-serif;color:var(--txt)}
+tr:hover td{background:var(--panel2);cursor:pointer}
+.st{font-size:10.5px;padding:2px 8px;border-radius:4px;font-family:var(--mono)}
+.st.OK{color:var(--green);background:rgba(38,255,175,.08)}
+.st.WATCH{color:var(--yellow);background:rgba(255,210,102,.08)}
+.st.ALERT{color:var(--red);background:rgba(255,85,119,.1)}
+.st.NA{color:var(--dim)}
+.err{color:var(--red);font-family:var(--mono);font-size:13px;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.tblwrap{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px;overflow-x:auto}
+.note{color:var(--dim);font-size:11.5px;margin-top:6px}
+.foot{color:var(--dim);font-family:var(--mono);font-size:11px;margin-top:34px}
+@media(max-width:640px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.score{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📊 BLS Employment Crisis Detection Platform</h1>
+  <div class="sub">Comprehensive U.S. labor-market surveillance — CPS · CES · JOLTS · LAUS · Alternative measures U-1…U-6 · 51-state grid · 100% real federal data</div>
+  <div class="meta" id="meta">loading feed…</div>
+
+  <div class="toolbar">
+    <button class="btn" onclick="loadData(true)">📊 Fetch Latest BLS Data</button>
+    <button class="btn" onclick="scrollToEngine()">⚠️ Run Crisis Detection</button>
+    <button class="btn" onclick="exportReport()">📄 Export Report</button>
+    <button class="btn" onclick="exportCSV()">🧾 Export CSV</button>
+    <button class="btn" onclick="clearSel()">🔄 Clear Selection</button>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="banner" id="crisisBanner"><div class="mute" style="font-family:var(--mono);font-size:12px">crisis engine loading…</div></div>
+
+  <div class="chartbox" id="chartbox">
+    <div class="head"><b>Historical chart</b> · click cards / table rows to plot (up to 4 series) · shaded bands = NBER recessions <span id="selchips"></span></div>
+    <canvas id="chart"></canvas>
+  </div>
+
+  <div id="sections"></div>
+
+  <div class="sec" id="statesSec">🗺️ State Unemployment Rates <span class="src">· LAUS, seasonally adjusted</span></div>
+  <div class="tblwrap"><table id="stTable"><thead><tr>
+    <th data-k="label">State</th><th data-k="value">Rate</th><th data-k="mom_pct">MoM %</th><th data-k="yoy_pct">YoY %</th><th data-k="vs_national">vs National</th><th data-k="status">Status</th><th>Period</th>
+  </tr></thead><tbody id="stBody"><tr><td colspan="7" class="mute">loading…</td></tr></tbody></table></div>
+  <div class="note">Click any state to add it to the chart. Click headers to sort.</div>
+
+  <div class="sec">📊 Comprehensive Data Summary — All Indicators</div>
+  <div class="tblwrap"><table id="sumTable"><thead><tr>
+    <th>Category</th><th>Indicator</th><th>Current</th><th>MoM %</th><th>YoY %</th><th>Crisis Level</th><th>Distance</th><th>Status</th><th>Updated</th>
+  </tr></thead><tbody id="sumBody"><tr><td colspan="9" class="mute">loading…</td></tr></tbody></table></div>
+  <div class="note">Distance = room remaining before the crisis threshold (in the indicator's own units; negative = threshold breached). Thresholds are direction-aware.</div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+/* ============ data plumbing (site-standard S3 fallback chain) ============ */
+const FEED='data/bls-employment.json';
+async function gj(path){
+  const urls=[path,'https://justhodl.ai/'+path,'https://justhodl-dashboard-live.s3.amazonaws.com/'+path];
+  for(let i=0;i<urls.length;i++){try{const r=await fetch(urls[i]+'?cb='+Date.now());if(r.ok)return await r.json();}catch(e){}}
+  return null;
+}
+
+let D=null, SEL=[], CH=null, sortK='value', sortAsc=false, activeTab='all';
+const PAL=['#00d4ff','#ff7a18','#26ffaf','#ff5577'];
+const RECESSIONS=[['2001-03','2001-11'],['2007-12','2009-06'],['2020-02','2020-04']];
+const CATS=[['all','All Metrics'],['core','📈 Core Employment'],['alt','📊 Alternative Measures (U-1…U-6)'],['demo','👥 Demographics'],['jolts','💼 JOLTS'],['industry','🏭 Industry'],['hours','⏰ Hours & Earnings'],['state','🗺️ State Data']];
+const SECDEFS=[
+ ['core','📈 Core Employment Indicators','CPS household + CES establishment surveys'],
+ ['alt','📊 Alternative Unemployment Measures (U-1 to U-6)','Table A-15, seasonally adjusted'],
+ ['demo','👥 Demographic Unemployment Rates','CPS, seasonally adjusted'],
+ ['jolts','💼 JOLTS — Job Openings and Labor Turnover','total nonfarm, seasonally adjusted'],
+ ['industry','🏭 Industry-Specific Employment','CES all-employees, thousands; status keyed on YoY %'],
+ ['hours','⏰ Hours and Earnings','CES, seasonally adjusted']];
+
+/* ============ formatters ============ */
+function fv(s){if(!s||s.value==null)return '—';
+  const v=s.value;
+  if(s.unit==='pct')return v.toFixed(s.dec!=null?s.dec:1)+'%';
+  if(s.unit==='k')return Number(v).toLocaleString()+'k';
+  if(s.unit==='usd')return '$'+v.toFixed(2);
+  if(s.unit==='hrs')return v.toFixed(1)+' hrs';
+  if(s.unit==='wks')return v.toFixed(1)+' wks';
+  return String(v);}
+function fchg(v,suffix){if(v==null)return '<span class="mute">—</span>';
+  const c=v>0?'pos':v<0?'neg':'mute';
+  return '<span class="'+c+'">'+(v>0?'+':'')+(typeof v==='number'?v.toFixed(2):v)+(suffix||'%')+'</span>';}
+function fnum(v,d){return v==null?'—':(v>0?'+':'')+Number(v).toFixed(d==null?2:d);}
+function crisisStr(s){if(s.crisis==null)return '—';
+  const arrow=s.dir==='below'?'≤ ':'≥ ';
+  let u=s.unit==='pct'?'%':s.unit==='k'?'k':'';
+  if(s.on==='yoy_pct')u='% YoY';if(s.on==='mom_chg')u='k/mo';
+  return arrow+s.crisis+u;}
+function stBadge(st){return st?'<span class="st '+st+'">'+(st==='OK'?'✓ OK':st==='WATCH'?'◐ WATCH':'⚠ ALERT')+'</span>':'<span class="st NA">—</span>';}
+
+/* ============ render: header/meta ============ */
+function renderMeta(){
+  const gen=new Date(D.generated_at);
+  document.getElementById('meta').innerHTML=
+    '<b>Source:</b> '+D.source+' &nbsp;·&nbsp; <b>Data as of:</b> '+gen.toUTCString()+
+    ' &nbsp;·&nbsp; <b>API:</b> BLS '+(D.api_version||'?')+(D.key_valid?' (registered key)':' (public fallback)')+
+    ' &nbsp;·&nbsp; '+D.refresh+(D.history_start?' &nbsp;·&nbsp; <b>History from:</b> '+D.history_start:'');
+  const n=D._series_live||{};
+  document.getElementById('foot').textContent='Feed: '+FEED+' · live series: '+(n.national||0)+' national + '+(n.states||0)+' states · engine: bls-labor-agent (AWS Lambda, us-east-1) · Research & analytics, not investment advice.';
+}
+
+/* ============ render: crisis engine ============ */
+function renderCrisis(){
+  const c=D.crisis||{};
+  const el=document.getElementById('crisisBanner');
+  if(c.score==null){el.innerHTML='<div class="err">crisis engine unavailable</div>';return;}
+  let chips='';
+  (c.components||[]).forEach(k=>{
+    chips+='<span class="chip '+(k.status||'')+'" title="warn '+k.warn+' / crisis '+k.crisis+' ('+k.dir+') · weight '+Math.round(k.weight*100)+'%">'+
+      k.label+' <b>'+(k.value==null?'—':k.value+(k.unit==='%'||k.unit==='pp'?k.unit:' '+k.unit))+'</b></span>';
+  });
+  el.innerHTML='<div class="row">'+
+    '<div><div class="mute" style="font-size:11px;font-family:var(--mono)">COMPOSITE CRISIS SCORE</div>'+
+    '<span class="score">'+c.score+'<span class="mute" style="font-size:16px">/100</span></span></div>'+
+    '<span class="lvl '+c.level+'">'+c.level+'</span>'+
+    '<div class="bar"><i style="width:'+Math.min(100,c.score)+'%"></i></div>'+
+    '<div style="font-family:var(--mono);font-size:12px;color:var(--mute)">Sahm rule: <b style="color:var(--txt)">'+fnum(c.sahm)+'pp</b> (trigger ≥ +0.50)<br>U6−U3 spread: <b style="color:var(--txt)">'+fnum(c.u6_u3_spread,1)+'pp</b></div>'+
+    '</div><div class="comp">'+chips+'</div>'+
+    '<div class="note">'+c.methodology+'</div>';
+}
+
+/* ============ render: tabs + card sections ============ */
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=CATS.map(([k,l])=>
+    '<button class="tab'+(activeTab===k?' on':'')+'" onclick="setTab(\''+k+'\')">'+l+'</button>').join('');
+}
+function setTab(k){activeTab=k;renderTabs();renderSections();
+  document.getElementById('statesSec').style.display=(k==='all'||k==='state')?'':'none';
+  document.getElementById('stTable').parentElement.style.display=(k==='all'||k==='state')?'':'none';}
+function card(key,s){
+  const chg = s.cat==='industry'||s.on==='yoy_pct'
+    ? 'YoY '+ (s.yoy_pct==null?'—':fchg(s.yoy_pct))+' · MoM '+(s.mom_chg==null?'—':fchg(s.mom_chg,'k'))
+    : 'MoM '+(s.mom_pct==null?'—':fchg(s.mom_pct))+' · YoY '+(s.yoy_pct==null?'—':fchg(s.yoy_pct));
+  return '<div class="card'+(SEL.includes(key)?' sel':'')+'" onclick="toggleSel(\''+key+'\')">'+
+    '<span class="dot '+(s.status||'NA')+'"></span>'+
+    '<div class="lbl">'+s.label+'</div><div class="big">'+fv(s)+'</div>'+
+    '<div class="chg">'+chg+'</div></div>';
+}
+function renderSections(){
+  const N=D.national||{};let h='';
+  SECDEFS.forEach(([cat,title,src])=>{
+    if(activeTab!=='all'&&activeTab!==cat)return;
+    const items=Object.entries(N).filter(([k,s])=>s.cat===cat&&!s.error);
+    if(!items.length)return;
+    h+='<div class="sec">'+title+' <span class="src">· '+src+'</span></div><div class="grid">'+
+       items.map(([k,s])=>card(k,s)).join('')+'</div>';
+  });
+  document.getElementById('sections').innerHTML=h||'<div class="err">No live series in this category.</div>';
+}
+
+/* ============ render: states table ============ */
+function renderStates(){
+  const S=Object.values(D.states||{}).filter(s=>!s.error);
+  S.sort((a,b)=>{let x=a[sortK],y=b[sortK];
+    if(sortK==='label'||sortK==='status'){x=String(x||'');y=String(y||'');return sortAsc?x.localeCompare(y):y.localeCompare(x);}
+    x=(x==null?-1e9:x);y=(y==null?-1e9:y);return sortAsc?x-y:y-x;});
+  document.getElementById('stBody').innerHTML=S.map(s=>
+    '<tr onclick="toggleSel(\'ST:'+s.abbr+'\')"><td class="lbl2">'+s.label+' <span class="mute">'+s.abbr+'</span></td>'+
+    '<td><b>'+(s.value==null?'—':s.value.toFixed(1)+'%')+'</b></td>'+
+    '<td>'+fchg(s.mom_pct)+'</td><td>'+fchg(s.yoy_pct)+'</td>'+
+    '<td>'+(s.vs_national==null?'—':fchg(s.vs_national,'pp'))+'</td>'+
+    '<td>'+stBadge(s.status)+'</td><td class="mute">'+(s.period||'—')+'</td></tr>').join('')||'<tr><td colspan="7" class="err">state feed unavailable</td></tr>';
+}
+document.getElementById('stTable').addEventListener('click',e=>{
+  const th=e.target.closest('th');if(!th||!th.dataset.k)return;
+  if(sortK===th.dataset.k)sortAsc=!sortAsc;else{sortK=th.dataset.k;sortAsc=(sortK==='label');}
+  renderStates();});
+
+/* ============ render: master summary ============ */
+const CATLBL={core:'Core',alt:'Alt Measures',demo:'Demographics',jolts:'JOLTS',industry:'Industry',hours:'Hours/Earnings'};
+function renderSummary(){
+  const N=D.national||{};const gen=(D.generated_at||'').slice(0,10);
+  const rows=Object.entries(N).filter(([k,s])=>!s.error).map(([k,s])=>
+    '<tr onclick="toggleSel(\''+k+'\')"><td class="mute">'+(CATLBL[s.cat]||s.cat)+'</td>'+
+    '<td class="lbl2">'+s.label+'</td><td><b>'+fv(s)+'</b> <span class="mute">'+(s.period_name||'')+'</span></td>'+
+    '<td>'+fchg(s.mom_pct)+'</td><td>'+fchg(s.yoy_pct)+'</td>'+
+    '<td class="mute">'+crisisStr(s)+'</td>'+
+    '<td>'+(s.distance==null?'—':fnum(s.distance))+'</td>'+
+    '<td>'+stBadge(s.status)+'</td><td class="mute">'+gen+'</td></tr>');
+  document.getElementById('sumBody').innerHTML=rows.join('')||'<tr><td colspan="9" class="err">No data received from BLS feed.</td></tr>';
+}
+
+/* ============ chart ============ */
+const recPlugin={id:'rec',beforeDraw(ch){
+  const xs=ch.scales.x,ys=ch.scales.y;if(!xs||!ys)return;
+  const L=ch.data.labels||[];if(!L.length)return;
+  const ctx=ch.ctx;ctx.save();ctx.fillStyle='rgba(230,234,242,0.055)';
+  RECESSIONS.forEach(([a,b])=>{
+    let i=L.findIndex(x=>x>=a),j=L.findIndex(x=>x>b);
+    if(i<0)return; if(j<0)j=L.length-1;
+    const x1=xs.getPixelForValue(Math.max(0,i)),x2=xs.getPixelForValue(Math.max(0,j));
+    ctx.fillRect(x1,ys.top,Math.max(2,x2-x1),ys.bottom-ys.top);});
+  ctx.restore();}};
+function seriesFor(key){
+  if(key.startsWith('ST:')){const s=(D.states||{})[key.slice(3)];return s&&!s.error?s:null;}
+  const s=(D.national||{})[key];return s&&!s.error?s:null;}
+function toggleSel(key){
+  const i=SEL.indexOf(key);
+  if(i>=0)SEL.splice(i,1);else{if(SEL.length>=4)SEL.shift();SEL.push(key);}
+  drawChart();renderSections();}
+function clearSel(){SEL=[];drawChart();renderSections();}
+function drawChart(){
+  const box=document.getElementById('chartbox');
+  const sers=SEL.map(seriesFor).filter(Boolean);
+  if(!sers.length){box.classList.remove('show');if(CH){CH.destroy();CH=null;}return;}
+  box.classList.add('show');
+  const set=new Set();sers.forEach(s=>(s.history||[]).forEach(p=>set.add(p[0])));
+  const labels=Array.from(set).sort();
+  const ds=sers.map((s,i)=>{const m={};(s.history||[]).forEach(p=>m[p[0]]=p[1]);
+    return {label:s.label+(s.abbr?' ('+s.abbr+')':''),data:labels.map(l=>m[l]!=null?m[l]:null),
+      borderColor:PAL[i%4],backgroundColor:PAL[i%4],borderWidth:1.6,pointRadius:0,spanGaps:true,tension:.15,
+      yAxisID:(s.unit==='k'||s.unit==='usd')&&sers.some(x=>x.unit==='pct')?'y1':'y'};});
+  document.getElementById('selchips').innerHTML=sers.map((s,i)=>'<span class="selchip" style="color:'+PAL[i%4]+';border-color:'+PAL[i%4]+'">'+s.label+'</span>').join(' ');
+  const useY1=ds.some(d=>d.yAxisID==='y1');
+  if(CH)CH.destroy();
+  CH=new Chart(document.getElementById('chart'),{type:'line',
+    data:{labels,datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{legend:{labels:{color:'#a8b3c7',boxWidth:14,font:{size:11}}},
+        tooltip:{backgroundColor:'#11161f',borderColor:'#1c2433',borderWidth:1}},
+      scales:{x:{ticks:{color:'#6f7b91',maxTicksLimit:14,font:{size:10}},grid:{color:'rgba(28,36,51,.6)'}},
+        y:{ticks:{color:'#6f7b91',font:{size:10}},grid:{color:'rgba(28,36,51,.6)'}},
+        y1:{display:useY1,position:'right',ticks:{color:'#6f7b91',font:{size:10}},grid:{drawOnChartArea:false}}}},
+    plugins:[recPlugin]});
+}
+function scrollToEngine(){document.getElementById('crisisBanner').scrollIntoView({behavior:'smooth'});
+  if(!SEL.includes('unemployment_rate'))toggleSel('unemployment_rate');}
+
+/* ============ export ============ */
+function dl(name,text,mime){const b=new Blob([text],{type:mime});const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=name;a.click();URL.revokeObjectURL(a.href);}
+function exportReport(){
+  if(!D)return;const c=D.crisis||{};let t='BLS EMPLOYMENT CRISIS DETECTION REPORT\n';
+  t+='Generated: '+new Date().toUTCString()+'\nData as of: '+D.generated_at+'\nSource: '+D.source+'\n';
+  t+='\n=== CRISIS ENGINE ===\nComposite score: '+c.score+'/100 ('+c.level+')\nSahm rule: '+fnum(c.sahm)+'pp (trigger >= +0.50)\nU6-U3 spread: '+fnum(c.u6_u3_spread,1)+'pp\n';
+  (c.components||[]).forEach(k=>{t+='  ['+(k.status||'--')+'] '+k.label+': '+(k.value==null?'--':k.value)+' '+k.unit+' (warn '+k.warn+' / crisis '+k.crisis+')\n';});
+  t+='\n=== ALL INDICATORS ===\n';
+  Object.values(D.national||{}).forEach(s=>{if(s.error)return;
+    t+=(s.status||'--').padEnd(6)+' '+s.label+': '+fv(s).replace(/<[^>]*>/g,'')+' | MoM '+fnum(s.mom_pct)+'% | YoY '+fnum(s.yoy_pct)+'% | dist '+fnum(s.distance)+'\n';});
+  t+='\n=== STATES ===\n';
+  Object.values(D.states||{}).forEach(s=>{if(s.error)return;
+    t+=(s.abbr||'').padEnd(3)+' '+String(s.value)+'% | vs natl '+fnum(s.vs_national,1)+'pp | '+(s.status||'--')+'\n';});
+  dl('bls-crisis-report.txt',t,'text/plain');}
+function exportCSV(){
+  if(!D)return;let t='category,indicator,value,period,mom_pct,yoy_pct,crisis_threshold,distance,status\n';
+  Object.values(D.national||{}).forEach(s=>{if(s.error)return;
+    t+=[s.cat,'"'+s.label+'"',s.value,s.period,s.mom_pct,s.yoy_pct,s.crisis,s.distance,s.status].join(',')+'\n';});
+  Object.values(D.states||{}).forEach(s=>{if(s.error)return;
+    t+=['state','"'+s.label+'"',s.value,s.period,s.mom_pct,s.yoy_pct,s.crisis,s.distance,s.status].join(',')+'\n';});
+  dl('bls-employment-data.csv',t,'text/csv');}
+
+/* ============ boot ============ */
+async function loadData(manual){
+  if(manual)document.getElementById('meta').textContent='refreshing…';
+  D=await gj(FEED);
+  if(!D){document.getElementById('meta').innerHTML='<span class="neg">Feed unavailable — the daily BLS engine publishes at 14:00 UTC; retrying automatically.</span>';
+    document.getElementById('sumBody').innerHTML='<tr><td colspan="9" class="err">No data received from BLS feed. The engine self-heals on its next daily run.</td></tr>';return;}
+  renderMeta();renderCrisis();renderTabs();renderSections();renderStates();renderSummary();drawChart();
+}
+loadData(false);
+setInterval(()=>loadData(false),900000);
+</script>
+<script src="/jh-page-ai.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/jh-enhance.js" data-feed="data/bls-employment.json" data-bars="crisis.components:key:value" data-title="Crisis-engine components" data-max="20"></script>
+<script src="/sidebar.js" defer></script>
+<script src="/jh-library-link.js" data-p="bls" data-name="BLS" defer></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+# Khalid's notes, read once more for what he watches as a sign of a top, a bottom, trouble or good times (Khalid, 2026-12-28 18:25 UTC: "Read
+# my notes again and again and again to see if there any more you can build"). scripts/khalid_ind/lens.py: a free open model on GitHub's own
+# machine, answers in fixed names only; no note text is printed, saved, uploaded or sent. It costs nothing and starts no engine.
+name: Note signs reader
+on:
+  schedule:            # new notes only; a run with nothing new stops within a minute
+    - cron: '19 5 * * *'
+  workflow_dispatch:
+    inputs:
+      machines:
+        description: 'how many machines share the work (0 = as many as the notes need, four at most)'
+        required: false
+        default: '0'
+      minutes:
+        description: 'most minutes per machine'
+        required: false
+        default: '230'
+permissions:
+  contents: read
+concurrency:
+  group: note-signs
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/market_ai/requirements.txt
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - id: plan
+        env:
+          MACHINES: ${{ inputs.machines || '0' }}
+        run: python3 -u scripts/khalid_ind/lens.py plan --machines "$MACHINES"
+  work:
+    needs: plan
+    if: needs.plan.outputs.shards != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.shards) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/code-ai-setup
+        with: {data: 'no'}
+      - run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/market_ai/requirements.txt
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - env:
+          MINUTES: ${{ inputs.minutes || '230' }}
+        run: python3 -u scripts/khalid_ind/lens.py work --shard ${{ matrix.shard }} --of ${{ strategy.job-total }} --minutes "$MINUTES"
+  keep:
+    needs: [plan, work]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.shards != '[]' && needs.work.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/market_ai/requirements.txt
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - run: python3 -u scripts/khalid_ind/lens.py keep

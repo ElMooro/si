@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Materials orders · JustHodl</title>
+<style>
+:root{--bg:#0a0e14;--fg:#e6edf3;--fg2:#9aa5b1;--fg3:#6b7480;--bd:#1d242e;--card:#0f141b;--cyan:#38bdf8;--grn:#34d399;--red:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 90px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 8px}.sub{color:var(--fg2);font-size:13px;max-width:920px;margin:0 0 14px}
+input{max-width:320px;padding:8px 10px;margin:0 0 12px;background:var(--card);border:1px solid var(--bd);border-radius:7px;color:var(--fg)}
+table{width:100%;border-collapse:collapse;min-width:980px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--bd);font:12.5px ui-monospace,Menlo,monospace;vertical-align:top}
+th{font-size:10px;color:var(--fg3);text-transform:uppercase;cursor:pointer;user-select:none}th.on{color:var(--cyan)}
+.r{text-align:right}.pos{color:var(--grn)}.neg{color:var(--red)}
+a{color:var(--cyan);text-decoration:none}
+.foot{margin-top:22px;font-size:12px;color:var(--fg3);line-height:1.6;border-top:1px solid var(--bd);padding-top:14px}
+.table-region{overflow:auto;border:1px solid var(--bd);border-radius:8px;margin-bottom:8px}
+.chip{display:inline-block;margin:0 6px 6px 0;padding:4px 8px;border:1px solid var(--bd);border-radius:6px;font-size:12px;color:var(--fg2)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}label{display:block;margin-bottom:6px}input{width:100%;max-width:360px}.table-region{max-width:100%}details{margin:14px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto}#kpis{overflow-wrap:anywhere;color:var(--fg2);font-size:12px;margin-bottom:16px}</style></head>
+<body>
+<div class="wrap">
+<h1>Materials orders and consumption</h1>
+<p class="sub">Inspect inventory ratios, official order observations and separate company statement records. Each source keeps its own dates and units. Missing values stay unavailable; repeated tickers are not automatically merged across issuers or accounting periods.</p>
+<div id="kpis"></div>
+<h2>Sector I/S tape</h2>
+<p class="sub" id="secStatus">Loading inventory-drawdown.json</p>
+<div id="secBoard" class="table-region" role="region" aria-label="Sector source observations, scroll horizontally" tabindex="0">Loading sector tape.</div>
+<h2>Official order series</h2>
+<p class="sub" id="m3Status">Loading official orders.</p>
+<div id="m3Board" class="table-region" role="region" aria-label="Official series observations, scroll horizontally" tabindex="0"></div>
+<h2>Company statement source records</h2>
+<label for="q">Filter ticker, sector or source record</label>
+<input id="q" placeholder="filter ticker, sector or source" autocomplete="off">
+<p class="sub" id="firmStatus">Loading firm feeds.</p>
+<div id="firmBoard" class="table-region" role="region" aria-label="Company statement source records, scroll horizontally" tabindex="0">Loading firm rows.</div>
+<div class="foot"><b>Definitions:</b> <a href="https://fred.stlouisfed.org/series/NEWORDER">NEWORDER</a> measures seasonally adjusted monthly orders for nondefense capital goods excluding aircraft, in millions of dollars. <a href="https://fred.stlouisfed.org/series/MNFCTRIRSA">Manufacturing I/S</a> is end-of-month inventories relative to monthly sales; a declining ratio alone does not establish declining inventories.<br>
+<b>Company records:</b> DIO, RPO and capex retain separate source occurrences. Periods, issuer identities, currencies and revisions require reconciliation before comparison. Labels beginning “Source” report the packet's field without certifying its definition. Explicit zero differs from unavailable.<br>
+<b>Research limits:</b> ETF theme tags do not establish holdings or portfolio exposure. Purchase-obligation amounts and unprovided order series stay unavailable. Source interpretations, scores and growth tags do not grant forecast, Calls or sizing authority. Packet generation time is distinct from observation time.</div>
+<h2>Complete original publications</h2>
+<details><summary>Inventory and DIO source</summary><pre id="original-inventory" tabindex="0">Loading</pre></details>
+<details><summary>Backlog source</summary><pre id="original-backlog" tabindex="0">Loading</pre></details>
+<details><summary>Capex source</summary><pre id="original-capex" tabindex="0">Loading</pre></details>
+<details><summary>Canary macro source</summary><pre id="original-macro" tabindex="0">Loading</pre></details>
+</div>
+<script src="/jh-table-values.js?v=materials-20260927"></script>
+<script src="/jh-materials-orders.js"></script>
+<script>JHMaterialsOrders.start();</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/jh-page-ai.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

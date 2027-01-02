@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="jh-primary-engine" content="justhodl-geopolitical-risk">
+<title>Geopolitical News Research · JustHodl.AI</title>
+<meta name="description" content="Dated public-news observations, complete feed coverage, publisher-date exclusions and source evidence. No geopolitical probability or market-pricing claim.">
+<link rel="stylesheet" href="/business-cycle-review.css">
+<style>
+body{margin:0;background:#080e17;color:#e7edf7;font-family:system-ui,sans-serif;line-height:1.55}.geo-wrap{max-width:1240px;margin:auto;padding:28px 20px 70px}.geo-eyebrow{font-size:12px;letter-spacing:.12em;color:#8cacd0}h1{font-size:30px;line-height:1.2}h2{font-size:20px;margin:0 0 12px}p{max-width:95ch}.geo-muted{color:#a0b0c5}.geo-panel{padding:20px;border:1px solid #26384c;background:#101b2b;border-radius:10px;margin:18px 0;min-width:0}.geo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.geo-card{border:1px solid #26384c;padding:16px;border-radius:8px;overflow-wrap:anywhere}.geo-card b{display:block;font-size:20px;color:#d8e6f6}.geo-wait{border-left:4px solid #e0b463}.geo-scroll{max-width:100%;overflow:auto;max-height:640px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid #27374a;min-width:100px;overflow-wrap:anywhere}th{position:sticky;top:0;background:#162438}td:nth-child(2){max-width:440px}button,select,input{font:inherit;background:#17283c;color:#edf5ff;border:1px solid #567089;padding:9px 12px;border-radius:6px;max-width:100%}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #73bdff;outline-offset:3px}.geo-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:600px;overflow:auto;font-size:12px}summary{cursor:pointer;font-weight:600}a{color:#83c2ff}@media(max-width:720px){.geo-grid{grid-template-columns:1fr}.geo-wrap{padding:20px 12px}.geo-panel{padding:14px}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<main class="geo-wrap" id="geo-review">
+<div class="geo-eyebrow">PUBLIC NEWS · DATED OBSERVATIONS · SOURCE COVERAGE</div>
+<h1>Geopolitical News Research</h1>
+<p class="geo-muted">Inspect country mentions and literal vocabulary in the configured public RSS corpus. Publisher selection, syndication and missing dates limit what these observations can establish.</p>
+<section class="geo-panel geo-wait" aria-labelledby="geo-authority">
+<h2 id="geo-authority">WAIT · research abstention</h2>
+<p>News counts do not establish geopolitical severity, an investable forecast, a risk premium or what markets have priced in. No stress ranking, escalation instruction, position size or execution permission is available.</p>
+<p id="geo-mode">Reading measurement definitions…</p>
+</section>
+<section data-jwm-desk="georisk" data-jh-chrome="1" aria-label="Country mentions in the news corpus on a world map"></section>
+<div class="geo-controls"><button id="geo-refresh" type="button">Refresh public record</button><span id="geo-status" role="status" aria-live="polite">Reading the complete public packet…</span></div>
+<div class="geo-grid">
+<div class="geo-card">SOURCE COVERAGE<b id="geo-coverage">Unavailable</b>Failed feeds remain visible.</div>
+<div class="geo-card">OBSERVATION POPULATION<b id="geo-entry-count">Unavailable</b>Title grouping is not verification of unique events.</div>
+<div class="geo-card">MODEL AUTHORITY<b>None</b>No qualified forecast or portfolio instruction.</div>
+</div>
+<section class="geo-panel"><h2>Country observations</h2>
+<p class="geo-muted">New packets count normalized title groups with explicit publisher dates inside the stated 24/48-hour windows. Raw feed-entry counts are separate. Legacy packets are labeled unverified. Zero observed mentions never means zero geopolitical risk.</p>
+<div class="geo-controls"><label for="geo-search">Find a country</label><input id="geo-search" type="search" placeholder="Country name"></div>
+<p id="geo-country-count"></p><div class="geo-scroll" id="geo-countries" tabindex="0" aria-label="Complete country observations"></div></section>
+<section class="geo-panel"><h2>Country headline evidence</h2>
+<p class="geo-muted">Every matching raw entry remains available through pagination. Undated, future-dated and older entries remain in the complete packet below; they cannot borrow the time at which this system downloaded a feed.</p>
+<div class="geo-controls"><label for="geo-country">Country</label><select id="geo-country"></select><button id="geo-prev" type="button" disabled>Previous 50</button><button id="geo-next" type="button" disabled>Next 50</button></div>
+<p id="geo-entry-status"></p><div class="geo-scroll" id="geo-entries" tabindex="0" aria-label="Dated headline evidence"></div></section>
+<section class="geo-panel"><h2>Complete feed coverage</h2><p class="geo-muted">All configured feeds are listed for new publications. HTTP failures and malformed responses are distinct from valid empty feeds. The acquisition clock is not a publisher date.</p><div class="geo-scroll" id="geo-feeds" tabindex="0" aria-label="All configured feed acquisition results"></div></section>
+<section class="geo-panel"><h2>Preservation and replay</h2><p id="geo-preservation">Reading preservation metadata…</p><p class="geo-muted">Legacy history is preserved with its original definitions. New observations do not acquire a historical z-score or predictive track record merely because the code deploys. The original daily producer runs at 11:30 UTC.</p></section>
+<details class="geo-panel"><summary>Inspect the complete public packet, including exclusions and all original fields</summary><pre id="geo-raw">Unavailable</pre></details>
+<p class="geo-muted">Corpus attribution: curated public RSS URLs adapted from <a href="https://github.com/koala73/worldmonitor" rel="noreferrer">World Monitor</a> (AGPL-3.0). Measurements and qualification rules are JustHodl-original. <a href="/global-sovereign.html">Review sovereign source observations separately</a>.</p>
+</main>
+<script src="/jh-world-map.js?v=20261129d" defer></script><script src="/jh-world-map-desks.js?v=20261129d" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/jh-geo-review.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

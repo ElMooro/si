@@ -1,0 +1,211 @@
+# ops 8780 - live earnings call sources
+
+**Status:** success  
+**Duration:** 24.0s  
+**Finished:** 2026-12-16T18:32:50+00:00  
+
+## Log
+## A  Massive Benzinga calls
+
+- `18:32:26` calls ticker=MU&limit=5 HTTP 403 b'{"status":"ERROR","request_id":"832fed4489a44141adc1bd503eee4f78","error":"You are not entitled to this data. Please upgrade your plan at https://massive.com/pricing"}'
+- `18:32:26` calls start_time.gte=2026-12-16&limit=20&sort=start_time.asc HTTP 403 b'{"status":"ERROR","request_id":"1511200a178c48dcae3bad44f2a49ff4","error":"You are not entitled to this data. Please upgrade your plan at https://massive.com/pricing"}'
+## B  FMP calendars
+
+- `18:32:26` ✅ stable/earnings-calendar -> 461 rows; keys ['confirmed', 'date', 'epsActual', 'epsEstimated', 'fiscalPeriod', 'fiscalYear', 'lastUpdated', 'periodEnding', 'revenueActual', 'revenueEstimated', 'symbol', 'time']
+- `18:32:26` FMPROW {"symbol": "CCL", "date": "2026-12-18", "epsActual": null, "epsEstimated": 0.222, "revenueActual": null, "revenueEstimated": 6470223000, "time": "bmo", "periodEnding": "2026-11-30", "fiscalPeriod": "Q4", "fiscalYear": 2026, "confirmed": true, "lastUpdated": "2026-12-16"}
+- `18:32:26` FMPROW {"symbol": "DRI", "date": "2026-12-18", "epsActual": null, "epsEstimated": 2.26, "revenueActual": null, "revenueEstimated": 3273127000, "time": "bmo", "periodEnding": "2026-11-30", "fiscalPeriod": "Q2", "fiscalYear": 2027, "confirmed": true, "lastUpdated": "2026-12-16"}
+- `18:32:26` FMPROW {"symbol": "NKE", "date": "2026-12-17", "epsActual": null, "epsEstimated": 0.3859, "revenueActual": null, "revenueEstimated": 11109180000, "time": "amc", "periodEnding": "2026-11-30", "fiscalPeriod": "Q2", "fiscalYear": 2027, "confirmed": true, "lastUpdated": "2026-12-16"}
+- `18:32:26` FMPROW {"symbol": "ACN", "date": "2026-12-17", "epsActual": null, "epsEstimated": 3.94, "revenueActual": null, "revenueEstimated": 19327520000, "time": "bmo", "periodEnding": "2026-11-30", "fiscalPeriod": "Q1", "fiscalYear": 2027, "confirmed": true, "lastUpdated": "2026-12-16"}
+- `18:32:26` FMPROW {"symbol": "CTAS", "date": "2026-12-17", "epsActual": null, "epsEstimated": 1.37, "revenueActual": null, "revenueEstimated": 3028400000, "time": "bmo", "periodEnding": "2026-11-30", "fiscalPeriod": "Q2", "fiscalYear": 2027, "confirmed": true, "lastUpdated": "2026-12-15"}
+- `18:32:26` FMPROW {"symbol": "FDS", "date": "2026-12-17", "epsActual": null, "epsEstimated": 5.01, "revenueActual": null, "revenueEstimated": 643490500, "time": "bmo", "periodEnding": "2026-11-30", "fiscalPeriod": "Q1", "fiscalYear": 2027, "confirmed": true, "lastUpdated": "2026-12-16"}
+- `18:32:26` FMPROW {"symbol": "GIS", "date": "2026-12-17", "epsActual": null, "epsEstimated": 0.935, "revenueActual": null, "revenueEstimated": 4708064000, "time": "bmo", "periodEnding": "2026-11-30", "fiscalPeriod": "Q2", "fiscalYear": 2027, "confirmed": true, "lastUpdated": "2026-12-16"}
+- `18:32:26` FMPROW {"symbol": "MU", "date": "2026-12-17", "epsActual": null, "epsEstimated": 38.5, "revenueActual": null, "revenueEstimated": 62280090000, "time": "amc", "periodEnding": "2026-12-03", "fiscalPeriod": "Q1", "fiscalYear": 2027, "confirmed": true, "lastUpdated": "2026-12-16"}
+- `18:32:27` stable/earnings-calendar-confirmed HTTP 404 b'[]'
+- `18:32:27` stable/earnings-confirmed HTTP 404 b'[]'
+- `18:32:27` api/v4/earning-calendar-confirmed HTTP 403 b'{\n  "Error Message": "Legacy Endpoint : Due to Legacy endpoints being no longer supported - This endpoint is only available for legacy users who have valid subs'
+## C1  SEC: last earnings 8-K exhibit per company
+
+- `18:32:27` ✅ cik map 10348
+- `18:32:27` MU cik 723125 recent 8-K: 2026-11-05 21:33 [5.02,9.01]; 2026-09-30 20:02 [2.02,9.01]; 2026-08-26 12:06 [5.02,9.01]; 2026-06-24 20:02 [2.02,9.01]; 2026-06-09 20:13 [5.02,9.01]; 2026-04-01 12:33 [8.01,9.01]
+- `18:32:27` MU earnings 2026-09-30 2.02,9.01 accepted=2026-09-30T20:02:22.000Z doc=a2026q4ex991-pressrelease.htm
+- `18:32:27`    SENT Investor Webcast Micron will host a conference call on Wednesday, September 30, 2026 at 2&#58;30 p.
+- `18:32:27`    SENT A live webcast of the call will be available online at investors.
+- `18:32:27`    SENT A webcast replay will be available for one year after the call.
+- `18:32:27`    URLS []
+- `18:32:27` LEN cik 920760 recent 8-K: 2026-10-29 20:15 [1.01,2.03,9.01]; 2026-10-15 20:20 [8.01,9.01]; 2026-09-16 20:42 [2.02,9.01]; 2026-06-12 13:00 [7.01,9.01]; 2026-06-11 20:48 [2.02,9.01]; 2026-06-08 21:59 [5.02,7.01,9.01]
+- `18:32:28` LEN earnings 2026-09-16 2.02,9.01 accepted=2026-09-16T20:42:59.000Z doc=ex991-2026831x8kq3.htm
+- `18:32:28`    SENT 19 per share were below expectations, they reflect the nature of the environment in which we are operating, which has deteriorated since our last earnings call.
+- `18:32:28`    SENT A conference call to discuss the Company's third quarter earnings will be held at 11&#58;00 a.
+- `18:32:28`    SENT If you are unable to participate in the conference call, the call will be archived at investors.
+- `18:32:28`    URLS []
+- `18:32:28` NKE cik 320187 recent 8-K: 2026-11-19 21:18 [5.02]; 2026-11-17 14:01 [7.01]; 2026-11-09 21:42 [5.02]; 2026-10-01 20:15 [2.02,2.05,9.01]; 2026-09-16 20:21 [5.02,7.01,9.01]; 2026-09-10 20:20 [5.02,5.07,9.01]
+- `18:32:28` NKE earnings 2026-10-01 2.02,2.05,9.01 accepted=2026-10-01T20:15:15.000Z doc=q1fy27exhibit991er.htm
+- `18:32:28`    SENT Conference Call NIKE, Inc.
+- `18:32:28`    SENT management will host a conference call beginning at approximately 2&#58;00 p.
+- `18:32:28`    SENT The conference call will be broadcast live via the Internet and can be accessed at http&#58;&#47;&#47;investors.
+- `18:32:28`    URLS []
+- `18:32:29` NKE other-recent 2026-11-19 5.02 accepted=2026-11-19T21:18:31.000Z doc=0000320187-26-000211-index-headers.html
+- `18:32:29`    URLS []
+- `18:32:29` NKE other-recent 2026-11-19 5.02 accepted=2026-11-19T21:18:31.000Z doc=0000320187-26-000211-index.html
+- `18:32:29`    URLS []
+- `18:32:30` NKE other-recent 2026-11-17 7.01 accepted=2026-11-17T14:01:19.000Z doc=q2fy27exhibit991investorday.htm
+- `18:32:30`    SENT &#34; Webcast and Investor Day Materials NIKE's 2026 Investor Day will begin at 8&#58;30 a.
+- `18:32:30`    SENT A live webcast of the event and accompanying materials will be available through NIKE's Investor Relations website at https&#58;&#47;&#47;investors.
+- `18:32:30`    SENT A replay of the webcast and related materials will be available following the event.
+- `18:32:30`    URLS []
+- `18:32:30` ACN cik 1467373 recent 8-K: 2026-12-07 11:31 [5.02,9.01]; 2026-10-14 10:44 [7.01,9.01]; 2026-10-01 10:42 [2.02,9.01]; 2026-07-10 19:13 [8.01,9.01]; 2026-06-23 11:05 [7.01,9.01]; 2026-06-18 10:41 [2.02,9.01]
+- `18:32:30` ACN earnings 2026-10-01 2.02,9.01 accepted=2026-10-01T10:42:03.000Z doc=0001467373-26-000037-index-headers.html
+- `18:32:30`    URLS []
+- `18:32:30` ACN earnings 2026-10-01 2.02,9.01 accepted=2026-10-01T10:42:03.000Z doc=0001467373-26-000037-index.html
+- `18:32:30`    URLS []
+- `18:32:31` ACN other-recent 2026-12-07 5.02,9.01 accepted=2026-12-07T11:31:53.000Z doc=0001467373-26-000051-index-headers.html
+- `18:32:31`    URLS []
+- `18:32:31` ACN other-recent 2026-12-07 5.02,9.01 accepted=2026-12-07T11:31:53.000Z doc=0001467373-26-000051-index.html
+- `18:32:31`    URLS []
+- `18:32:31` CTAS cik 723254 recent 8-K: 2026-12-03 22:28 [8.01,9.01]; 2026-12-03 21:08 [5.02]; 2026-10-30 13:29 [5.07]; 2026-10-06 21:22 [8.01]; 2026-09-23 12:31 [2.02,9.01]; 2026-08-27 20:08 [5.02]
+- `18:32:32` CTAS earnings 2026-09-23 2.02,9.01 accepted=2026-09-23T12:31:07.000Z doc=ex992026-8x31.htm
+- `18:32:32`    SENT &#8239; Cintas will host a live webcast to review the fiscal 2027 first quarter results today at 10&#58;00 a.
+- `18:32:32`    SENT The webcast will be available to the public on Cintas' website at www.
+- `18:32:32`    SENT A replay of the webcast will be available approximately two hours after the completion of the live call and will remain available for two weeks.
+- `18:32:32`    URLS []
+- `18:32:32` CTAS other-recent 2026-12-03 8.01,9.01 accepted=2026-12-03T22:28:47.000Z doc=dp258150_ex9901.htm
+- `18:32:32`    URLS []
+- `18:32:34` CTAS other-recent 2026-12-03 5.02 accepted=2026-12-03T21:08:04.000Z doc=0000950103-26-018810-index-headers.html
+- `18:32:34`    URLS []
+- `18:32:34` CTAS other-recent 2026-12-03 5.02 accepted=2026-12-03T21:08:04.000Z doc=0000950103-26-018810-index.html
+- `18:32:34`    URLS []
+- `18:32:35` GIS cik 40704 recent 8-K: 2026-10-02 15:25 [5.03,5.07,9.01]; 2026-09-30 11:33 [5.02,9.01]; 2026-09-23 11:01 [2.02,9.01]; 2026-07-01 11:01 [2.02,9.01]; 2026-05-06 21:17 [5.02,9.01]; 2026-05-04 21:11 [5.02]
+- `18:32:35` GIS earnings 2026-09-23 2.02,9.01 accepted=2026-09-23T11:01:47.000Z doc=a20260923ex99.htm
+- `18:32:35`    SENT Eastern time) and will hold a live, webcasted question-and-answer session beginning at 8&#58;00 a.
+- `18:32:35`    SENT The pre-recorded remarks and the webcast will be made available at www.
+- `18:32:35`    URLS []
+- `18:32:36` CCL cik 815097 recent 8-K: 2026-11-27 18:09 [5.02,9.01]; 2026-11-04 13:08 [1.01,2.03,9.01]; 2026-09-29 13:16 [2.02,9.01]; 2026-08-05 13:46 [7.01]; 2026-06-23 13:16 [2.02,9.01]; 2026-05-07 20:32 [1.02,2.01,3.01,3.02,3.03,5.01,5.03,7.01,9.01]
+- `18:32:36` CCL earnings 2026-09-29 2.02,9.01 accepted=2026-09-29T13:16:12.000Z doc=0000815097-26-000104-index-headers.html
+- `18:32:36`    URLS []
+- `18:32:36` CCL earnings 2026-09-29 2.02,9.01 accepted=2026-09-29T13:16:12.000Z doc=0000815097-26-000104-index.html
+- `18:32:36`    URLS []
+- `18:32:37` CCL other-recent 2026-11-27 5.02,9.01 accepted=2026-11-27T18:09:27.000Z doc=0000815097-26-000117-index-headers.html
+- `18:32:37`    URLS []
+- `18:32:37` CCL other-recent 2026-11-27 5.02,9.01 accepted=2026-11-27T18:09:27.000Z doc=0000815097-26-000117-index.html
+- `18:32:37`    URLS []
+- `18:32:37` DRI cik 940944 recent 8-K: 2026-12-14 23:25 [5.04,9.01]; 2026-12-01 21:07 [5.02,9.01]; 2026-10-23 20:55 [1.01,1.02,2.03,9.01]; 2026-09-24 21:20 [5.07]; 2026-09-24 11:04 [2.02,9.01]; 2026-06-25 11:04 [2.02,5.03,9.01]
+- `18:32:38` DRI earnings 2026-09-24 2.02,9.01 accepted=2026-09-24T11:04:31.000Z doc=exhibit991-q1fy27.htm
+- `18:32:38`    SENT Investor Conference Call The Company will host a conference call today, Thursday, September 24, 2026 at 8&#58;30 am ET to review its recent financial performance, which will be available via a live webcast through the Company's Investor Relations website at investor.
+- `18:32:38`    SENT Please allow extra time prior to the call to visit the site and download any software required to listen to the webcast.
+- `18:32:38`    SENT Supplemental materials will be available on the Investor Relations website prior to the start of the conference call.
+- `18:32:38`    URLS []
+- `18:32:38` DRI other-recent 2026-12-14 5.04,9.01 accepted=2026-12-11T23:25:41.000Z doc=ex991drinoticetodirectorse.htm
+- `18:32:38`    URLS []
+- `18:32:38` DRI other-recent 2026-12-01 5.02,9.01 accepted=2026-12-01T21:07:26.000Z doc=ex991pressreleasedec12026.htm
+- `18:32:38`    URLS []
+- `18:32:38` FDS cik 1013237 recent 8-K: 2026-11-10 21:18 [7.01,9.01]; 2026-09-30 11:01 [2.02,5.03,9.01]; 2026-09-25 11:01 [5.02,9.01]; 2026-08-31 20:30 [1.01,2.03,9.01]; 2026-07-01 11:02 [2.02,9.01]; 2026-04-08 11:06 [5.02,9.01]
+- `18:32:39` FDS earnings 2026-09-30 2.02,5.03,9.01 accepted=2026-09-30T11:01:06.000Z doc=0001628280-26-063888-index-headers.html
+- `18:32:39`    URLS []
+- `18:32:39` FDS earnings 2026-09-30 2.02,5.03,9.01 accepted=2026-09-30T11:01:06.000Z doc=0001628280-26-063888-index.html
+- `18:32:39`    URLS []
+- `18:32:39` FDS other-recent 2026-11-10 7.01,9.01 accepted=2026-11-10T21:18:05.000Z doc=0001628280-26-072750-index-headers.html
+- `18:32:39`    URLS []
+- `18:32:40` FDS other-recent 2026-11-10 7.01,9.01 accepted=2026-11-10T21:18:05.000Z doc=0001628280-26-072750-index.html
+- `18:32:40`    URLS []
+- `18:32:40` PAYX cik 723531 recent 8-K: 2026-10-16 20:01 [5.07]; 2026-09-23 12:41 [2.02]; 2026-07-21 20:03 [5.02,9.01]; 2026-06-24 12:38 [2.02,9.01]; 2026-03-25 12:34 [2.02,9.01]; 2026-01-26 14:24 [1.01,1.02,2.03]
+- `18:32:40` PAYX earnings 2026-09-23 2.02 accepted=2026-09-23T12:41:28.000Z doc=payx-ex99_1.htm
+- `18:32:40`    SENT ly 6% to 7% Interest on funds held for clients $200 million to $210 million Previously $195 million to $205 million Adjusted operating margin ~44% No change Effective income tax rate ~24% No change Adjusted diluted earnings per share growth 7% to 9% No change Webcast Details The Company will host an Earnings Conference Call on September 23, 2026 at 9:30 a.
+- `18:32:40`    SENT The live webcast will be available for replay on our Investor Relations portal at https://investor.
+- `18:32:40`    URLS ['https://investor']
+- `18:32:40` JBL cik 898293 recent 8-K: 2026-12-16 12:33 [2.02,9.01]; 2026-09-30 11:32 [2.02,9.01]; 2026-06-17 11:32 [2.02,9.01]; 2026-04-22 21:00 [8.01]; 2026-03-18 11:32 [2.02,9.01]; 2026-01-28 21:01 [5.02,9.01]
+- `18:32:41` JBL earnings 2026-12-16 2.02,9.01 accepted=2026-12-16T12:33:12.000Z doc=jbl-20261216ex991.htm
+- `18:32:41`    SENT Meeting and Replay Information&#58; Jabil will hold a conference call today at 8&#58;30 a.
+- `18:32:41`    SENT To access the live audio webcast and view the accompanying slide presentation, visit the Investor Relations section of Jabil's website, located at https&#58;&#47;&#47;investors.
+- `18:32:41`    SENT An archived replay of the webcast will also be available after completion of the call.
+- `18:32:41`    URLS []
+- `18:32:41` FDX cik 1048911 recent 8-K: 2026-12-04 21:32 [8.01]; 2026-11-09 21:18 [5.02,9.01]; 2026-10-28 20:12 [2.02,9.01]; 2026-10-28 20:05 [2.02,9.01]; 2026-10-26 11:15 [5.02,9.01]; 2026-09-29 21:06 [5.07,8.01,9.01]
+- `18:32:41` FDX earnings 2026-10-28 2.02,9.01 accepted=2026-10-28T20:12:47.000Z doc=0001048911-26-000128-index-headers.html
+- `18:32:41`    URLS []
+- `18:32:42` FDX earnings 2026-10-28 2.02,9.01 accepted=2026-10-28T20:12:47.000Z doc=0001048911-26-000128-index.html
+- `18:32:42`    URLS []
+- `18:32:42` FDX other-recent 2026-12-04 8.01 accepted=2026-12-04T21:32:47.000Z doc=0001104659-26-134827-index-headers.html
+- `18:32:42`    URLS []
+- `18:32:42` FDX other-recent 2026-12-04 8.01 accepted=2026-12-04T21:32:47.000Z doc=0001104659-26-134827-index.html
+- `18:32:42`    URLS []
+- `18:32:43` FDX other-recent 2026-11-09 5.02,9.01 accepted=2026-11-09T21:18:53.000Z doc=tm2629226d1_ex99-1.htm
+- `18:32:43`    URLS []
+- `18:32:43` ORCL cik 1341439 recent 8-K: 2026-12-14 21:15 [2.02,8.01,9.01]; 2026-11-20 21:30 [5.07]; 2026-11-04 21:49 [8.01,9.01]; 2026-10-28 18:24 [7.01,9.01]; 2026-09-14 10:01 [8.01,9.01]; 2026-09-10 20:16 [2.02,8.01,9.01]
+- `18:32:43` ORCL earnings 2026-12-14 2.02,8.01,9.01 accepted=2026-12-14T21:15:02.000Z doc=orcl-ex99_1.htm
+- `18:32:43`    SENT Earnings Conference Call and Webcast Oracle will hold a conference call and webcast today to discuss these results at 4:00 p.
+- `18:32:43`    SENT A live and replay webcast will be available on the Oracle Investor Relations website at www.
+- `18:32:43`    URLS []
+- `18:32:44` ORCL other-recent 2026-11-20 5.07 accepted=2026-11-20T21:30:15.000Z doc=0001193125-26-470351-index-headers.html
+- `18:32:44`    URLS []
+- `18:32:44` ORCL other-recent 2026-11-20 5.07 accepted=2026-11-20T21:30:15.000Z doc=0001193125-26-470351-index.html
+- `18:32:44`    URLS []
+- `18:32:44` ADBE cik 796343 recent 8-K: 2026-12-09 21:05 [2.02,9.01]; 2026-09-10 20:06 [2.02,9.01]; 2026-09-08 20:38 [5.02,7.01,9.01]; 2026-07-17 20:14 [5.02]; 2026-06-11 20:08 [2.02,5.02,9.01]; 2026-04-21 20:07 [5.02,5.07,8.01,9.01]
+- `18:32:44` ADBE earnings 2026-12-09 2.02,9.01 accepted=2026-12-09T21:05:50.000Z doc=adbeex991q426.htm
+- `18:32:44`    SENT Adobe to Host Conference Call Adobe will webcast its fourth quarter and fiscal year 2026 earnings conference call today at 2&#58;00 p.
+- `18:32:44`    SENT Earnings documents, including Adobe management's prepared conference call remarks with slides and an investor datasheet are posted to Adobe's Investor Relations Website in advance of the conference call for reference.
+- `18:32:44`    SENT com&#47;company&#47;adobe Accordingly, you should monitor these channels in addition to following our press releases, SEC filings and public conference calls and webcasts.
+- `18:32:44`    URLS []
+- `18:32:45` AVGO cik 1730168 recent 8-K: 2026-12-09 21:17 [2.02,8.01,9.01]; 2026-10-27 20:23 [2.03]; 2026-09-02 20:26 [2.02,8.01,9.01]; 2026-07-06 12:00 [8.01]; 2026-06-18 13:00 [8.01,9.01]; 2026-06-11 13:07 [8.01,9.01]
+- `18:32:45` AVGO earnings 2026-12-09 2.02,8.01,9.01 accepted=2026-12-09T21:17:56.000Z doc=avgo-11012026x8kxex99.htm
+- `18:32:45`    SENT Financial Results Conference Call Broadcom Inc.
+- `18:32:45`    SENT will host a conference call to review its financial results for the fourth quarter and fiscal year 2026 and to discuss the business outlook today at 2&#58;00 p.
+- `18:32:45`    SENT To Listen via Internet&#58; The conference call can be accessed live online in the Investors section of Broadcom's website at https&#58;&#47;&#47;investors.
+- `18:32:45`    URLS []
+- `18:32:45` COST cik 909832 recent 8-K: 2026-12-10 21:20 [2.02,9.01]; 2026-11-10 21:16 [5.02,8.01,9.01]; 2026-10-16 20:52 [5.02,9.01]; 2026-10-14 20:16 [8.01,9.01]; 2026-09-24 20:17 [2.02,9.01]; 2026-07-08 20:18 [8.01,9.01]
+- `18:32:46` COST earnings 2026-12-10 2.02,9.01 accepted=2026-12-10T21:20:01.000Z doc=costex9918-k121026.htm
+- `18:32:46`    SENT Press Release A conference call to discuss these results is scheduled for 2&#58;00 p.
+- `18:32:46`    SENT (PT) today, December 10, 2026, and is available via a webcast on investor.
+- `18:32:46`    URLS []
+- `18:32:46` COST earnings 2026-12-10 2.02,9.01 accepted=2026-12-10T21:20:01.000Z doc=costex9928-k121026.htm
+- `18:32:46`    URLS []
+- `18:32:46` COST other-recent 2026-11-10 5.02,8.01,9.01 accepted=2026-11-10T21:16:20.000Z doc=costex9918-k111026.htm
+- `18:32:46`    URLS []
+## C2  SEC full-text search: webcast in 8-K, last 7 days
+
+- `18:32:47` ✅ efts total=123 shown=100
+- `18:32:47` EFTS 2026-12-15 ALBANY INTERNATIONAL CORP /DE/  (AIN)  (CIK 000081 8-K items=['7.01', '9.01'] 0001628280-26-079083:ain-20261215.htm
+- `18:32:47` EFTS 2026-12-15 CIVISTA BANCSHARES, INC.  (CIVB)  (CIK 0000944745) 8-K items=['8.01', '9.01'] 0001193125-26-497675:civb-ex99_1.htm
+- `18:32:47` EFTS 2026-12-10 Versa Bancorp  (VRSA)  (CIK 0002100848) 8-K items=['8.01', '9.01'] 0001062993-26-006469:exhibit99-1.htm
+- `18:32:47` EFTS 2026-12-16 Adicet Bio, Inc.  (ACET)  (CIK 0001720580) 8-K items=['2.05', '7.01', '8.01', '9.01'] 0001720580-26-000071:acet-ex99_1.htm
+- `18:32:47` EFTS 2026-12-09 Dianthus Therapeutics, Inc. /DE/  (DNTH)  (CIK 000 8-K items=['7.01', '8.01', '9.01'] 0001690585-26-000051:dnth-ex99_1.htm
+- `18:32:47` EFTS 2026-12-09 Roivant Sciences Ltd.  (ROIV)  (CIK 0001635088) 8-K items=['7.01', '9.01'] 0001140361-26-047461:ef20087284_ex99-1.htm
+- `18:32:47` EFTS 2026-12-16 Krystal Biotech, Inc.  (KRYS)  (CIK 0001711279) 8-K items=['7.01', '9.01'] 0001711279-26-000076:kb111halite-1dataupdateprf.htm
+- `18:32:47` EFTS 2026-12-15 Pyxis Oncology, Inc.  (PYXS)  (CIK 0001782223) 8-K items=['7.01', '8.01'] 0001193125-26-496732:pyxs-ex99_1.htm
+- `18:32:47` EFTS 2026-12-14 RIGEL PHARMACEUTICALS INC  (RIGL)  (CIK 0001034842 8-K items=['8.01', '9.01'] 0001034842-26-000064:rigl-ex992prr289clinicalde.htm
+- `18:32:47` EFTS 2026-12-09 MBX Biosciences, Inc.  (MBX)  (CIK 0001776111) 8-K items=['7.01', '8.01', '9.01'] 0001193125-26-491549:mbx-ex99_1.htm
+- `18:32:47` EFTS 2026-12-14 ALBANY INTERNATIONAL CORP /DE/  (AIN)  (CIK 000081 8-K items=['2.02', '7.01', '9.01'] 0001628280-26-078896:ain-20261214xex991pm.htm
+- `18:32:47` EFTS 2026-12-14 Oruka Therapeutics, Inc.  (ORKA)  (CIK 0000907654) 8-K items=['7.01', '8.01', '9.01'] 0001213900-26-129117:ea031535101ex99-1.htm
+- `18:32:47` EFTS 2026-12-16 Disc Medicine, Inc.  (IRON)  (CIK 0001816736) 8-K items=['7.01', '9.01'] 0001193125-26-498524:iron-20261216.htm
+- `18:32:47` EFTS 2026-12-10 PALVELLA THERAPEUTICS, INC.  (PVLA)  (CIK 00015836 8-K items=['7.01', '8.01', '9.01'] 0001193125-26-492652:pvla-ex99_2.htm
+- `18:32:47` EFTS 2026-12-14 ALBANY INTERNATIONAL CORP /DE/  (AIN)  (CIK 000081 8-K items=['5.03', '7.01', '9.01'] 0001628280-26-078733:ain-20261214xex991.htm
+- `18:32:47` EFTS 2026-12-15 Absci Corp  (ABSI)  (CIK 0001672688) 8-K items=['8.01', '9.01'] 0001672688-26-000156:exhibit991-26x12x15pr.htm
+- `18:32:47` EFTS 2026-12-14 RIGEL PHARMACEUTICALS INC  (RIGL)  (CIK 0001034842 8-K items=['8.01', '9.01'] 0001034842-26-000064:rigl-ex991prr289datapresen.htm
+- `18:32:47` EFTS 2026-12-16 SideChannel, Inc.  (SDCH)  (CIK 0001022505) 8-K items=['2.02', '7.01', '9.01'] 0001493152-26-056957:ex99-1.htm
+- `18:32:47` EFTS 2026-12-15 Nurix Therapeutics, Inc.  (NRIX)  (CIK 0001549595) 8-K items=['7.01', '8.01', '9.01'] 0001549595-26-000061:ex991_nurixpressrelease202.htm
+- `18:32:47` EFTS 2026-12-15 Ivanhoe Electric Inc.  (IE)  (CIK 0001879016) 8-K items=['7.01', '8.01', '9.01'] 0001104659-26-137157:tm2631929d1_ex99-1.htm
+- `18:32:47` EFTS 2026-12-10 RH  (RH)  (CIK 0001528849) 8-K items=['2.02', '9.01'] 0001104659-26-136259:rh-ex99d1.htm
+- `18:32:47` EFTS 2026-12-09 Perma-Pipe International Holdings, Inc.  (PPIH)  ( 8-K items=['2.02', '9.01'] 0001437749-26-039193:ex_1016139.htm
+- `18:32:47` EFTS 2026-12-15 Liberty Global Ltd.  (LBTYA, LBTYB, LBTYK)  (CIK 0 8-K items=['7.01', '9.01'] 0001570585-26-000169:ex991q42026earningscalltim.htm
+- `18:32:47` EFTS 2026-12-11 JOHNSON OUTDOORS INC  (JOUT)  (CIK 0000788329) 8-K items=['2.02', '9.01'] 0001171843-26-008002:exh_991.htm
+- `18:32:47` EFTS 2026-12-11 Chiron Real Estate Inc.  (XRN, XRN-PA, XRN-PB)  (C 8-K items=['1.01', '7.01', '9.01'] 0001628280-26-078520:exhibit991.htm
+## C3  SEC current 8-K feed latency
+
+- `18:32:47` ✅ feed entries 40; now 2026-12-16T18:32:26
+- `18:32:47` FEED 2026-12-16T13:30:22-05:00 8-K - EVI INDUSTRIES, INC. (0000065312) (Filer)
+- `18:32:47` FEED 2026-12-16T13:30:15-05:00 8-K - QCR HOLDINGS INC (0000906465) (Filer)
+- `18:32:47` FEED 2026-12-16T13:27:02-05:00 8-K - Exeter Automobile Receivables Trust 2026-5 (0002162931) (Filer)
+- `18:32:47` FEED 2026-12-16T13:27:02-05:00 8-K - EFCAR, LLC (0001654238) (Filer)
+- `18:32:47` FEED 2026-12-16T13:24:20-05:00 8-K - Exeter Automobile Receivables Trust 2026-5 (0002162931) (Filer)
+- `18:32:47` FEED 2026-12-16T13:24:20-05:00 8-K - EFCAR, LLC (0001654238) (Filer)
+- `18:32:47` FEED 2026-12-16T13:08:33-05:00 8-K - INTERGROUP CORP (0000069422) (Filer)
+- `18:32:47` FEED 2026-12-16T12:47:26-05:00 8-K - PORTSMOUTH SQUARE INC (0000079661) (Filer)
+- `18:32:47` FEED 2026-12-16T12:38:04-05:00 8-K - Invesco Real Estate Income Trust Inc. (0001756761) (Filer)
+- `18:32:47` FEED 2026-12-16T12:04:42-05:00 8-K - Andalusian Credit Company, LLC (0001979306) (Filer)
+## D  Nasdaq earnings calendar
+
+- `18:32:50` ✅ nasdaq rows 30 keys ['epsForecast', 'fiscalQuarterEnding', 'lastYearEPS', 'lastYearRptDt', 'marketCap', 'name', 'noOfEsts', 'symbol', 'time']
+- `18:32:50` NDQ {"lastYearRptDt": "12/17/2025", "lastYearEPS": "$4.61", "time": "time-after-hours", "symbol": "MU", "name": "Micron Technology, Inc.", "marketCap": "$841,926,970,000", "fiscalQuarterEnding": "Nov/2026", "epsForecast": "$38.22", "noOfEsts": "8"}
+- `18:32:50` NDQ {"lastYearRptDt": "12/18/2025", "lastYearEPS": "$3.94", "time": "time-pre-market", "symbol": "ACN", "name": "Accenture plc", "marketCap": "$152,815,714,000", "fiscalQuarterEnding": "Nov/2026", "epsForecast": "$3.90", "noOfEsts": "8"}
+- `18:32:50` NDQ {"lastYearRptDt": "12/18/2025", "lastYearEPS": "$1.21", "time": "time-pre-market", "symbol": "CTAS", "name": "Cintas Corporation", "marketCap": "$85,978,669,000", "fiscalQuarterEnding": "Nov/2026", "epsForecast": "$1.36", "noOfEsts": "9"}
+- `18:32:50` NDQ {"lastYearRptDt": "12/18/2025", "lastYearEPS": "$0.53", "time": "time-after-hours", "symbol": "NKE", "name": "Nike, Inc.", "marketCap": "$50,203,439,000", "fiscalQuarterEnding": "Nov/2026", "epsForecast": "$0.36", "noOfEsts": "11"}
+- `18:32:50` NDQ {"lastYearRptDt": "12/17/2025", "lastYearEPS": "$1.10", "time": "time-pre-market", "symbol": "GIS", "name": "General Mills, Inc.", "marketCap": "$16,404,201,500", "fiscalQuarterEnding": "Nov/2026", "epsForecast": "$0.95", "noOfEsts": "7"}
+- `18:32:50` NDQ {"lastYearRptDt": "12/18/2025", "lastYearEPS": "$4.51", "time": "time-pre-market", "symbol": "FDS", "name": "FactSet Research Systems Inc.", "marketCap": "$10,274,818,000", "fiscalQuarterEnding": "Nov/2026", "epsForecast": "$5.03", "noOfEsts": "6"}

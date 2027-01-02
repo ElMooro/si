@@ -1,0 +1,18 @@
+{
+ "changes": {
+  "aws/lambdas/justhodl-symdir/source/lambda_function.py": {
+   "before_sha256": "4ff1f0e6ebf280843a4cde54c04ee506a5ad6610660677d87f18444a2e7d5944",
+   "after_sha256": "f482b76b2986894929d5736aaccd2e783f1287c9c5bfceb8d620f2329203da27",
+   "replacements": [
+    {
+     "before": "VERSION = \"1.10.5\"   # 1.10.5: a FRED series carries its publisher's newer readings, and opens from the publisher's copy when FRED has none stored; 1.10.4: a row wired to the library is read from it, not from the saved answer of its first opening; 1.10.3: TVC:XX03Y (3-year yield) no longer falls back to the 3-month interbank rate; 1.10.2: standard trader names (US10Y, DXY, SPX, ES1!, ICE BofA YTW) from std-names.json, first in /search; 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)",
+     "after": "VERSION = \"1.10.6\"   # 1.10.6: a series whose copy at FRED has stopped opens from its publisher's own history; 1.10.5: a FRED series carries its publisher's newer readings, and opens from the publisher's copy when FRED has none stored; 1.10.4: a row wired to the library is read from it, not from the saved answer of its first opening; 1.10.3: TVC:XX03Y (3-year yield) no longer falls back to the 3-month interbank rate; 1.10.2: standard trader names (US10Y, DXY, SPX, ES1!, ICE BofA YTW) from std-names.json, first in /search; 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)"
+    },
+    {
+     "before": "    if not obs and direct and not direct.get(\"short\"):\n        obs, src = [tuple(o) for o in direct[\"obs\"]], \"publisher: %s\" % direct.get(\"source\")\n",
+     "after": "    if direct.get(\"whole\") and not direct.get(\"short\"):\n        obs = []                                                              # FRED's copy has stopped and the publisher has revised the line since: one history, never two glued together\n    if not obs and direct and not direct.get(\"short\"):\n        obs, src = [tuple(o) for o in direct[\"obs\"]], \"publisher: %s\" % direct.get(\"source\")\n"
+    }
+   ]
+  }
+ }
+}

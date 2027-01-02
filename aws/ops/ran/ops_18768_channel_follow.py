@@ -1,0 +1,57 @@
+"""ops 18768 - how the first real playlist or channel goes: counts and times only, read only. No name of a list or video and no word of a note is printed."""
+from collections import Counter
+from pathlib import Path
+import json
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(ROOT / "aws/ops/checks"), str(ROOT / "aws/ops"), str(ROOT / "aws/shared")]
+import boto3  # noqa: E402
+import jh_pass  # noqa: E402
+from ops_report import report  # noqa: E402
+
+P = "https://justhodl-data-proxy.raafouis.workers.dev"
+R = P + "/owner-api/brain-videos"
+KNOWN = r"private|paying members|age|no words|captions|still live|not started|robot|did not open|not hand them over|unavailable|removed|took it out|not available"
+
+
+def ask(url, tok):
+    h = {**dict(jh_pass.headers(url) or {}), "User-Agent": "Mozilla/5.0 JustHodl-check", "X-JH-Service-Token": tok}
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=60) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return {"code": e.code}
+
+
+def ago(ms):
+    return "never" if not ms else "%d min ago" % round((time.time() * 1000 - ms) / 60000)
+
+
+def main():
+    tok = boto3.client("ssm", region_name="us-east-1").get_parameter(Name="/justhodl/api-admin/token", WithDecryption=True)["Parameter"]["Value"]
+    print("::add-mask::" + tok)
+    with report("ops_18768_channel_follow") as rep:
+        d, q = ask(R + "?lists=1", tok), ask(R, tok)
+        now = time.time() * 1000
+        rep.log("lists: %d, rest until: %s, devices seen: %s" % (len(d.get("lists", [])), "%d min from now" % ((d["pause"] - now) / 60000) if d.get("pause") else "none", {k: (ago(v["at"]), v["v"]) for k, v in (d.get("seen") or {}).items()}))
+        for i, x in enumerate(d.get("lists", []), 1):
+            rep.log("list %d: %s from %s, ticked %s, %s videos, %s in his brain, %s to go, %s not readable, read %s, last try %s, %s" % (i, "channel" if x.get("channel") or x["id"].startswith("UU") else "playlist", x.get("src"), x.get("on"), x.get("kept"), x.get("done"), x.get("left"), x.get("failed"), ago(x.get("at")), ago(x.get("tried")), "with a reason: " + (re.search(KNOWN + "|show this playlist", x["why"]) or ["other"])[0] if x.get("why") else "no trouble"))
+            it = ask(R + "?list=" + x["id"], tok).get("items", [])
+            rep.log("   states: %s; reasons: %s; longest %d min, all together %.1f hours" % (dict(Counter(v["state"] for v in it)), dict(Counter((re.search(KNOWN, v["why"]) or ["other"])[0] for v in it if v.get("why"))), max([v["seconds"] for v in it] or [0]) / 60, sum(v["seconds"] for v in it) / 3600))
+        V = q.get("videos", [])
+        rep.log("videos in his brain: %s, single links waiting: %d %s" % (q.get("total", len(V)), len(q.get("queue", [])), [(x.get("kind"), x.get("tries")) for x in q.get("queue", [])]))
+        for v in V[:30]:
+            n = ask(R + "?id=" + v["id"], tok)
+            rep.log("   saved %s%s: %d min, %s words, %s, %s lines, notes %s, check level %s doubts %s" % (ago(v["saved"]), " (list)" if v.get("from") else "", v["seconds"] / 60, v.get("words"), "listened" if v["how"] == "listened" else "automatic captions" if v["auto"] else "channel's captions", len(n.get("lines", [])), v.get("parts"), (v.get("check") or {}).get("level"), (v.get("check") or {}).get("doubts")))
+        notes = [n for n in ask(P + "/brain", tok).get("notes", []) if n.get("kind") == "video"] or [n for n in ask(R + "?notes=0", tok).get("notes", [])]
+        first = [n["text"].split("\n")[0] == (n.get("about") or {}).get("title") for n in notes]
+        rep.log("video notes: %d of %d videos, title is the first line in %d" % (len(notes), len({n["video"] for n in notes}), sum(first)))
+
+
+if __name__ == "__main__":
+    main()

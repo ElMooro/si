@@ -1,0 +1,43 @@
+{
+ "$comment": "Khalid, Dec 19 2026 02:23 UTC: \"Test and add all 8\" hedge fund tools. OSC entries xmom/xvt/xgarch/xreg/xhurst/xcarry/xcvar (k:\"quant\"), INDS overlay kalm, pane branch, overlay branch and QUANT menu block in the engine; jh-chart-quant.js tag + &qnt cache key in chart.html. Peeled first inside peelYoYTurn.",
+ "jh-chart-engine.js": {
+  "after": "2d7bea18cc87d590276bcb231ca5a2bc364f21a7c92f8ce31a225699974bd179",
+  "before": "fc127465d6c014ba408fd8c066a30ae46429cca9922895ca12a11e5c39bc4708",
+  "pairs": [
+   [
+    "    {id:\"stdev\",n:\"Std Deviation 20\",on:0,cat:\"Volatility\",p:20,c:\"#ff6d00\"},\n    /* 2026-12-19 quant tools (jh-chart-quant.js): eight hedge fund tools tested since 1996; Kalman is the kalm overlay */\n    {id:\"xmom\",n:\"12-1 momentum\",on:0,cat:\"Quant\",k:\"quant\",c:\"#26a69a\"},\n    {id:\"xvt\",n:\"Vol target size\",on:0,cat:\"Quant\",k:\"quant\",c:\"#42a5f5\"},\n    {id:\"xgarch\",n:\"GARCH volatility\",on:0,cat:\"Quant\",k:\"quant\",c:\"#ffb300\"},\n    {id:\"xreg\",n:\"Market regime (HMM)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#26a69a\"},\n    {id:\"xhurst\",n:\"Hurst exponent\",on:0,cat:\"Quant\",k:\"quant\",c:\"#9598a1\"},\n    {id:\"xcarry\",n:\"Carry\",on:0,cat:\"Quant\",k:\"quant\",c:\"#00e5ff\"},\n    {id:\"xcvar\",n:\"CVaR (expected shortfall)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#ef5350\"},\n",
+    "    {id:\"stdev\",n:\"Std Deviation 20\",on:0,cat:\"Volatility\",p:20,c:\"#ff6d00\"},\n"
+   ],
+   [
+    "    {id:\"bb\",n:\"Bollinger Bands\",c:\"#2962ff\",c2:\"#26c6da\",on:0,k:\"bb\",p:20,mult:2,cat:\"Channel\"},\n    {id:\"kalm\",n:\"Kalman trend line\",c:\"#00e5ff\",on:0,k:\"kalm\",cat:\"Quant\",w:2},\n",
+    "    {id:\"bb\",n:\"Bollinger Bands\",c:\"#2962ff\",c2:\"#26c6da\",on:0,k:\"bb\",p:20,mult:2,cat:\"Channel\"},\n"
+   ],
+   [
+    "        else if(veYt) veYt.textContent=\"loading…\";\n      }\n      else if(o.k===\"quant\"){ /* 2026-12-19 quant tools, drawn by jh-chart-quant.js */\n        var QT=(typeof window!==\"undefined\")&&window.JHQuant, veQt=head.querySelector(\".osc-v\");\n        if(QT&&typeof QT.draw===\"function\"){ try{ var qtPts=QT.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(qtPts&&qtPts.length) railPts=qtPts; }catch(eQt){ if(veQt) veQt.textContent=\"could not draw\"; } }\n        else if(veQt) veQt.textContent=\"loading…\";\n      }\n",
+    "        else if(veYt) veYt.textContent=\"loading…\";\n      }\n"
+   ],
+   [
+    "        if(ind.k===\"kalm\"){ var KQ=(typeof window!==\"undefined\")&&window.JHQuant; if(KQ&&KQ.kalmanLine){ try{ store(ind.id, KQ.kalmanLine(d)); }catch(eKq){} } }\n        if(ind.k===\"bb\"){ var bb=bbands(",
+    "        if(ind.k===\"bb\"){ var bb=bbands("
+   ],
+   [
+    "      \"<button type=button data-six-all style='margin:2px 0 6px'>Show all six</button>\"+\n      \"<div class=lab>QUANT (HEDGE FUND TOOLS)</div>\"+\n      row(\"xmom\",\"12-1 momentum (trend funds' signal)\")+\n      row(\"xvt\",\"Vol target size (how much to hold)\")+\n      row(\"xgarch\",\"GARCH volatility forecast\")+\n      row(\"xreg\",\"Market regime: calm, stressed, crisis\")+\n      row(\"xhurst\",\"Hurst exponent (trending or snapping back)\")+\n      row(\"xcarry\",\"Carry (rate gap, curve, carry basket)\")+\n      row(\"kalm\",\"Kalman trend line (on price)\")+\n      row(\"xcvar\",\"CVaR: average loss on the worst 5% of days\")+\n",
+    "      \"<button type=button data-six-all style='margin:2px 0 6px'>Show all six</button>\"+\n"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "24d8c067f3b4b65e1278d9a25ceebe219e877fdcfa47bef30d77d25d9efcd87c",
+  "before": "06b09a59b45fc26bab6f75b6ecf239f2283b089b4bbd389b975344c5d47b23c3",
+  "pairs": [
+   [
+    "<script src=\"/jh-chart-yoyturn.js?v=20261218\"></script><script src=\"/jh-chart-quant.js?v=20261219\"></script><!-- quant tools: 12-1 momentum, vol target size, GARCH, market regime, Hurst, carry, Kalman trend, CVaR (2026-12-19) -->",
+    "<script src=\"/jh-chart-yoyturn.js?v=20261218\"></script>"
+   ],
+   [
+    "&yoyf=20261218&qnt=20261219&",
+    "&yoyf=20261218&"
+   ]
+  ]
+ }
+}

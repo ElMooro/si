@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Task board</title>
+<style>*{box-sizing:border-box}body{font:16px system-ui;margin:0;padding:12px;background:#f3f4f6}form,.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}#new{flex:1;min-width:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.col{background:#fff;border-radius:8px;padding:10px;min-width:0}.card{border:1px solid #ddd;border-radius:6px;padding:8px;margin:8px 0}.text{overflow-wrap:anywhere;display:block;margin-bottom:6px}.edit{width:100%}[hidden]{display:none!important}</style></head><body>
+<form id="f"><input id="new" placeholder="New task"><select id="priority"><option>high</option><option selected>normal</option><option>low</option></select><button id="add">Add</button></form>
+<div class="bar"><input id="search" placeholder="Search"><button id="clear">Clear done</button></div><div class="cols" id="cols"></div>
+<script>
+const COLS=['todo','doing','done'],NAME={todo:'To do',doing:'Doing',done:'Done'},RANK={high:0,normal:1,low:2};
+let cards=JSON.parse(localStorage.getItem('board')||'[]');
+const $=s=>document.querySelector(s);
+$('#cols').innerHTML=COLS.map(c=>`<div class="col" data-col="${c}"><h2>${NAME[c]} (<span id="count-${c}">0</span>)</h2><div class="list"></div></div>`).join('');
+const rank=c=>RANK[c.p||'normal'];
+function save(){localStorage.setItem('board',JSON.stringify(cards));draw()}
+function btn(cls,t,on,off){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=t;b.disabled=!!off;b.onclick=on;return b}
+function draw(){const q=$('#search').value.trim().toLowerCase();for(const c of COLS){const L=document.querySelector(`[data-col=${c}] .list`);L.textContent='';const mine=cards.filter(x=>x.col===c).sort((a,b)=>rank(a)-rank(b));$('#count-'+c).textContent=mine.length;
+ for(const x of mine){const d=document.createElement('div');d.className='card';d.dataset.priority=x.p||'normal';d.hidden=!!q&&!x.text.toLowerCase().includes(q);const t=document.createElement('span');t.className='text';t.textContent=x.text;t.ondblclick=()=>edit(x,t);const i=COLS.indexOf(c);
+ d.append(t,btn('left','←',()=>move(x,i-1),i===0),btn('right','→',()=>move(x,i+1),i===2),btn('del','×',()=>{cards=cards.filter(y=>y!==x);save()}));L.append(d)}}}
+function move(x,i){cards=cards.filter(y=>y!==x);x.col=COLS[i];cards.push(x);save()}
+function edit(x,t){const e=document.createElement('input');e.className='edit';e.value=x.text;t.replaceWith(e);e.focus();let over=false;const end=k=>{if(over)return;over=true;if(k&&e.value.trim())x.text=e.value.trim();save()};e.onkeydown=v=>{if(v.key==='Enter')end(true);if(v.key==='Escape')end(false)};e.onblur=()=>end(true)}
+function add(){const t=$('#new').value.trim();if(!t)return;cards.push({text:t,col:'todo',p:$('#priority').value});$('#new').value='';$('#priority').value='normal';save()}
+$('#f').onsubmit=e=>{e.preventDefault();add()};$('#search').oninput=draw;$('#clear').onclick=()=>{cards=cards.filter(c=>c.col!=='done');save()};draw();
+</script></body></html>

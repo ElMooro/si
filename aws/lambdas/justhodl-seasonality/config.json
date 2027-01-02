@@ -1,0 +1,10 @@
+{
+  "timeout": 600,
+  "schedule": {
+    "rule_name": "seasonality-monday",
+    "cron": "cron(0 11 ? * MON *)",
+    "description": "Seasonality patterns refresh"
+  },
+  "description": "Seasonality \u2014 month, presidential cycle, DOW patterns",
+  "memory": 1024
+}

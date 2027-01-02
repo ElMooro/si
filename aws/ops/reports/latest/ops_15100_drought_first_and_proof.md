@@ -1,0 +1,104 @@
+- `18:43:44` not deployed yet (ResourceNotFoundException)
+- `18:44:05` not deployed yet (ResourceNotFoundException)
+**Status:** success  
+**Duration:** 743.7s  
+**Finished:** 2026-12-30T18:56:08+00:00  
+
+## Log
+- `18:44:25` not deployed yet (ResourceNotFoundException)
+- `18:44:45` not deployed yet (ResourceNotFoundException)
+- `18:45:05` not deployed yet (ResourceNotFoundException)
+- `18:45:25` not deployed yet (ResourceNotFoundException)
+- `18:45:45` not deployed yet (ResourceNotFoundException)
+- `18:46:05` not deployed yet (ResourceNotFoundException)
+- `18:46:25` not deployed yet (ResourceNotFoundException)
+- `18:46:45` not deployed yet (ResourceNotFoundException)
+- `18:47:06` not deployed yet (ResourceNotFoundException)
+- `18:47:26` not deployed yet (ResourceNotFoundException)
+- `18:47:46` not deployed yet (ResourceNotFoundException)
+- `18:48:06` not deployed yet (ResourceNotFoundException)
+- `18:48:26` not deployed yet (ResourceNotFoundException)
+- `18:48:46` not deployed yet (ResourceNotFoundException)
+- `18:49:06` not deployed yet (ResourceNotFoundException)
+- `18:49:26` not deployed yet (ResourceNotFoundException)
+- `18:49:46` not deployed yet (ResourceNotFoundException)
+- `18:50:07` not deployed yet (ResourceNotFoundException)
+- `18:50:27` not deployed yet (ResourceNotFoundException)
+- `18:50:47` not deployed yet (ResourceNotFoundException)
+- `18:51:07` not deployed yet (ResourceNotFoundException)
+- `18:51:27` not deployed yet (ResourceNotFoundException)
+- `18:51:47` not deployed yet (ResourceNotFoundException)
+- `18:52:07` not deployed yet (ResourceNotFoundException)
+- `18:52:27` not deployed yet (ResourceNotFoundException)
+- `18:52:47` not deployed yet (ResourceNotFoundException)
+- `18:53:07` not deployed yet (ResourceNotFoundException)
+- `18:53:28` not deployed yet (ResourceNotFoundException)
+- `18:53:48` not deployed yet (ResourceNotFoundException)
+- `18:54:08` not deployed yet (ResourceNotFoundException)
+- `18:54:28` not deployed yet (ResourceNotFoundException)
+- `18:54:48` not deployed yet (ResourceNotFoundException)
+- `18:55:08` not deployed yet (ResourceNotFoundException)
+- `18:55:28` not deployed yet (ResourceNotFoundException)
+- `18:55:59` log: national 1408 weeks (2000-01-04 to 2026-12-22); states read 48, missing []; whole history: True
+- `18:55:59` log: wrote 104999 bytes in 9.8 s; 27% of the lower 48 is in drought (D1 or worse), -8 points on a year; 5.3% is extreme or exceptional. Of the farm belts, wheat states is driest: 39% in drought.
+- `18:55:59` log: REPORT RequestId: 80c9170e-7418-488e-9552-b3109725c828	Duration: 9805.78 ms	Billed Duration: 9964 ms	Memory Size: 1024 MB	Max Memory Used: 143 MB	Init Duration: 157.46 ms	
+- `18:55:59` run in 10 s: {"engine": "justhodl-drought-book", "version": "1.0.0", "at": "2026-12-30T18:55:49+00:00", "week": "2026-12-22", "doc_bytes": 104999, "whole": true, "elapsed_seconds": 9.8, "ok": true}
+- `18:55:59` read: 27% of the lower 48 is in drought (D1 or worse), -8 points on a year; 5.3% is extreme or exceptional. Of the farm belts, wheat states is driest: 39% in drought.
+- `18:55:59` national {'s': 'US', 'n': 'Lower 48 states', 'd0': 44.21, 'd1': 27.15, 'd2': 11.85, 'd3': 5.34, 'd4': 1.34, 'dsci': 89.9, 'c4': -6.5, 'c52': -7.6, 'dsci52': -18.4, 'pct': 54.0, 'streak': 1408, 'week': '2026-12-22'}
+- `18:55:59` state {'s': 'AR', 'n': 'Arkansas', 'd0': 99.91, 'd1': 99.76, 'd2': 95.16, 'd3': 83.3, 'd4': 44.68, 'dsci': 422.8, 'c4': -0.2, 'c52': 41.3, 'dsci52': 259.5, 'pct': 98.0, 'streak': 72, 'week': '2026-12-22'}
+- `18:55:59` state {'s': 'LA', 'n': 'Louisiana', 'd0': 100.0, 'd1': 85.69, 'd2': 72.67, 'd3': 52.73, 'd4': 13.63, 'dsci': 324.7, 'c4': -14.0, 'c52': 60.2, 'dsci52': 217.0, 'pct': 93.0, 'streak': 21, 'week': '2026-12-22'}
+- `18:55:59` state {'s': 'MS', 'n': 'Mississippi', 'd0': 92.91, 'd1': 78.38, 'd2': 68.69, 'd3': 53.55, 'd4': 11.86, 'dsci': 305.4, 'c4': -20.3, 'c52': 59.5, 'dsci52': 232.9, 'pct': 92.0, 'streak': 72, 'week': '2026-12-22'}
+- `18:55:59` state {'s': 'OK', 'n': 'Oklahoma', 'd0': 96.28, 'd1': 80.06, 'd2': 50.31, 'd3': 17.82, 'd4': 2.5, 'dsci': 247.0, 'c4': -4.5, 'c52': 35.3, 'dsci52': 110.6, 'pct': 84.0, 'streak': 68, 'week': '2026-12-22'}
+- `18:55:59` state {'s': 'OR', 'n': 'Oregon', 'd0': 90.9, 'd1': 83.24, 'd2': 43.38, 'd3': 15.88, 'd4': 0.0, 'dsci': 233.4, 'c4': -3.9, 'c52': 62.6, 'dsci52': 134.7, 'pct': 83.0, 'streak': 83, 'week': '2026-12-22'}
+- `18:55:59` state {'s': 'WY', 'n': 'Wyoming', 'd0': 96.0, 'd1': 66.94, 'd2': 41.76, 'd3': 22.34, 'd4': 1.41, 'dsci': 228.4, 'c4': -9.6, 'c52': 25.7, 'dsci52': 94.8, 'pct': 64.0, 'streak': 168, 'week': '2026-12-22'}
+- `18:55:59` state {'s': 'ID', 'n': 'Idaho', 'd0': 91.29, 'd1': 74.85, 'd2': 22.85, 'd3': 7.0, 'd4': 0.0, 'dsci': 196.0, 'c4': 2.3, 'c52': 6.5, 'dsci52': 22.5, 'pct': 77.0, 'streak': 367, 'week': '2026-12-22'}
+- `18:55:59` state {'s': 'ME', 'n': 'Maine', 'd0': 93.64, 'd1': 66.05, 'd2': 26.47, 'd3': 5.82, 'd4': 0.0, 'dsci': 192.0, 'c4': -25.2, 'c52': -34.0, 'dsci52': -71.4, 'pct': 91.0, 'streak': 72, 'week': '2026-12-22'}
+- `18:55:59` state {'s': 'SC', 'n': 'South Carolina', 'd0': 83.95, 'd1': 50.83, 'd2': 30.82, 'd3': 10.08, 'd4': 0.0, 'dsci': 175.7, 'c4': -10.0, 'c52': 14.8, 'dsci52': 63.7, 'pct': 76.0, 'streak': 67, 'week': '2026-12-22'}
+- `18:55:59` state {'s': 'WI', 'n': 'Wisconsin', 'd0': 89.16, 'd1': 53.93, 'd2': 23.11, 'd3': 5.0, 'd4': 0.49, 'dsci': 171.7, 'c4': 5.1, 'c52': -2.5, 'dsci52': 5.0, 'pct': 89.0, 'streak': 24, 'week': '2026-12-22'}
+- `18:55:59` belt {'b': 'corn', 'name': 'Corn belt', 'states': ['IA', 'IL', 'NE', 'MN', 'IN', 'SD', 'KS', 'WI', 'OH', 'MO'], 'd1': 18.58, 'c52': -12.9, 'pct': 53.0, 'price': 'PMAIZMTUSDM', 'unit': '$ a tonne', 'price_now': 210.2918779762}
+- `18:55:59` belt {'b': 'soybeans', 'name': 'Soybean states', 'states': ['IL', 'IA', 'MN', 'IN', 'NE', 'OH', 'MO', 'SD', 'ND', 'AR'], 'd1': 26.23, 'c52': -4.5, 'pct': 67.0, 'price': 'PSOYBUSDM', 'unit': '$ a tonne', 'price_now': 445.1714794769}
+- `18:55:59` belt {'b': 'wheat', 'name': 'Wheat states', 'states': ['KS', 'ND', 'MT', 'WA', 'OK', 'SD', 'ID', 'CO', 'NE', 'MN'], 'd1': 38.63, 'c52': 7.6, 'pct': 67.0, 'price': 'PWHEAMTUSDM', 'unit': '$ a tonne', 'price_now': 196.3506125456}
+- `18:55:59` belt {'b': 'cattle', 'name': 'Cattle states', 'states': ['TX', 'NE', 'KS', 'CA', 'OK', 'MO', 'IA', 'SD', 'WI', 'CO'], 'd1': 31.11, 'c52': 2.3, 'pct': 53.0, 'price': 'PBEEFUSDM', 'unit': 'US cents a pound', 'price_now': 293.5238095238}
+- `18:55:59` test corn: {"early": {"n": 12, "avg3m": 6.1, "up": 58, "all_n": 65, "all_avg3m": 3.1, "all_up": 51, "months": ["2002-07", "2003-08", "2003-09", "2005-06", "2005-07", "2006-07", "2007-07", "2007-08", "2011-08", "2012-06", "2012-07", "2012-08"]}, "late": {"n": 6, "avg3m": -2.7, "up": 33, "all_n": 69, "all_avg3m": -2.8, "all_up": 43, "months": ["2013-09", "2023-06", "2023-07", "2024-09", "2025-09", "2026-08"]}, "verdict": "no edge"}
+- `18:55:59` test soybeans: {"early": {"n": 13, "avg3m": 4.7, "up": 54, "all_n": 65, "all_avg3m": -1.4, "all_up": 48, "months": ["2003-08", "2003-09", "2005-06", "2005-07", "2006-07", "2006-08", "2007-07", "2007-08", "2011-08", "2012-06", "2012-07", "2012-08"]}, "late": {"n": 8, "avg3m": -3.6, "up": 12, "all_n": 69, "all_avg3m": -3.1, "all_up": 38, "months": ["2013-08", "2013-09", "2017-07", "2023-06", "2023-07", "2024-09", "2025-09", "2026-08"]}, "verdict": "no edge"}
+- `18:55:59` test wheat: {"early": {"n": 11, "avg3m": 11.8, "up": 91, "all_n": 65, "all_avg3m": 5.5, "all_up": 62, "months": ["2000-09", "2002-07", "2003-07", "2003-08", "2006-07", "2006-08", "2007-07", "2007-08", "2012-07", "2012-08", "2012-09"]}, "late": {"n": 9, "avg3m": -0.9, "up": 44, "all_n": 69, "all_avg3m": -3.1, "all_up": 35, "months": ["2017-06", "2017-07", "2020-06", "2020-09", "2021-07", "2022-09", "2024-08", "2024-09", "2026-08"]}, "verdict": "held up in both periods"}
+- `18:55:59` test cattle: {"early": {"n": 3, "avg3m": 1.2, "up": 67, "all_n": 15, "all_avg3m": 2.7, "all_up": 60, "months": ["2012-06", "2012-07", "2012-08"]}, "late": {"n": 3, "avg3m": -4.2, "up": 33, "all_n": 69, "all_avg3m": -0.1, "all_up": 51, "months": ["2017-07", "2024-09", "2026-08"]}, "verdict": "no edge"}
+- `18:55:59` year {'y': 2000, 'weeks': 52, 'avg_d1': 22.6, 'peak_d1': 34.34, 'peak_week': '2000-10-10', 'peak_d3': 7.6, 'avg_dsci': 79.0, 'corn': 55.6, 'soybeans': 56.7, 'wheat': 47.4, 'cattle': 50.9, 'chg': None}
+- `18:55:59` year {'y': 2001, 'weeks': 52, 'avg_d1': 22.5, 'peak_d1': 32.76, 'peak_week': '2001-11-20', 'peak_d3': 9.54, 'avg_dsci': 77.0, 'corn': 16.5, 'soybeans': 20.0, 'wheat': 39.6, 'cattle': 20.3, 'chg': -0.1}
+- `18:55:59` year {'y': 2002, 'weeks': 53, 'avg_d1': 36.8, 'peak_d1': 45.64, 'peak_week': '2002-09-10', 'peak_d3': 19.81, 'avg_dsci': 129.0, 'corn': 39.3, 'soybeans': 34.3, 'wheat': 54.8, 'cattle': 47.7, 'chg': 14.3}
+- `18:55:59` year {'y': 2003, 'weeks': 52, 'avg_d1': 37.5, 'peak_d1': 45.88, 'peak_week': '2003-08-26', 'peak_d3': 17.43, 'avg_dsci': 129.0, 'corn': 63.1, 'soybeans': 56.4, 'wheat': 81.3, 'cattle': 73.1, 'chg': 0.7}
+- `18:55:59` year {'y': 2004, 'weeks': 52, 'avg_d1': 29.5, 'peak_d1': 38.41, 'peak_week': '2004-01-06', 'peak_d3': 13.57, 'avg_dsci': 104.0, 'corn': 41.1, 'soybeans': 35.6, 'wheat': 68.9, 'cattle': 50.4, 'chg': -8.0}
+- `18:55:59` year {'y': 2005, 'weeks': 52, 'avg_d1': 20.4, 'peak_d1': 24.48, 'peak_week': '2005-08-02', 'peak_d3': 5.59, 'avg_dsci': 69.0, 'corn': 39.6, 'soybeans': 38.6, 'wheat': 48.5, 'cattle': 33.9, 'chg': -9.1}
+- `18:55:59` year {'y': 2006, 'weeks': 52, 'avg_d1': 27.4, 'peak_d1': 41.74, 'peak_week': '2006-07-25', 'peak_d3': 10.1, 'avg_dsci': 94.0, 'corn': 50.9, 'soybeans': 60.7, 'wheat': 72.1, 'cattle': 69.2, 'chg': 7.0}
+- `18:55:59` year {'y': 2007, 'weeks': 52, 'avg_d1': 29.5, 'peak_d1': 40.81, 'peak_week': '2007-08-21', 'peak_d3': 10.97, 'avg_dsci': 103.0, 'corn': 41.4, 'soybeans': 39.4, 'wheat': 38.4, 'cattle': 32.9, 'chg': 2.1}
+- `18:55:59` year {'y': 2008, 'weeks': 53, 'avg_d1': 21.8, 'peak_d1': 29.82, 'peak_week': '2008-01-15', 'peak_d3': 4.81, 'avg_dsci': 78.0, 'corn': 12.8, 'soybeans': 13.1, 'wheat': 28.9, 'cattle': 23.6, 'chg': -7.7}
+- `18:55:59` year {'y': 2009, 'weeks': 52, 'avg_d1': 14.0, 'peak_d1': 22.3, 'peak_week': '2009-03-24', 'peak_d3': 2.41, 'avg_dsci': 55.0, 'corn': 10.9, 'soybeans': 4.5, 'wheat': 16.4, 'cattle': 29.2, 'chg': -7.8}
+- `18:55:59` year {'y': 2010, 'weeks': 52, 'avg_d1': 9.7, 'peak_d1': 19.9, 'peak_week': '2010-12-28', 'peak_d3': 1.98, 'avg_dsci': 44.0, 'corn': 17.4, 'soybeans': 23.0, 'wheat': 15.3, 'cattle': 23.1, 'chg': -4.3}
+- `18:55:59` year {'y': 2011, 'weeks': 52, 'avg_d1': 23.7, 'peak_d1': 27.8, 'peak_week': '2011-11-08', 'peak_d3': 15.6, 'avg_dsci': 91.0, 'corn': 28.8, 'soybeans': 28.0, 'wheat': 27.5, 'cattle': 45.6, 'chg': 14.0}
+- `18:55:59` year {'y': 2012, 'weeks': 52, 'avg_d1': 41.8, 'peak_d1': 54.78, 'peak_week': '2012-09-25', 'peak_d3': 20.18, 'avg_dsci': 141.0, 'corn': 87.3, 'soybeans': 87.6, 'wheat': 82.7, 'cattle': 92.2, 'chg': 18.1}
+- `18:55:59` year {'y': 2013, 'weeks': 53, 'avg_d1': 39.4, 'peak_d1': 51.45, 'peak_week': '2013-01-01', 'peak_d3': 17.82, 'avg_dsci': 134.0, 'corn': 71.6, 'soybeans': 66.3, 'wheat': 73.4, 'cattle': 89.8, 'chg': -2.4}
+- `18:55:59` year {'y': 2014, 'weeks': 52, 'avg_d1': 28.4, 'peak_d1': 33.47, 'peak_week': '2014-05-06', 'peak_d3': 12.11, 'avg_dsci': 99.0, 'corn': 27.0, 'soybeans': 16.6, 'wheat': 38.0, 'cattle': 53.9, 'chg': -11.0}
+- `18:55:59` year {'y': 2015, 'weeks': 52, 'avg_d1': 24.9, 'peak_d1': 31.61, 'peak_week': '2015-05-05', 'peak_d3': 12.06, 'avg_dsci': 94.0, 'corn': 31.8, 'soybeans': 23.0, 'wheat': 52.1, 'cattle': 46.2, 'chg': -3.5}
+- `18:55:59` year {'y': 2016, 'weeks': 52, 'avg_d1': 15.9, 'peak_d1': 26.29, 'peak_week': '2016-11-29', 'peak_d3': 7.23, 'avg_dsci': 64.0, 'corn': 11.4, 'soybeans': 17.1, 'wheat': 19.3, 'cattle': 27.6, 'chg': -9.0}
+- `18:55:59` year {'y': 2017, 'weeks': 52, 'avg_d1': 11.2, 'peak_d1': 22.07, 'peak_week': '2017-12-26', 'peak_d3': 2.63, 'avg_dsci': 45.0, 'corn': 18.9, 'soybeans': 27.9, 'wheat': 40.9, 'cattle': 32.6, 'chg': -4.7}
+- `18:55:59` year {'y': 2018, 'weeks': 52, 'avg_d1': 24.8, 'peak_d1': 33.14, 'peak_week': '2018-02-06', 'peak_d3': 7.94, 'avg_dsci': 86.0, 'corn': 23.0, 'soybeans': 29.3, 'wheat': 39.5, 'cattle': 49.5, 'chg': 13.6}
+- `18:55:59` year {'y': 2019, 'weeks': 53, 'avg_d1': 9.6, 'peak_d1': 18.69, 'peak_week': '2019-01-01', 'peak_d3': 2.75, 'avg_dsci': 36.0, 'corn': 7.9, 'soybeans': 8.0, 'wheat': 14.0, 'cattle': 14.6, 'chg': -15.2}
+- `18:55:59` year {'y': 2020, 'weeks': 52, 'avg_d1': 23.7, 'peak_d1': 41.46, 'peak_week': '2020-12-22', 'peak_d3': 18.56, 'avg_dsci': 83.0, 'corn': 31.8, 'soybeans': 34.9, 'wheat': 52.4, 'cattle': 56.6, 'chg': 14.1}
+- `18:55:59` year {'y': 2021, 'weeks': 52, 'avg_d1': 39.5, 'peak_d1': 46.53, 'peak_week': '2021-12-07', 'peak_d3': 22.39, 'avg_dsci': 147.0, 'corn': 34.4, 'soybeans': 41.0, 'wheat': 70.9, 'cattle': 54.4, 'chg': 15.8}
+- `18:55:59` year {'y': 2022, 'weeks': 52, 'avg_d1': 45.1, 'peak_d1': 52.7, 'peak_week': '2022-10-25', 'peak_d3': 18.07, 'avg_dsci': 151.0, 'corn': 63.9, 'soybeans': 71.4, 'wheat': 81.2, 'cattle': 77.7, 'chg': 5.6}
+- `18:55:59` year {'y': 2023, 'weeks': 52, 'avg_d1': 27.8, 'peak_d1': 38.67, 'peak_week': '2023-01-03', 'peak_d3': 9.44, 'avg_dsci': 93.0, 'corn': 69.3, 'soybeans': 53.2, 'wheat': 63.8, 'cattle': 60.5, 'chg': -17.3}
+- `18:55:59` year {'y': 2024, 'weeks': 53, 'avg_d1': 22.9, 'peak_d1': 45.27, 'peak_week': '2024-10-29', 'peak_d3': 5.45, 'avg_dsci': 79.0, 'corn': 82.5, 'soybeans': 76.8, 'wheat': 68.8, 'cattle': 72.9, 'chg': -4.9}
+- `18:55:59` year {'y': 2025, 'weeks': 52, 'avg_d1': 32.1, 'peak_d1': 38.65, 'peak_week': '2025-11-18', 'peak_d3': 7.83, 'avg_dsci': 105.0, 'corn': 51.3, 'soybeans': 49.3, 'wheat': 50.2, 'cattle': 53.9, 'chg': 9.2}
+- `18:55:59` year {'y': 2026, 'weeks': 51, 'avg_d1': 42.9, 'peak_d1': 52.46, 'peak_week': '2026-04-21', 'peak_d3': 16.87, 'avg_dsci': 138.0, 'corn': 45.4, 'soybeans': 51.2, 'wheat': 74.3, 'cattle': 57.9, 'chg': 10.8}
+- `18:55:59` weeks 1408 from 2000-01-04; official DSCI [('2026-12-15', 108), ('2026-12-22', 107)]
+- `18:55:59` ✅ drought book read back: 48 states, 4 belts, 1408 weeks
+- `18:55:59` installing playwright
+- `18:56:04` desktop {"tiles":48,"states":49,"first":"US","belts":4,"lines":2,"bl":4,"years":27,"tests":8,"read":"27% of the lower 48 is in drought (D1 or worse), -8 points on a year; 5.3% is extreme or exceptional. Of the farm belts, wheat states is driest: 39% in drought. That is more than in 54th percent of weeks since 2000.","status":"Drought Monitor week of 2026-12-22 · weekly since 2000-01-04 · built 2026-12-30 18:55 UTC","nan":false,"wide":0}
+- `18:56:04` ✅ desktop: 48 tiles, 49 table rows (first US), 4 belts, 27 years
+- `18:56:04` ✅ desktop: pressing Texas draws its weeks (TX | Texas in drought | 1)
+- `18:56:05` ✅ desktop: change on a year view (yoy)
+- `18:56:06` phone {"tiles":48,"states":49,"first":"US","belts":4,"lines":2,"bl":4,"years":27,"tests":8,"read":"27% of the lower 48 is in drought (D1 or worse), -8 points on a year; 5.3% is extreme or exceptional. Of the farm belts, wheat states is driest: 39% in drought. That is more than in 54th percent of weeks since 2000.","status":"Drought Monitor week of 2026-12-22 · weekly since 2000-01-04 · built 2026-12-30 18:55 UTC","nan":false,"wide":0}
+- `18:56:06` ✅ phone: 48 tiles, 49 table rows (first US), 4 belts, 27 years
+- `18:56:07` ✅ phone: pressing Texas draws its weeks (TX | Texas in drought | 1)
+- `18:56:08` ✅ phone: change on a year view (yoy)
+- `18:56:08` ✅ drought book live

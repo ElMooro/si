@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commodity Monitor · Every Major Commodity Future, Returns, 52-Week Range, Positioning, Every Year Since 1996 · JustHodl.AI</title>
+<meta name="description" content="Energy, metals, grains, softs and livestock futures on one board with the S&amp;P 500 and the dollar: returns from a day to ten years, the 52-week range, distance from the high since 1996, the year change and its rank, managed money positioning, every calendar year since 1996 and each month's usual move.">
+<meta name="jh-primary-engine" content="justhodl-commodity-monitor">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🛢</text></svg>">
+<link rel="stylesheet" href="/jh-pro-screens.css?v=20261215a">
+</head>
+<body>
+<div class="container" id="ps-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Commodity monitor</h1>
+    <p class="subtitle">Every major commodity future on one board, with the S&amp;P 500 future and the dollar on top for comparison. Within each group the largest markets come first. A click on any name draws it since 1996 with its change from a year before.</p>
+    <nav class="crumbs">
+      <a href="/cot-extremes.html">positioning extremes</a>
+      <a href="/asset-returns.html">cross-asset returns</a>
+      <a href="/drawdowns.html">drawdowns and risk</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ps-status" id="ps-status" data-jh-chrome="1">Reading the document…</div>
+  </header>
+
+  <section id="s-now" data-jh-sec="1">
+    <div class="ps-tiles" id="cm-tiles" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-board" data-jh-sec="2">
+    <h2>The board <span class="sub">returns coloured by size · 52-week range from low (0) to high (100) · funds net and its 3-year rank from the CFTC report</span></h2>
+    <div id="cm-board" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-chart" data-jh-sec="3">
+    <h2><span id="cm-title">Gold</span> <span class="sub">weekly closes of the front future, and the change from a year before</span></h2>
+    <div class="ps-row" data-jh-chrome="1"><span class="ps-lbl">Market</span><select class="ps-btn" id="cm-sel" aria-label="market"></select><span id="cm-spans" style="display:contents"></span><button type="button" class="ps-btn" id="cm-log" aria-pressed="false">Log scale</button><button type="button" class="ps-btn" id="cm-vs" aria-pressed="false">Against the S&amp;P 500</button></div>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div id="cm-chart" data-ps3-chart="1"></div><div class="ps-tip" id="cm-chart-tip" data-hint="Point at the chart for the close on any week."></div><div id="cm-yc"></div></div>
+    <p class="ps-note" id="cm-note" data-jh-chrome="1" style="margin-top:8px"></p>
+  </section>
+  <section id="s-lists" data-jh-sec="4">
+    <h2>Strongest and weakest <span class="sub">commodities only</span></h2>
+    <div id="cm-lists" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-pos" data-jh-sec="5">
+    <h2>Who is long and short <span class="sub">managed money in each market, and how extreme that is for the last three years</span></h2>
+    <div id="cm-pos" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-years" data-jh-sec="6">
+    <h2>Every calendar year since 1996 <span class="sub">% change from the last close of the year before · newest first · * year to date</span></h2>
+    <div id="cm-years" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-season" data-jh-sec="7">
+    <h2>Each month's usual move <span class="sub">average change in the month since 1996, and the share of years it rose · this month outlined</span></h2>
+    <div id="cm-season" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="9">
+    <h2>Method and sources</h2>
+    <div id="ps-sources" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-pro-screens3.js?v=20261215a"></script>
+<script>
+  (function () { if (window.JHProScreens3) window.JHProScreens3.mount(window, 'commodities'); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

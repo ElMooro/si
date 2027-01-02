@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Tape Truth · dated research observations · JustHodl AI</title>
+<meta name="description" content="Dated bar-CVD proxies, FINRA short-sale volume and assumed dealer gamma. Directional and participant claims withheld; freshness unknown.">
+<style>
+:root{--bg:#0a0e14;--bg-1:#0c1018;--bg-2:#0f1420;--border:#1c2433;--border-bright:#2a3550;--fg-0:#fff;--fg-1:#e1e8f4;--fg-2:#a8b3c7;--fg-3:#6f7b91;--cyan:#22d3ee;--green:#26ffaf;--violet:#a78bfa;--amber:#fbbf24;--red:#ff5577;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--fg-1);font-family:var(--sans);font-size:14px;min-height:100vh}
+a{color:var(--cyan);text-decoration:none}
+.header{min-height:56px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:8px 24px;background:var(--bg-1);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:700}
+.brand-dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green)}
+.nav{display:flex;gap:4px;margin-left:12px;flex-wrap:wrap}.nav a{padding:7px 11px;font-size:12px;color:var(--fg-3);border-radius:5px;font-family:var(--mono)}.nav a.active{color:var(--cyan)}
+.wrap{max-width:1180px;margin:0 auto;padding:34px 24px 70px}
+.hero h1{font-size:28px;font-weight:800;color:var(--fg-0)}
+.hero h1 .grad{background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--fg-2);margin:6px 0 16px;max-width:860px}
+.badge{display:none;background:var(--amber);color:#000;border-radius:6px;padding:2px 10px;font-size:11px;font-weight:700;font-family:var(--mono);vertical-align:middle;margin-left:10px}
+.sec{margin-top:30px}
+.sec h2{font-size:15px;font-family:var(--mono);color:var(--fg-2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.card{background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:14px 14px 12px}
+.card .k{font-size:11px;font-family:var(--mono);color:var(--fg-3);text-transform:uppercase;letter-spacing:.4px}
+.card .v{font-size:22px;font-weight:800;color:var(--fg-0);margin-top:4px;font-family:var(--mono)}
+.card .s{font-size:11px;color:var(--fg-3);margin-top:3px}
+.pos{color:var(--green)!important}.neg{color:var(--red)!important}.amb{color:var(--amber)!important}
+table{width:100%;border-collapse:collapse;background:var(--bg-2);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+th{font-family:var(--mono);font-size:11px;color:var(--fg-3);text-transform:uppercase;letter-spacing:.4px;text-align:right;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--bg-1)}
+th:first-child,td:first-child{text-align:left}
+td{padding:8px 12px;font-family:var(--mono);font-size:13px;text-align:right;border-bottom:1px solid var(--border);color:var(--fg-1)}
+tr:last-child td{border-bottom:none}
+.note{color:var(--fg-3);font-size:11px;margin-top:10px;max-width:1000px}
+.chip{background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;opacity:.8}
+.chip b{font-size:12px;font-family:var(--mono)}
+.chip .w{font-size:11px;color:var(--fg-3);margin-top:3px}
+</style></head><body>
+<div class="header"><div class="wrap"><a class="logo" href="index.html">JUSTHODL<span>&middot;AI</span></a>
+<div class="nav"><a href="capital-flow.html">capital-flow</a><a href="earnings.html">earnings</a><a href="hot-money.html">hot money</a><a class="on" href="tape-truth.html">tape truth</a></div></div></div>
+<div class="wrap">
+<div class="hero"><h1>&#127902;&#65039; Tape Truth <span style="font-size:12px;color:var(--fg-2)">dated research observations</span></h1>
+<div id="sub" class="note">loading&hellip;</div>
+<div class="cards" id="idxgex"></div></div>
+<div class="sec"><h2>Qualification &mdash; calls withheld</h2>
+<div class="note">These inputs do not establish aggressor direction, participant identity or intent. Directional calls and conviction are withheld even for recent observations. Publication time does not refresh an older source observation.</div>
+<div id="verdicts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin-top:10px"></div></div>
+<div class="sec"><h2>Dealer Gamma Exposure</h2>
+<div class="note">CBOE delayed chains, DTE&le;45, gamma&middot;OI&middot;100&middot;spot&sup2;&middot;1% &mdash; calls positive, puts negative under the standard dealer assumption. Dealer positions are assumed, not observed. The crossover is a strike-ladder approximation. A response timestamp is not proof of the individual option or open-interest observation times; feed delay is unknown.</div>
+<div id="gex" style="overflow-x:auto"></div></div>
+<div class="sec"><h2>Bar-CVD proxy vs price</h2>
+<div class="note">Per-minute close-in-range delta v&middot;(2&middot;(c&minus;l)/(h&minus;l)&minus;1), summed per session &mdash; a bar approximation, never claimed as tick data. Blue line = cumulative bar proxy, grey = close, separately scaled. Signed trade flow is not measured; the ledger session keys are not verified underlying bar timestamps.</div>
+<div id="cvd" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px"></div></div>
+<div class="sec"><h2>Short-Volume Footprint</h2>
+<div class="note" id="fnote">FINRA CNMS daily short volume &divide; total volume. Short-sale volume is not net selling, short interest or participant intent.</div>
+<div id="finra" style="overflow-x:auto"></div></div>
+<div class="note">Engine: justhodl-tape-truth &middot; observation freshness UNKNOWN: no authoritative observation SLA. Source values are retained; calculations are research approximations.</div>
+</div>
+<script src="/jh-tape-truth.js"></script>
+<script>
+const PROXY="https://justhodl-data-proxy.raafouis.workers.dev";
+const T=JHTapeTruth, N=T.fmt;
+// Text fields are strings, not arbitrary values with coercion hooks.
+const E=x=>T.esc(typeof x==='string'?x:'—');
+const sourceLink='<a href="'+PROXY+'/data/tape-truth.json">Full source JSON</a>';
+const failure=(ticker,section,table=false)=>table
+ ? '<tr><td>'+E(ticker)+'</td><td colspan="9">'+section+' display unavailable · '+sourceLink+'</td></tr>'
+ : '<div class="card">'+E(ticker)+' · '+section+' display unavailable · '+sourceLink+'</div>';
+const CHART_LIMIT=1000;
+async function loadTape(){
+ const ids=['idxgex','verdicts','gex','cvd','finra'];
+ ids.forEach(id=>document.getElementById(id).innerHTML='');
+ document.getElementById('sub').textContent='Loading dated observations…';
+ let d;
+ try{const r=await fetch(PROXY+'/data/tape-truth.json?t='+Date.now());if(r.ok)d=await r.json();}catch(e){}
+ const names=d&&d.symbols&&typeof d.symbols==='object'?Object.keys(d.symbols):[];
+ const available=t=>{try{return T.view(d,t).available;}catch(e){return false;}};
+ const valid=names.some(available)||available('_SPX');
+ if(!valid){document.getElementById('sub').textContent=T.unavailable;return;}
+ document.getElementById('sub').textContent='Published '+d.generated_at+' · dated research observations · freshness UNKNOWN. Publication time is not an observation time.';
+ try{
+ const idx=T.view(d,'_SPX'),g=idx.observations?.gex;
+ if(idx.available&&g?.status==='OBSERVATIONS')document.getElementById('idxgex').innerHTML=
+  '<div class="card"><div class="k">SPX assumed net GEX</div><div class="v">'+N(g.net_gex_bn)+' $bn</div><div class="s">'+E(T.legText(idx,'gex'))+'</div></div>'+
+  '<div class="card"><div class="k">SPX strike-ladder crossover</div><div class="v">'+N(g.flip_approx)+'</div><div class="s">Approximation · spot '+N(g.spot)+'</div></div>'+
+  '<div class="card"><div class="k">SPX put/call OI</div><div class="v">'+N(g.put_call_oi)+'</div><div class="s">volume ratio '+N(g.put_call_vol)+'</div></div>';
+ }catch(e){document.getElementById('idxgex').innerHTML=failure('_SPX','GEX');}
+ let cards='',gex='<table><tr><th>symbol / source clock</th><th>spot</th><th>assumed net GEX $bn</th><th>model sign</th><th>crossover~</th><th>P/C OI</th><th>P/C vol</th><th>DTE≤5 vol</th><th>crossover dist</th><th>top wall</th></tr>',cvd='',finra='<table><tr><th>symbol / source clock</th><th>short-vol ratio</th><th>z (20d)</th><th>days</th></tr>';
+ for(const ticker of names){
+  let v;
+  try{v=T.view(d,ticker);}catch(e){cards+=failure(ticker,'Qualification');continue;}
+  const s=v.observations||{},c=s.cvd||{},g=s.gex,f=s.short_vol;
+  try{cards+='<div class="card"><div class="k">'+E(ticker)+'</div><div class="s">'+E(T.summary(v))+'</div></div>';}catch(e){cards+=failure(ticker,'Qualification');}
+  if(!v.available)continue;
+  const oldGex=gex;
+  try{if(g){
+   const label=E(ticker)+'<div class="note">'+E(T.legText(v,'gex'))+'</div>';
+   if(g.status!=='OBSERVATIONS')gex+='<tr><td>'+label+'</td><td colspan="9">Model observations unavailable</td></tr>';
+   else {const w=g.walls?.[0];gex+='<tr><td>'+label+'</td><td>'+N(g.spot)+'</td><td>'+N(g.net_gex_bn)+'</td><td>'+E(g.regime)+'</td><td>'+N(g.flip_approx)+'</td><td>'+N(g.put_call_oi)+'</td><td>'+N(g.put_call_vol)+'</td><td>'+N(g.dte5_vol_share_pct)+'%</td><td>'+N(g.dist_to_flip_pct)+'%</td><td>'+(w?N(w.strike)+' ('+N(w.net_gex_bn)+'bn)':'—')+'</td></tr>';}
+  }}catch(e){gex=oldGex+failure(ticker,'GEX',true);}
+  const oldCvd=cvd;
+  try{
+  const received=Array.isArray(c.series)?c.series:[];
+  // Bound validation, allocation and SVG size; do not imply full-ledger coverage.
+  const series=received.slice(-CHART_LIMIT);
+  cvd+='<div class="card"><div class="k">'+E(ticker)+'</div><div class="s">'+E(T.legText(v,'cvd'))+' · ledger session keys, not verified bar timestamps</div>';
+  cvd+='<div class="s">Chart coverage: last '+series.length+' of '+received.length+' supplied rows'+(received.length>CHART_LIMIT?' · capped subset; earlier rows not validated or plotted':'')+' · '+sourceLink+'</div>';
+  const chartable=series.length>=2&&series.every(x=>x&&T.finite(x.close)&&T.finite(x.cum_cvd)&&T.clock(x.d,'date').status==='VALID');
+  if(chartable){
+   const W=340,H=90,px=series.map(x=>x.close),cv=series.map(x=>x.cum_cvd);
+   const nx=a=>{let mn=Infinity,mx=-Infinity;for(const x of a){mn=Math.min(mn,x);mx=Math.max(mx,x);}const scale=Math.max(Math.abs(mn),Math.abs(mx))||1;return a.map(x=>mx===mn?H/2:H-6-(x/scale-mn/scale)/(mx/scale-mn/scale)*(H-16));};
+   const pts=a=>a.map((v,i)=>((i/(a.length-1))*W).toFixed(1)+','+v.toFixed(1)).join(' ');
+   cvd+='<svg width="100%" viewBox="0 0 '+W+' '+H+'" aria-label="Separately scaled close and bar CVD proxy"><polyline points="'+pts(nx(px))+'" fill="none" stroke="#6b7688" stroke-width="1.4"/><polyline points="'+pts(nx(cv))+'" fill="none" stroke="#22d3ee" stroke-width="1.6"/></svg><div class="s">'+E(series[0].d)+' to '+E(series.at(-1).d)+'</div>';
+  }else cvd+='<div class="s">Dated chart unavailable or fewer than two observations.</div>';
+  cvd+='<div class="s">Sessions '+N(c.n_days,0)+' · session bar-CVD '+N(c.session_cvd,0)+' share proxy · 5d proxy '+N(c.cvd_5d,0)+' · price 5d '+N(c.price_chg_5d_pct)+'%</div><div class="s">Legacy computed context (unqualified): volume ratio '+N(c.vol_ratio_20d)+' · close/VWAP '+N(c.close_vs_vwap_pct)+'% · close-in-range '+N(c.clv_session)+' · churn flag '+E(typeof c.churn_flag==='boolean'?String(c.churn_flag):'unavailable')+' · top/bottom divergence flags '+E(typeof c.top_divergence==='boolean'?String(c.top_divergence):'not supplied')+'/'+E(typeof c.bottom_divergence==='boolean'?String(c.bottom_divergence):'not supplied')+'</div></div>';
+  }catch(e){cvd=oldCvd+failure(ticker,'CVD');}
+  const oldFinra=finra;
+  try{if(f)finra+='<tr><td>'+E(ticker)+'<div class="note">'+E(T.legText(v,'short_vol'))+'</div></td><td>'+N(f.ratio,4)+'</td><td>'+N(f.z_20d)+'</td><td>'+N(f.n_days,0)+'</td></tr>';}catch(e){finra=oldFinra+failure(ticker,'FINRA',true);}
+ }
+ document.getElementById('verdicts').innerHTML=cards;
+ document.getElementById('gex').innerHTML=gex+'</table>';
+ document.getElementById('cvd').innerHTML=cvd;
+ document.getElementById('finra').innerHTML=finra+'</table>';
+}
+loadTape();
+</script><script src="/sidebar.js" defer></script>
+</body></html>

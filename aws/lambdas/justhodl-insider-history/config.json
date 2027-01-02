@@ -1,0 +1,19 @@
+{
+  "runtime": "python3.12",
+  "memory": 2048,
+  "timeout": 900,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Every insider purchase and sale filed with the SEC since 2006 (SEC Forms 3/4/5 data sets + banked Form 4 feed): market buyers vs sellers monthly, roles, 10b5-1 sales, S&P 500, per company history. Daily.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live",
+    "FEED_DAYS": "130"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-insider-history-daily",
+    "cron": "cron(25 23 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Insider history, daily 23:25 UTC: after justhodl-sec-datasets banks a new quarter (22:47) and the day's Form 4 feed"
+  }
+}

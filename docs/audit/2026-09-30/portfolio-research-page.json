@@ -1,0 +1,359 @@
+{
+  "stage": 457,
+  "status": "exact_static_source_release_accepted_actual_private_and_file_save_unverified",
+  "predecessor_site_commit": "3ac6d7d9dabcc4a6f705e18f248ef804ebc5b51c",
+  "native_snapshot_source_commit": "3ac6d7d9dabcc4a6f705e18f248ef804ebc5b51c",
+  "native_snapshot_runtime": {
+    "code_sha256": "gncVDSmFytxfEEclPw43q23AeIBpeDi/QRMEzziLlvA=",
+    "source_files_checked": 3,
+    "handler_bytes": 59824,
+    "timeout": 180,
+    "memory_mb": 512,
+    "receipt": {
+      "status": "matched",
+      "commit": "3ac6d7d9dabcc4a6f705e18f248ef804ebc5b51c"
+    },
+    "schedules": [
+      {
+        "kind": "EventBridge rule",
+        "name": "justhodl-portfolio-snapshot-hourly",
+        "state": "ENABLED",
+        "expression": "cron(40 * * * ? *)",
+        "native_targets": 1,
+        "qualified_targets": [
+          "arn:aws:lambda:us-east-1:857687956942:function:justhodl-portfolio-snapshot:live"
+        ]
+      },
+      {
+        "kind": "EventBridge Scheduler",
+        "name": "portfolio-snapshot-sched",
+        "state": "ENABLED",
+        "expression": "cron(40 * * * ? *)",
+        "timezone": "UTC",
+        "native_targets": 1,
+        "group": "default",
+        "target_qualifier": "live"
+      }
+    ],
+    "function_name": "justhodl-portfolio-snapshot",
+    "runtime": "python3.12",
+    "handler": "lambda_function.lambda_handler",
+    "architectures": [
+      "x86_64"
+    ],
+    "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+    "ephemeral_storage_mb": 512,
+    "active_alias": {
+      "alias": "live",
+      "version": "10",
+      "code_sha256": "gncVDSmFytxfEEclPw43q23AeIBpeDi/QRMEzziLlvA="
+    }
+  },
+  "fixtures": {
+    "index.html.txt": {
+      "path": "tests/fixtures/pre-portfolio-research-page/index.html.txt",
+      "bytes": 36414,
+      "sha256": "1e01f6f9a5e165b00b59437506b018f953d07aedc53a60bad779791fae82d788"
+    }
+  },
+  "actual_private_reads": 0,
+  "provider_requests": 0,
+  "native_invocations": 0,
+  "scope": "Presentation and local verification of evidence already in the loaded snapshot; no new data requests or portfolio writes.",
+  "source_files": {
+    "portfolio/index.html": {
+      "bytes": 38866,
+      "sha256": "d1922fa7a6e6001b307ab89b898005459c5b7bd48750da7306510b0594f9660d"
+    },
+    "jh-portfolio-research.js": {
+      "bytes": 5693,
+      "sha256": "c64ec474d1154f915eba5857e30191f0f4bade8ba56de2120867a0245e34f819"
+    },
+    "jh-portfolio-research-page.js": {
+      "bytes": 7876,
+      "sha256": "34e1fd819f4306ea98f8dcc8597bb0be3dc0f6ba1adcdb2664eee56edaaeb917"
+    },
+    "scripts/page_sources.py": {
+      "bytes": 6519,
+      "sha256": "c5956d3b6e9ce673e84bf341c7269cf2f2fc9bc5055b1bec6ebcfdcfafba4978"
+    },
+    "tests/portfolio-research.test.js": {
+      "bytes": 13784,
+      "sha256": "edd94c2b4956ed67fbe25a961a0e1098c57110e71793f2e0a5ed154ce3938d1b"
+    },
+    "tests/deployment/test_page_data_contracts.py": {
+      "bytes": 28211,
+      "sha256": "54eeb61d26db8026c20035f5946a2d7ff5f95131603f3887ec79392c64b29af9"
+    }
+  },
+  "source_inventory_sha256": "dbeb91a426ce1d709015c775cec0522c4baa899d65970b2ec3c4cb104c365a04",
+  "synthetic_acceptance": {
+    "fixture": "tests/fixtures/portfolio-research-browser-synthetic.json",
+    "bytes": 3339942,
+    "sha256": "9ea45b4de1a30ec5214858f2dfc8816a95cccce232bee604a16d950472e13ceb",
+    "complete_cases": 6,
+    "watchlist_rows_per_native_case": 105,
+    "native_source_execution": "current reviewed code with complete invented sources, marks and book; all I/O mocked",
+    "fault_cases": [
+      "corrupt hash",
+      "legacy missing research contract"
+    ]
+  },
+  "browser_acceptance": {
+    "scope": "Isolated localhost current page with current helpers, complete invented handler/model frames and fake auth; no external connection paths permitted. Production build companions and actual authentication are not acceptance-tested here.",
+    "desktop_viewport_width": 1280,
+    "mobile_viewport_width": 360,
+    "mobile_document_scroll_width": 345,
+    "mobile_join_region_px": 275,
+    "mobile_join_scroll_width_px": 580,
+    "checks": [
+      "literal 900719925474099312345 preserved",
+      "corrupt SHA refused without exposing bytes",
+      "invalid UTF-8 shown as binary-only",
+      "missing source disables inspection",
+      "legacy evidence unavailable",
+      "failed refresh clears preceding evidence and holdings",
+      "valid refresh recovers controls",
+      "duplicate alpha references retain [0,1] and no chosen winner",
+      "all 105 watchlist references inspectable",
+      "Enter opens; close returns focus to opener",
+      "final desktop two-column and mobile one-column layouts",
+      "no page-wide horizontal overflow"
+    ],
+    "console_errors_or_warnings": [],
+    "download_file_save_verified": false,
+    "download_limitation": "Both documented in-app browser download event/media mechanisms timed out. The real Blob bytes, MIME type and URL cleanup are covered independently by tests."
+  },
+  "tests": {
+    "research_frontend_focused": 22,
+    "frontend": 2061,
+    "snapshot_unit": 108,
+    "snapshot_handler": 4,
+    "admin_unit": 55,
+    "admin_existing": 8,
+    "risk_unit": 80,
+    "risk_handler": 10,
+    "scenario": 24,
+    "deployment_static": 806,
+    "deployment_shell": 15,
+    "page_graphs": 599,
+    "companion_wires": 143
+  },
+  "checks": {
+    "frontend": "84a3e4f95d79ba97521fd68a74dfda1686cbde21cc45cc669d54321d4c84a6cf",
+    "deployment": "66a47d2ba6f7053b78666ee00dbd37dcc9708b00f8e62051e56e4676a21f8120",
+    "graphs": "b33aae12bbbfc99c8f74b9c516f75c51553df42a7aa9002289e6e7d5d62e30b5",
+    "wiring": "696f89bfb81738e10fe15ad434a770db6416d9d92a68e291a81b67e2c5512233",
+    "contract-check": "9839be31906b17757fb5764e5236aa08a2e70c002c4b2280cc765375cd90737e",
+    "dependencies": "44644b926b0ac1c8d911baadf9d839d2026e36c9cfadd42a600858eabb95ac24",
+    "justhodl-portfolio-snapshot": "2420370635514c0c5e8469f3edeb7658d26875efb11fa3b656308a3217ba4e03",
+    "justhodl-portfolio-admin": "b8559f5e8b6ccc2b12850d1fa76a4f4399958b000ddbc3ba6ffd9d4b4b9d716c",
+    "justhodl-portfolio-risk": "9c8ca5830629a977989770332735716dcefc1faf9bad9165265aca55e12dec17",
+    "justhodl-position-sizer": "aa03b8aafb9fb85a53fbc7597c16193c4311cd095b3340f3526d1ab01062bcab"
+  },
+  "investment_qualification": "BLOCKED",
+  "normal_private_publication_verified": false,
+  "additional_data_requests": 0,
+  "source_commit": "6f7b487042bdb4e25ffed8f9b336b6f3b67eca0f",
+  "static_acceptance": {
+    "checked_at": "2026-09-30T09:36:35.047770+00:00",
+    "intended_commit": "6f7b487042bdb4e25ffed8f9b336b6f3b67eca0f",
+    "served_commit": "6f7b487042bdb4e25ffed8f9b336b6f3b67eca0f",
+    "assets": {
+      "portfolio-manager.html": {
+        "bytes": 30627,
+        "sha256": "4146e489e14b3391654e2b4b02869b338de63f0ef825df6353df8ad3a627417b",
+        "matches_manifest": true
+      },
+      "portfolio/index.html": {
+        "bytes": 45351,
+        "sha256": "219db606f57da9e1337a28a1987efb3d1be5f51bcef15674daf3b5d965b5ba64",
+        "matches_manifest": true,
+        "helper_content_version_matches_reviewed_source": true
+      },
+      "position-sizer.html": {
+        "bytes": 11687,
+        "sha256": "c3c826183f631fc8581f95f7d6ef18bcd10b6bc5057aa22ec3c90a9138ae6deb",
+        "matches_manifest": true,
+        "model_sri_matches_reviewed_source": true
+      },
+      "cb-injection.html": {
+        "bytes": 14823,
+        "sha256": "9cbe558a4ab33ff2d3863cccbdcaea377cd030c3d38d900f8a4e5e79f97f20d0",
+        "matches_manifest": true
+      },
+      "liquidity.html": {
+        "bytes": 68345,
+        "sha256": "214a35ac02ed6f33259899d5e3b14a61029f83cd457e305ff9dab5b25ee4381d",
+        "matches_manifest": true
+      },
+      "calls.html": {
+        "bytes": 28187,
+        "sha256": "78ab9d0ff81db45243c00ea4443dd7cd72e260e8a86ce3069865b4fa51b316c0",
+        "matches_manifest": true
+      },
+      "engine-data.html": {
+        "bytes": 3125,
+        "sha256": "9e8c92f3123b5706f20e10ba18e16f243d4646cc4496d2a76096913305d30ad9",
+        "matches_manifest": true
+      },
+      "capitulation.html": {
+        "bytes": 9023,
+        "sha256": "bbe1f62d3958c02c2fcefab593722435539f31611a42252ba3fa6c809903f449",
+        "matches_manifest": true,
+        "embedded_primary_contract_matches_source": true
+      },
+      "market-extremes.html": {
+        "bytes": 10103,
+        "sha256": "846e453f3bb0882e8649fb306064c8b647a5495fb2a82b7d9f767f03762f6214",
+        "matches_manifest": true,
+        "embedded_primary_contract_matches_source": true
+      },
+      "jh-portfolio-research.js": {
+        "bytes": 5693,
+        "sha256": "c64ec474d1154f915eba5857e30191f0f4bade8ba56de2120867a0245e34f819",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "jh-portfolio-research-page.js": {
+        "bytes": 7876,
+        "sha256": "34e1fd819f4306ea98f8dcc8597bb0be3dc0f6ba1adcdb2664eee56edaaeb917",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "private-artifacts.js": {
+        "bytes": 13930,
+        "sha256": "46c7756d1aca94b665018d061e69f31ee6c1bc78b78520032b185877b6d9fff7",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "jh-evidence-io.js": {
+        "bytes": 5002,
+        "sha256": "c9fe373a4b12ca8cb2e00b1d8836144e15f49460237e6dabfe126e8329a2c8fe",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "jh-portfolio-binding.js": {
+        "bytes": 3954,
+        "sha256": "6eacaae1b6c57623f6a1bcaa91550cbed7b15167e05e1ac7b92a1ce248d6fd88",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "jh-portfolio-risk-contract.js": {
+        "bytes": 5067,
+        "sha256": "6f0e335170f0d12f62bad6e6e93509e08194e6663a44bf1b508859312adb6b48",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "jh-portfolio-scenario.js": {
+        "bytes": 7387,
+        "sha256": "b57f2ae734e5361da388e5821e0ebe0a6e4dc03fad0ed3e23db94c651d879512",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "jh-portfolio-scenario-io.js": {
+        "bytes": 3035,
+        "sha256": "d086206d726dc95a0dea5c4761a32265650c9682eddb60bfe7bf8b94471cfc1e",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "jh-portfolio-scenario-page.js": {
+        "bytes": 9325,
+        "sha256": "6956ee0c069450746e095d8b527f247fac11bfbc8c3d20d095cd907a0c51323f",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "jh-cb-research.js": {
+        "bytes": 15703,
+        "sha256": "257483f30ef8aa5dba8a02b618a801d3a57f4850fa119e84e0b0d122b6e95ce1",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "jh-cb-page.js": {
+        "bytes": 1072,
+        "sha256": "6b65197f31be70ddedf8de79eca973e9a793aeb14de21ada75e3ade099e82a78",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "jh-liquidity-research.js": {
+        "bytes": 6746,
+        "sha256": "5e5275e5ada32b104faba487f951c63222d90d2713bf83296ad868ac8ba90886",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "calls-page.js": {
+        "bytes": 13589,
+        "sha256": "7895b04c97165bbb512e23645f4f2a1abf7ea73016f4af15c9d8100be6e5b7c8",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "jh-public-brief.js": {
+        "bytes": 25766,
+        "sha256": "abcc09346c3aa21463b706524e029ae24906c9da10ca8f9a033beadf6604b05d",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "jh-extremes-research.js": {
+        "bytes": 16212,
+        "sha256": "2fd70fb891878b317f10de9aefc0dfc56f2caede3bcbc24b56539c1b55b99139",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "jh-data-inspector.js": {
+        "bytes": 34117,
+        "sha256": "dd7fc12b2955aa972257183b2e33fb69387f117538745b6e09a0c064637251d5",
+        "matches_manifest": true,
+        "matches_source_after_declared_build_transform": true
+      },
+      "engine-manifest.json": {
+        "bytes": 3069098,
+        "sha256": "6399462fc7e43356fda74f8fbbeb212e7911f7d36e2eeae0b6df70fe0f66c5c1",
+        "matches_manifest": true
+      },
+      "config/page-data-contracts.json": {
+        "bytes": 7666089,
+        "sha256": "844e0a41e81c5b56f2a06eb06372de306beeb1d7f344684f6c967b2245838fd3",
+        "matches_manifest": true
+      }
+    },
+    "scope": "Whole static HTML, existing scripts and generated source registries only. No execution or current/private/derived packet requests."
+  },
+  "unchanged_native_receipt": {
+    "actor": "ElMooro",
+    "code_sha256": "gncVDSmFytxfEEclPw43q23AeIBpeDi/QRMEzziLlvA=",
+    "commit": "3ac6d7d9dabcc4a6f705e18f248ef804ebc5b51c",
+    "deployed_at": "2026-09-30T08:56:47Z",
+    "function": "justhodl-portfolio-snapshot",
+    "run_id": "36692635430",
+    "run_url": "https://github.com/ElMooro/si/actions/runs/36692635430",
+    "schema": "release-receipt.v1",
+    "source": {
+      "lambda_function.py": {
+        "bytes": 59824,
+        "sha256": "53b94ef1cf3ddb91a0f1ed1ac252e6a7d2e4f0f6d11f82e139706b33b54dd640"
+      }
+    },
+    "verified": true,
+    "workflow": "deploy-lambdas.yml",
+    "zip_bytes": 966137,
+    "zip_sha256_hex": "8277150d2985cadc5f1047253f0e37ab6dc07880697838bf411304cf388b96f0"
+  },
+  "release_runs": {
+    "lambda_workflow": 36696616107,
+    "pages": 36696616178
+  },
+  "browser_images": {
+    "desktop": {
+      "path": "docs/audit/2026-09-30/portfolio-research-page-desktop.jpg",
+      "bytes": 311751,
+      "sha256": "47f921d7420ab669004d70178c4b05f2631422eb1c7dfcfbefcad8fc3979889b",
+      "scope": "Isolated invented data; not a live account screenshot."
+    },
+    "mobile": {
+      "path": "docs/audit/2026-09-30/portfolio-research-page-mobile.jpg",
+      "bytes": 33499,
+      "sha256": "21ab4b24c1eb8bf240e1bbe3f3e48c29f20cd7e4661672ab4965a8141619f94d",
+      "scope": "Isolated invented data; not a live account screenshot."
+    }
+  }
+}

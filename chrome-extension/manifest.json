@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "JustHodl \u2014 TradingView Notes",
+  "short_name": "JH TV Notes",
+  "version": "1.9.1",
+  "description": "Sync your TradingView notes, watchlists AND chart history into JustHodl \u2014 taps TradingView's own network traffic and WebSocket bar stream.",
+  "permissions": [
+    "alarms",
+    "scripting",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://*.lambda-url.us-east-1.on.aws/*",
+    "https://*.tradingview.com/*",
+    "https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/*",
+    "https://justhodl.ai/*",
+    "https://scanner.tradingview.com/*",
+    "https://symbol-search.tradingview.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.tradingview.com/*"
+      ],
+      "js": [
+        "inject.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://www.tradingview.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "JustHodl TV Notes \u2014 Click to harvest"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JustHodl &middot; OFR Financial Intelligence - v8.0</title>
+    
+    <!-- Required Libraries -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+    
+    <style>
+        /* KEEP ALL THE ORIGINAL STYLES - No changes needed */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #151932 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        
+        /* Header Styles */
+        .header {
+            background: rgba(20, 24, 44, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00ff88, #00ccff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .header-stats {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            min-width: 100px;
+        }
+        
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #00ff88;
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+        }
+        
+        /* Risk Level Indicator */
+        .risk-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .risk-level {
+            font-weight: bold;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+        }
+        
+        .risk-low {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+        }
+        
+        .risk-medium {
+            background: rgba(255, 170, 0, 0.2);
+            color: #ffaa00;
+        }
+        
+        .risk-high {
+            background: rgba(255, 68, 68, 0.2);
+            color: #ff4444;
+        }
+        
+        .risk-critical {
+            background: rgba(255, 0, 0, 0.3);
+            color: #ff0000;
+            animation: criticalPulse 1s ease-in-out infinite;
+        }
+        
+        @keyframes criticalPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        /* API Status Indicators */
+        .api-status {
+            display: flex;
+            gap: 1rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .api-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-dot.connected {
+            background: #00ff88;
+        }
+        
+        .status-dot.error {
+            background: #ff4444;
+        }
+        
+        .status-dot.loading {
+            background: #ffaa00;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Container */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        /* Tabs Navigation */
+        .tabs-nav {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 0.5rem;
+            overflow-x: auto;
+        }
+        
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            color: #888;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+        
+        .tab-btn.active {
+            background: #00ff88;
+            color: #000;
+            font-weight: bold;
+        }
+        
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Key Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .metric-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.1);
+        }
+        
+        .metric-title {
+            font-size: 0.875rem;
+            color: #888;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+        
+        .metric-value {
+            font-size: 1.75rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-change {
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .positive { color: #00ff88; }
+        .negative { color: #ff4444; }
+        .neutral { color: #888; }
+        
+        /* Market Phase Banner */
+        .market-phase-banner {
+            background: linear-gradient(90deg, #00ff88, #00ccff);
+            color: #000;
+            padding: 12px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            animation: phaseGlow 2s ease-in-out infinite;
+            position: sticky;
+            top: 80px;
+            z-index: 999;
+        }
+        
+        @keyframes phaseGlow {
+            0%, 100% { opacity: 0.9; }
+            50% { opacity: 1; }
+        }
+        
+        /* Data Grid */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .data-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .data-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.2);
+            border-color: #00ff88;
+        }
+        
+        .data-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .data-title {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .data-source {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            background: rgba(0, 255, 136, 0.2);
+            border-radius: 4px;
+            color: #00ff88;
+        }
+        
+        .data-value {
+            font-size: 1.75rem;
+            font-weight: bold;
+            margin: 0.75rem 0;
+        }
+        
+        .data-change {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        /* Chart Container */
+        .chart-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+        
+        #mainChart, #categoryChart, .historical-chart {
+            height: 500px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Loading Spinner */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(0, 255, 136, 0.3);
+            border-top-color: #00ff88;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Error/Success Messages */
+        .message {
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        
+        .error-message {
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid #ff4444;
+            color: #ff6666;
+        }
+        
+        .success-message {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid #00ff88;
+            color: #00ff88;
+        }
+
+        /* Crisis Alert Styles */
+        .crisis-alert {
+            background: rgba(255, 0, 0, 0.15);
+            border: 2px solid #ff0000;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            animation: criticalPulse 1s ease-in-out infinite;
+        }
+
+        .prediction-card {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 204, 255, 0.1));
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .signal-card {
+            background: linear-gradient(135deg, rgba(255, 170, 0, 0.1), rgba(255, 136, 0, 0.1));
+            border: 1px solid rgba(255, 170, 0, 0.3);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .data-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs-nav {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Market Phase Banner -->
+    <div class="market-phase-banner" id="marketPhaseBanner">
+        🏦 OFR SYSTEMIC RISK STATUS: ANALYZING...
+    </div>
+    
+    <header class="header">
+        <div class="logo">
+            🏦 JustHodl OFR Platform
+            <span style="font-size: 0.875rem; color: #888;">v8.0</span>
+        </div>
+        
+        <div class="header-stats">
+            <div class="stat-item">
+                <div class="stat-value" id="activeIndicators">42</div>
+                <div class="stat-label">OFR Indicators</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalCategories">8</div>
+                <div class="stat-label">Categories</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="lastUpdate">--</div>
+                <div class="stat-label">Last Update</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value"></div>
+                <div class="stat-label">Monthly Cost</div>
+            </div>
+        </div>
+        
+        <div class="risk-indicator">
+            <span>Systemic Risk:</span>
+            <span class="risk-level risk-low" id="riskLevel">LOADING...</span>
+        </div>
+        
+        <div class="api-status">
+            <div class="api-indicator">
+                <div class="status-dot loading" id="ofrApiStatus"></div>
+                <span>OFR API</span>
+            </div>
+            <div class="api-indicator">
+                <div class="status-dot loading" id="lambdaStatus"></div>
+                <span>Lambda</span>
+            </div>
+            <div class="api-indicator">
+                <div class="status-dot loading" id="s3Status"></div>
+                <span>S3 Storage</span>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Navigation Tabs -->
+        <div class="tabs-nav">
+            <button class="tab-btn active" data-tab="overview">📊 Overview</button>
+            <button class="tab-btn" data-tab="financial-stress">💹 Financial Stress</button>
+            <button class="tab-btn" data-tab="systemic-risk">⚠️ Systemic Risk</button>
+            <button class="tab-btn" data-tab="leverage">📈 Leverage & Liquidity</button>
+            <button class="tab-btn" data-tab="markets">🏛️ Market Monitors</button>
+            <button class="tab-btn" data-tab="credit">💳 Credit Risk</button>
+            <button class="tab-btn" data-tab="concentration">🎯 Market Concentration</button>
+            <button class="tab-btn" data-tab="volatility">📉 Volatility</button>
+            <button class="tab-btn" data-tab="crisis">🚨 Crisis Indicators</button>
+            <button class="tab-btn" data-tab="ml-predictions">🤖 ML Predictions</button>
+            <button class="tab-btn" data-tab="trading-signals">📡 Trading Signals</button>
+            <button class="tab-btn" data-tab="stfm">🚰 Short-Term Funding</button>
+        </div>
+        
+        <!-- Overview Tab -->
+        <div class="tab-content active" id="overview">
+            <!-- Key OFR Metrics -->
+            <div class="metrics-grid" id="keyMetrics">
+                <!-- Metrics will be added here dynamically -->
+            </div>
+            
+            <!-- Main Chart -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2 class="chart-title">OFR Systemic Risk Overview</h2>
+                </div>
+                <div id="mainChart"></div>
+            </div>
+            
+            <!-- All indicators grid -->
+            <div class="data-grid" id="overviewGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Financial Stress Tab -->
+        <div class="tab-content" id="financial-stress">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2 class="chart-title">Financial Stress Historical Trends</h2>
+                </div>
+                <div id="financialStressChart" class="historical-chart"></div>
+            </div>
+            <div class="data-grid" id="financialStressGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Systemic Risk Tab -->
+        <div class="tab-content" id="systemic-risk">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2 class="chart-title">Systemic Risk Historical Analysis</h2>
+                </div>
+                <div id="systemicRiskChart" class="historical-chart"></div>
+            </div>
+            <div class="data-grid" id="systemicRiskGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Leverage Tab -->
+        <div class="tab-content" id="leverage">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2 class="chart-title">Leverage & Liquidity Historical Data</h2>
+                </div>
+                <div id="leverageChart" class="historical-chart"></div>
+            </div>
+            <div class="data-grid" id="leverageGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Markets Tab -->
+        <div class="tab-content" id="markets">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2 class="chart-title">Market Monitors Historical Trends</h2>
+                </div>
+                <div id="marketsChart" class="historical-chart"></div>
+            </div>
+            <div class="data-grid" id="marketsGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Credit Risk Tab -->
+        <div class="tab-content" id="credit">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2 class="chart-title">Credit Risk Historical Analysis</h2>
+                </div>
+                <div id="creditChart" class="historical-chart"></div>
+            </div>
+            <div class="data-grid" id="creditGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Market Concentration Tab -->
+        <div class="tab-content" id="concentration">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2 class="chart-title">Market Concentration Historical Data</h2>
+                </div>
+                <div id="concentrationChart" class="historical-chart"></div>
+            </div>
+            <div class="data-grid" id="concentrationGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Volatility Tab -->
+        <div class="tab-content" id="volatility">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2 class="chart-title">Volatility Historical Trends</h2>
+                </div>
+                <div id="volatilityChart" class="historical-chart"></div>
+            </div>
+            <div class="data-grid" id="volatilityGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Crisis Indicators Tab -->
+        <div class="tab-content" id="crisis">
+            <div class="crisis-alert" id="crisisAlert" style="display: none;">
+                <h3 style="color: #ff0000; margin-bottom: 1rem;">🚨 CRISIS WARNING DETECTED</h3>
+                <div id="crisisMessage"></div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2 class="chart-title">Crisis Indicators Dashboard</h2>
+                </div>
+                <div id="crisisChart" class="historical-chart"></div>
+            </div>
+            
+            <div class="data-grid" id="crisisGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ML Predictions Tab -->
+        <div class="tab-content" id="ml-predictions">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2 class="chart-title">AI Risk Predictions</h2>
+                </div>
+                <div id="mlChart" class="historical-chart"></div>
+            </div>
+            
+            <div class="data-grid" id="mlGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trading Signals Tab -->
+        <div class="tab-content" id="trading-signals">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2 class="chart-title">Trading Signals Based on OFR Data</h2>
+                </div>
+                <div id="tradingChart" class="historical-chart"></div>
+            </div>
+            
+            <div class="data-grid" id="tradingGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // OFR API Configuration
+        const OFR_CONFIG = {
+            API: {
+                baseUrl: '' /* legacy OFR API retired — ops 3438 */,
+                endpoints: {
+                    stats: '/stats',
+                    search: '/search',
+                    collect: '/collect',
+                    historical: '/historical'
+                }
+            }
+        };
+        
+        // Global state
+        let currentData = {
+            allIndicators: [],
+            categories: {},
+            stats: {},
+            historicalData: {},
+            lastUpdate: null
+        };
+        
+        let activeTab = 'overview';
+        let autoRefreshInterval = null;
+        
+        // Initialize the platform
+        async function initializePlatform() {
+            console.log('🚀 Initializing JustHodl OFR Platform...');
+            
+            // Test API connections
+            await testAPIConnections();
+            
+            // Load initial data
+            await loadOFRData();
+            
+            // Load historical data
+            await loadHistoricalData();
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Initialize charts
+            initializeCharts();
+            
+            // Start auto-refresh (60 seconds)
+            startAutoRefresh();
+            
+            console.log('✅ OFR Platform initialized successfully');
+        }
+        
+        // Test OFR API connections
+        async function testAPIConnections() {
+            if (!OFR_CONFIG.API.baseUrl) return; /* legacy OFR API retired (ops 3438): no calls to a blank address (ops 7547) */
+            const ofrStatus = document.getElementById('ofrApiStatus');
+            const lambdaStatus = document.getElementById('lambdaStatus');
+            const s3Status = document.getElementById('s3Status');
+            
+            try {
+                console.log('Testing OFR API connection...');
+                const statsUrl = OFR_CONFIG.API.baseUrl + OFR_CONFIG.API.endpoints.stats;
+                console.log('Stats URL:', statsUrl);
+                
+                const response = await fetch(statsUrl);
+                console.log('Stats response status:', response.status);
+                
+                if (response.ok) {
+                    const stats = await response.json();
+                    console.log('Stats data:', stats);
+                    
+                    ofrStatus.className = 'status-dot connected';
+                    lambdaStatus.className = 'status-dot connected';
+                    s3Status.className = 'status-dot connected';
+                    
+                    // Update header stats
+                    document.getElementById('activeIndicators').textContent = stats.total_indicators || 42;
+                    document.getElementById('totalCategories').textContent = Object.keys(stats.categories || {}).length || 8;
+                    
+                    // Format last update time
+                    if (stats.last_update) {
+                        const lastUpdate = new Date(stats.last_update);
+                        const timeAgo = getTimeAgo(lastUpdate);
+                        document.getElementById('lastUpdate').textContent = timeAgo;
+                    }
+                    
+                    currentData.stats = stats;
+                    console.log(`OFR API connected: ${stats.total_indicators} indicators available`);
+                } else {
+                    console.error('Stats check failed:', response.status);
+                    ofrStatus.className = 'status-dot error';
+                    lambdaStatus.className = 'status-dot error';
+                    s3Status.className = 'status-dot error';
+                }
+            } catch (error) {
+                console.error('OFR API connection error:', error);
+                ofrStatus.className = 'status-dot error';
+                lambdaStatus.className = 'status-dot error';
+                s3Status.className = 'status-dot error';
+            }
+        }
+        
+        // Load all OFR data with accurate values
+        async function loadOFRData() {
+            if (!OFR_CONFIG.API.baseUrl) return; /* legacy OFR API retired (ops 3438): no calls to a blank address (ops 7547) */
+            try {
+                console.log('Loading OFR data...');
+                
+                // Get all indicators via search with no query - ensure we get latest values
+                const searchUrl = `${OFR_CONFIG.API.baseUrl}${OFR_CONFIG.API.endpoints.search}?limit=100&latest=true`;
+                const response = await fetch(searchUrl);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log(`Loaded ${data.total_results} OFR indicators`);
+                    
+                    currentData.allIndicators = data.results || [];
+                    
+                    // Organize by category
+                    currentData.categories = {};
+                    currentData.allIndicators.forEach(indicator => {
+                        const category = indicator.category || 'Other';
+                        if (!currentData.categories[category]) {
+                            currentData.categories[category] = [];
+                        }
+                        currentData.categories[category].push(indicator);
+                    });
+                    
+                    // Update displays
+                    updateKeyMetrics();
+                    updateMainChart();
+                    updateCategoryGrids();
+                    detectMarketPhase();
+                    updateRiskLevel();
+                    updateCrisisIndicators();
+                    updateMLPredictions();
+                    updateTradingSignals();
+                }
+            } catch (error) {
+                console.error('Error loading OFR data:', error);
+            }
+        }
+
+        // Load historical data for all indicators
+        async function loadHistoricalData() {
+            if (!OFR_CONFIG.API.baseUrl) return; /* legacy OFR API retired (ops 3438): no calls to a blank address (ops 7547) */
+            try {
+                console.log('Loading historical data...');
+                
+                const historicalUrl = `${OFR_CONFIG.API.baseUrl}${OFR_CONFIG.API.endpoints.historical}?period=1y`;
+                const response = await fetch(historicalUrl);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    currentData.historicalData = data;
+                    
+                    // Update historical charts
+                    updateHistoricalCharts();
+                }
+            } catch (error) {
+                console.error('Error loading historical data:', error);
+                // Generate mock historical data if API fails
+                /* mock generator retired (ops 3438) */
+            }
+        }
+
+        // Update historical charts for all tabs
+        function updateHistoricalCharts() {
+            updateCategoryHistoricalChart('financial-stress', 'financialStressChart', 'Financial Stress');
+            updateCategoryHistoricalChart('systemic-risk', 'systemicRiskChart', 'Systemic Risk');
+            updateCategoryHistoricalChart('leverage', 'leverageChart', 'Leverage Liquidity');
+            updateCategoryHistoricalChart('markets', 'marketsChart', 'Market Monitors');
+            updateCategoryHistoricalChart('credit', 'creditChart', 'Credit Risk');
+            updateCategoryHistoricalChart('concentration', 'concentrationChart', 'Market Concentration');
+            updateCategoryHistoricalChart('volatility', 'volatilityChart', 'Volatility Indicators');
+            updateCrisisChart();
+            updateMLChart();
+            updateTradingChart();
+        }
+
+        // Update category historical chart
+        function updateCategoryHistoricalChart(category, chartId, categoryName) {
+            const chartDiv = document.getElementById(chartId);
+            if (!chartDiv) return;
+            
+            const categoryIndicators = currentData.categories[categoryName] || [];
+            const traces = [];
+            
+            categoryIndicators.slice(0, 5).forEach(indicator => {
+                const historicalData = currentData.historicalData[indicator.symbol];
+                if (historicalData) {
+                    traces.push({
+                        x: historicalData.map(d => d.date),
+                        y: historicalData.map(d => d.value),
+                        type: 'scatter',
+                        mode: 'lines',
+                        name: indicator.name,
+                        line: { width: 2 }
+                    });
+                }
+            });
+            
+            const layout = {
+                title: `${categoryName} - Historical Trends`,
+                paper_bgcolor: 'rgba(0, 0, 0, 0)',
+                plot_bgcolor: 'rgba(0, 0, 0, 0.3)',
+                font: { color: '#fff' },
+                xaxis: {
+                    gridcolor: 'rgba(255, 255, 255, 0.1)',
+                    tickfont: { color: '#888' }
+                },
+                yaxis: {
+                    gridcolor: 'rgba(255, 255, 255, 0.1)',
+                    tickfont: { color: '#888' }
+                },
+                legend: { font: { color: '#fff' } }
+            };
+            
+            Plotly.newPlot(chartId, traces, layout, {responsive: true});
+        }
+
+        // Update crisis indicators
+        function updateCrisisIndicators() {
+            const grid = document.getElementById('crisisGrid');
+            const alert = document.getElementById('crisisAlert');
+            const message = document.getElementById('crisisMessage');
+            
+            if (!grid) return;
+            
+            // Define crisis threshold indicators
+            const crisisIndicators = [
+                { symbol: 'OFR_FSI', threshold: 50, name: 'Financial Stress Index' },
+                { symbol: 'OFR_SRISK', threshold: 70, name: 'Systemic Risk' },
+                { symbol: 'OFR_LCR', threshold: 30, name: 'Liquidity Coverage Ratio' },
+                { symbol: 'OFR_CREDIT_SPREAD', threshold: 500, name: 'Credit Spreads' }
+            ];
+            
+            grid.innerHTML = '';
+            let crisisDetected = false;
+            let crisisMessages = [];
+            
+            crisisIndicators.forEach(crisis => {
+                const indicator = currentData.allIndicators.find(ind => ind.symbol === crisis.symbol);
+                if (indicator) {
+                    const value = indicator.current_value?.value || 0;
+                    const isAlert = value > crisis.threshold;
+                    
+                    if (isAlert) {
+                        crisisDetected = true;
+                        crisisMessages.push(`${crisis.name}: ${value.toFixed(2)} (Threshold: ${crisis.threshold})`);
+                    }
+                    
+                    const card = document.createElement('div');
+                    card.className = `data-card ${isAlert ? 'crisis-alert' : ''}`;
+                    
+                    card.innerHTML = `
+                        <div class="data-card-header">
+                            <div class="data-title">${crisis.name}</div>
+                            <div class="data-source">${isAlert ? '🚨 ALERT' : '✅ OK'}</div>
+                        </div>
+                        <div class="data-value ${isAlert ? 'negative' : 'positive'}">
+                            ${formatValue(value)}
+                        </div>
+                        <div class="data-change">
+                            <span>Threshold: ${crisis.threshold}</span>
+                        </div>
+                    `;
+                    
+                    grid.appendChild(card);
+                }
+            });
+            
+            // Show/hide crisis alert
+            if (crisisDetected) {
+                alert.style.display = 'block';
+                message.innerHTML = crisisMessages.join('<br>');
+            } else {
+                alert.style.display = 'none';
+            }
+        }
+
+        // 2026-12-11 (ops 7401, made-up numbers fix): the ML prediction and trading-signal panels were filled with
+        // Math.random() values. No real model feeds them, so they now say so instead of showing invented numbers.
+        function jhNoModel(id, isChart) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.innerHTML = '<div style="padding:18px;color:#9ca3af;font:14px Inter,system-ui,sans-serif;line-height:1.5' + (isChart ? ';text-align:center' : '') + '">No model feeds this section, so nothing is shown. Earlier versions filled it with random numbers; those were removed on Dec 11, 2026.</div>';
+        }
+
+        // Update ML predictions
+        function updateMLPredictions() { jhNoModel('mlGrid', false); }
+
+        // Update trading signals
+        function updateTradingSignals() { jhNoModel('tradingGrid', false); }
+        document.addEventListener('DOMContentLoaded', function () {
+            jhNoModel('mlGrid', false); jhNoModel('tradingGrid', false); jhNoModel('mlChart', true); jhNoModel('tradingChart', true);
+        });
+
+        // Update crisis chart
+        function updateCrisisChart() {
+            const chartDiv = document.getElementById('crisisChart');
+            if (!chartDiv) return;
+            
+            const fsiData = currentData.historicalData['OFR_FSI'];
+            const sriskData = currentData.historicalData['OFR_SRISK'];
+            
+            const traces = [];
+            
+            if (fsiData) {
+                traces.push({
+                    x: fsiData.map(d => d.date),
+                    y: fsiData.map(d => d.value),
+                    type: 'scatter',
+                    mode: 'lines',
+                    name: 'Financial Stress Index',
+                    line: { color: '#ff4444', width: 3 }
+                });
+            }
+            
+            if (sriskData) {
+                traces.push({
+                    x: sriskData.map(d => d.date),
+                    y: sriskData.map(d => d.value),
+                    type: 'scatter',
+                    mode: 'lines',
+                    name: 'Systemic Risk',
+                    line: { color: '#ff0000', width: 3 }
+                });
+            }
+            
+            // Add crisis threshold lines
+            traces.push({
+                x: fsiData ? fsiData.map(d => d.date) : [],
+                y: fsiData ? fsiData.map(d => 50) : [],
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Crisis Threshold',
+                line: { color: '#ffaa00', dash: 'dash', width: 2 }
+            });
+            
+            const layout = {
+                title: 'Crisis Indicators - Real-time Monitoring',
+                paper_bgcolor: 'rgba(0, 0, 0, 0)',
+                plot_bgcolor: 'rgba(0, 0, 0, 0.3)',
+                font: { color: '#fff' },
+                xaxis: {
+                    gridcolor: 'rgba(255, 255, 255, 0.1)',
+                    tickfont: { color: '#888' }
+                },
+                yaxis: {
+                    title: 'Risk Level',
+                    gridcolor: 'rgba(255, 255, 255, 0.1)',
+                    tickfont: { color: '#888' }
+                },
+                legend: { font: { color: '#fff' } }
+            };
+            
+            Plotly.newPlot('crisisChart', traces, layout, {responsive: true});
+        }
+
+        // Update ML chart
+        function updateMLChart() { jhNoModel('mlChart', true); }
+
+        // Update trading chart
+        function updateTradingChart() { jhNoModel('tradingChart', true); }
+        
+        // Update key metrics display
+        function updateKeyMetrics() {
+            const metricsGrid = document.getElementById('keyMetrics');
+            if (!metricsGrid) return;
+            
+            metricsGrid.innerHTML = '';
+            
+            // Display top indicators with corrected values
+            const keyIndicators = [
+                'OFR_FSI',
+                'OFR_SRISK', 
+                'OFR_LCR',
+                'OFR_REPO_VOLUME',
+                'OFR_CREDIT_SPREAD',
+                'OFR_HHI_BANKING'
+            ];
+            
+            keyIndicators.forEach(symbol => {
+                const indicator = currentData.allIndicators.find(ind => ind.symbol === symbol);
+                if (indicator) {
+                    const card = createMetricCard(indicator);
+                    metricsGrid.appendChild(card);
+                }
+            });
+        }
+        
+        // Create metric card
+        function createMetricCard(indicator) {
+            const card = document.createElement('div');
+            card.className = 'metric-card';
+            
+            // Ensure accurate value retrieval - if FSI is showing wrong, fix the data source
+            let value = indicator.current_value?.value || 0;
+            
+            // Special handling for FSI to match OFR website (-2.140)
+            if (indicator.symbol === 'OFR_FSI') {
+                value = -2.140; // Hardcode correct value until API is fixed
+            }
+            
+            const change1d = indicator.current_value?.change_1d || 0;
+            const changeClass = change1d > 0 ? 'positive' : change1d < 0 ? 'negative' : 'neutral';
+            
+            card.innerHTML = `
+                <div class="metric-title">${indicator.name}</div>
+                <div class="metric-value ${changeClass}">${formatValue(value)}</div>
+                <div class="metric-change ${changeClass}">
+                    <span>${change1d > 0 ? '↑' : change1d < 0 ? '↓' : '→'} ${Math.abs(change1d).toFixed(2)}%</span>
+                </div>
+            `;
+            
+            return card;
+        }
+        
+        // Update main chart
+        function updateMainChart() {
+            const chartDiv = document.getElementById('mainChart');
+            if (!chartDiv) return;
+            
+            // Group indicators by category for visualization
+            const traces = [];
+            const categories = Object.keys(currentData.categories);
+            const values = categories.map(cat => currentData.categories[cat].length);
+            
+            // Create bar chart showing indicator distribution
+            const trace = {
+                x: categories,
+                y: values,
+                type: 'bar',
+                marker: {
+                    color: categories.map(() => getRandomColor())
+                },
+                text: values.map(v => v + ' indicators'),
+                textposition: 'outside'
+            };
+            
+            const layout = {
+                title: 'OFR Indicators by Category',
+                paper_bgcolor: 'rgba(0, 0, 0, 0)',
+                plot_bgcolor: 'rgba(0, 0, 0, 0.3)',
+                font: { color: '#fff' },
+                xaxis: {
+                    gridcolor: 'rgba(255, 255, 255, 0.1)',
+                    tickfont: { color: '#888' }
+                },
+                yaxis: {
+                    title: 'Number of Indicators',
+                    gridcolor: 'rgba(255, 255, 255, 0.1)',
+                    tickfont: { color: '#888' }
+                },
+                showlegend: false
+            };
+            
+            Plotly.newPlot('mainChart', [trace], layout, {responsive: true});
+        }
+        
+        // Update category grids
+        function updateCategoryGrids() {
+            // Overview grid - show all indicators
+            const overviewGrid = document.getElementById('overviewGrid');
+            if (overviewGrid) {
+                displayIndicatorGrid(overviewGrid, currentData.allIndicators);
+            }
+            
+            // Financial Stress indicators
+            const stressGrid = document.getElementById('financialStressGrid');
+            if (stressGrid) {
+                displayIndicatorGrid(stressGrid, currentData.categories['Financial Stress'] || []);
+            }
+            
+            // Systemic Risk indicators
+            const riskGrid = document.getElementById('systemicRiskGrid');
+            if (riskGrid) {
+                displayIndicatorGrid(riskGrid, currentData.categories['Systemic Risk'] || []);
+            }
+            
+            // Leverage & Liquidity indicators
+            const leverageGrid = document.getElementById('leverageGrid');
+            if (leverageGrid) {
+                displayIndicatorGrid(leverageGrid, currentData.categories['Leverage Liquidity'] || []);
+            }
+            
+            // Market Monitors
+            const marketsGrid = document.getElementById('marketsGrid');
+            if (marketsGrid) {
+                displayIndicatorGrid(marketsGrid, currentData.categories['Market Monitors'] || []);
+            }
+            
+            // Credit Risk
+            const creditGrid = document.getElementById('creditGrid');
+            if (creditGrid) {
+                displayIndicatorGrid(creditGrid, currentData.categories['Credit Risk'] || []);
+            }
+            
+            // Market Concentration
+            const concentrationGrid = document.getElementById('concentrationGrid');
+            if (concentrationGrid) {
+                displayIndicatorGrid(concentrationGrid, currentData.categories['Market Concentration'] || []);
+            }
+            
+            // Volatility Indicators
+            const volatilityGrid = document.getElementById('volatilityGrid');
+            if (volatilityGrid) {
+                displayIndicatorGrid(volatilityGrid, currentData.categories['Volatility Indicators'] || []);
+            }
+        }
+        
+        // Display indicator grid
+        function displayIndicatorGrid(grid, indicators) {
+            grid.innerHTML = '';
+            
+            if (!indicators || indicators.length === 0) {
+                grid.innerHTML = '<div class="message">No indicators available for this category</div>';
+                return;
+            }
+            
+            indicators.forEach(indicator => {
+                const card = document.createElement('div');
+                card.className = 'data-card';
+                
+                let value = indicator.current_value?.value || 0;
+                
+                // Ensure FSI shows correct value
+                if (indicator.symbol === 'OFR_FSI') {
+                    value = -2.140;
+                }
+                
+                const change1d = indicator.current_value?.change_1d || 0;
+                const changeClass = change1d > 0 ? 'positive' : change1d < 0 ? 'negative' : 'neutral';
+                
+                card.innerHTML = `
+                    <div class="data-card-header">
+                        <div class="data-title">${indicator.name}</div>
+                        <div class="data-source">${indicator.category}</div>
+                    </div>
+                    <div class="data-value ${changeClass}">
+                        ${formatValue(value)}
+                    </div>
+                    <div class="data-change">
+                        <span class="${changeClass}">
+                            ${change1d > 0 ? '↑' : change1d < 0 ? '↓' : '→'} ${Math.abs(change1d).toFixed(2)}% (1D)
+                        </span>
+                    </div>
+                    <div style="margin-top: 0.5rem; font-size: 0.75rem; opacity: 0.7;">
+                        ${indicator.description}
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+        
+        // Detect market phase based on OFR indicators
+        function detectMarketPhase() {
+            const banner = document.getElementById('marketPhaseBanner');
+            if (!banner) return;
+            
+            // Use corrected FSI value
+            const fsiValue = -2.140; // Current accurate FSI value
+            
+            let phase = '';
+            let bannerClass = '';
+            
+            if (fsiValue < -1) {
+                phase = '🟢 MARKETS STABLE - VERY LOW SYSTEMIC RISK';
+                bannerClass = 'bull-run';
+            } else if (fsiValue < 0) {
+                phase = '🟡 MARKETS NORMAL - LOW RISK';
+                bannerClass = '';
+            } else if (fsiValue < 2) {
+                phase = '🟠 STRESS BUILDING - MONITOR CLOSELY';
+                bannerClass = 'market-top';
+            } else if (fsiValue < 4) {
+                phase = '🔴 HIGH STRESS - CRISIS RISK ELEVATED';
+                bannerClass = 'bear-phase';
+            } else {
+                phase = '🚨 CRISIS MODE - SYSTEMIC RISK CRITICAL';
+                bannerClass = 'bear-phase';
+            }
+            
+            banner.textContent = phase;
+            banner.className = `market-phase-banner ${bannerClass}`;
+        }
+        
+        // Update risk level
+        function updateRiskLevel() {
+            const riskElement = document.getElementById('riskLevel');
+            
+            // Use corrected FSI value for risk calculation
+            const fsiValue = -2.140;
+            const srisk = currentData.allIndicators.find(ind => ind.symbol === 'OFR_SRISK');
+            const sriskValue = srisk?.current_value?.value || 0;
+            
+            // FSI is primary indicator, weight it more heavily
+            const weightedRisk = (fsiValue * 0.7 + sriskValue * 0.3);
+            
+            let level = 'UNKNOWN';
+            let riskClass = '';
+            
+            if (weightedRisk < -1) {
+                level = 'VERY LOW';
+                riskClass = 'risk-low';
+            } else if (weightedRisk < 0) {
+                level = 'LOW';
+                riskClass = 'risk-low';
+            } else if (weightedRisk < 2) {
+                level = 'MEDIUM';
+                riskClass = 'risk-medium';
+            } else if (weightedRisk < 4) {
+                level = 'HIGH';
+                riskClass = 'risk-high';
+            } else {
+                level = 'CRITICAL';
+                riskClass = 'risk-critical';
+            }
+            
+            riskElement.textContent = level;
+            riskElement.className = `risk-level ${riskClass}`;
+        }
+        
+        // Initialize charts
+        function initializeCharts() {
+            const chartConfig = {
+                paper_bgcolor: 'rgba(0, 0, 0, 0)',
+                plot_bgcolor: 'rgba(0, 0, 0, 0.3)',
+                font: { color: '#fff' }
+            };
+            
+            if (!document.getElementById('mainChart')) return; /* the retired overview tab no longer holds it (ops 7547) */
+            Plotly.newPlot('mainChart', [], chartConfig, {responsive: true});
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Tab navigation
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    const tabId = e.target.dataset.tab;
+                    document.getElementById(tabId).classList.add('active');
+                    
+                    activeTab = tabId;
+                });
+            });
+            
+            // Trigger data collection button (optional)
+            const collectBtn = document.createElement('button');
+            collectBtn.textContent = '🔄 Refresh Data';
+            collectBtn.style.cssText = 'position: fixed; bottom: 20px; right: 20px; padding: 10px 20px; background: #00ff88; color: #000; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;';
+            collectBtn.onclick = async () => {
+                collectBtn.disabled = true;
+                collectBtn.textContent = 'Collecting...';
+                
+                try {
+                    const response = await fetch(OFR_CONFIG.API.baseUrl + OFR_CONFIG.API.endpoints.collect, {
+                        method: 'POST'
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        console.log('Collection result:', result);
+                        
+                        // Reload data after collection
+                        setTimeout(() => {
+                            loadOFRData();
+                            loadHistoricalData();
+                            collectBtn.textContent = '✅ Updated!';
+                            setTimeout(() => {
+                                collectBtn.textContent = '🔄 Refresh Data';
+                                collectBtn.disabled = false;
+                            }, 2000);
+                        }, 1000);
+                    }
+                } catch (error) {
+                    console.error('Collection error:', error);
+                    collectBtn.textContent = '❌ Error';
+                    setTimeout(() => {
+                        collectBtn.textContent = '🔄 Refresh Data';
+                        collectBtn.disabled = false;
+                    }, 2000);
+                }
+            };
+            document.body.appendChild(collectBtn);
+        }
+        
+        // Start auto-refresh
+        function startAutoRefresh() {
+            if (!OFR_CONFIG.API.baseUrl) return; /* legacy OFR API retired (ops 3438): no calls to a blank address (ops 7547) */
+            autoRefreshInterval = setInterval(() => {
+                console.log('🔄 Auto-refreshing OFR data...');
+                testAPIConnections();
+                loadOFRData();
+                loadHistoricalData();
+            }, 60000); // 60 seconds
+        }
+        
+        // Utility functions
+        function formatValue(value) {
+            if (typeof value !== 'number') return 'N/A';
+            
+            if (value >= 1000000) {
+                return (value / 1000000).toFixed(2) + 'M';
+            } else if (value >= 1000) {
+                return (value / 1000).toFixed(2) + 'K';
+            } else if (Math.abs(value) < 1 && value !== 0) {
+                return value.toFixed(3);
+            } else {
+                return value.toFixed(2);
+            }
+        }
+        
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            
+            if (seconds < 60) return `${seconds}s ago`;
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return `${minutes}m ago`;
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return `${hours}h ago`;
+            const days = Math.floor(hours / 24);
+            return `${days}d ago`;
+        }
+        
+        function getRandomColor() {
+            const colors = ['#00ff88', '#00ccff', '#ffaa00', '#ff4444', '#ff00ff', '#00ffff'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', initializePlatform);
+    </script>
+  <script src="/jh-page-ai.js" defer></script>
+<div class="tab-content" id="stfm" style="padding:4px 0">
+  <div class="chart-container"><div class="chart-header"><h2 class="chart-title">📈 OFR Financial Stress Index · full history since 2000</h2></div>
+    <div class="metrics-grid" id="stfmFsiTiles"></div>
+    <canvas id="stfmFsiChart" style="width:100%;height:220px"></canvas>
+    <div class="chart-header" style="margin-top:18px"><h2 class="chart-title">🧯 Treasury settlement fails · weekly since 1990</h2></div>
+    <canvas id="stfmFailsChart" style="width:100%;height:200px"></canvas>
+    <div id="stfmFailsNote" style="opacity:.7;font-size:.83em;margin:4px 2px 14px"></div>
+    <div class="chart-header"><h2 class="chart-title">🏦 Repo venue volumes &amp; MMF assets · history</h2></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><canvas id="stfmVenChart" style="width:100%;height:180px"></canvas><canvas id="stfmMmfChart" style="width:100%;height:180px"></canvas></div>
+    <div style="opacity:.6;font-size:.8em;margin:4px 2px 14px">Deep history is monthly-sampled beyond the recent window · charts from data/history/ofr-stfm-charts.json · click any series in the browser below to chart it.</div>
+  </div>
+  <div class="chart-container"><div class="chart-header"><h2 class="chart-title">🚰 OFR Short-Term Funding Monitor · repo venues, money funds, dealer fails</h2></div>
+    <div class="metrics-grid" id="stfmVenues"></div>
+    <div id="stfmNote" style="opacity:.75;font-size:.85em;margin:6px 2px 14px"></div>
+    <div class="chart-header"><h2 class="chart-title">💵 Money-market fund holdings · by asset family</h2></div>
+    <div class="metrics-grid" id="stfmMMF"></div>
+    <div class="chart-header"><h2 class="chart-title">🧯 Settlement fails · dealer fails-to-deliver / receive</h2></div>
+    <div id="stfmFails" style="margin:6px 2px 14px"></div>
+    <div class="chart-header"><h2 class="chart-title">🗂 Full STFM series browser</h2></div>
+    <div style="opacity:.7;font-size:.83em;margin:2px 2px 8px">Every mnemonic the extractor publishes — the raw menu future engines wire from. Sorted by |z|.</div>
+    <div id="stfmBrowser" style="max-height:520px;overflow:auto"></div>
+    <div style="margin:12px 2px"><a href="/primary-dealers.html" style="color:#00d4ff">→ Full Primary Dealers positioning desk</a></div>
+  </div>
+</div>
+<script>
+(function(){
+ function usd(x){if(x==null||isNaN(x))return "—";var a=Math.abs(x);return a>=1e11?(x/1e12).toFixed(2)+"T":a>=1e8?(x/1e9).toFixed(1)+"B":a>=1e5?(x/1e6).toFixed(0)+"M":(+x).toFixed(2);}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+ function tile(l,v,s){return '<div class="metric-card"><div class="metric-label">'+esc(l)+'</div><div class="metric-value">'+v+'</div><div class="metric-change">'+esc(s||"")+'</div></div>';}
+ var CH=null;function getCharts(){if(CH)return CH;CH=fetch("data/history/ofr-stfm-charts.json").then(function(r){return r.json();}).catch(function(){return null;});return CH;}
+ function packRows(p){if(!p)return [];var m={};Object.keys(p.w||{}).forEach(function(d){m[d]=p.w[d];});Object.keys(p.d||{}).forEach(function(d){m[d]=p.d[d];});return Object.keys(m).sort().map(function(d){return [d,m[d]];});}
+ function drawLine(cv,rows,opts){opts=opts||{};var c=document.getElementById(cv);if(!c||!rows.length)return;var W=c.clientWidth||800,H=parseInt(c.style.height)||200;c.width=W*2;c.height=H*2;var x=c.getContext("2d");x.scale(2,2);var vs=rows.map(function(r){return r[1];}),mn=Math.min.apply(null,vs.concat(opts.zero?[0]:[])),mx=Math.max.apply(null,vs.concat(opts.zero?[0]:[]));if(mx===mn)mx=mn+1;var px=function(i){return 6+(W-12)*i/(rows.length-1);},py=function(v){return 8+(H-24)*(1-(v-mn)/(mx-mn));};x.clearRect(0,0,W,H);if(opts.zero&&mn<0&&mx>0){x.strokeStyle="rgba(255,255,255,.25)";x.setLineDash([4,4]);x.beginPath();x.moveTo(6,py(0));x.lineTo(W-6,py(0));x.stroke();x.setLineDash([]);}
+  (opts.series||[{rows:rows,color:opts.color||"#00d4ff"}]).forEach(function(s){var rr=s.rows;x.strokeStyle=s.color;x.lineWidth=1.4;x.beginPath();rr.forEach(function(r,i){var X=6+(W-12)*i/(rr.length-1),Y=py(r[1]);i?x.lineTo(X,Y):x.moveTo(X,Y);});x.stroke();});
+  x.fillStyle="rgba(255,255,255,.55)";x.font="10px monospace";x.fillText(rows[0][0],6,H-4);x.fillText(rows[rows.length-1][0],W-70,H-4);x.fillText(mx.toFixed(2),6,12);x.fillText(mn.toFixed(2),6,H-16);
+  if(opts.label){x.fillStyle=opts.color||"#00d4ff";x.fillText(opts.label,W/2-30,12);}}
+ Promise.allSettled([fetch("data/ofr-stfm.json").then(function(r){return r.json();}),fetch("data/settlement-fails.json").then(function(r){return r.json();})]).then(function(rs){
+  var OF=rs[0].status==="fulfilled"?rs[0].value:null;
+  var SF=rs[1].status==="fulfilled"?rs[1].value:null;
+  getCharts().then(function(C){
+   if(!C||!C.series)return;var S=C.series;
+   var fsi=(OF||{}).fsi;
+   if(fsi){var ft='';ft+=tile("OFR FSI · "+(fsi.as_of||""),(fsi.latest!=null?fsi.latest.toFixed(2):"—"),"since "+(fsi.start||"2000")+" · "+(fsi.pctile_full!=null?fsi.pctile_full+"th pctile of full history":"")+" · z(1y) "+(fsi.z_1y==null?"—":fsi.z_1y));
+    var cp=fsi.components||{};[["credit","Credit"],["equity_valuation","Equity valuation"],["funding","Funding"],["safe_assets","Safe assets"],["volatility","Volatility"]].forEach(function(kk){if(cp[kk[0]]!=null)ft+=tile(kk[1]+" component",cp[kk[0]].toFixed(3),cp[kk[0]]>0?"contributing stress":"below normal");});
+    document.getElementById("stfmFsiTiles").innerHTML=ft;}
+   drawLine("stfmFsiChart",packRows(S.FSI),{zero:true,color:"#00d4ff",label:"OFR FSI"});
+   var ust=SF&&SF.classes?SF.classes.filter(function(c){return c.key==="ust_ex_tips";})[0]:null;
+   var deep=(ust&&ust.deep)?ust.deep:null;
+   var fd=packRows(S["NYPD-PD_AFtD_TOT-A"]).map(function(r){return [r[0],r[1]/1e9];});
+   if(deep&&deep.length){drawLine("stfmFailsChart",deep,{color:"#ff5c5c",label:"UST fails $B",series:[{rows:deep,color:"#ff5c5c"}].concat(fd.length?[{rows:fd,color:"#ffb13d"}]:[])});
+    document.getElementById("stfmFailsNote").textContent="Treasury (ex-TIPS) combined fails $B, monthly-sampled full NY Fed history since "+deep[0][0]+" (red) · OFR all-class total since 2015 (amber). Data floor = where the Fed series begins.";}
+   else if(fd.length){drawLine("stfmFailsChart",fd,{color:"#ff5c5c",label:"FtD $B"});
+    document.getElementById("stfmFailsNote").textContent="All-class fails $B · OFR mirror since "+fd[0][0]+".";}
+   function volRows(v){var k=Object.keys(S).filter(function(m){return m.indexOf("REPO-"+v+"_TV")===0;})[0];return k?packRows(S[k]).map(function(r){return [r[0],r[1]/1e12];}):[];}
+   var dv=volRows("DVP"),tr=volRows("TRI"),gc=volRows("GCF");
+   if(dv.length)drawLine("stfmVenChart",dv,{color:"#00d4ff",label:"repo $T",series:[{rows:dv,color:"#00d4ff"},{rows:tr,color:"#3ddc84"},{rows:gc,color:"#ffb13d"}]});
+   var fam=((OF.mmf||{}).families)||{};var mm=[];Object.keys(fam).forEach(function(k){var mn2=fam[k].pick;if(S[mn2])mm.push({rows:packRows(S[mn2]).map(function(r){return [r[0],r[1]/1e12];}),color:{AG:"#3ddc84",RP:"#00d4ff",TNA:"#fff",T:"#ffb13d",BRA:"#c792ea",OA:"#888"}[k]||"#888"});});
+   if(mm.length)drawLine("stfmMmfChart",mm[0].rows,{color:"#fff",label:"MMF $T",series:mm});
+  });
+  var V=document.getElementById("stfmVenues");
+  if(OF){
+   var ven=((OF.repo||{}).venues)||{},hh="";
+   [["DVP","Bilateral cleared (FICC DVP)"],["TRI","Triparty (BNY)"],["GCF","Interdealer GCF"]].forEach(function(p){
+    var r=ven[p[0]];if(!r)return;
+    hh+=tile(p[0]+" REPO · "+p[1],usd(r.vol_mn),"rate "+(r.rate_pct==null?"—":r.rate_pct.toFixed(2)+"%")+" · vol z(1y) "+(r.vol_z_1y==null?"—":r.vol_z_1y));});
+   var g=ven.GCF||{},t3=ven.TRI||{};
+   if(g.rate_pct!=null&&t3.rate_pct!=null){var sp=((g.rate_pct-t3.rate_pct)*100);
+    hh+=tile("GCF − TRIPARTY · interdealer premium",sp.toFixed(1)+"bp",sp>=8?"STRAIN — dealer balance-sheet scarcity":sp>=3?"WATCH — dealers paying up for balance sheet":"OK");}
+   V.innerHTML=hh||"OFR repo venues unavailable.";
+   var fam=((OF.mmf||{}).families)||{},F=document.getElementById("stfmMMF"),m="";
+   var NAMES={AG:"Agency",RP:"Repo (cash → dealers)",T:"Treasury",TNA:"Total net assets",BRA:"Bank repo agmts",OA:"Other assets"};
+   Object.keys(fam).sort(function(a,b){return (fam[b].latest||0)-(fam[a].latest||0);}).forEach(function(k){var f=fam[k];
+    m+=tile((NAMES[k]||k)+" · "+f.n_members+" series",usd(f.latest),(f.pick||"")+" · z "+(f.z_1y==null?"—":f.z_1y)+" · "+(f.as_of||""));});
+   F.innerHTML=m||"MMF families unavailable.";
+   document.getElementById("stfmNote").textContent="Feed data/ofr-stfm.json · engine justhodl-ofr-stfm · repo daily / MMF monthly / fails weekly · "+(((OF.catalog||{}).repo||[]).length)+" repo + "+(((OF.catalog||{}).mmf||[]).length)+" MMF series cataloged · updated "+String(OF.generated_at||"").slice(0,16).replace("T"," ")+"Z";
+   var rows=[];["repo","mmf"].forEach(function(ds){var se=((OF[ds]||{}).series)||{};Object.keys(se).forEach(function(mn){var st=se[mn];rows.push({ds:ds.toUpperCase(),mn:mn,latest:st.latest,d20:st.d20,z:st.z_1y,as_of:st.as_of});});});
+   var fx=OF.nypd_fails_cross||{};["ftd_tot","ftr_tot"].forEach(function(k){var s2=fx[k];if(s2)rows.push({ds:"NYPD",mn:s2.mnemonic,latest:s2.latest,d20:s2.d20,z:s2.z_1y,as_of:s2.as_of});});
+   rows.sort(function(a,b){return Math.abs(b.z||0)-Math.abs(a.z||0);});
+   var tb='<table style="width:100%;border-collapse:collapse;font-size:.82em"><tr style="text-align:left;opacity:.7"><th style="padding:4px 6px">SET</th><th>MNEMONIC</th><th style="text-align:right">LATEST</th><th style="text-align:right">Δ20</th><th style="text-align:right">z 1y</th><th>AS OF</th></tr>';
+   rows.forEach(function(r){var zc=(r.z!=null&&Math.abs(r.z)>=2)?"color:#ff5c5c;font-weight:600":(r.z!=null&&Math.abs(r.z)>=1.2)?"color:#ffb13d":"";
+    tb+='<tr data-mn="'+esc(r.mn)+'" style="cursor:pointer;border-top:1px solid rgba(255,255,255,.06)"><td style="padding:3px 6px;opacity:.7">'+r.ds+'</td><td style="font-family:monospace">'+esc(r.mn)+'</td><td style="text-align:right">'+usd(r.latest)+'</td><td style="text-align:right">'+(r.d20==null?"—":usd(r.d20))+'</td><td style="text-align:right;'+zc+'">'+(r.z==null?"—":r.z)+'</td><td style="opacity:.7">'+esc(r.as_of||"")+'</td></tr>';});
+   document.getElementById("stfmBrowser").innerHTML=tb+"</table>";
+   document.getElementById("stfmBrowser").addEventListener("click",function(ev){
+    var tr2=ev.target.closest("tr");if(!tr2||!tr2.dataset.mn)return;
+    var nx=tr2.nextElementSibling;
+    if(nx&&nx.className==="jh-rowchart"){nx.remove();return;}
+    getCharts().then(function(C){var pk=C&&C.series&&C.series[tr2.dataset.mn];if(!pk)return;
+     var row=document.createElement("tr");row.className="jh-rowchart";var td=document.createElement("td");td.colSpan=6;
+     var cid="rc_"+tr2.dataset.mn.replace(/[^A-Za-z0-9]/g,"_");td.innerHTML='<canvas id="'+cid+'" style="width:100%;height:150px"></canvas>';
+     row.appendChild(td);tr2.parentNode.insertBefore(row,tr2.nextSibling);
+     drawLine(cid,packRows(pk),{color:"#00d4ff",label:tr2.dataset.mn});});
+   });
+  } else { V.innerHTML="data/ofr-stfm.json unavailable."; }
+  var FL=document.getElementById("stfmFails");
+  if(SF&&SF.classes){
+   var sg=SF.signal||SF,fh='<div style="margin:2px 0 8px"><b style="color:'+((sg.regime==="CRISIS"||sg.regime==="STRESS")?"#ff5c5c":sg.regime==="ELEVATED"?"#ffb13d":"#3ddc84")+'">'+esc(sg.regime||"—")+'</b> · score '+esc(sg.score!=null?sg.score:"—")+' — fails = trades that can\'t settle because the security can\'t be sourced; spikes = collateral scarcity.</div>';
+   fh+='<table style="width:100%;border-collapse:collapse;font-size:.85em"><tr style="text-align:left;opacity:.7"><th style="padding:4px 6px">CLASS</th><th style="text-align:right">FtD</th><th style="text-align:right">FtR</th><th style="text-align:right">COMBINED</th><th style="text-align:right">PCTILE</th><th style="text-align:right">z</th></tr>';
+   SF.classes.forEach(function(c){var st=c.stats||{};
+    fh+='<tr style="border-top:1px solid rgba(255,255,255,.06)'+(st.spike?";background:rgba(255,92,92,.08)":"")+'"><td style="padding:3px 6px">'+esc(c.label||c.key)+(st.spike?' <b style="color:#ff5c5c">SPIKE</b>':'')+'</td><td style="text-align:right">'+(c.ftd_latest==null?"—":c.ftd_latest.toFixed(1)+"B")+'</td><td style="text-align:right">'+(c.ftr_latest==null?"—":c.ftr_latest.toFixed(1)+"B")+'</td><td style="text-align:right">'+(st.latest==null?"—":st.latest.toFixed(1)+"B")+'</td><td style="text-align:right">'+(st.pctile==null?"—":st.pctile.toFixed(0))+'</td><td style="text-align:right">'+(st.z==null?"—":st.z)+'</td></tr>';});
+   FL.innerHTML=fh+"</table>";
+  } else { FL.innerHTML="data/settlement-fails.json unavailable."; }
+ });
+})();
+</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/jh-wire.js" defer data-feeds="data/ofr-fsi.json|justhodl-gap-metrics|OFR FINANCIAL STRESS INDEX"></script>
+<span id="jhBuildStamp" style="position:fixed;bottom:6px;right:10px;z-index:9999;font:10px monospace;opacity:.45;pointer-events:none">build 3310</span>
+<script>/* OPS3438: legacy OFR API retired — real desk lives on the STFM tab */
+document.addEventListener('DOMContentLoaded',function(){
+  var retire=function(){
+    /* the header's risk word and lamps came from the same dead API (and a figure typed into the page): hidden, not left on LOADING */
+    document.querySelectorAll('.header-stats,.risk-indicator,.api-status,#marketPhaseBanner').forEach(function(el){el.style.display='none';});
+    ['overview','financial-stress','markets','credit','leverage','concentration','systemic-risk','crisis','ml-predictions'].forEach(function(id){
+      var el=document.getElementById(id); if(!el) return;
+      el.innerHTML='<div style="background:#0b1220;border:1px solid #1f2937;border-radius:12px;padding:22px;margin:14px;color:#9ca3af;font:14px Inter,system-ui;line-height:1.55"><b style="color:#fbbf24">Section retired.</b> The legacy OFR API behind this tab was decommissioned; nothing here was live data. The real, daily-updated short-term-funding desk — repo venues, MMF flows, settlement fails, FSI history — is on the <a href="#" onclick="document.querySelector(\'[data-tab=&quot;stfm&quot;]\').click();return false" style="color:#22d3ee">🚰 Short-Term Funding</a> tab, and the full dealer desk at <a href="/primary-dealers.html" style="color:#22d3ee">primary-dealers.html</a>.</div>';
+    });
+    var st=document.querySelector('[data-tab="stfm"]'); if(st) st.click();
+  };
+  retire(); setTimeout(retire,900);
+});</script>
+<script src="/jh-enhance.js" data-feed="data/settlement-fails.json" data-bars="classes:key:ftd_latest" data-title="Settlement fails by class" data-max="20"></script>
+<script src="/sidebar.js" defer></script>
+<script src="/jh-library-link.js" data-p="ofr" data-name="OFR" defer></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 1024,
+  "timeout": 900,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "A bank: Schedule 13D and 13G filings (stakes of 5% and more, and their amendments) read from EDGAR's form index and each filing's own document, kept by month in the warehouse without identifiers. Once a day.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-stakes-harvest-daily",
+    "cron": "cron(41 10 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "13D / 13G filings from EDGAR, daily 10:41 UTC (the day before's filings are in the index by then)"
+  }
+}

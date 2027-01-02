@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>NASDAQ Data Link | JustHodl.AI</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:linear-gradient(135deg,#0f172a,#1e293b);color:#e2e8f0;min-height:100vh}.tb{background:#0a0f1a;border-bottom:1px solid #1e3a5f;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:8px}.tb a{color:#94a3b8;text-decoration:none;font-size:13px;padding:6px 12px;border-radius:6px;transition:.2s}.tb a:hover{color:#00ccff;background:rgba(0,204,255,.1)}.tb .logo{font-size:18px;font-weight:700;background:linear-gradient(135deg,#00ccff,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.ct{max-width:1600px;margin:0 auto;padding:20px}h1{font-size:2rem;font-weight:700;background:linear-gradient(135deg,#00ccff,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;margin:20px 0}.sub{text-align:center;color:#94a3b8;margin-bottom:30px}.sb{display:flex;justify-content:center;gap:15px;margin-bottom:25px;flex-wrap:wrap}.pill{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600}.pok{background:rgba(34,197,94,.15);color:#22c55e}.pt{background:rgba(0,204,255,.15);color:#00ccff}.cat{font-size:1.1rem;font-weight:600;color:#00ccff;margin:20px 0 12px;padding:8px 12px;background:rgba(0,204,255,.08);border-left:4px solid #00ccff;border-radius:4px}.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:15px}.cd{background:rgba(15,23,42,.9);border:1px solid rgba(0,204,255,.2);border-radius:10px;padding:15px;transition:.3s}.cd:hover{border-color:#00ccff;transform:translateY(-2px)}.cn{font-size:13px;color:#00ccff;font-weight:600;margin-bottom:8px}.cc{font-size:10px;color:#475569;font-family:monospace;margin-bottom:6px}.dr{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:11px}.dl{color:#94a3b8}.dv{color:#fff;font-weight:600}.ld{text-align:center;padding:60px;color:#00ccff}
+
+/* ─── MOBILE RESPONSIVE — auto-injected 2026-05-06 ─── */
+@media (max-width: 900px){
+  .kpis{grid-template-columns: repeat(2, 1fr) !important; gap: 12px}
+  .grid{grid-template-columns: repeat(6, 1fr)}
+  .col-4,.col-5{grid-column: span 6 !important}
+  .col-6,.col-7,.col-8{grid-column: span 12 !important}
+  .strip{grid-template-columns: repeat(2, 1fr)}
+  .tools{grid-template-columns: repeat(2, 1fr)}
+  .card-grid{grid-template-columns: repeat(2, 1fr)}
+  .tabs{overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch}
+  .nav-tabs{overflow-x: auto; -webkit-overflow-scrolling: touch}
+  h1{font-size: 22px !important; line-height: 1.25}
+  .lede,.hero p{font-size: 13px !important}
+  main{padding: 14px !important}
+  header.hero{padding: 14px 18px !important}
+  table{font-size: 11.5px}
+  .meta{flex-wrap: wrap; gap: 8px}
+}
+@media (max-width: 600px){
+  .kpis{grid-template-columns: 1fr !important}
+  .col-4,.col-5,.col-6{grid-column: span 12 !important}
+  .strip{grid-template-columns: 1fr}
+  .tools{grid-template-columns: 1fr}
+  .card-grid{grid-template-columns: 1fr}
+  h1{font-size: 19px !important}
+  table{font-size: 11px}
+  th,td{padding: 6px 8px !important}
+  .kpi h3{font-size: 10px !important}
+  .kpi .v{font-size: 22px !important}
+}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}h4{margin-top:12px}details{margin-top:12px}</style>
+<style id="console-skin">
+/* ─── Console-theme skin (auto-applied for visual consistency) ─── */
+body{background:#0a0e14 !important;color:#e6eaf2 !important;font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,sans-serif !important}
+.tb{background:#0f131a !important;border-bottom:1px solid #1c2433 !important}
+.tb a{color:#a8b3c7 !important}
+.tb a:hover{color:#00d4ff !important;background:rgba(0,212,255,.10) !important}
+.logo,h1{background:linear-gradient(135deg,#00d4ff,#a78bfa) !important;-webkit-background-clip:text !important;background-clip:text !important;-webkit-text-fill-color:transparent !important}
+.sub{color:#a8b3c7 !important}
+.cat,.sec{color:#00d4ff !important;background:rgba(0,212,255,.06) !important;border-left-color:#00d4ff !important}
+.cd,.bu,.dv{background:#0f131a !important;border-color:#1c2433 !important}
+.cd:hover{border-color:#00d4ff !important;box-shadow:0 0 0 1px rgba(0,212,255,.2) !important}
+.cn,.cp,.nt,.dl{color:#6f7b91 !important}
+.cv,.nm,.bh{color:#e6eaf2 !important}
+.pok{background:rgba(38,255,175,.14) !important;color:#26ffaf !important}
+.pt{background:rgba(0,212,255,.14) !important;color:#00d4ff !important}
+.up{color:#26ffaf !important;background:rgba(38,255,175,.12) !important}
+.dn{color:#ff5577 !important;background:rgba(255,85,119,.12) !important}
+.ld{color:#00d4ff !important}
+</style>
+</head><body><div class="tb"><span class="logo">📊 NASDAQ Data Link</span><div><a href="index.html" style="color:#00ccff">← Terminal</a><a href="eia.html">EIA</a><a href="fmp.html">FMP</a><a href="benzinga.html">Benzinga</a><a href="fred.html">FRED</a><a href="ecb.html">ECB</a></div></div><div class="ct"><h1>📊 NASDAQ Data Link Intelligence</h1><p class="sub">Market indices, economic indicators, housing and labor observations · Direct FRED fallback is identified per dataset</p><div class="sb" id="sb"><div class="pill pt">Loading...</div></div><div id="out"><div class="ld">Fetching data...</div></div></div><details class="cd"><summary>Complete engine response · every returned field and row</summary><pre id="nasdaq-payload" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details><script>const NASDAQ_API_URL="/data/nasdaq-datalink.json";</script><script src="/nasdaq-page.js" defer></script>
+<div style="max-width:1600px;margin:0 auto;padding:0 20px 30px"><h2 style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#00d4ff;margin:28px 0 10px;padding-bottom:6px;border-bottom:1px solid #1c2433">⚡ What This Means for Markets</h2><div style="background:#0f131a;border:1px solid #1c2433;border-left:4px solid #a78bfa;border-radius:8px;padding:16px 20px;color:#a8b3c7;font-size:13px;line-height:1.65">Each dataset has its own observation dates and release frequency. Changes compare adjacent provider observations and may span different periods. Check dates, units and source availability before comparing datasets. The historical context below is supplemental data from separate engines.</div><h2 style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#00d4ff;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid #1c2433">Historical Context — vs Crises, Tops &amp; Bottoms</h2><div id="jhk-hist"><div style="text-align:center;padding:24px;color:#6f7b91;font-family:monospace;font-size:12px">BENCHMARKING vs HISTORY…</div></div></div>
+<script src="/interp-kit.js"></script>
+<script>document.addEventListener("DOMContentLoaded",function(){if(window.JHKit)JHKit.mountHistContext("jhk-hist",['BAMLH0A0HYM2','T10Y2Y','VIXCLS']);});</script>
+  <script src="/jh-page-ai.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

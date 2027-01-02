@@ -1,0 +1,301 @@
+# ops 6882 - crypto ids on the live chart, with the requests behind each (read-only), 2026-11-21T19:48+00:00
+
+**Status:** success  
+**Duration:** 383.6s  
+**Finished:** 2026-11-21T19:55:17+00:00  
+
+## Data
+
+| blank | charts | dialog_clicks | dialog_clicks_ok | ids | no_route |
+|---|---|---|---|---|---|
+| 0 | 19 | 7 | 7 | 20 | 1 |
+
+## Log
+- `19:48:53` installing playwright
+- `19:49:11` page scripts: jh-chart-tvwatch.js?v=857d6298 jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&us10y=20261021c&fit=20261112&wick=20261112&ldr=20261105 jh-uni-search.js?v=071b0d6f jh-tv-watchlist.js?v=e808e9bd
+- `19:49:11` served code: {"jh-chart-engine.js": {"bytes": 476764, "crypto_table": false, "same_coin": true, "tape_id": true}, "jh-chart-tvwatch.js": {"bytes": 211107, "crypto_table": true, "same_coin": false, "tape_id": false}}
+## 1. Each id, opened the way the screen opens it
+
+- `19:49:19`    BTC-USD           direct   -> CHARTS    | active BTC-USD          chart BTC-USD     4441 bars, last 2026-11-21 (20 h) close 60264.65 | data/warm/katlin/crypto-bars/B |  | 5s
+- `19:49:19`       /fmp?ep=profile&symbol=SPXL [200, 1 Financial Modeling Prep /stable/pr]
+- `19:49:19`       /data/etf-flow-hist/XOMX.json [403, 0 upstream not ok]
+- `19:49:19`       /data/provider-flow-research/histories/98c75a40328d9653cfdccc5c1604d55942ac96e44bdd7b9 [200, 0]
+- `19:49:19`       /data/etf-flow-hist/SPXL.json [200, 0 Massive ETF Global fund-flows]
+- `19:49:19`       /ohlc?ticker=SPXL&span=day&mult=1&days=12000 [200, 4539 warehouse]
+- `19:49:19`       /ohlc?ticker=ETHT&span=day&mult=1&days=12000 [200, 617 polygon (warehouse empty)]
+- `19:49:19`       /ohlc?ticker=BTC-USD&span=day&mult=1&days=12000 [200, 4449 warehouse+yahoo+coinbase]
+- `19:49:19`       /fmp?ep=profile&symbol=ERX [200, 1 Financial Modeling Prep /stable/pr]
+- `19:49:19`       /yf-ohlc?symbol=BTC-USD&range=max&interval=1d&nowarehouse=1 [200, 4449 yahoo]
+- `19:49:33`    INDEX:BTCUSD      router   -> CHARTS    | active BTC-USD          chart BTC-USD     4441 bars, last 2026-11-21 (20 h) close 60264.65 | data/warm/katlin/crypto-bars/B | Possible proxy or source substitution; equivalence unverif | 5s
+- `19:49:33`       /data/provider-flow-research/histories/c978490dabe1e4c8f55ee223def44f8a66b43d7b6706a3f [200, 0]
+- `19:49:33`       /data/etf-flow-hist/SSO.json [200, 0 Massive ETF Global fund-flows]
+- `19:49:33`       /data/provider-flow-research/histories/8a9c5d737b937c88e053dd84723207df5f96416dda9bf8a [200, 0]
+- `19:49:33`       /data/etf-flow-hist/TNA.json [200, 0 Massive ETF Global fund-flows]
+- `19:49:33`       /ohlc?ticker=TNA&span=day&mult=1&days=12000 [200, 4539 warehouse]
+- `19:49:33`       /ohlc?ticker=SSO&span=day&mult=1&days=12000 [200, 5138 warehouse]
+- `19:49:33`       /ohlc?ticker=UGL&span=day&mult=1&days=12000 [200, 1255 polygon (warehouse empty)]
+- `19:49:33`       /api/trades?symbol=SPY&limit=500 [404, 0]
+- `19:49:33`       /aggTrades?symbol=SPY&limit=500 [200, 0 unavailable]
+- `19:49:44`    INDEX:ETHUSD      router   -> CHARTS    | active ETH-USD          chart ETH-USD     3290 bars, last 2026-11-21 (20 h) close 1684.85 | data/warm/katlin/crypto-bars/E | Possible proxy or source substitution; equivalence unverif | 5s
+- `19:49:44`       /fmp?ep=profile&symbol=IPG [200, 1 Financial Modeling Prep /stable/pr]
+- `19:49:44`       /fmp?ep=profile&symbol=AFK [200, 1 Financial Modeling Prep /stable/pr]
+- `19:49:44`       /fmp?ep=earnings&symbol=LAMR [200, 12 Financial Modeling Prep /stable/ea]
+- `19:49:44`       /edgar-insiders/LAMR.json [200, 0]
+- `19:49:44`       /data/etf-flow-hist/VNQ.json [403, 0 upstream not ok]
+- `19:49:44`       /ohlc?ticker=LAMR&span=day&mult=1&days=12000 [200, 1255 polygon (warehouse empty)]
+- `19:49:44`       /aggTrades?symbol=SPY&limit=500 [200, 0 unavailable]
+- `19:49:44`       /api/trades?symbol=SPY&limit=500 [404, 0]
+- `19:49:44`       /data/provider-flow-research/histories/83aef93e90d2da2ebcb46f6e23d6bcab59648ee53e9e3c2 [200, 0]
+- `19:49:58`    X:BTCUSD          direct   -> CHARTS    | active BTC-USD          chart BTC-USD     4441 bars, last 2026-11-21 (20 h) close 60264.65 | data/warm/katlin/crypto-bars/B | Possible proxy or source substitution; equivalence unverif | 3s
+- `19:49:58`       /fmp?ep=earnings&symbol=NVDA [200, 12 Financial Modeling Prep /stable/ea]
+- `19:49:58`       /fmp?ep=profile&symbol=AVGO [200, 1 Financial Modeling Prep /stable/pr]
+- `19:49:58`       /edgar-insiders/AMAT.json [200, 0]
+- `19:49:58`       /edgar-insiders/ALAB.json [200, 0]
+- `19:49:58`       /fmp?ep=earnings&symbol=AVGO [200, 12 Financial Modeling Prep /stable/ea]
+- `19:49:58`       /ohlc?ticker=ETHUSDT&span=day&mult=1&days=12000 [200, 0 polygon (warehouse empty)]
+- `19:49:58`       /ohlc?ticker=AMAT&span=day&mult=1&days=12000 [200, 11767 warehouse]
+- `19:49:58`       /ohlc?ticker=ALAB&span=day&mult=1&days=12000 [200, 672 polygon (warehouse empty)]
+- `19:49:58`       /aggTrades?symbol=BTC-USD&limit=500 [200, 0 unavailable]
+- `19:50:10`    X:SOLUSD          direct   -> CHARTS    | active SOL-USD          chart SOL-USD     2376 bars, last 2026-11-21 (20 h) close 70.5 | data/warm/katlin/crypto-bars/S | Possible proxy or source substitution; equivalence unverif | 5s
+- `19:50:10`       /edgar-insiders/ASML.json?r=1795290601736 [200, 0]
+- `19:50:10`       /fmp?ep=profile&symbol=PAC [200, 1 Financial Modeling Prep /stable/pr]
+- `19:50:10`       /yf-ohlc?symbol=ASML&range=max&interval=1d [200, 7976 yahoo]
+- `19:50:10`       /yf-ohlc?symbol=ORCL&range=max&interval=1d [200, 10254 yahoo]
+- `19:50:10`       /series?id=INDEX%3ABTCUSD [200, 2268 warehouse:data/warm/katlin/crypto-]
+- `19:50:10`       /series?id=INDEX%3AETHUSD [200, 2268 warehouse:data/warm/katlin/crypto-]
+- `19:50:10`       /fmp?ep=earnings&symbol=PAC [200, 12 Financial Modeling Prep /stable/ea]
+- `19:50:10`       /data/etf-flow-hist/JETS.json [403, 0 upstream not ok]
+- `19:50:10`       /edgar-insiders/PAC.json [200, 0]
+- `19:50:23`    X:ARBUSD          direct   -> CHARTS    | active ARB-USD          chart ARB-USD     1328 bars, last 2026-11-21 (20 h) close 0.11321 | data/warm/katlin/crypto-bars/A | Possible proxy or source substitution; equivalence unverif | 7s
+- `19:50:23`       /ohlc?ticker=FM&span=day&mult=1&days=12000 [200, 3100 warehouse]
+- `19:50:23`       /edgar-insiders/MXS.json [403, 0 upstream not ok]
+- `19:50:23`       /ohlc?ticker=FID&span=day&mult=1&days=12000 [200, 1255 polygon (warehouse empty)]
+- `19:50:23`       /ohlc?ticker=MXS&span=day&mult=1&days=12000 [200, 0 polygon (warehouse empty)]
+- `19:50:23`       /aggTrades?symbol=SPY&limit=500 [200, 0 unavailable]
+- `19:50:23`       /api/trades?symbol=SPY&limit=500 [404, 0]
+- `19:50:23`       /edgar-insiders/MXS.json?r=1795290617217 [403, 0 upstream not ok]
+- `19:50:23`       /fmp?ep=profile&symbol=NQDK [200, 0 Financial Modeling Prep /stable/pr]
+- `19:50:23`       /fmp?ep=earnings&symbol=NQDK [200, 0 Financial Modeling Prep /stable/ea]
+- `19:50:37`    X:TONUSD          direct   -> CHARTS    | active TON-USD          chart TON-USD     1232 bars, last 2026-11-21 (20 h) close 0.9541 | data/warm/katlin/crypto-bars/T | Possible proxy or source substitution; equivalence unverif | 5s
+- `19:50:37`       /yf-ohlc?symbol=VEU&range=max&interval=1d [200, 4960 yahoo]
+- `19:50:37`       /ohlc?ticker=VT&span=day&mult=1&days=12000 [200, 4631 warehouse]
+- `19:50:37`       /ohlc?ticker=JPIN&span=day&mult=1&days=12000 [200, 1255 polygon (warehouse empty)]
+- `19:50:37`       /fmp?ep=profile&symbol=ACWI [200, 1 Financial Modeling Prep /stable/pr]
+- `19:50:37`       /fmp?ep=profile&symbol=VGK [200, 1 Financial Modeling Prep /stable/pr]
+- `19:50:37`       /data/etf-flow-hist/VGK.json [403, 0 upstream not ok]
+- `19:50:37`       /data/etf-flow-hist/ACWI.json [403, 0 upstream not ok]
+- `19:50:37`       /yf-ohlc?symbol=JPIN&range=max&interval=1d [200, 3026 yahoo]
+- `19:50:37`       /ohlc?ticker=ACWI&span=day&mult=1&days=12000 [200, 4694 warehouse]
+- `19:50:50`    X:SUIUSD          direct   -> CHARTS    | active SUI-USD          chart SUI-USD     1293 bars, last 2026-11-21 (20 h) close 0.646 | data/warm/katlin/crypto-bars/S | Possible proxy or source substitution; equivalence unverif | 5s
+- `19:50:50`       /yf-ohlc?symbol=BNDW&range=max&interval=1d [200, 2064 yahoo]
+- `19:50:50`       /fmp?ep=profile&symbol=NQGXJP [200, 0 Financial Modeling Prep /stable/pr]
+- `19:50:50`       /ohlc?ticker=NQGIT&span=day&days=2200 [200, 0 polygon (warehouse empty)]
+- `19:50:50`       /fmp?ep=earnings&symbol=NQGXJP [200, 0 Financial Modeling Prep /stable/ea]
+- `19:50:50`       /fmp?ep=profile&symbol=IEUS [200, 1 Financial Modeling Prep /stable/pr]
+- `19:50:50`       /edgar-insiders/NQGXJP.json [403, 0 upstream not ok]
+- `19:50:50`       /data/etf-flow-hist/IEUS.json [403, 0 upstream not ok]
+- `19:50:50`       /edgar-insiders/NQGXJP.json?r=1795290646033 [403, 0 upstream not ok]
+- `19:50:50`       /ohlc?ticker=VIDI&span=day&mult=1&days=12000 [200, 1255 polygon (warehouse empty)]
+- `19:51:05`    BINANCE:BTCUSDT   router   -> CHARTS    | active BTC-USD          chart BTC-USD     4441 bars, last 2026-11-21 (20 h) close 60291.99 | data/warm/katlin/crypto-bars/B | Possible proxy or source substitution; equivalence unverif | 5s
+- `19:51:05`       /edgar-insiders/NQCLSC.json?r=1795290659956 [403, 0 upstream not ok]
+- `19:51:05`       /ohlc?ticker=LDEM&span=day&mult=1&days=12000 [200, 1255 polygon (warehouse empty)]
+- `19:51:05`       /ohlc?ticker=BTC-USD&span=day&mult=1&days=12000 [200, 4449 warehouse+yahoo+coinbase]
+- `19:51:05`       /yf-ohlc?symbol=BTC-USD&range=max&interval=1d&nowarehouse=1 [200, 4449 yahoo]
+- `19:51:05`       /ohlc?ticker=NQCLSC&span=day&mult=1&days=12000 [200, 0 polygon (warehouse empty)]
+- `19:51:05`       /ohlc?ticker=AEF&span=day&mult=1&days=12000 [200, 1255 polygon (warehouse empty)]
+- `19:51:05`       /yf-ohlc?symbol=LDEM&range=max&interval=1d [200, 1704 yahoo]
+- `19:51:05`       /ohlc?ticker=BTCUSDT&span=day&mult=1&days=12000 [200, 0 polygon (warehouse empty)]
+- `19:51:05`       /series?id=BINANCE%3ABTCUSDT [500, 0 no market feed for BINANCE:BTCUSDT]
+- `19:51:16`    BINANCE:SOLUSDT   router   -> CHARTS    | active SOL-USD          chart SOL-USD     2376 bars, last 2026-11-21 (20 h) close 70.5 | data/warm/katlin/crypto-bars/S | Possible proxy or source substitution; equivalence unverif | 4s
+- `19:51:16`       /edgar-insiders/NQCLSCT.json?r=1795290665348 [403, 0 upstream not ok]
+- `19:51:16`       /edgar-insiders/NQEM10.json [403, 0 upstream not ok]
+- `19:51:16`       /yf-ohlc?symbol=BTC-USD&range=max&interval=1d [200, 4449 warehouse+yahoo+coinbase]
+- `19:51:16`       /yf-ohlc?symbol=NQCLSCT&range=max&interval=1d [200, 0 yahoo]
+- `19:51:16`       /ohlc?ticker=NQEM10&span=day&mult=1&days=12000 [200, 0 polygon (warehouse empty)]
+- `19:51:16`       /aggTrades?symbol=SPY&limit=500 [200, 0 unavailable]
+- `19:51:16`       /api/trades?symbol=SPY&limit=500 [404, 0]
+- `19:51:16`       /edgar-insiders/NQEM10.json?r=1795290671407 [403, 0 upstream not ok]
+- `19:51:16`       /api/klines?symbol=NQCLSC&interval=1d&limit=1000 [404, 0]
+- `19:51:30`    COINBASE:SOLUSD   router   -> CHARTS    | active SOL-USD          chart SOL-USD     2376 bars, last 2026-11-21 (20 h) close 70.5 | data/warm/katlin/crypto-bars/S | Possible proxy or source substitution; equivalence unverif | 4s
+- `19:51:30`       /data/etf-flow-hist/EAOK.json [403, 0 upstream not ok]
+- `19:51:30`       /ohlc?ticker=EAOR&span=day&mult=1&days=12000 [200, 1184 polygon (warehouse empty)]
+- `19:51:30`       /yf-ohlc?symbol=MOOD&range=max&interval=1d [200, 1132 yahoo]
+- `19:51:30`       /ohlc?ticker=EAOK&span=day&mult=1&days=12000 [200, 1184 polygon (warehouse empty)]
+- `19:51:30`       /series?id=COINBASE%3ASOLUSD [200, 2094 warehouse:data/warm/katlin/crypto-]
+- `19:51:30`       /api/trades?symbol=SOL-USD&limit=500 [404, 0]
+- `19:51:30`       /fmp?ep=profile&symbol=DIAL [200, 1 Financial Modeling Prep /stable/pr]
+- `19:51:30`       /yf-ohlc?symbol=EAOR&range=max&interval=1d [200, 1 yahoo]
+- `19:51:30`       /yf-ohlc?symbol=EAOK&range=max&interval=1d [200, 1 yahoo]
+- `19:51:45`    KRAKEN:XBTUSD     router   -> CHARTS    | active BTC-USD          chart BTC-USD     4441 bars, last 2026-11-21 (20 h) close 60291.99 | data/warm/katlin/crypto-bars/B | Possible proxy or source substitution; equivalence unverif | 5s
+- `19:51:45`       /yf-ohlc?symbol=KRZ&range=max&interval=1d [200, 0 yahoo]
+- `19:51:45`       /yf-ohlc?symbol=KRXTR&range=max&interval=1d [200, 0 yahoo]
+- `19:51:45`       /edgar-insiders/BKO.json?r=1795290698491 [403, 0 upstream not ok]
+- `19:51:45`       /ohlc?ticker=BKO&span=day&mult=1&days=12000 [200, 0 polygon (warehouse empty)]
+- `19:51:45`       /ohlc?ticker=XBTUSD&span=day&mult=1&days=12000 [200, 0 polygon (warehouse empty)]
+- `19:51:45`       /series?id=KRAKEN%3AXBTUSD [500, 0 no market feed for KRAKEN:XBTUSD a]
+- `19:51:45`       /aggTrades?symbol=BTC-USD&limit=500 [200, 0 unavailable]
+- `19:51:45`       /api/trades?symbol=BTC-USD&limit=500 [404, 0]
+- `19:51:45`       /api/klines?symbol=KRZ&interval=1d&limit=1000 [404, 0]
+- `19:52:00`    BITSTAMP:BTCUSD   router   -> CHARTS    | active BTC-USD          chart BTC-USD     4441 bars, last 2026-11-21 (20 h) close 60291.99 | data/warm/katlin/crypto-bars/B | Possible proxy or source substitution; equivalence unverif | 5s
+- `19:52:00`       /yf-ohlc?symbol=CRSPMT1&range=max&interval=1d [200, 0 yahoo]
+- `19:52:00`       /ohlc?ticker=NQDM55&span=day&days=2200 [200, 0 polygon (warehouse empty)]
+- `19:52:00`       /ohlc?ticker=TON-USD&span=day&mult=1&days=12000 [200, 1286 warehouse+coinbase]
+- `19:52:00`       /series?id=BITSTAMP%3ABTCUSD [200, 546 warehouse:data/series-cache/cd/cdb]
+- `19:52:00`       /ohlc?ticker=NQEU55&span=day&mult=1&days=12000 [200, 0 polygon (warehouse empty)]
+- `19:52:00`       /api/trades?symbol=BTC-USD&limit=500 [404, 0]
+- `19:52:00`       /fmp?ep=profile&symbol=NQUSB55 [200, 0 Financial Modeling Prep /stable/pr]
+- `19:52:00`       /yf-ohlc?symbol=TON-USD&range=max&interval=1d&nowarehouse=1 [200, 2276 yahoo]
+- `19:52:00`       /yf-ohlc?symbol=NQEU55&range=max&interval=1d [200, 0 yahoo]
+- `19:52:06`    COINBASE:ETHUSD   router   -> CHARTS    | active ETH-USD          chart ETH-USD     3290 bars, last 2026-11-21 (20 h) close 1685.85 | data/warm/katlin/crypto-bars/E | Possible proxy or source substitution; equivalence unverif | 3s
+- `19:52:06`       /ohlc?ticker=NQCN55T&span=day&mult=1&days=12000 [200, 0 polygon (warehouse empty)]
+- `19:52:06`       /api/klines?symbol=NQCN55&interval=1d&limit=1000 [404, 0]
+- `19:52:06`       /api/yahoo?ticker=NQCN55&range=max&interval=1d [404, 0]
+- `19:52:06`       /api/trades?symbol=SPY&limit=500 [404, 0]
+- `19:52:06`       /api/klines?symbol=SX55PI&interval=1d&limit=1000 [404, 0]
+- `19:52:06`       /aggTrades?symbol=SPY&limit=500 [200, 0 unavailable]
+- `19:52:06`       /api/yahoo?ticker=SX55PI&range=max&interval=1d [404, 0]
+- `19:52:06`       /yf-ohlc?symbol=%5EGSPC&range=max&interval=1d&nowarehouse=1 [200, 14345 yahoo]
+- `19:52:06`       /ohlc?ticker=NQCN55&span=day&days=2200 [200, 0 polygon (warehouse empty)]
+- `19:52:20`    CRYPTO:BTCUSD     router   -> CHARTS    | active BTC-USD          chart BTC-USD     4441 bars, last 2026-11-21 (20 h) close 60291.99 | data/warm/katlin/crypto-bars/B | Possible proxy or source substitution; equivalence unverif | 5s
+- `19:52:20`       /edgar-insiders/NQDE55.json?r=1795290726775 [403, 0 upstream not ok]
+- `19:52:20`       /ohlc?ticker=NQDE55&span=day&mult=1&days=12000 [200, 0 polygon (warehouse empty)]
+- `19:52:20`       /ohlc?ticker=NQFI55&span=day&mult=1&days=12000 [200, 0 polygon (warehouse empty)]
+- `19:52:20`       /api/klines?symbol=NQCN55T&interval=1d&limit=1000 [404, 0]
+- `19:52:20`       /api/yahoo?ticker=NQCN55T&range=max&interval=1d [404, 0]
+- `19:52:20`       /edgar-insiders/NQFI55.json?r=1795290729642 [403, 0 upstream not ok]
+- `19:52:20`       /aggTrades?symbol=SPY&limit=500 [200, 0 unavailable]
+- `19:52:20`       /api/trades?symbol=SPY&limit=500 [404, 0]
+- `19:52:20`       /ohlc?ticker=NQCN55T&span=day&days=2200 [200, 0 polygon (warehouse empty)]
+- `19:52:32`    SOLUSD            direct   -> CHARTS    | active SOL-USD          chart SOL-USD     2376 bars, last 2026-11-21 (20 h) close 70.5 | data/warm/katlin/crypto-bars/S | Possible proxy or source substitution; equivalence unverif | 4s
+- `19:52:32`       /yf-ohlc?symbol=NQFI55T&range=max&interval=1d [200, 0 yahoo]
+- `19:52:32`       /api/klines?symbol=NQFI55N&interval=1d&limit=1000 [404, 0]
+- `19:52:32`       /api/yahoo?ticker=NQFI55N&range=max&interval=1d [404, 0]
+- `19:52:32`       /ohlc?ticker=NQG55T&span=day&mult=1&days=12000 [200, 0 polygon (warehouse empty)]
+- `19:52:32`       /ohlc?ticker=SOL-USD&span=day&mult=1&days=12000 [200, 2417 warehouse+yahoo+coinbase]
+- `19:52:32`       /yf-ohlc?symbol=SOL-USD&range=max&interval=1d&nowarehouse=1 [200, 2417 yahoo]
+- `19:52:32`       /ohlc?ticker=NQFI55N&span=day&days=2200 [200, 0 polygon (warehouse empty)]
+- `19:52:32`       /yf-ohlc?symbol=NQG55T&range=max&interval=1d [200, 0 yahoo]
+- `19:52:32`       /api/klines?symbol=NQFI55T&interval=1d&limit=1000 [404, 0]
+- `19:52:44`    CME:BTC1!         router   -> CHARTS    | active BTC=F            chart BTC=F       2242 bars, last 2026-11-21 (20 h) close 60275 | yahoo | Possible proxy or source substitution; equivalence unverif | 4s
+- `19:52:44`       /ohlc?ticker=NQFR55T&span=day&mult=1&days=12000 [200, 0 polygon (warehouse empty)]
+- `19:52:44`       /aggTrades?symbol=SPY&limit=500 [200, 0 unavailable]
+- `19:52:44`       /api/trades?symbol=SPY&limit=500 [404, 0]
+- `19:52:44`       /api/klines?symbol=NQG55N&interval=1d&limit=1000 [404, 0]
+- `19:52:44`       /api/klines?symbol=NQHK55&interval=1d&limit=1000 [404, 0]
+- `19:52:44`       /yf-ohlc?symbol=NQFR55T&range=max&interval=1d [200, 0 yahoo]
+- `19:52:44`       /api/yahoo?ticker=NQHK55&range=max&interval=1d [404, 0]
+- `19:52:44`       /api/yahoo?ticker=NQG55N&range=max&interval=1d [404, 0]
+- `19:52:44`       /ohlc?ticker=BTC%3DF&span=day&mult=1&days=12000 [400, 0 invalid params]
+- `19:52:58`    CRYPTOCAP:BTC.D   router   -> NO ROUTE  | active SPY              chart SPY         8509 bars, last 2026-11-20 (44 h) close 689.81 | data/warm/tv-bars/universe/US_ | No supported chart route; chart unchanged | 6s
+- `19:52:58`       /fmp?ep=profile&symbol=NQUSL55 [200, 0 Financial Modeling Prep /stable/pr]
+- `19:52:58`       /ohlc?ticker=NQUSS55&span=day&days=2200 [200, 0 polygon (warehouse empty)]
+- `19:52:58`       /fmp?ep=earnings&symbol=NQUSL55 [200, 0 Financial Modeling Prep /stable/ea]
+- `19:52:58`       /fmp?ep=profile&symbol=NQCH55T [200, 0 Financial Modeling Prep /stable/pr]
+- `19:52:58`       /ohlc?ticker=NQNL55&span=day&days=2200 [200, 0 polygon (warehouse empty)]
+- `19:52:58`       /fmp?ep=earnings&symbol=NQCH55T [200, 0 Financial Modeling Prep /stable/ea]
+- `19:52:58`       /fmp?ep=profile&symbol=NQLA55 [200, 0 Financial Modeling Prep /stable/pr]
+- `19:52:58`       /edgar-insiders/NQUSL55.json [403, 0 upstream not ok]
+- `19:52:58`       /fmp?ep=earnings&symbol=NQLA55 [200, 0 Financial Modeling Prep /stable/ea]
+- `19:53:05`    AMEX:IBIT         router   -> CHARTS    | active IBIT             chart IBIT         717 bars, last 2026-11-20 (44 h) close 33.02 | data/warm/tv-bars/universe/US_ | No supported chart route; chart unchanged | 4s
+- `19:53:05`       /fmp?ep=profile&symbol=FLRT [200, 1 Financial Modeling Prep /stable/pr]
+- `19:53:05`       /fmp?ep=profile&symbol=IBIT [200, 1 Financial Modeling Prep /stable/pr]
+- `19:53:05`       /fmp?ep=key-metrics-ttm&symbol=IBIT [200, 0 Financial Modeling Prep /stable/ke]
+- `19:53:05`       /fmp?ep=dividends&symbol=IBIT [200, 0 Financial Modeling Prep /stable/di]
+- `19:53:05`       /fmp?ep=ratios-ttm&symbol=IBIT [200, 0 Financial Modeling Prep /stable/ra]
+- `19:53:05`       /fmp?ep=earnings&symbol=IBIT [200, 0 Financial Modeling Prep /stable/ea]
+- `19:53:05`       /fmp?ep=shares-float&symbol=IBIT [200, 1 Financial Modeling Prep /stable/sh]
+- `19:53:05`       /fmp?ep=institutional-ownership/symbol-positions-summary&symbol=IBIT&year=2026&quarter [200, 1 Financial Modeling Prep /stable/in]
+- `19:53:05`       /fmp?ep=etf/info&symbol=IBIT [200, 1 Financial Modeling Prep /stable/et]
+- `19:53:15`    SPY               direct   -> CHARTS    | active SPY              chart SPY         8509 bars, last 2026-11-20 (44 h) close 689.81 | data/warm/tv-bars/universe/US_ | No supported chart route; chart unchanged | 3s
+- `19:53:15`       /yf-ohlc?symbol=VTIP&range=max&interval=1d [200, 3545 yahoo]
+- `19:53:15`       /edgar-insiders/DRBXUS.json?r=1795290785872 [403, 0 upstream not ok]
+- `19:53:15`       /ohlc?ticker=NQG50&span=day&days=2200 [200, 0 polygon (warehouse empty)]
+- `19:53:15`       /ohlc?ticker=DRBXUS&span=day&mult=1&days=12000 [200, 0 polygon (warehouse empty)]
+- `19:53:15`       /api/yahoo-fund?ticker=QQQ [404, 0]
+- `19:53:15`       /ohlc?ticker=QQQ&span=day&mult=1&days=40 [200, 6970 warehouse]
+- `19:53:15`       /api/trades?symbol=QQQ&limit=500 [404, 0]
+- `19:53:15`       /fmp?ep=profile&symbol=NQEM50 [200, 0 Financial Modeling Prep /stable/pr]
+- `19:53:15`       /aggTrades?symbol=QQQ&limit=500 [200, 0 unavailable]
+- `19:53:15` verdicts: {"CHARTS": 19, "NO ROUTE": 1}
+## 2. The Symbol Search dialog: type the word, click the row
+
+- `19:53:20`   'btc' -> first rows: BTC | CRYPTOCAP:TOTAL3-CRYPTOCAP:BTC | INDEX:BTCUSD | CME:BTC1!-INDEX:BTCUSD | BITSTAMP:BTCUSD | COINBASE:BTCUSD | CRYPTOCAP:BTC.D | CME:BTC1!
+- `19:53:24`    click INDEX:BTCUSD      dialog   -> CHARTS    | active BTC-USD          chart BTC-USD     4441 bars, last 2026-11-21 (20 h) close 60291.99 | data/warm/katlin/crypto-bars/B | Possible proxy or source substitution; equivalence unverif | 5s
+- `19:53:24`       /ohlc?ticker=BTC-USD&span=day&mult=1&days=12000 [200, 4449 warehouse+yahoo+coinbase]
+- `19:53:24`       /yf-ohlc?symbol=BTC-USD&range=max&interval=1d&nowarehouse=1 [200, 4449 yahoo]
+- `19:53:24`       /aggTrades?symbol=BTC-USD&limit=500 [200, 0 unavailable]
+- `19:53:24`       /api/trades?symbol=BTC-USD&limit=500 [404, 0]
+- `19:53:32`   'bitcoin' -> first rows: X:BTCUSD | COINBASE:BTCUSD | INDEX:BTCUSD | IBIT | BTC | CME:BTC1!-INDEX:BTCUSD | BITSTAMP:BTCUSD | BITSTAMP:BTCUSD/TVC:VIX
+- `19:53:39`    click INDEX:BTCUSD      dialog   -> CHARTS    | active BTC-USD          chart BTC-USD     4441 bars, last 2026-11-21 (20 h) close 60291.99 | data/warm/katlin/crypto-bars/B | Possible proxy or source substitution; equivalence unverif | 3s
+- `19:53:39`       /ohlc?ticker=ARB-USD&span=day&mult=1&days=12000 [200, 1340 warehouse+coinbase]
+- `19:53:39`       /aggTrades?symbol=BTC-USD&limit=500 [200, 0 unavailable]
+- `19:53:39`       /api/trades?symbol=BTC-USD&limit=500 [404, 0]
+- `19:53:39`       /yf-ohlc?symbol=ARB-USD&range=max&interval=1d&nowarehouse=1 [200, 3282 yahoo]
+- `19:53:47`   'eth' -> first rows: X:ETHUSD | ETHA | ETH | equity-research-tickers:asset:21107d5589312f62 | equity-research-tickers:asset:8154edc9e70c18cc | INDEX:ETHUSD | AMEX:ETHT | CBOE:ETHU
+- `19:53:53`    click INDEX:ETHUSD      dialog   -> CHARTS    | active ETH-USD          chart ETH-USD     3290 bars, last 2026-11-21 (20 h) close 1685.85 | data/warm/katlin/crypto-bars/E | Possible proxy or source substitution; equivalence unverif | 3s
+- `19:53:53`       /aggTrades?symbol=ETH-USD&limit=500 [200, 0 unavailable]
+- `19:53:53`       /api/trades?symbol=ETH-USD&limit=500 [404, 0]
+- `19:54:01`   'ethereum' -> first rows: X:ETHUSD | ETHA | INDEX:ETHUSD | BYBIT:ETHUSDU2025 | KRAKEN:ETHBTC | INTOTHEBLOCK:ETH_INVESTORS | INTOTHEBLOCK:ETH_WHALESPERCENTAGE | INTOTHEBLOCK:ETH_INVESTORSPERCENTAGE
+- `19:54:06`    click INDEX:ETHUSD      dialog   -> CHARTS    | active ETH-USD          chart ETH-USD     3290 bars, last 2026-11-21 (20 h) close 1685.85 | data/warm/katlin/crypto-bars/E | Possible proxy or source substitution; equivalence unverif | 5s
+- `19:54:06`       /ohlc?ticker=BTC.D&span=day&mult=1&days=12000 [200, 0 polygon (warehouse empty)]
+- `19:54:06`       /yf-ohlc?symbol=BTC.D&range=max&interval=1d [200, 0 yahoo]
+- `19:54:06`       /api/klines?symbol=BTC.D&interval=1d&limit=1000 [404, 0]
+- `19:54:06`       /api/yahoo?ticker=BTC.D&range=max&interval=1d [404, 0]
+- `19:54:06`       /ohlc?ticker=ETH-USD&span=day&mult=1&days=12000 [200, 3300 warehouse+yahoo+coinbase]
+- `19:54:06`       /yf-ohlc?symbol=ETH-USD&range=max&interval=1d&nowarehouse=1 [200, 3300 yahoo]
+- `19:54:06`       /aggTrades?symbol=ETH-USD&limit=500 [200, 0 unavailable]
+- `19:54:06`       /api/trades?symbol=ETH-USD&limit=500 [404, 0]
+- `19:54:06`       /ohlc?ticker=BTC%3DF&span=day&mult=1&days=12000 [400, 0 invalid params]
+- `19:54:11`   'sol' -> first rows: X:SOLUSD | polygon:asset:c7f3799b0d7975a7 | indicator-bus:SOL | PEPPERSTONE:GASOLINE | FX_IDC:CHFPEN | FX_IDC:JPYPEN | AMEX:UGA | ECONOMICS:USGS
+- `19:54:17`    click X:SOLUSD          dialog   -> CHARTS    | active SOL-USD          chart SOL-USD     2376 bars, last 2026-11-21 (20 h) close 70.5 | data/warm/katlin/crypto-bars/S | Possible proxy or source substitution; equivalence unverif | 3s
+- `19:54:17`       /api/trades?symbol=SOL-USD&limit=500 [404, 0]
+- `19:54:17`       /aggTrades?symbol=SOL-USD&limit=500 [200, 0 unavailable]
+- `19:54:17`       /ohlc?ticker=SOL-USD&span=day&mult=1&days=12000 [200, 2417 warehouse+yahoo+coinbase]
+- `19:54:17`       /yf-ohlc?symbol=SOL-USD&range=max&interval=1d&nowarehouse=1 [200, 2417 yahoo]
+- `19:54:27`   'btc' -> first rows: X:BTCUSD | COINBASE:BTCUSD | INDEX:BTCUSD | IBIT | BTC | CRYPTOCAP:TOTAL3-CRYPTOCAP:BTC | CME:BTC1!-INDEX:BTCUSD | BITSTAMP:BTCUSD
+- `19:54:32`    click X:BTCUSD          dialog   -> CHARTS    | active BTC-USD          chart BTC-USD     4441 bars, last 2026-11-21 (20 h) close 60291.99 | data/warm/katlin/crypto-bars/B | Possible proxy or source substitution; equivalence unverif | 5s
+- `19:54:32`       /ohlc?ticker=BTC-USD&span=day&mult=1&days=12000 [200, 4449 warehouse+yahoo+coinbase]
+- `19:54:32`       /ohlc?ticker=SPY&span=day&mult=1&days=12000 [200, 8512 warehouse]
+- `19:54:32`       /yf-ohlc?symbol=BTC-USD&range=max&interval=1d&nowarehouse=1 [200, 4449 yahoo]
+- `19:54:32`       /aggTrades?symbol=SPY&limit=500 [200, 0 unavailable]
+- `19:54:32`       /aggTrades?symbol=BTC-USD&limit=500 [200, 0 unavailable]
+- `19:54:40`   'btc' -> first rows: X:BTCUSD | COINBASE:BTCUSD | INDEX:BTCUSD | IBIT | BTC | CRYPTOCAP:TOTAL3-CRYPTOCAP:BTC | CME:BTC1!-INDEX:BTCUSD | BITSTAMP:BTCUSD
+- `19:54:47`    click COINBASE:BTCUSD   dialog   -> CHARTS    | active BTC-USD          chart BTC-USD     4441 bars, last 2026-11-21 (20 h) close 60291.99 | data/warm/katlin/crypto-bars/B | Possible proxy or source substitution; equivalence unverif | 3s
+- `19:54:47`       /ohlc?ticker=ARB-USD&span=day&mult=1&days=12000 [200, 1340 warehouse+coinbase]
+- `19:54:47`       /yf-ohlc?symbol=ARB-USD&range=max&interval=1d&nowarehouse=1 [200, 3282 yahoo]
+- `19:54:47`       /series?id=COINBASE%3ABTCUSD [200, 4401 warehouse:data/warm/tv-bars/univer]
+- `19:54:47`       /aggTrades?symbol=BTC-USD&limit=500 [200, 0 unavailable]
+- `19:54:47`       /api/trades?symbol=BTC-USD&limit=500 [404, 0]
+- `19:54:47`       /ohlc?ticker=BTC-USD&span=day&mult=1&days=12000 [200, 4449 warehouse+yahoo+coinbase]
+- `19:54:47`       /ohlc?ticker=BTCUSDT&span=day&mult=1&days=12000 [200, 0 polygon (warehouse empty)]
+- `19:54:47`       /yf-ohlc?symbol=BTC-USD&range=max&interval=1d&nowarehouse=1 [200, 4449 yahoo]
+- `19:54:47`       /yf-ohlc?symbol=BTC-USD&range=max&interval=1d [200, 4449 warehouse+yahoo+coinbase]
+- `19:54:47` dialog clicks that changed the chart to the picked instrument: 7 of 7
+## 3. Bitcoin on intraday timeframes
+
+- `19:54:58`   BTC-USD at 1h  :  1200 bars, newest bar 2026-11-21 (0.9 h old), spacing 60 min, close 60297.38 | coinbase public market data
+- `19:54:58`       /ohlc?ticker=BTC-USD&span=hour&mult=1&days=730 [200, 1200 coinbase public market data]
+- `19:54:58`       /ohlc?ticker=SPY&span=hour&mult=1&days=730 [200, 1029 polygon (warehouse empty)]
+- `19:54:58`       /series?id=KRAKEN%3AXBTUSD [500, 0 no market feed for KRAKEN:XBTUSD a]
+- `19:54:58`       /api/trades?symbol=BTC-USD&limit=500 [404, 0]
+- `19:54:58`       /aggTrades?symbol=BTC-USD&limit=500 [200, 0 unavailable]
+- `19:54:58`       /ohlc?ticker=XBTUSD&span=day&mult=1&days=12000 [200, 0 polygon (warehouse empty)]
+- `19:54:58`       /yf-ohlc?symbol=XBTUSD&range=max&interval=1d [200, 0 yahoo]
+- `19:55:07`   BTC-USD at 15m :   900 bars, newest bar 2026-11-21 (0.2 h old), spacing 15 min, close 60199.49 | coinbase public market data
+- `19:55:07`       /ohlc?ticker=BTC-USD&span=minute&mult=15&days=90 [200, 900 coinbase public market data]
+- `19:55:07`       /ohlc?ticker=SPY&span=minute&mult=15&days=90 [200, 3604 polygon (warehouse empty)]
+- `19:55:07`       /api/trades?symbol=BTC-USD&limit=500 [404, 0]
+- `19:55:07`       /aggTrades?symbol=BTC-USD&limit=500 [200, 0 unavailable]
+- `19:55:07`       /ohlc?ticker=BTC%3DF&span=day&mult=1&days=12000 [400, 0 invalid params]
+- `19:55:07`       /ohlc?ticker=ETH-USD&span=day&mult=1&days=12000 [200, 3300 warehouse+yahoo+coinbase]
+- `19:55:07`       /yf-ohlc?symbol=ETH-USD&range=max&interval=1d&nowarehouse=1 [200, 3300 yahoo]
+- `19:55:16`   BTC-USD at 1d  :  4441 bars, newest bar 2026-11-21 (19.9 h old), spacing 1440 min, close 60291.99 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `19:55:16`       /yf-ohlc?symbol=BTC%3DF&range=max&interval=1d [200, 2248 yahoo]
+- `19:55:16`       /yf-ohlc?symbol=%5EGSPC&range=max&interval=1d&nowarehouse=1 [200, 14345 yahoo]
+- `19:55:16`       /ohlc?ticker=SUI-USD&span=day&mult=1&days=12000 [200, 1298 warehouse+coinbase]
+- `19:55:16`       /ohlc?ticker=TON-USD&span=day&mult=1&days=12000 [200, 1286 warehouse+coinbase]
+- `19:55:16`       /yf-ohlc?symbol=SUI-USD&range=max&interval=1d&nowarehouse=1 [200, 0 yahoo]
+- `19:55:16`       /aggTrades?symbol=BTC-USD&limit=500 [200, 0 unavailable]
+- `19:55:16`       /api/trades?symbol=BTC-USD&limit=500 [404, 0]
+- `19:55:16` page errors: none
+- `19:55:17` ✅ read-only; nothing changed

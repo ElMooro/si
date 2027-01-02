@@ -1,0 +1,49 @@
+{
+ "$comment": "Khalid, Dec 28 2026 02:05 UTC (\"Also add invert chart tool to my chart\"): jhSetInvert + Alt+I flip the price chart's axis (never the indicator windows), a new ticker or page load opens the right way up. chart.html is unchanged. Peeled first inside peelZLines.",
+ "jh-chart-engine.js": {
+  "after": "8f5dc03733042a8ada862c84b4f16ae69064827a87f0bdaf4d41c9c1bc8f61c3",
+  "before": "0fcebee401e022bfff2d0eff92cdf6d0805eee2b8a68ef5f5652be3073730a87",
+  "pairs": [
+   [
+    "watermark=true, invert=false, invSym=\"\", hiLo=true,",
+    "watermark=true, invert=false, hiLo=true,"
+   ],
+   [
+    "/* 2026-12-28 an inverted scale is not carried into a new page load: it would mislead on the next chart */ ",
+    "if(lay.invert!=null) invert=lay.invert; "
+   ],
+   [
+    "      c.applyOptions(formatter?Object.assign({},opts,{localization:Object.assign({},opts.localization,{priceFormatter:formatter})}):opts);\n      if(oscCharts.indexOf(c)>=0) c.priceScale(\"right\").applyOptions({invertScale:false}); /* 2026-12-28 invert flips the price chart only, never the indicator windows */\n    }catch(e){} });",
+    "      c.applyOptions(formatter?Object.assign({},opts,{localization:Object.assign({},opts.localization,{priceFormatter:formatter})}):opts);\n    }catch(e){} });"
+   ],
+   [
+    "  async function load(){\n    var gen=++loadGen;\n    var want=active, wantTf=tf;\n    if(typeof invSym!==\"undefined\"){ if(invert&&invSym&&invSym!==want){ invert=false; applyInvert(); } invSym=want; } /* 2026-12-28 a new ticker opens the right way up */\n",
+    "  async function load(){\n    var gen=++loadGen;\n    var want=active, wantTf=tf;\n"
+   ],
+   [
+    "  window.jhGetView=function(){ return {symbol:active,tf:tf,kind:kind,mode:mode,scale:scaleMode,invert:!!invert}; };\n  /* 2026-12-28 (Khalid: \"Also add invert chart tool to my chart\"): flip the price axis of the price chart, Alt+I or the Inv button */\n  function applyInvert(){\n    [chart,chart2,chart3,chart4].forEach(function(c){ if(c) try{ c.priceScale(\"right\").applyOptions({invertScale:!!invert}); }catch(e){} });\n    try{ document.documentElement.classList.toggle(\"jh-inverted\", !!invert); }catch(e){}\n    try{ drawSVG(); paintPat(); }catch(e){} setTimeout(function(){ try{ drawSVG(); paintPat(); }catch(e){} }, 80);\n    try{ window.dispatchEvent(new CustomEvent(\"jh-invert\",{detail:{on:!!invert}})); }catch(e){}\n  }\n  window.jhSetInvert=function(v){ invert=v==null?!invert:!!v; invSym=active; applyInvert(); saveLay(); return invert; };",
+    "  window.jhGetView=function(){ return {symbol:active,tf:tf,kind:kind,mode:mode,scale:scaleMode}; };"
+   ],
+   [
+    "    if(e.altKey && (e.key===\"e\"||e.key===\"E\")) { tool=\"eraser\"; renderRail(); return; }\n    if(e.altKey && (e.key===\"i\"||e.key===\"I\"||e.code===\"KeyI\")) { e.preventDefault(); window.jhSetInvert(); return; }\n",
+    "    if(e.altKey && (e.key===\"e\"||e.key===\"E\")) { tool=\"eraser\"; renderRail(); return; }\n"
+   ],
+   [
+    "      if(typeof invSym!==\"undefined\"){ if(invert&&invSym&&invSym!==s){ invert=false; applyInvert(); } invSym=s; } /* 2026-12-28 a new ticker opens the right way up */\n      active=s; tf=tryTf; lastGoodTf=tryTf;\n      loadDraw(); renderTabs(); renderTf();",
+    "      active=s; tf=tryTf; lastGoodTf=tryTf;\n      loadDraw(); renderTabs(); renderTf();"
+   ],
+   [
+    "      rightPriceScale:{ borderColor:p.border, borderVisible:true, ticksVisible:true, entireTextOnly:true, invertScale:invert, visible:true, minimumWidth:68, scaleMargins:{ top:0.06, bottom:0.04 } },",
+    "      rightPriceScale:{ borderColor:p.border, borderVisible:true, ticksVisible:true, entireTextOnly:true, invertScaledValues:invert, visible:true, minimumWidth:68, scaleMargins:{ top:0.06, bottom:0.04 } },"
+   ],
+   [
+    "    opts.rightPriceScale.invertScale=invert;",
+    "    opts.rightPriceScale.invertScaledValues=invert;"
+   ],
+   [
+    "    try{ if(chart) chart.priceScale(\"right\").applyOptions({ scaleMargins:{ top:0.06, bottom:bot }, invertScale:invert, borderColor:p.border }); }catch(e){}",
+    "    try{ if(chart) chart.priceScale(\"right\").applyOptions({ scaleMargins:{ top:0.06, bottom:bot }, invertScaledValues:invert, borderColor:p.border }); }catch(e){}"
+   ]
+  ]
+ }
+}

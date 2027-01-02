@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 2048,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Emerging and frontier market baskets (data/em-baskets.json + /history): currencies against the dollar since 1994, dollar bonds bond by bond, local bonds, yields, spreads over Treasuries, S&P 500 warning tests",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-em-baskets-daily",
+  "cron": "cron(30 23 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Emerging and frontier baskets, daily 23:30 UTC: after the currency closes (22:45) and the S&P 500 (23:15), before provider series (23:45)"
+ }
+}

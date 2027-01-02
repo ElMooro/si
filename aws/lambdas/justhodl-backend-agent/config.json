@@ -1,0 +1,19 @@
+{
+  "function_name": "justhodl-backend-agent",
+  "region": "us-east-1",
+  "runtime": "python3.12",
+  "handler": "lambda_function.lambda_handler",
+  "memory": 512,
+  "timeout": 180,
+  "architectures": [
+    "x86_64"
+  ],
+  "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Backend heartbeat: handles allowlisted A2A requests for engine restarts, schedule repairs and feed probes every 15 minutes; escalates requests requiring code or human review.",
+  "eventbridge_rules": [
+    "justhodl-backend-agent-15min"
+  ],
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  }
+}

@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Central bank gold: every country's holdings since 1950 — JustHodl AI</title>
+<meta name="description" content="Every central bank's gold from the IMF, monthly since 1950 in tonnes: who bought and sold over the last year, gold's share of each country's reserves, world holdings and net buying each year, and whether heavy buying came before gold rising.">
+<meta name="jh-primary-engine" content="justhodl-cb-gold">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M18 70h28l-6-18H24zM54 70h28l-6-18H60zM36 46h28l-6-18H42z' fill='%23e0b53a'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}h3{font-size:13.5px;margin:14px 0 4px}section{scroll-margin-top:64px}
+a{color:var(--acc)}#cg-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#cg-read{background:var(--bg1);border:1px solid var(--line);border-left:3px solid #e0b53a;border-radius:10px;padding:12px 14px;margin:8px 0;max-width:1100px;font-size:14px;line-height:1.55}
+#cg-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:10px 0}.cg-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cg-tile .k{font-size:11.5px;color:var(--tx3)}.cg-tile .v{font:600 18px var(--mono);margin:3px 0}.cg-tile .x{font-size:11.5px;color:var(--tx2)}
+.cg-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
+.cg-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+#cg-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--tx)}#cg-tip[hidden]{display:none}
+.cg-t{border-collapse:collapse;width:100%;font-size:12.5px;font-family:var(--mono)}.cg-t th,.cg-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.cg-t thead th{position:sticky;top:0;background:var(--bg1);color:var(--tx2);font-weight:500;z-index:1}.cg-t .l{text-align:left}.cg-t tbody th{font-weight:500}
+.cg-t tr.bench th,.cg-t tr.bench td{background:#0f1622}.cg-t tr.pick{cursor:pointer}.cg-t tr.pick:hover{background:#121621}.up{color:#2fbf71}.dn{color:#ff5c6c}.mut{color:var(--tx3)}
+.cg-svg{width:100%;height:auto;display:block;margin:6px 0}.cg-svg .ax{fill:var(--tx3);font:10.5px var(--mono)}
+.cg-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:860px){.cg-two{grid-template-columns:1fr}}
+.cg-bar{display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;font:12.5px var(--mono);padding:3px 0;cursor:pointer}.cg-bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cg-bar .bk{background:#11141a;border-radius:4px;height:12px;overflow:hidden}.cg-bar .bk i{display:block;height:100%}.buy .bk i{background:#2fbf71}.sell .bk i{background:#ff5c6c}.cg-bar .vl{text-align:right}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}h1{font-size:19px}.cg-bar{grid-template-columns:110px 1fr 80px}}
+</style></head><body>
+<div class="wrap">
+<h1>Central bank gold</h1>
+<p class="sub">How much gold every central bank holds, from what each reports to the IMF, month by month since 1950. Central banks have been some of the biggest buyers of gold, so who is buying and selling matters for the price. The world first, then each country, largest first.</p>
+<div id="cg-status">Loading…</div>
+<div id="cg-read">Loading the IMF's figures…</div>
+<div id="cg-tiles"></div>
+
+<section id="s-flows" data-jh-sec="1">
+  <h2>Who bought and sold over the last 12 months <span>tonnes; press a country for its history</span></h2>
+  <div class="cg-two"><div><h3>Buyers</h3><div id="cg-buy"></div></div><div><h3>Sellers</h3><div id="cg-sell"></div></div></div>
+</section>
+
+<section id="s-one" data-jh-sec="2">
+  <h2 id="cg-one-h">World: gold held, tonnes</h2>
+  <div id="cg-one"></div>
+</section>
+
+<section id="s-years" data-jh-sec="3">
+  <h2>Net buying each year since 1951 <span>green buying, red selling; this is the change on a year</span></h2>
+  <div id="cg-years"></div>
+</section>
+
+<section id="s-countries" data-jh-sec="4">
+  <h2>Every country <span>world first, then largest holders; each row says its own month</span></h2>
+  <div class="cg-scroll" id="cg-co"></div>
+</section>
+
+<section id="s-test" data-jh-sec="5">
+  <h2>Did heavy buying come before gold rising? <span>rule set on 1971 to 2008, checked on 2009 on</span></h2>
+  <div class="cg-scroll" id="cg-test"></div>
+</section>
+
+<section id="s-reserves" data-jh-sec="6">
+  <h2>Foreign exchange reserves by country <span>reserves without gold, US dollars, from the same IMF table; world and groups first, then the largest</span></h2>
+  <div id="cg-res"></div>
+</section>
+
+<section id="s-method" data-jh-sec="7"><h2>Method and sources</h2>
+  <p class="cg-note">Holdings are gold held in reserves, in fine troy ounces, as each central bank or government reports it to the IMF (International Financial Statistics, International Liquidity), shown in tonnes (32,150.7 ounces a tonne). The world line and regions are the IMF's own totals. Some countries report late or only quarterly, so each row shows its own month. Gold's share of reserves is reserves with gold at market value less reserves without gold, over the first. The gold price is worked out the same way, as the middle figure across the countries that report gold at market value, so it is a monthly price, not a market quote. Reserves without gold are each country's foreign currency, IMF reserve position and special drawing rights, in US dollars; a change can come from buying or selling currency or from the dollar's moves against what is held. Source: International Monetary Fund, data.imf.org.</p>
+</section>
+</div>
+<div id="cg-tip" hidden></div>
+<script src="/jh-cb-gold.js?v=20261230b"></script>
+<script>JHCbGold.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Filing activity: what companies file with the SEC since 1994 · JustHodl.AI</title>
+<meta name="description" content="Every SEC filing counted by kind since 1994: company events (8-K), late annual and quarterly reports, planned insider sales, IPOs, shelf sales, mergers, tender offers, going private, activist stakes, proxy fights, deregistrations and delistings, with the newest late filers and delistings by ticker">
+<style>
+
+:root{--bg-base:#07090f;--bg-raised:#0e1320;--bg-elevated:#131a2a;--border:rgba(120,145,180,0.12);--fg-1:#e6ecf5;--fg-2:#a8b3c7;--fg-3:#6b7a92;--green:#38ffa8;--amber:#ffb13d;--cyan:#00d4ff;--violet:#a78bfa;--font-mono:'IBM Plex Mono',ui-monospace,monospace;--font-sans:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;--radius:4px}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg-base);color:var(--fg-1);font-family:var(--font-sans);font-size:13px;line-height:1.5}
+a{color:var(--cyan);text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 60px}
+header.pg{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+h1{font-size:21px;font-weight:700}
+.prov{font-size:10px;font-weight:700;letter-spacing:1.2px;padding:3px 10px;border-radius:3px;background:rgba(167,139,250,.10);color:var(--violet);border:1px solid rgba(167,139,250,.35)}
+.sub{color:var(--fg-3);font-size:12px;margin-bottom:18px}
+section{margin-top:22px}
+h2{font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--fg-2);margin-bottom:10px}
+h2 .n{font-family:var(--font-mono);font-size:10px;color:var(--fg-3);margin-left:8px;text-transform:none;letter-spacing:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.mc{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;display:block}
+.mc:hover{border-color:rgba(0,212,255,.4)}
+.mc b{color:var(--fg-1);font-size:13.5px}
+.mc .d{color:var(--fg-3);font-size:11.5px;margin-top:4px}
+.mc .u{font-family:var(--font-mono);font-size:10px;color:var(--cyan);margin-top:6px}
+footer{margin-top:34px;color:#3a4458;font-size:11px}
+.ff-box{background:var(--bg-raised);border:1px solid var(--border);border-radius:6px;padding:14px 16px;margin-top:14px}
+.ff-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:8px 0}
+.ff-card{background:var(--bg-elevated);border:1px solid var(--border);border-radius:5px;padding:10px 12px}
+.ff-l{font-size:11px;color:var(--fg-3);text-transform:uppercase;letter-spacing:.6px}.ff-v{font-size:19px;font-weight:700;margin:3px 0;font-variant-numeric:tabular-nums}.ff-s{font-size:11.5px;color:var(--fg-2)}
+.ff-status{font-size:11.5px;color:var(--fg-3);margin:6px 0}
+.ff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:14px}
+@media(max-width:700px){.ff-grid{grid-template-columns:1fr}.ff-two{grid-template-columns:1fr!important}}
+.ff-scroll{overflow:auto;max-height:560px;border:1px solid var(--border);border-radius:5px}
+table.ff-t{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+table.ff-t th,table.ff-t td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+table.ff-t th{color:var(--fg-2);font-weight:600;background:var(--bg-elevated);position:sticky;top:0}
+table.ff-t th:first-child,table.ff-t td:first-child{text-align:left}
+table.ff-t td:nth-child(2){text-align:left}
+.ff-up{color:var(--green)}.ff-dn{color:#ff6b6b}
+.ff-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ff-box h4,.ff-two h4{font-size:12px;color:var(--fg-2);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.6px}
+.ff-nav{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:4px 0 6px}
+.fa-chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.fa-chip{background:var(--bg-elevated);border:1px solid var(--border);border-radius:5px;padding:4px 9px;font-size:12px;color:var(--fg-2);cursor:pointer}
+.fa-chip.on{border-color:var(--cyan);color:var(--fg-1)}
+.fa-sp{color:var(--amber);font-size:10px;font-weight:700;margin-left:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="pg"><h1>Filing activity</h1><span class="prov">SEC EDGAR FULL INDEX · SINCE 1994</span></header>
+  <div class="sub">Every filing companies, funds and insiders make with the SEC, counted by kind each month since 1994. Rising late-report notices, deregistrations and delistings point to stress; rising IPO registrations, shelf sales and merger filings point to confidence; activist stakes and proxy fights show pressure on boards.</div>
+  <div class="ff-status" id="fa-reading"></div>
+  <nav class="ff-nav"><a href="#fa-charts">Charts</a><a href="#fa-yoy">Year change by kind</a><a href="#fa-watch">Newest by company</a><a href="#fa-months">Every month</a><a href="#fa-desks">The filings themselves</a></nav>
+  <div id="fa-spans"></div>
+
+  <section class="ff-box" id="fa-charts">
+    <h2>Month by month <span class="n">3-month average of filings per month</span></h2>
+    <div class="ff-cards" id="fa-cards"></div>
+    <div class="ff-status" id="fa-status">Reading the filing index…</div>
+    <div class="ff-grid">
+      <div id="fa-c-events"></div><div id="fa-c-stress"></div>
+      <div id="fa-c-late"></div><div id="fa-c-money"></div>
+      <div id="fa-c-deals"></div><div id="fa-c-stakes"></div>
+      <div id="fa-c-insiders"></div><div id="fa-c-yoy"></div>
+    </div>
+  </section>
+
+  <section class="ff-box" id="fa-yoy">
+    <h2>Year change by kind of filing <span class="n">latest 3 months against the same 3 a year before</span></h2>
+    <div class="ff-scroll" id="fa-yoy-t"></div>
+  </section>
+
+  <section class="ff-box" id="fa-watch">
+    <h2>Newest filings by company <span class="n">last 92 days, S&amp;P 500 first</span></h2>
+    <div class="fa-chips" id="fa-watch-chips"></div>
+    <div class="ff-scroll" id="fa-watch-t"></div>
+  </section>
+
+  <section class="ff-box" id="fa-months">
+    <h2>Every month <span class="n">filings counted by kind</span></h2>
+    <div class="ff-scroll" id="fa-months-t"></div>
+  </section>
+
+  <section class="ff-box" id="fa-desks">
+    <h2>The filings themselves <span class="n">8-K desks by item, last 7 days</span></h2>
+    <div class="cards">
+      <a class="mc" href="/8k-items.html"><b>All 8-K items</b><div class="d">Every 8-K of the last week by item, with red flags.</div></a>
+      <a class="mc" href="/delisting-notices.html"><b>Delisting notices (3.01)</b><div class="d">Companies told they fail a listing rule.</div></a>
+      <a class="mc" href="/impairments-8k.html"><b>Impairments (2.06)</b><div class="d">Write-downs of assets.</div></a>
+      <a class="mc" href="/officer-change.html"><b>Officer changes (5.02)</b><div class="d">Chief executives, finance chiefs and directors leaving or joining.</div></a>
+      <a class="mc" href="/material-agreements.html"><b>Material agreements (1.01)</b><div class="d">New contracts, loans and deals.</div></a>
+      <a class="mc" href="/agreement-terminations.html"><b>Agreements ended (1.02)</b><div class="d">Contracts and deals ended.</div></a>
+      <a class="mc" href="/10kq-filings.html"><b>10-K and 10-Q filings</b><div class="d">The newest annual and quarterly reports.</div></a>
+      <a class="mc" href="/insider-desk.html"><b>Insiders since 2006</b><div class="d">Every insider purchase and sale, Forms 3, 4 and 5.</div></a>
+      <a class="mc" href="/private-markets.html"><b>Private markets</b><div class="d">Form D raises and private credit marks.</div></a>
+      <a class="mc" href="/fund-filings.html"><b>Fund filings</b><div class="d">Money funds and fund portfolios.</div></a>
+      <a class="mc" href="/activist-13d.html"><b>Activist 13D</b><div class="d">New stakes by known activists.</div></a>
+    </div>
+  </section>
+
+  <footer>Source: SEC EDGAR full index, <a href="https://www.sec.gov/Archives/edgar/full-index/">sec.gov</a>, banked nightly by justhodl-edgar-full-index and counted by justhodl-filing-activity. Tickers from the SEC company ticker list. Not a recommendation.</footer>
+</div>
+<script src="/jh-month-charts.js" defer></script>
+<script src="/jh-filing-activity.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="European sovereign systemic stress — CISS, SovCISS, peripheral spreads, and per-country stress across the euro area">
+<title>Sovereign Stress · JustHodl.AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+  :root {
+    --bg-primary: #080b14; --bg-secondary: #0d1120; --bg-card: #131a2e; --bg-elevated: #182140;
+    --bg-subtle: rgba(120,140,190,0.05); --border-soft: #1a2138;
+    --text-primary: #eef2fb; --text-secondary: #96a0bd; --text-muted: #5c668a;
+    --green: #1ae08a; --red: #f8556a; --amber: #fbbf24; --blue: #56a0ff; --purple: #b571f8;
+    --shadow: 0 1px 3px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.25);
+  }
+  * { font-family: 'Inter', -apple-system, sans-serif; box-sizing: border-box; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-feature-settings: "tnum"; }
+  body { background: radial-gradient(1200px 600px at 50% -100px, #101830 0%, var(--bg-primary) 60%); color: var(--text-primary); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  .card { background: linear-gradient(180deg, var(--bg-card) 0%, #101627 100%); border: 1px solid var(--border-soft); border-radius: 1rem; box-shadow: var(--shadow); }
+  .eyebrow { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); }
+  .grad-text { background: linear-gradient(120deg, #56a0ff 0%, #b571f8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .kpi-tile { background: linear-gradient(180deg, var(--bg-elevated) 0%, #121a33 100%); border: 1px solid var(--border-soft); border-radius: 0.85rem; padding: 1rem 1.1rem; }
+  .nav-link { color: var(--text-secondary); font-size: 0.85rem; font-weight: 500; }
+  .nav-link:hover { color: var(--text-primary); }
+  .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(26,224,138,0.6); } 70% { box-shadow: 0 0 0 9px rgba(26,224,138,0); } }
+  .row { display: grid; grid-template-columns: 1.3fr 2.4fr auto auto; gap: 0.6rem; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--border-soft); }
+  .bar-track { height: 8px; border-radius: 4px; background: var(--bg-subtle); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; }
+  .badge { padding: 0.12rem 0.5rem; border-radius: 0.45rem; font-size: 0.64rem; font-weight: 600; white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .pulse-dot { animation: none; } }
+</style>
+<script src="/jh-ciss-desk-evidence.js"></script>
+</head>
+<body>
+
+<header class="border-b border-[var(--border-soft)] bg-[var(--bg-secondary)]/80 backdrop-blur sticky top-0 z-50">
+  <div class="max-w-[1400px] mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-6">
+      <a href="/" class="flex items-center gap-2">
+        <span class="grad-text font-bold text-lg">JUSTHODL</span>
+        <span class="text-xs text-[var(--text-muted)] mono uppercase">Terminal</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-4">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/jsi.html" class="nav-link">Stress Index</a>
+        <a href="/euro-fragmentation.html" class="nav-link">Euro Fragmentation</a>
+        <a href="/risk-desk.html" class="nav-link">Risk Desk</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-3 text-xs">
+      <span class="pulse-dot"></span>
+      <span class="text-[var(--text-secondary)] mono" id="updated">loading…</span>
+    </div>
+  </div>
+</header>
+<div data-ciss-evidence id="ciss-desk-evidence" style="max-width:1360px;margin:16px auto"></div>
+
+<section class="max-w-[1400px] mx-auto px-4 pt-8 pb-4">
+  <div class="mb-5">
+    <div class="eyebrow mb-3">European Sovereign Systemic Stress</div>
+    <h1 class="text-3xl md:text-[2.4rem] leading-[1.1] font-bold mb-3 max-w-4xl">
+      How much <span class="grad-text">sovereign stress</span> is in the euro area — and where is it concentrated?
+    </h1>
+    <p class="text-[var(--text-secondary)] text-sm md:text-[0.95rem] max-w-3xl leading-relaxed" id="headline">
+      The ECB CISS and SovCISS systemic-stress indices, peripheral bond stress, and per-country stress scores across the euro area — the sovereign layer that feeds the JustHodl Stress Index.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+    <div class="kpi-tile">
+      <div class="eyebrow mb-1.5" style="letter-spacing:0.08em">Europe Stress</div>
+      <div class="text-3xl font-bold mono" id="kpi-score">—</div>
+      <div class="text-xs mt-1" id="kpi-regime">—</div>
+    </div>
+    <div class="kpi-tile">
+      <div class="eyebrow mb-1.5" style="letter-spacing:0.08em">Most-Stressed Sovereign</div>
+      <div class="text-2xl font-bold mono text-[var(--amber)]" id="kpi-worst">—</div>
+      <div class="text-xs text-[var(--text-secondary)] mt-1">by SovCISS percentile</div>
+    </div>
+    <div class="kpi-tile">
+      <div class="eyebrow mb-1.5" style="letter-spacing:0.08em">Euro-Area CISS</div>
+      <div class="text-2xl font-bold mono" id="kpi-ciss">—</div>
+      <div class="text-xs text-[var(--text-secondary)] mt-1" id="kpi-ciss-pct">—</div>
+    </div>
+    <div class="kpi-tile">
+      <div class="eyebrow mb-1.5" style="letter-spacing:0.08em">Feeds JSI Overlay</div>
+      <div class="text-lg font-bold mt-1"><a href="/jsi.html" class="text-[var(--blue)] hover:underline">Stress Index →</a></div>
+      <div class="text-xs text-[var(--text-secondary)] mt-1">Global Risk group</div>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-[1400px] mx-auto px-4 pb-6">
+  <div class="card p-5">
+    <div class="flex items-center justify-between flex-wrap gap-2">
+      <div>
+        <div class="eyebrow mb-1">🌐 Global Sovereign Bond Desk</div>
+        <p class="text-xs text-[var(--text-muted)] mb-3">Live 10-year yield, sovereign CDS (default pricing), spread-vs-Bund, rating and central-bank rate — Europe, Latin America and Asia-Pacific on one desk. Δ5d from the daily ledger.</p>
+      </div>
+      <div id="sov-signals-banner"></div>
+    </div>
+    <div id="wgb-desk"></div>
+  </div>
+</section>
+
+<section class="max-w-[1400px] mx-auto px-4 pb-6">
+  <div class="card p-5">
+    <div class="eyebrow mb-1">🏆 Sovereign League Table · every gauge, one ranking</div>
+    <p class="text-xs text-[var(--text-muted)] mb-3">All sovereigns across all three measurement systems — bond-desk stress (CDS/spread/yield), ECB SovCISS percentile, and the real-economy composite — with 60-session trend and 5-day change.</p>
+    <div id="sov-league" class="mono text-xs" style="overflow-x:auto"></div>
+  </div>
+</section>
+
+<section class="max-w-[1400px] mx-auto px-4 pb-6">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div class="card p-5">
+      <div class="eyebrow mb-1">SovCISS · sovereign systemic stress by country</div>
+      <p class="text-xs text-[var(--text-muted)] mb-3">ECB SovCISS — stress in each sovereign's bond market vs its own 5-year history.</p>
+      <div id="sovciss-list"></div>
+    </div>
+    <div class="card p-5">
+      <div class="eyebrow mb-1">Composite country stress scores</div>
+      <p class="text-xs text-[var(--text-muted)] mb-3">0-100 blend of sovereign, unemployment, and industrial-output stress per country.</p>
+      <div id="country-list"></div>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-[1400px] mx-auto px-4 pb-6">
+  <div class="card p-5">
+    <div class="eyebrow mb-1">Asia-Pacific sovereigns</div>
+    <p class="text-xs text-[var(--text-muted)] mb-3">Live 10-year yield, sovereign CDS, spread-vs-Bund and credit rating for South Korea, Singapore, Hong Kong &amp; Taiwan — sourced directly from World Government Bonds. CDS (default-risk pricing) is the primary stress input.</p>
+    <div id="asia-list"></div>
+  </div>
+</section>
+
+<section class="max-w-[1400px] mx-auto px-4 pb-6">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div class="card p-5">
+      <div class="eyebrow mb-1">CISS · systemic stress by region</div>
+      <p class="text-xs text-[var(--text-muted)] mb-3">ECB CISS composite for the major economies vs own 3-year history.</p>
+      <div id="ciss-list"></div>
+    </div>
+    <div class="card p-5">
+      <div class="eyebrow mb-1">Real economy · the soft underbelly</div>
+      <p class="text-xs text-[var(--text-muted)] mb-3">Unemployment and industrial production — the slower-moving stress channel.</p>
+      <div id="econ-list"></div>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-[1400px] mx-auto px-4 pb-6">
+  <div class="card p-5">
+    <div class="flex items-start justify-between flex-wrap gap-2">
+      <div>
+        <div class="eyebrow mb-1">🌍 Global Sovereign Stress Index · 1990 → today</div>
+        <p class="text-xs text-[var(--text-muted)] mb-2 max-w-3xl">One continuous index built from every sovereign on this desk — 18 10-year spreads vs their bloc's safe asset (Bund / UST), each z-scored on its full own history and logistic-mapped, plus the classic crisis canaries: <b>Swiss unemployment</b>, the <b>CHF</b> and <b>JPY safe-haven bids</b>, and gold. Retrospective reconstruction from currently retrieved histories; historical publication-time availability is not established. The crisis-window checks are descriptive, not validated forecast accuracy. Default view: <b>YoY % change</b> — the line you asked for.</p>
+      </div>
+      <div id="gssi-gauge" class="flex flex-col items-center" style="min-width:250px"></div>
+    </div>
+    <div id="gssi-ctl" class="flex flex-wrap items-center gap-1 mb-2 mono" style="font-size:.66rem"></div>
+    <div style="overflow-x:auto"><svg id="gssi-chart" viewBox="0 0 1400 380" style="width:100%;min-width:900px;height:auto"></svg></div>
+    <div id="gssi-tip" class="mono text-xs text-[var(--text-secondary)] mt-1" style="min-height:16px"></div>
+    <div class="text-[10px] text-[var(--text-muted)] mono mt-2">systemic internals · <span style="color:var(--red)">breadth</span> (% sovereigns hot) · <span style="color:var(--amber)">co-movement ρ̄</span> — the difference between one country blowing up and the system moving together</div>
+    <div style="overflow-x:auto"><svg id="gssi-strip" viewBox="0 0 1400 56" style="width:100%;min-width:900px;height:auto"></svg></div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+      <div>
+        <div class="eyebrow mb-1">🚨 Crisis-detection scorecard · did it see them coming?</div>
+        <div id="gssi-scorecard" class="mono text-xs" style="overflow-x:auto"></div>
+      </div>
+      <div>
+        <div class="eyebrow mb-1">🐤 Canaries &amp; components · right now</div>
+        <div id="gssi-canaries"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-[1400px] mx-auto px-4 pb-6">
+  <div class="card p-5">
+    <div class="eyebrow mb-1">📊 Year over Year · stress vs 12 months ago</div>
+    <p class="text-xs text-[var(--text-muted)] mb-3">Percentage change in each sovereign/systemic stress gauge against its own level 12 months ago — red = more stressed than a year ago. ECB series carry true 12-month history today; bond-desk sovereigns show a 10Y-yield proxy (Δbp) where an OECD series exists, and unlock true stress YoY automatically as the daily ledger matures.</p>
+    <div id="yoy-chart"></div>
+  </div>
+</section>
+
+<section class="max-w-[1400px] mx-auto px-4 pb-6">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div class="card p-5">
+      <div class="eyebrow mb-1">📈 Market Stress &amp; Sovereign Spreads</div>
+      <p class="text-xs text-[var(--text-muted)] mb-3">The equity channel and cross-market sovereign spreads the engine watches alongside the systemic gauges.</p>
+      <div id="mkt-list"></div>
+      <div id="bond-read" class="text-xs text-[var(--text-secondary)] mt-3 leading-relaxed"></div>
+    </div>
+    <div class="card p-5">
+      <div class="eyebrow mb-1">🔗 Cross-Checks · the rest of the fleet</div>
+      <p class="text-xs text-[var(--text-muted)] mb-3">Independent JustHodl engines reading the same world — agreement here is signal, disagreement is information.</p>
+      <div id="cross-list"></div>
+      <div id="src-meta" class="text-[10px] text-[var(--text-muted)] mono mt-3"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="max-w-[1400px] mx-auto px-4 pb-12 text-xs text-[var(--text-muted)]">
+  <div class="border-t border-[var(--border-soft)] pt-6">
+    <div class="mb-2"><strong>Methodology.</strong> European sovereign systemic stress from the ECB CISS (Composite Indicator of Systemic Stress) and SovCISS (sovereign systemic stress), each read against its own history. Per-country composite scores blend sovereign, labour-market, and industrial-output stress. This is the sovereign-risk layer that feeds the JustHodl Stress Index overlay.</div>
+    <div class="mt-3 mono">Data: <a href="data/sovereign-stress.json" class="text-[var(--blue)] hover:underline">sovereign-stress.json</a> · Sources: ECB Data Portal (CISS, SovCISS) · Eurostat (unemployment, industrial production) · FRED (VIX, S&P). Refresh: daily via <code>justhodl-sovereign-stress</code>.</div>
+  </div>
+</footer>
+
+<script>
+const fmt = (n,d=1) => (n===null||n===undefined||isNaN(n)) ? '—' : Number(n).toFixed(d);
+const cap = s => (s||'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+const stressColor = v => v>=60?'var(--red)':v>=40?'var(--amber)':'var(--green)';
+const statusColor = s => ({CRISIS:'var(--red)',STRESS:'var(--red)',ELEVATED:'var(--amber)',HIGH:'var(--amber)',NORMAL:'var(--green)',CALM:'var(--green)',LOW:'var(--green)'}[s]||'var(--text-secondary)');
+const pctToStress = p => (p===null||p===undefined)?null:p; // percentile already 0-100
+
+function render(d) {
+  if (!d) { document.getElementById('updated').textContent='data unavailable'; return; }
+  JHCissDeskEvidence.render(document.getElementById('ciss-desk-evidence'),d);
+  document.getElementById('updated').textContent = 'updated ' + new Date(d.generated_at).toLocaleString();
+  if (d.headline) document.getElementById('headline').textContent = d.headline;
+
+  const es = d.europe_stress || {};
+  const publicationAge=Date.now()-Date.parse(d.generated_at);
+  if(!['fresh','incomplete'].includes(d.quality?.status)||!Number.isFinite(publicationAge)||publicationAge< -300000||publicationAge>72*3600000){es.score_0_100=null;es.regime='UNAVAILABLE';es.worst_country=null;d.most_stressed_sovereign=null;}
+  const scoreEl = document.getElementById('kpi-score');
+  scoreEl.textContent = fmt(es.score_0_100,0); scoreEl.style.color = statusColor(es.regime);
+  document.getElementById('kpi-regime').innerHTML = `<span class="badge" style="border:1px solid ${statusColor(es.regime)};color:${statusColor(es.regime)}">${es.regime||'—'}</span>`;
+  document.getElementById('kpi-worst').textContent = cap(es.worst_country || '—');
+
+  const eaCiss = (d.systemic_stress_ciss||{}).euro_area || {};
+  document.getElementById('kpi-ciss').textContent = fmt(eaCiss.level,3);
+  document.getElementById('kpi-ciss-pct').textContent = eaCiss.percentile_3y!=null ? `${fmt(eaCiss.percentile_3y,0)}th pct · ${eaCiss.status||''}` : '—';
+
+  // SovCISS by country (sorted by percentile desc)
+  const sov = d.sovereign_stress_sovciss || {};
+  const sovRows = Object.entries(sov)
+    .filter(([k])=>k!=='euro_area')
+    .sort((a,b)=>(b[1].percentile_5y??-1)-(a[1].percentile_5y??-1));
+  document.getElementById('sovciss-list').innerHTML = sovRows.map(([name,c])=>{
+    const p = c.quality?.status==='fresh' && publicationAge<=72*3600000 ? c.percentile_5y : null;
+    return `<div class="row">
+      <div><div class="text-sm font-medium">${cap(name)}</div>
+        <div class="text-[10px] text-[var(--text-muted)] mono">SovCISS ${fmt(c.level,3)} · ${c.as_of||''}</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${p??0}%;background:${stressColor(p)}"></div></div>
+      <div class="mono text-sm" style="color:${stressColor(p)};min-width:42px;text-align:right">${fmt(p,0)}p</div>
+      <div><span class="badge" style="border:1px solid ${statusColor(c.status)};color:${statusColor(c.status)}">${c.status||''}</span></div>
+    </div>`;
+  }).join('') || '<div class="text-xs text-[var(--text-muted)]">no SovCISS data</div>';
+
+  // Composite country stress scores
+  const cs = d.country_stress_scores || {};
+  const csRows = Object.entries(cs).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('country-list').innerHTML = csRows.map(([name,score])=>`
+    <div class="row" style="grid-template-columns:1.3fr 3fr auto">
+      <div class="text-sm font-medium">${cap(name)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${score}%;background:${stressColor(score)}"></div></div>
+      <div class="mono text-sm" style="color:${stressColor(score)};min-width:34px;text-align:right">${fmt(score,0)}</div>
+    </div>`).join('') || '<div class="text-xs text-[var(--text-muted)]">no country scores</div>';
+
+  // Asia-Pacific sovereigns
+  const asia = d.asia_sovereigns || {};
+  const asiaRows = Object.entries(asia);
+  document.getElementById('asia-list').innerHTML = asiaRows.map(([name,c])=>{
+    if (c.data_unavailable) {
+      return `<div class="row" style="grid-template-columns:1.3fr 3fr auto">
+        <div class="text-sm font-medium">${cap(name)}</div>
+        <div class="text-xs text-[var(--text-muted)]">${c.note ? 'no sovereign-yield feed — equity proxy only' : 'data unavailable'}</div>
+        <div><span class="badge" style="border:1px solid var(--text-muted);color:var(--text-muted)">N/A</span></div>
+      </div>`;
+    }
+    const s = c.stress_0_100||0;
+    return `<div class="row">
+      <div><div class="text-sm font-medium">${cap(name)} ${c.rating?`<span class="badge" style="border:1px solid var(--blue);color:var(--blue);margin-left:4px">${c.rating}</span>`:''}</div>
+        <div class="text-[10px] text-[var(--text-muted)] mono">10Y ${fmt(c.sovereign_10y_yield_pct,2)}% · CDS ${c.cds_bp!=null?fmt(c.cds_bp,0)+'bp':'—'} · spread ${c.spread_vs_bund_bp!=null?(c.spread_vs_bund_bp>=0?'+':'')+fmt(c.spread_vs_bund_bp,0)+'bp':'—'} · ${c.as_of||''}</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${s}%;background:${stressColor(s)}"></div></div>
+      <div class="mono text-sm" style="color:${stressColor(s)};min-width:34px;text-align:right">${fmt(s,0)}</div>
+      <div><span class="badge" style="border:1px solid ${statusColor(c.status)};color:${statusColor(c.status)}">${c.status||''}</span></div>
+    </div>`;
+  }).join('') || '<div class="text-xs text-[var(--text-muted)]">no Asia data</div>';
+
+  // CISS by region
+  const ciss = d.systemic_stress_ciss || {};
+  const cissRows = Object.entries(ciss).sort((a,b)=>(b[1].percentile_3y||0)-(a[1].percentile_3y||0));
+  document.getElementById('ciss-list').innerHTML = cissRows.map(([name,c])=>{
+    const p = c.percentile_3y||0;
+    return `<div class="row">
+      <div><div class="text-sm font-medium">${cap(name)}</div>
+        <div class="text-[10px] text-[var(--text-muted)] mono">CISS ${fmt(c.level,3)} · Δ1m ${c.change_1m>=0?'+':''}${fmt(c.change_1m,3)}</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${p??0}%;background:${stressColor(p)}"></div></div>
+      <div class="mono text-sm" style="color:${stressColor(p)};min-width:42px;text-align:right">${fmt(p,0)}p</div>
+      <div><span class="badge" style="border:1px solid ${statusColor(c.status)};color:${statusColor(c.status)}">${c.status||''}</span></div>
+    </div>`;
+  }).join('') || '<div class="text-xs text-[var(--text-muted)]">no CISS data</div>';
+
+  // Real economy: unemployment + industrial production merged per country
+  const un = d.unemployment || {}, ip = d.industrial_production || {};
+  const countries = [...new Set([...Object.keys(un), ...Object.keys(ip)])].filter(c=>c!=='eu_27'&&c!=='euro_area');
+  document.getElementById('econ-list').innerHTML = countries.map(c=>{
+    const u = un[c]||{}, i = ip[c]||{};
+    const uColor = (u.rate_pct||0)>=8?'var(--red)':(u.rate_pct||0)>=6?'var(--amber)':'var(--green)';
+    const iColor = (i.yoy_pct||0)<0?'var(--red)':(i.yoy_pct||0)<1?'var(--amber)':'var(--green)';
+    return `<div class="row" style="grid-template-columns:1.3fr 1fr 1fr">
+      <div class="text-sm font-medium">${cap(c)}</div>
+      <div class="mono text-xs">unemp <span style="color:${uColor}">${fmt(u.rate_pct,1)}%</span> <span class="text-[var(--text-muted)]">${u.change_12m_pp>=0?'+':''}${fmt(u.change_12m_pp,1)}pp</span></div>
+      <div class="mono text-xs">ind.prod <span style="color:${iColor}">${i.yoy_pct>=0?'+':''}${fmt(i.yoy_pct,1)}%</span> <span class="text-[var(--text-muted)]">YoY</span></div>
+    </div>`;
+  }).join('') || '<div class="text-xs text-[var(--text-muted)]">no real-economy data</div>';
+
+  try { renderSovV2(d); } catch(e) { console.error('[sov v2]', e); }
+}
+
+const GSSI_ST = { mode:'yoy', range:'all' };
+function renderGSSIGauge(kp){
+  /* ═══ the barometer (ops 3388) — semicircular dial, needle at GSSI ═══ */
+  const v = Math.max(0, Math.min(100, kp.gssi||0));
+  const cx=115, cy=105, R=88, r=64;
+  const a = t => Math.PI * (1 - t/100);              // 0→π (left), 100→0 (right)
+  const P = (rad,t)=>[cx+rad*Math.cos(a(t)), cy-rad*Math.sin(a(t))];
+  const arc=(t0,t1,color,op)=>{const [x0,y0]=P(R,t0),[x1,y1]=P(R,t1),[x2,y2]=P(r,t1),[x3,y3]=P(r,t0);
+    return `<path d="M ${x0} ${y0} A ${R} ${R} 0 0 1 ${x1} ${y1} L ${x2} ${y2} A ${r} ${r} 0 0 0 ${x3} ${y3} Z" fill="${color}" opacity="${op}"/>`;};
+  const bands = [[0,30,'var(--green)',.28,'CALM'],[30,45,'var(--green)',.15,'NORMAL'],[45,60,'var(--amber)',.3,'ELEVATED'],[60,75,'var(--red)',.28,'STRESS'],[75,100,'var(--red)',.5,'CRISIS']];
+  let g2 = bands.map(b=>arc(b[0],b[1],b[2],b[3])).join('');
+  bands.forEach(b=>{const [lx,ly]=P(R+11,(b[0]+b[1])/2);
+    g2+=`<text x="${lx}" y="${ly}" fill="var(--text-muted)" font-size="7.5" text-anchor="middle" font-family="JetBrains Mono">${b[4]}</text>`;});
+  const [nx,ny]=P(r-7,v);
+  const reg = v>=75?'CRISIS':v>=60?'STRESS':v>=45?'ELEVATED':v>=30?'NORMAL':'CALM';
+  const col = stressColor(v);
+  g2+=`<line class="gssi-needle" x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="${col}" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="${cx}" cy="${cy}" r="5.5" fill="${col}"/>
+      <text x="${cx}" y="${cy-24}" fill="${col}" font-size="24" font-weight="800" text-anchor="middle" font-family="JetBrains Mono">${fmt(v,1)}</text>
+      <text x="${cx}" y="${cy+18}" fill="${col}" font-size="11" font-weight="700" text-anchor="middle" font-family="JetBrains Mono">${reg}</text>`;
+  document.getElementById('gssi-gauge').innerHTML =
+    `<svg viewBox="0 0 230 128" style="width:230px;height:128px">${g2}</svg>
+     <div class="mono text-[10px] text-[var(--text-muted)] mt-1" style="text-align:center">
+       ${fmt(kp.pctile,0)}th pct since 1990 · YoY <span style="color:${(kp.yoy_pct||0)>=0?'var(--red)':'var(--green)'}">${kp.yoy_pct>0?'+':''}${fmt(kp.yoy_pct,1)}%</span><br>
+       breadth <span style="color:${(kp.breadth_pct||0)>=25?'var(--red)':'var(--text-secondary)'}">${fmt(kp.breadth_pct,0)}%</span> hot · co-movement <span style="color:${(kp.comove||0)>=0.5?'var(--red)':'var(--text-secondary)'}">${fmt(kp.comove,2)}</span>
+     </div>`;
+}
+function renderGSSI(d){
+  const g = d._gssi; if (!g || !g.series_weekly) return;
+  const kp = g.latest||{};
+  renderGSSIGauge(kp);
+  let ctl = document.getElementById('gssi-ctl');
+  if (!ctl.dataset.wired){
+    ctl.innerHTML = ['all','10y','5y'].map(r=>`<button data-r="${r}" class="px-2 py-1 rounded border" style="border-color:var(--border-soft);color:var(--text-secondary);background:transparent;cursor:pointer">${r.toUpperCase()}</button>`).join('')
+      + '<span style="width:12px"></span>'
+      + [['yoy','YoY %'],['level','Level']].map(([k,l])=>`<button data-m="${k}" class="px-2 py-1 rounded border" style="border-color:var(--border-soft);color:var(--text-secondary);background:transparent;cursor:pointer">${l}</button>`).join('');
+    ctl.dataset.wired='1';
+    ctl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.r)GSSI_ST.range=b.dataset.r; if(b.dataset.m)GSSI_ST.mode=b.dataset.m; renderGSSI(d);});
+  }
+  ctl.querySelectorAll('button').forEach(b=>{const on=(b.dataset.r===GSSI_ST.range)||(b.dataset.m===GSSI_ST.mode);
+    b.style.color=on?'var(--blue)':'var(--text-secondary)'; b.style.borderColor=on?'var(--blue)':'var(--border-soft)';});
+
+  let pts = g.series_weekly.map(p=>({d:p.d, v:GSSI_ST.mode==='yoy'?p.yoy:p.v})).filter(p=>p.v!=null);
+  if (GSSI_ST.range!=='all' && pts.length){
+    const yrs={'10y':10,'5y':5}[GSSI_ST.range];
+    const cut=new Date(pts[pts.length-1].d); cut.setFullYear(cut.getFullYear()-yrs);
+    const cs=cut.toISOString().slice(0,10); pts=pts.filter(p=>p.d>=cs);
+  }
+  const svg=document.getElementById('gssi-chart');
+  const W=1400,H=380,padL=52,padR=20,padT=14,padB=40, n=pts.length; if(n<2)return;
+  const xs=pts.map(p=>p.d), ys=pts.map(p=>p.v);
+  const LV = GSSI_ST.mode==='level';
+  let yMin,yMax;
+  if(LV){yMin=0;yMax=100;}else{const a=Math.max(Math.abs(Math.min(...ys)),Math.abs(Math.max(...ys)))*1.08||1;yMin=-a;yMax=a;}
+  const px=i=>padL+(i/(n-1))*(W-padL-padR), py=v=>padT+(1-(v-yMin)/(yMax-yMin))*(H-padT-padB);
+  let line=`M ${px(0)} ${py(ys[0])}`; for(let i=1;i<n;i++) line+=` L ${px(i).toFixed(1)} ${py(ys[i]).toFixed(1)}`;
+  const baseY=LV?(H-padB):py(0);
+  const area=line+` L ${px(n-1)} ${baseY} L ${px(0)} ${baseY} Z`;
+  let grid='',lastYr=null;
+  const step = GSSI_ST.range==='all'?5:1;
+  for(let i=0;i<n;i++){const yr=xs[i].slice(0,4); if(yr!==lastYr&&(+yr)%step===0){lastYr=yr;
+    grid+=`<line x1="${px(i)}" y1="${padT}" x2="${px(i)}" y2="${H-padB}" stroke="var(--border-soft)"/>`;
+    grid+=`<text x="${px(i)}" y="${H-padB+15}" fill="var(--text-muted)" font-size="10" text-anchor="middle" font-family="JetBrains Mono">${yr}</text>`;}}
+  const ticks = LV?[25,50,75]:[yMin*0.5,0,yMax*0.5].map(v=>+v.toFixed(0));
+  ticks.forEach(v=>{grid+=`<line x1="${padL}" y1="${py(v)}" x2="${W-padR}" y2="${py(v)}" stroke="var(--border-soft)" stroke-dasharray="2 4"/>`;
+    grid+=`<text x="${padL-6}" y="${py(v)+3}" fill="var(--text-muted)" font-size="10" text-anchor="end" font-family="JetBrains Mono">${v}</text>`;});
+  if(!LV) grid+=`<line class="gssi-zero" x1="${padL}" y1="${py(0)}" x2="${W-padR}" y2="${py(0)}" stroke="var(--text-secondary)" stroke-width="1.2" opacity="0.8"/>`;
+  // crisis markers: actual starts (red) + first warnings (amber dots)
+  let marks='';
+  (g.crisis_scorecard||[]).forEach(c=>{
+    const at=xs.findIndex(x=>x>=c.started);
+    if(at>=0){marks+=`<line class="gssi-crisis" x1="${px(at)}" y1="${padT}" x2="${px(at)}" y2="${H-padB}" stroke="var(--red)" opacity="0.25"/>`;}
+    if(c.first_warning){const w=xs.findIndex(x=>x>=c.first_warning);
+      if(w>=0) marks+=`<circle class="gssi-warn" cx="${px(w)}" cy="${padT+6}" r="3" fill="var(--amber)" opacity="0.9"><title>${c.crisis}: warned ${c.first_warning} (${c.lead_days>=0?c.lead_days+'d early':Math.abs(c.lead_days)+'d late'})</title></circle>`;}
+  });
+  const zf=Math.max(0,Math.min(1,(py(0)-padT)/(H-padT-padB)));
+  svg.innerHTML=`<defs>
+    <linearGradient id="gssiA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--red)" stop-opacity="0.25"/><stop offset="100%" stop-color="var(--green)" stop-opacity="0.05"/></linearGradient>
+    <linearGradient id="gssiD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--red)" stop-opacity="0.22"/><stop offset="${zf}" stop-color="var(--red)" stop-opacity="0.04"/><stop offset="${zf}" stop-color="var(--green)" stop-opacity="0.04"/><stop offset="1" stop-color="var(--green)" stop-opacity="0.2"/></linearGradient>
+  </defs>${grid}${marks}
+  <path d="${area}" fill="url(#${LV?'gssiA':'gssiD'})"/>
+  <path d="${line}" fill="none" stroke="var(--blue)" stroke-width="1.4"/>
+  <circle cx="${px(n-1)}" cy="${py(ys[n-1])}" r="3.5" fill="var(--blue)"/>
+  <text x="${px(n-1)-6}" y="${py(ys[n-1])-8}" fill="var(--blue)" font-size="12" font-weight="700" text-anchor="end" font-family="JetBrains Mono">${(LV?'':'YoY ')+(ys[n-1]>0&&!LV?'+':'')+ys[n-1].toFixed(1)+(LV?'':'%')}</text>`;
+  const tip=document.getElementById('gssi-tip');
+  svg.onmousemove=e=>{const r=svg.getBoundingClientRect();const xr=(e.clientX-r.left)/Math.max(1,r.width)*W;
+    let i=Math.round((xr-padL)/(W-padL-padR)*(n-1)); i=Math.max(0,Math.min(n-1,i));
+    tip.textContent=`${xs[i]} · ${LV?'GSSI '+ys[i].toFixed(1):'YoY '+(ys[i]>0?'+':'')+ys[i].toFixed(1)+'%'}`;};
+  svg.onmouseleave=()=>{tip.textContent='';};
+
+  try { renderGSSIStrip(g); } catch(e) { console.error('[gssi strip]', e); }
+  const sc=g.crisis_scorecard||[];
+  document.getElementById('gssi-scorecard').innerHTML =
+    `<table class="w-full"><thead><tr style="color:var(--text-muted)"><th class="px-2 py-1 text-left">Crisis</th><th class="px-2 py-1 text-right">started</th><th class="px-2 py-1 text-right">retrospective crossing</th><th class="px-2 py-1 text-right">lead</th><th class="px-2 py-1 text-right">GSSI@start→peak</th></tr></thead><tbody>`+
+    sc.map(c=>`<tr><td class="px-2 py-1" style="color:var(--text-primary)">${c.crisis}</td><td class="px-2 py-1 text-right" style="color:var(--text-secondary)">${c.started}</td><td class="px-2 py-1 text-right" style="color:${c.detected?'var(--amber)':'var(--red)'}">${c.first_warning||'missed'}</td><td class="px-2 py-1 text-right" style="color:${(c.lead_days||0)>=0?'var(--green)':'var(--amber)'}">${c.lead_days!=null?(c.lead_days>=0?c.lead_days+'d early':Math.abs(c.lead_days)+'d late'):'—'}</td><td class="px-2 py-1 text-right mono" style="color:var(--text-secondary)">${fmt(c.gssi_at_start,0)}→${fmt(c.peak_6m,0)}</td></tr>`).join('')+
+    `</tbody></table><div class="text-[10px] text-[var(--text-muted)] mt-1">Rule: ${(g.detection||{}).rule||''} · retrospective matches ${(g.detection||{}).detected}/${(g.detection||{}).total}</div>`;
+
+  const cm=(g.components||[]);
+  document.getElementById('gssi-canaries').innerHTML =
+    `<div class="eyebrow mb-1" style="color:var(--amber)">Canary block · 30%</div>`+
+    cm.filter(c=>c.block==='B').map(c=>`<div class="row" style="grid-template-columns:1.6fr 2fr auto"><div class="text-sm">${cap(c.name)}</div><div class="bar-track"><div class="bar-fill" style="width:${c.stress||0}%;background:${stressColor(c.stress||0)}"></div></div><div class="mono text-sm" style="color:${stressColor(c.stress||0)};min-width:60px;text-align:right">${fmt(c.stress,0)} · z${c.z>=0?'+':''}${fmt(c.z,1)}</div></div>`).join('')+
+    `<div class="eyebrow mt-3 mb-1" style="color:var(--blue)">Hottest sovereign spreads · of 18</div>`+
+    cm.filter(c=>c.block==='A').slice(0,6).map(c=>`<div class="row" style="grid-template-columns:1.6fr 2fr auto"><div class="text-sm">${FLAG[c.name]||''} ${cap(c.name)}</div><div class="bar-track"><div class="bar-fill" style="width:${c.stress||0}%;background:${stressColor(c.stress||0)}"></div></div><div class="mono text-sm" style="color:${stressColor(c.stress||0)};min-width:60px;text-align:right">${fmt(c.stress,0)} · z${c.z>=0?'+':''}${fmt(c.z,1)}</div></div>`).join('');
+}
+
+function renderGSSIStrip(g){
+  const rows=(g.series_weekly||[]).filter(r=>r.c!=null||r.b!=null);
+  const svg=document.getElementById('gssi-strip');
+  if(rows.length<20){ svg.innerHTML=''; return; }
+  const W=1400,H=56,padL=52,padR=20,n=rows.length;
+  const px=i=>padL+(i/(n-1))*(W-padL-padR);
+  let comA=`M ${px(0)} ${H-4-((rows[0].c||0)*44)}`;
+  for(let i=1;i<n;i++) comA+=` L ${px(i).toFixed(1)} ${(H-4-((rows[i].c||0)*44)).toFixed(1)}`;
+  const comArea=comA+` L ${px(n-1)} ${H-4} L ${px(0)} ${H-4} Z`;
+  let bars='';
+  const bw=Math.max(0.8,(W-padL-padR)/n*0.7);
+  for(let i=0;i<n;i++){ const b=rows[i].b||0; if(b<=0) continue;
+    const h=(b/100)*44; bars+=`<rect x="${(px(i)-bw/2).toFixed(1)}" y="${(H-4-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="var(--red)" opacity="0.55"/>`; }
+  svg.innerHTML=`<line x1="${padL}" y1="${H-4}" x2="${W-padR}" y2="${H-4}" stroke="var(--border-soft)"/>
+    <text x="${padL-6}" y="12" fill="var(--text-muted)" font-size="9" text-anchor="end" font-family="JetBrains Mono">1.0</text>
+    <path d="${comArea}" fill="var(--amber)" opacity="0.18"/>
+    <path d="${comA}" fill="none" stroke="var(--amber)" stroke-width="1.1" opacity="0.9"/>
+    ${bars}`;
+}
+
+function renderYoY(d){
+  const rows = d.yoy_chart || [];
+  const el = document.getElementById('yoy-chart');
+  if (!rows.length) { el.innerHTML = '<div class="text-xs text-[var(--text-muted)]">YoY data warming up.</div>'; return; }
+  const pctRows = rows.filter(r=>r.yoy_pct!=null);
+  const maxAbs = Math.max(...pctRows.map(r=>Math.abs(r.yoy_pct)), 1);
+  const KIND = {sovciss:'SovCISS', ciss:'CISS'};
+  const bar = r=>{
+    const v=r.yoy_pct, up=v>=0, w=Math.min(50, Math.abs(v)/maxAbs*50);
+    const col=up?'var(--red)':'var(--green)';
+    return `<div class="flex items-center gap-2 py-1">
+      <span class="mono text-xs" style="width:150px;color:var(--text-secondary)">${FLAG[r.name]||''} ${cap(r.name)} <span style="color:var(--text-muted)">· ${KIND[r.kind]||r.kind}</span></span>
+      <div style="flex:1;position:relative;height:14px">
+        <div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--border-soft)"></div>
+        <div style="position:absolute;top:2px;bottom:2px;${up?`left:50%`:`right:50%`};width:${w}%;background:${col};opacity:.85;border-radius:2px"></div>
+      </div>
+      <span class="mono text-xs" style="width:120px;text-align:right;color:${col}">${v>0?'+':''}${fmt(v,1)}% <span style="color:var(--text-muted)">${r.level_12m!=null?fmt(r.level_12m,3)+'→'+fmt(r.level,3):''}</span></span>
+    </div>`;
+  };
+  const proxy = rows.filter(r=>r.kind==='wgb_yield');
+  const maxBp = Math.max(...proxy.map(r=>Math.abs(r.yoy_bp||0)), 1);
+  const pbar = r=>{
+    if (r.yoy_bp==null) return `<div class="flex items-center gap-2 py-1"><span class="mono text-xs" style="width:150px;color:var(--text-secondary)">${FLAG[r.name]||''} ${cap(r.name)}</span><span class="text-[10px] text-[var(--text-muted)]">${r.note||'accruing'}</span></div>`;
+    const v=r.yoy_bp, up=v>=0, w=Math.min(50, Math.abs(v)/maxBp*50);
+    const col=up?'var(--red)':'var(--green)';
+    return `<div class="flex items-center gap-2 py-1">
+      <span class="mono text-xs" style="width:150px;color:var(--text-secondary)">${FLAG[r.name]||''} ${cap(r.name)}</span>
+      <div style="flex:1;position:relative;height:14px">
+        <div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--border-soft)"></div>
+        <div style="position:absolute;top:2px;bottom:2px;${up?`left:50%`:`right:50%`};width:${w}%;background:${col};opacity:.85;border-radius:2px"></div>
+      </div>
+      <span class="mono text-xs" style="width:120px;text-align:right;color:${col}">${v>0?'+':''}${fmt(v,0)}bp 10Y</span>
+    </div>`;
+  };
+  el.innerHTML =
+    `<div class="eyebrow mb-1" style="color:var(--purple)">ECB stress gauges · true 12-month history</div>` +
+    pctRows.map(bar).join('') +
+    (proxy.length ? `<div class="eyebrow mt-3 mb-1" style="color:var(--blue)">Bond-desk sovereigns · 10Y-yield Δ12m proxy</div>` + proxy.map(pbar).join('') : '');
+}
+
+/* ═══ SOV_V2 (ops 3384) — global desk · league · markets · cross-refs ═══ */
+const FLAG = {switzerland:'🇨🇭',turkey:'🇹🇷',argentina:'🇦🇷',sweden:'🇸🇪',japan:'🇯🇵',mexico:'🇲🇽',canada:'🇨🇦',australia:'🇦🇺',ireland:'🇮🇪',belgium:'🇧🇪',united_kingdom:'🇬🇧',netherlands:'🇳🇱',chile:'🇨🇱',peru:'🇵🇪',south_korea:'🇰🇷',singapore:'🇸🇬',hong_kong:'🇭🇰',taiwan:'🇹🇼',germany:'🇩🇪',france:'🇫🇷',italy:'🇮🇹',spain:'🇪🇸',greece:'🇬🇷',portugal:'🇵🇹',finland:'🇫🇮'};
+function sovSpark(rows, name){
+  const vs=[]; (rows||[]).slice(-60).forEach(r=>{const c=((r.countries||{})[name])||{}; const v=c.s!=null?c.s:c.comp; if(v!=null) vs.push(v);});
+  if (vs.length<5) return '';
+  const mn=Math.min(...vs), mx=Math.max(...vs), rg=(mx-mn)||1, n=vs.length;
+  let dd=`M 1 ${(20-((vs[0]-mn)/rg)*16).toFixed(1)}`;
+  for(let i=1;i<n;i++) dd+=` L ${((i/(n-1))*66+1).toFixed(1)} ${(20-((vs[i]-mn)/rg)*16).toFixed(1)}`;
+  const col=stressColor(vs[n-1]);
+  return `<svg width="68" height="22" viewBox="0 0 68 22"><path d="${dd}" fill="none" stroke="${col}" stroke-width="1.2" opacity="0.85"/><circle cx="${((n-1)/(n-1))*66+1}" cy="${(20-((vs[n-1]-mn)/rg)*16).toFixed(1)}" r="1.8" fill="${col}"/></svg>`;
+}
+function dchip(dl){
+  if (!dl || dl.d5==null) return '';
+  const c = dl.d5>0.5?'var(--red)':dl.d5<-0.5?'var(--green)':'var(--text-muted)';
+  return `<span class="mono" style="color:${c};font-size:.66rem;margin-left:6px">${dl.d5>0?'+':''}${dl.d5} 5d</span>`;
+}
+function renderSovV2(d){
+  /* synthesis read + signals banner (hero, JS-created) */
+  try {
+    let sr = document.getElementById('synth-read');
+    if (!sr) { sr = document.createElement('p');
+      sr.id='synth-read'; sr.className='text-xs max-w-3xl leading-relaxed mt-2';
+      sr.style.color='var(--text-muted)';
+      document.getElementById('headline').after(sr); }
+    sr.textContent = (d.europe_stress||{}).read || '';
+  } catch(e){}
+  const sf = d.signals_fired||[];
+  document.getElementById('sov-signals-banner').innerHTML = sf.length
+    ? sf.map(x=>`<span class="badge" style="border:1px solid var(--red);color:var(--red)">📡 ${cap(x.country)} spike → ${x.etf} DOWN logged</span>`).join(' ')
+    : '';
+
+  /* global bond desk, grouped by region */
+  const wg = d.wgb_sovereigns || {};
+  const groups = {};
+  Object.entries(wg).forEach(([n,c])=>{ (groups[c.region||'Other']=groups[c.region||'Other']||[]).push([n,c]); });
+  const order = ['Europe','Latin America','Asia-Pacific','Other'].filter(r=>groups[r]);
+  document.getElementById('wgb-desk').innerHTML = order.map(rg=>{
+    const rows = groups[rg].sort((a,b)=>((b[1].stress_0_100||0)-(a[1].stress_0_100||0)));
+    return `<div class="eyebrow mt-3 mb-1 first:mt-0" style="color:var(--blue)">${rg}</div>` + rows.map(([name,c])=>{
+      if (c.data_unavailable) return `<div class="row" style="grid-template-columns:1.3fr 3fr auto"><div class="text-sm font-medium">${FLAG[name]||''} ${cap(name)}</div><div class="text-xs text-[var(--text-muted)]">data unavailable</div><div><span class="badge" style="border:1px solid var(--text-muted);color:var(--text-muted)">N/A</span></div></div>`;
+      const sv = c.stress_0_100||0;
+      return `<div class="row">
+        <div><div class="text-sm font-medium">${FLAG[name]||''} ${cap(name)} ${c.rating?`<span class="badge" style="border:1px solid var(--blue);color:var(--blue);margin-left:4px">${c.rating}</span>`:''} ${c.etf?`<span class="badge" style="border:1px solid var(--border-soft);color:var(--text-muted);margin-left:2px">${c.etf}</span>`:''}</div>
+          <div class="text-[10px] text-[var(--text-muted)] mono">10Y ${fmt(c.sovereign_10y_yield_pct,2)}% · CDS ${c.cds_bp!=null?fmt(c.cds_bp,0)+'bp':'—'}${c.cds_default_prob_pct!=null?` (${fmt(c.cds_default_prob_pct,2)}% dflt)`:''} · vs Bund ${c.spread_vs_bund_bp!=null?(c.spread_vs_bund_bp>=0?'+':'')+fmt(c.spread_vs_bund_bp,0)+'bp':'—'} · CB ${fmt(c.cb_rate_pct,2)}%</div></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${sv}%;background:${stressColor(sv)}"></div></div>
+        <div class="mono text-sm" style="color:${stressColor(sv)};min-width:52px;text-align:right">${fmt(sv,0)}${dchip((d.deltas||{})[name])}</div>
+        <div><span class="badge" style="border:1px solid ${statusColor(c.status)};color:${statusColor(c.status)}">${c.status||''}</span></div>
+      </div>`;
+    }).join('');
+  }).join('') || '<div class="text-xs text-[var(--text-muted)]">bond desk loading…</div>';
+
+  /* league table across all three gauges */
+  const sov = d.sovereign_stress_sovciss||{}, cs = d.country_stress_scores||{};
+  const names = [...new Set([...Object.keys(wg), ...Object.keys(sov).filter(k=>k!=='euro_area'), ...Object.keys(cs)])];
+  const league = names.map(n=>{
+    const w=(wg[n]||{}).stress_0_100, sp=(sov[n]||{}).percentile_5y, cp=cs[n];
+    const best = Math.max(...[w,sp,cp].filter(v=>v!=null), 0);
+    return {n, w, sp, cp, best};
+  }).sort((a,b)=>b.best-a.best);
+  document.getElementById('sov-league').innerHTML =
+    `<table class="w-full"><thead><tr style="color:var(--text-muted)"><th class="px-2 py-1 text-left">Sovereign</th><th class="px-2 py-1 text-right">Bond desk</th><th class="px-2 py-1 text-right">SovCISS pct</th><th class="px-2 py-1 text-right">Composite</th><th class="px-2 py-1 text-right">Δ5d</th><th class="px-2 py-1 text-right">60-session</th></tr></thead><tbody>` +
+    league.map(r=>{
+      const dl=(d.deltas||{})[r.n]||{};
+      const cell=v=> v!=null?`<td class="px-2 py-1 text-right" style="color:${stressColor(v)}">${fmt(v,0)}</td>`:'<td class="px-2 py-1 text-right" style="color:var(--text-muted)">—</td>';
+      return `<tr><td class="px-2 py-1" style="color:var(--text-primary)">${FLAG[r.n]||''} ${cap(r.n)}</td>${cell(r.w)}${cell(r.sp)}${cell(r.cp)}<td class="px-2 py-1 text-right" style="color:${dl.d5>0.5?'var(--red)':dl.d5<-0.5?'var(--green)':'var(--text-muted)'}">${dl.d5!=null?(dl.d5>0?'+':'')+dl.d5:'—'}</td><td class="px-2 py-1 text-right">${sovSpark(d._hist, r.n)}</td></tr>`;
+    }).join('')+`</tbody></table>`;
+
+  /* markets & spreads */
+  const eq = d.equity_market_stress||{}, sp = d.sovereign_spreads||{};
+  let mk='';
+  if (eq.vix) mk += `<div class="row" style="grid-template-columns:1.3fr 2fr auto"><div class="text-sm font-medium">VIX</div><div class="mono text-xs text-[var(--text-secondary)]">level ${fmt(eq.vix.level,2)}${eq.vix.percentile_3y!=null?` · ${fmt(eq.vix.percentile_3y,0)}th pct 3y`:''}</div><div><span class="badge" style="border:1px solid ${statusColor(eq.vix.status)};color:${statusColor(eq.vix.status)}">${eq.vix.status||''}</span></div></div>`;
+  if (eq.sp500) mk += `<div class="row" style="grid-template-columns:1.3fr 2fr auto"><div class="text-sm font-medium">S&amp;P 500</div><div class="mono text-xs text-[var(--text-secondary)]">${Object.entries(eq.sp500).filter(([k,v])=>typeof v==='number').map(([k,v])=>`${k.replace(/_/g,' ')} ${fmt(v,1)}`).join(' · ')}</div><div></div></div>`;
+  Object.entries(sp).forEach(([label,c])=>{
+    if (!c || typeof c!=='object') return;
+    const nums = Object.entries(c).filter(([k,v])=>typeof v==='number').slice(0,4);
+    mk += `<div class="row" style="grid-template-columns:1.3fr 2fr auto"><div class="text-sm font-medium">${cap(label)}</div><div class="mono text-xs text-[var(--text-secondary)]">${nums.map(([k,v])=>`${k.replace(/_/g,' ')} ${fmt(v,2)}`).join(' · ')||'—'}</div><div></div></div>`;
+  });
+  document.getElementById('mkt-list').innerHTML = mk || '<div class="text-xs text-[var(--text-muted)]">no market data</div>';
+  document.getElementById('bond-read').textContent = d.bond_market_read || '';
+
+  /* cross-refs + sources meta */
+  const cx = d.cross_reference||{};
+  document.getElementById('cross-list').innerHTML = Object.entries(cx).map(([k,v])=>
+    `<div class="row" style="grid-template-columns:2fr 1fr"><div class="text-sm">${cap(k)}</div><div class="mono text-sm text-right" style="color:${typeof v==='number'?stressColor(v):'var(--text-secondary)'}">${v!=null?(typeof v==='number'?fmt(v,1):v):'—'}</div></div>`).join('')
+    || '<div class="text-xs text-[var(--text-muted)]">no cross-references</div>';
+  try { renderGSSI(d); } catch(e) { console.error('[gssi]', e); }
+  try { renderYoY(d); } catch(e) { console.error('[sov yoy]', e); }
+  document.getElementById('src-meta').textContent =
+    `v${d.version||d.schema_version} · ${(d.sources||[]).length} live sources · ${(d.errors||[]).length} feed errors · run ${d.elapsed_s??'—'}s`;
+}
+
+Promise.all([
+  fetch('/data/sovereign-stress.json?exact=1&ts=' + Date.now())
+    .then(r => { if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }),
+  fetch('https://justhodl-data-proxy.raafouis.workers.dev/data/sovereign-stress-history.json?ts=' + Date.now())
+    .then(r => r.ok ? r.json() : null).catch(() => null),
+  fetch('https://justhodl-data-proxy.raafouis.workers.dev/data/sovereign-gssi.json?ts=' + Date.now())
+    .then(r => r.ok ? r.json() : null).catch(() => null)
+]).then(([d, h, g]) => { if (h && h.rows) d._hist = h.rows; if (g) d._gssi = g; render(d); })
+  .catch(e => { document.getElementById('updated').textContent='load error: '+e.message; });
+</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+<script src="/jh-pd-context.js?v=1" data-packet="/data/sovereign-stress.json" defer></script>
+</body>
+</html>

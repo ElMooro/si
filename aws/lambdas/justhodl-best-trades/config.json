@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 3008,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Best trades (data/best-trades.json): today's short list from the methods that kept working after 2010, with why, risk against reward and when to sell, tested since 1996 against the S&P 500",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-best-trades-daily",
+  "cron": "cron(5 13 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Best trades, daily 13:05 UTC: after the picking engines (23:40 to 05:40) and the hottest themes (12:50) publish"
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "function_name": "justhodl-opportunity-engine",
+  "region": "us-east-1",
+  "runtime": "python3.12",
+  "handler": "lambda_function.lambda_handler",
+  "memory": 1024,
+  "timeout": 600,
+  "architectures": [
+    "x86_64"
+  ],
+  "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Equity opportunity screen with explicit input eligibility; unqualified Share Flows votes excluded.",
+  "environment": {},
+  "schedule": {
+    "rule_name": "opportunity-engine-daily",
+    "cron": "cron(3 14 * * ? *)",
+    "description": "Retail Opportunity engine \u2014 daily 14:00 UTC, after screener/fundamentals/mean-reversion refresh"
+  }
+}

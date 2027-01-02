@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 1024,
+  "timeout": 600,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Smart money heat maps: stocks and funds held by most 13F managers, money moving between money market, bond, stock, crypto and metal funds (risk on/off), Fed Z.1 flows since 1996, buying/selling/accumulating boards. Daily.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-smart-money-heat-daily",
+    "cron": "cron(40 23 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Smart money heat maps, daily 23:40 UTC (after justhodl-smart-money-footprints 22:50, the ETF holdings 12:40 and the 13F engine)"
+  }
+}

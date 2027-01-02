@@ -1,0 +1,13 @@
+{
+ "$comment": "Khalid, Dec 19 2026 14:37 UTC: \"In the credit spread trebd instead of baa use below CCC\". The QUANT menu row for xcred names the ICE BofA CCC & lower high-yield spread. chart.html is unchanged. Peeled first inside peelPaneRoom.",
+ "jh-chart-engine.js": {
+  "after": "a465392b3f8643151fa58fb6b36a8ec8c8d7c6abe17bc38a6ef79d22596f9a93",
+  "before": "66c331c4198fcfec7199d922a59a12bcea0ff27771f1c4053bfcad4922e0611f",
+  "pairs": [
+   [
+    "      row(\"xcred\",\"Credit spread trend (CCC & lower high yield)\")+",
+    "      row(\"xcred\",\"Credit spread trend (Baa minus 10-year)\")+"
+   ]
+  ]
+ }
+}

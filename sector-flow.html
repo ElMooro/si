@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sector Evidence · JustHodl</title><meta name="description" content="Reproducible sector research: exact-date ETF prices, original issuer share changes and separate stock-volume evidence, with historical portfolio comparisons.">
+<link rel="stylesheet" href="/jh-sector-research.css?v=20260921-native1"></head>
+<body><main><a href="/">JUSTHODL·AI</a><h1>Sector Evidence</h1>
+<p>Compare what changed in prices, issuer share counts and trading activity. Inspect the source observations and what the retained price sample would mean for your exposure.</p>
+<nav aria-label="Related research"><a href="/rotation/">Sector prices and risk</a><a href="/money-flow.html">Stock price and turnover</a><a href="/etf-research.html">ETF issuance</a><a href="/calls.html">Calls</a></nav>
+<section data-sector-fusion aria-label="Verified sector evidence"><p role="status">Loading retained research…</p></section>
+<section><h2>Related evidence</h2><p>These sources retain their own definitions, reporting lags and research qualifications. Their presence does not add an investment vote to the sector matrix.</p><nav aria-label="Other evidence"><a href="/insider-research.html">Insider filings</a><a href="/liquidity.html">Liquidity</a><a href="/risk-regime.html">Risk regime</a><a href="/capital-inflows.html">Cross-border transactions</a></nav></section>
+<section><h2>Your exposure to the retained sector sample</h2><p>Enter signed starting USD exposures. Positive is long; negative is short. Inputs stay in this browser. The comparison holds implied starting shares constant and requires identical dates for every selected leg.</p>
+<form data-fusion-scenario><label>Portfolio comparison window<select name="horizon"><option value="1d">1 issuer observation</option><option value="5d" selected>5 issuer observations</option><option value="20d">20 issuer observations</option></select></label>
+<label>XLK · Technology · USD<input name="XLK" type="number" step="any" value="0" autocomplete="off"></label>
+<label>XLF · Financials · USD<input name="XLF" type="number" step="any" value="0" autocomplete="off"></label>
+<label>XLV · Health Care · USD<input name="XLV" type="number" step="any" value="0" autocomplete="off"></label>
+<label>XLY · Consumer Discretionary · USD<input name="XLY" type="number" step="any" value="0" autocomplete="off"></label>
+<label>XLP · Consumer Staples · USD<input name="XLP" type="number" step="any" value="0" autocomplete="off"></label>
+<label>XLE · Energy · USD<input name="XLE" type="number" step="any" value="0" autocomplete="off"></label>
+<label>XLI · Industrials · USD<input name="XLI" type="number" step="any" value="0" autocomplete="off"></label>
+<label>XLU · Utilities · USD<input name="XLU" type="number" step="any" value="0" autocomplete="off"></label>
+<label>XLB · Materials · USD<input name="XLB" type="number" step="any" value="0" autocomplete="off"></label>
+<label>XLRE · Real Estate · USD<input name="XLRE" type="number" step="any" value="0" autocomplete="off"></label>
+<label>XLC · Communication Services · USD<input name="XLC" type="number" step="any" value="0" autocomplete="off"></label>
+<button type="submit">Calculate historical portfolio comparison</button></form>
+<div data-fusion-scenario-output aria-live="polite">No comparison calculated.</div><p>Historical price P&amp;L excludes dividends, taxes, borrow, financing, spreads and other execution costs. Issuer share changes supply no assumed price impact. <a href="/rotation/">Inspect covariance and concentration in the sector risk workspace</a>.</p></section>
+</main><script src="/jh-sector-fusion.js?v=20260921-native1" defer></script><script src="/jh-engine-pages.js?v=20261211a" defer></script>
+</body></html>

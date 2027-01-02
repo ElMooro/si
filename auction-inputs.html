@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treasury auctions: every input · JustHodl.AI</title>
+<meta name="description" content="Treasury auction measurements with security and quote identity, comparable participation cohorts, buyback accepted par and source dates. Historical return and portfolio allocation claims require separate validation.">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#facc15">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/service-worker.js",{scope:"/"}).catch(e=>console.warn("[PWA]",e));});}</script>
+<script src="/wss-client.js" defer></script>
+<style>
+  :root {
+    --bg:#08090f; --bg-card:#0e1120; --bg-elev:#141828; --bg-sunken:#04050a; --bg-hover:#1a1e30;
+    --border:rgba(120,145,180,0.12); --border-strong:rgba(120,145,180,0.28);
+    --fg-1:#e6ecf5; --fg-2:#a8b3c7; --fg-3:#6b7a92; --fg-4:#3a4458;
+    --green:#22c55e; --green-soft:rgba(34,197,94,0.12); --green-dim:#1b8a5c;
+    --amber:#f59e0b; --amber-soft:rgba(245,158,11,0.12);
+    --red:#ef4444; --red-soft:rgba(239,68,68,0.12);
+    --blue:#3b82f6; --blue-soft:rgba(59,130,246,0.10);
+    --purple:#a78bfa; --cyan:#06b6d4; --orange:#f97316;
+    --yellow:#facc15;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+         background:var(--bg); color:var(--fg-1); line-height:1.55; font-size:13px; }
+  a { color:var(--cyan); text-decoration:none; }
+  a:hover { color:var(--yellow); }
+  .container { max-width:1500px; margin:0 auto; padding:18px; }
+
+  header.top {
+    display:flex; justify-content:space-between; align-items:center;
+    border-bottom:1px solid var(--border); padding-bottom:14px; margin-bottom:18px;
+    flex-wrap:wrap; gap:10px;
+  }
+  header.top h1 { font-size:24px; font-weight:600; letter-spacing:-0.01em; }
+  header.top h1 .sub { color:var(--fg-3); font-weight:400; font-size:14px; margin-left:8px; }
+  nav.crumbs { display:flex; gap:14px; font-size:12px; flex-wrap:wrap; }
+  nav.crumbs a { color:var(--fg-2); }
+  nav.crumbs a.active { color:var(--yellow); font-weight:600; }
+
+  /* Hero card */
+  .hero {
+    display:grid; grid-template-columns:280px 1fr; gap:20px;
+    background:var(--bg-card); border:1px solid var(--border); border-radius:10px;
+    padding:24px; margin-bottom:18px;
+  }
+  @media(max-width:900px) { .hero { grid-template-columns:1fr; } }
+  .score-ring {
+    width:240px; height:240px; border-radius:50%; position:relative;
+    background:conic-gradient(var(--green) 0%, var(--amber) 50%, var(--red) 100%);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .score-ring::before {
+    content:''; position:absolute; inset:14px; background:var(--bg-card); border-radius:50%;
+  }
+  .score-ring .inner { position:relative; text-align:center; z-index:1; }
+  .score-ring .num { font-size:64px; font-weight:700; line-height:1; letter-spacing:-0.04em; }
+  .score-ring .label { font-size:11px; color:var(--fg-3); text-transform:uppercase; letter-spacing:0.08em; margin-top:6px; }
+  .score-ring .regime { font-size:13px; font-weight:700; margin-top:8px; }
+  .hero-detail h2 { font-size:13px; color:var(--fg-3); text-transform:uppercase;
+                    letter-spacing:0.08em; margin-bottom:12px; font-weight:500; }
+  .hero-detail .interpret { font-size:16px; line-height:1.6; margin-bottom:16px; }
+  .hero-meta { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; padding-top:12px;
+                border-top:1px solid var(--border); }
+  @media(max-width:700px) { .hero-meta { grid-template-columns:repeat(2,1fr); } }
+  .hero-meta .stat .l { font-size:10px; color:var(--fg-3); text-transform:uppercase;
+                          letter-spacing:0.06em; margin-bottom:3px; }
+  .hero-meta .stat .v { font-size:18px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .hero-meta .stat .v.up { color:var(--green); }
+  .hero-meta .stat .v.dn { color:var(--red); }
+
+  /* Section */
+  section.box {
+    background:var(--bg-card); border:1px solid var(--border); border-radius:8px;
+    margin-bottom:18px; overflow:hidden;
+  }
+  section.box .head {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 18px; border-bottom:1px solid var(--border); background:var(--bg-elev);
+  }
+  section.box .head h3 { font-size:14px; font-weight:600; }
+  section.box .head .right { font-size:11px; color:var(--fg-3); }
+  section.box .body { padding:16px 18px; }
+
+  /* Plain-English explainer block */
+  .english {
+    background:var(--blue-soft); border-left:3px solid var(--blue);
+    padding:14px 18px; margin:0 0 0 0; font-size:13px; line-height:1.65;
+  }
+  .english strong { color:var(--blue); }
+
+  /* Tables */
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  thead { background:var(--bg-elev); }
+  th { padding:10px 12px; text-align:left; font-size:10px; color:var(--fg-3);
+       text-transform:uppercase; letter-spacing:0.06em; font-weight:600;
+       border-bottom:1px solid var(--border); }
+  th.r, td.r { text-align:right; font-variant-numeric:tabular-nums; }
+  td { padding:9px 12px; border-bottom:1px solid rgba(255,255,255,0.04); white-space:nowrap; }
+  tbody tr:hover { background:var(--bg-hover); }
+  td.tk { color:var(--yellow); font-weight:700; }
+  td .pos { color:var(--green); }
+  td .neg { color:var(--red); }
+  td .flat { color:var(--fg-3); }
+  td .pill { display:inline-block; padding:2px 8px; border-radius:3px; font-size:10px; font-weight:600; }
+  .pill.calm { background:var(--green-soft); color:var(--green); }
+  .pill.watch { background:var(--amber-soft); color:var(--amber); }
+  .pill.acute { background:var(--red-soft); color:var(--red); }
+  .pill.crisis { background:var(--red); color:#fff; }
+
+  /* Indicator cards */
+  .indicators { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  @media(max-width:900px) { .indicators { grid-template-columns:1fr; } }
+  .ind {
+    background:var(--bg-elev); border:1px solid var(--border); border-radius:6px;
+    padding:14px 16px;
+  }
+  .ind.firing { border-left:3px solid var(--red); }
+  .ind.watch { border-left:3px solid var(--amber); }
+  .ind.off { border-left:3px solid var(--green-dim); }
+  .ind .name { font-size:13px; font-weight:600; margin-bottom:4px; }
+  .ind .status { font-size:10px; text-transform:uppercase; letter-spacing:0.08em;
+                  font-weight:700; margin-bottom:8px; }
+  .ind.firing .status { color:var(--red); }
+  .ind.watch .status { color:var(--amber); }
+  .ind.off .status { color:var(--green); }
+  .ind .desc { font-size:11px; color:var(--fg-2); line-height:1.55; }
+  .ind .threshold { font-size:10px; color:var(--fg-4); margin-top:6px; padding-top:6px;
+                     border-top:1px dashed var(--border); }
+
+  /* Crisis comparison */
+  .anchor-row td.context { color:var(--fg-2); font-size:11px; white-space:normal; max-width:280px; }
+  .anchor-row.today { background:var(--blue-soft); }
+  .anchor-row.today td { font-weight:600; }
+  .anchor-row.gfc { background:var(--red-soft); }
+  .anchor-row.covid { background:var(--amber-soft); }
+
+  /* BTC era cards */
+  .btc-eras { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  @media(max-width:900px) { .btc-eras { grid-template-columns:1fr; } }
+  .era {
+    background:var(--bg-elev); border:1px solid var(--border); border-radius:6px;
+    padding:14px 16px;
+  }
+  .era.bull { border-left:3px solid var(--green); }
+  .era.bear { border-left:3px solid var(--red); }
+  .era.top { border-left:3px solid var(--amber); }
+  .era.bottom { border-left:3px solid var(--blue); }
+  .era h4 { font-size:13px; margin-bottom:4px; }
+  .era .meta { font-size:11px; color:var(--fg-3); margin-bottom:8px; }
+  .era .stat-row {
+    display:flex; justify-content:space-between; font-size:11px; padding:3px 0;
+    border-bottom:1px dashed rgba(255,255,255,0.04);
+  }
+  .era .stat-row:last-child { border:none; }
+  .era .stat-row .k { color:var(--fg-2); }
+  .era .stat-row .v { font-weight:600; font-variant-numeric:tabular-nums; }
+  .era .takeaway { background:var(--bg-card); padding:8px 10px; border-radius:4px;
+                    margin-top:10px; font-size:11px; color:var(--fg-2); line-height:1.55; }
+
+  /* Forward-returns matrix */
+  .matrix { width:100%; border-collapse:collapse; font-size:12px; }
+  .matrix th, .matrix td { padding:8px 10px; border:1px solid var(--border); text-align:center; }
+  .matrix th { background:var(--bg-elev); font-size:10px; text-transform:uppercase;
+                color:var(--fg-3); font-weight:600; }
+  .matrix td.regime-cell { background:var(--bg-elev); text-align:left; font-weight:600; }
+  .matrix td.up-strong { background:rgba(34,197,94,0.20); color:var(--green); font-weight:600; }
+  .matrix td.up { background:rgba(34,197,94,0.08); color:var(--green); }
+  .matrix td.dn { background:rgba(239,68,68,0.08); color:var(--red); }
+  .matrix td.dn-strong { background:rgba(239,68,68,0.20); color:var(--red); font-weight:600; }
+
+  /* Decisive call */
+  .call-banner {
+    background:linear-gradient(135deg, var(--blue-soft), transparent);
+    border:1px solid var(--blue); border-left:4px solid var(--blue);
+    padding:18px 22px; border-radius:8px; margin-bottom:18px;
+  }
+  .call-banner.ELEVATED { background:linear-gradient(135deg, var(--amber-soft), transparent);
+                            border-color:var(--amber); border-left-color:var(--amber); }
+  .call-banner.ACUTE_STRESS, .call-banner.CRISIS {
+    background:linear-gradient(135deg, var(--red-soft), transparent);
+    border-color:var(--red); border-left-color:var(--red);
+  }
+  .call-banner .h { font-size:11px; text-transform:uppercase; letter-spacing:0.1em;
+                     color:var(--fg-3); margin-bottom:6px; }
+  .call-banner .verdict { font-size:18px; font-weight:700; margin-bottom:10px; line-height:1.3; }
+  .call-banner .reasoning { font-size:13px; line-height:1.65; color:var(--fg-2); margin-bottom:10px; }
+  .call-banner .stops { font-size:12px; line-height:1.7; padding-top:10px;
+                          border-top:1px dashed rgba(255,255,255,0.10); }
+  .call-banner .stops strong { color:var(--yellow); }
+
+  /* Triggers calendar */
+  .triggers { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  @media(max-width:700px) { .triggers { grid-template-columns:1fr; } }
+  .trigger-row {
+    background:var(--bg-elev); border:1px solid var(--border); border-radius:6px;
+    padding:12px 14px;
+  }
+  .trigger-row .when { font-size:10px; color:var(--fg-3); text-transform:uppercase;
+                        letter-spacing:0.06em; }
+  .trigger-row .what { font-size:13px; font-weight:600; margin:3px 0 6px 0; }
+  .trigger-row .watch { font-size:11px; color:var(--fg-2); line-height:1.55; }
+
+  .footer { font-size:11px; color:var(--fg-4); text-align:center; padding:20px 0;
+             border-top:1px solid var(--border); margin-top:24px; }
+  .footer a { color:var(--fg-3); }
+
+  /* Loading */
+  .loading { padding:40px; text-align:center; color:var(--fg-3); }
+  .skel { background:linear-gradient(90deg, var(--bg-elev) 0%, var(--bg-hover) 50%, var(--bg-elev) 100%);
+           background-size:200% 100%; animation:sk 1.5s infinite; height:14px; border-radius:3px; }
+  @keyframes sk { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+.grade-inputs{margin:12px 0;min-width:0}.grade-inputs summary{cursor:pointer}.grade-inputs pre{max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;}
+</style>
+<script src="/ai-brief-kit.js"></script>
+</head>
+<body>
+
+<div class="container">
+
+<header class="top">
+  <h1>🏛️ Treasury auctions: every input <span class="sub">— results, comparable participation and buyback measurements. <a href="/auctions.html">The short page with the day, tops and crises</a></span></h1>
+  <nav class="crumbs">
+    <a href="/">Desk</a>
+    <a href="/auctions.html" class="active">Auctions</a>
+    <a href="/bonds.html">Bonds</a><a href="/sovereign.html">Sovereign</a>
+    <a href="/auction-crisis.html">Crisis Detector</a>
+    <a href="/treasury-auctions.html">Raw Tape</a>
+    <a href="/treasury-buyers.html">Treasury Buyers</a>
+    <a href="/macro-data.html">Regime</a>
+    <a href="/stress.html" style="color:#ef4444">🌪 Stress</a>
+  </nav>
+</header>
+
+<!-- ═══════════════ AUCTION DESK (justhodl-auction-desk · data/auction-desk.json) ═══════════════ -->
+<style>
+  .desk-banner { background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:20px 22px; margin-bottom:18px; }
+  .desk-banner.bullish { border-color:rgba(34,197,94,.45); box-shadow:0 0 0 1px rgba(34,197,94,.15), inset 0 0 60px rgba(34,197,94,.05); }
+  .desk-banner.bearish { border-color:rgba(239,68,68,.45); box-shadow:0 0 0 1px rgba(239,68,68,.15), inset 0 0 60px rgba(239,68,68,.05); }
+  .desk-banner.mixed { border-color:rgba(245,158,11,.4); }
+  .desk-kicker { font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--fg-3); display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .desk-kicker .fresh { color:var(--fg-4); text-transform:none; letter-spacing:0; }
+  .desk-headline { font-size:22px; font-weight:700; color:var(--fg-1); margin:6px 0 10px; line-height:1.3; letter-spacing:-.01em; }
+  .desk-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .desk-tag { font-size:10.5px; font-weight:700; letter-spacing:.06em; padding:4px 9px; border-radius:4px; border:1px solid var(--border-strong); color:var(--fg-2); background:var(--bg-elev); }
+  .desk-tag.bull { color:var(--green); border-color:rgba(34,197,94,.5); background:var(--green-soft); }
+  .desk-tag.bear { color:var(--red); border-color:rgba(239,68,68,.5); background:var(--red-soft); }
+  .desk-tag.warn { color:var(--amber); border-color:rgba(245,158,11,.5); background:var(--amber-soft); }
+  .desk-implications { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:12px 0; }
+  @media(max-width:800px){ .desk-implications { grid-template-columns:1fr; } }
+  .desk-imp { background:var(--bg-sunken); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+  .desk-imp .l { font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--fg-3); }
+  .desk-imp .v { font-size:13px; color:var(--fg-1); margin-top:3px; }
+  .desk-imp.bull .v { color:var(--green); } .desk-imp.bear .v { color:var(--red); } .desk-imp.warn .v { color:var(--amber); }
+  .desk-bullets { margin:8px 0 0 0; padding-left:18px; color:var(--fg-2); font-size:12.5px; line-height:1.6; }
+  .desk-ai { margin-top:14px; border-top:1px dashed var(--border-strong); padding-top:12px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+  @media(max-width:800px){ .desk-ai { grid-template-columns:1fr; } }
+  .desk-ai h4 { font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--purple); margin-bottom:4px; }
+  .desk-ai p { font-size:12.5px; color:var(--fg-2); line-height:1.6; }
+  .desk-ops { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr)); gap:12px; }
+  .op-card { min-width:0; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:14px 16px; position:relative; }
+  .op-card.buyback { border-color:rgba(167,139,250,.45); }
+  .op-card.bull { border-left:3px solid var(--green); } .op-card.bear { border-left:3px solid var(--red); }
+  .op-head { display:flex; align-items:baseline; gap:10px; margin-bottom:6px; }
+  .op-head .t { font-size:15px; font-weight:700; color:var(--fg-1); }
+  .op-head .s { color:var(--fg-3); font-size:11.5px; }
+  .op-grade { margin-left:auto; font-size:18px; font-weight:800; width:34px; height:34px; border-radius:8px; display:grid; place-items:center; border:1px solid var(--border-strong); }
+  .op-grade.A, .op-grade.B { color:var(--green); border-color:rgba(34,197,94,.6); background:var(--green-soft); }
+  .op-grade.C { color:var(--amber); border-color:rgba(245,158,11,.5); background:var(--amber-soft); }
+  .op-grade.D, .op-grade.F { color:var(--red); border-color:rgba(239,68,68,.6); background:var(--red-soft); }
+  .op-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:10px 0; }
+  @media(max-width:600px){ .op-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .op-m { background:var(--bg-sunken); border-radius:6px; padding:7px 9px; }
+  .op-m .l { font-size:9.5px; color:var(--fg-3); text-transform:uppercase; letter-spacing:.08em; }
+  .op-m .v { font-size:14px; font-weight:700; color:var(--fg-1); font-variant-numeric:tabular-nums; }
+  .op-m .z { font-size:10px; color:var(--fg-3); }
+  .op-m .z.pos { color:var(--green); } .op-m .z.neg { color:var(--red); }
+  .op-take { display:flex; height:8px; border-radius:4px; overflow:hidden; background:var(--bg-sunken); margin:6px 0 4px; }
+  .op-take span { display:block; height:100%; }
+  .op-take .ind { background:var(--cyan); } .op-take .dir { background:var(--blue); } .op-take .pd { background:var(--amber); }
+  .op-take-l { display:flex; gap:12px; font-size:10.5px; color:var(--fg-3); }
+  .op-take-l b { color:var(--fg-2); }
+  .op-verdict { font-size:12.5px; color:var(--fg-2); line-height:1.55; margin-top:8px; }
+  .op-imp { font-size:11.5px; color:var(--fg-3); margin-top:6px; }
+  .op-imp b.bull { color:var(--green); } .op-imp b.bear { color:var(--red); } .op-imp b.warn { color:var(--amber); }
+  .op-secs { margin-top:8px; font-size:11px; color:var(--fg-3); min-width:0; max-width:100%; }
+  .op-secs-table { max-width:100%; overflow-x:auto; margin-top:6px; }
+  .op-secs-table:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
+  .op-secs summary { cursor:pointer; color:var(--fg-2); }
+  .desk-grid2 { display:grid; grid-template-columns:1.3fr 1fr; gap:18px; margin-bottom:18px; }
+  @media(max-width:1000px){ .desk-grid2 { grid-template-columns:1fr; } }
+  .desk-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
+  @media(max-width:700px){ .desk-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .desk-stat { background:var(--bg-sunken); border-radius:8px; padding:10px 12px; }
+  .desk-stat .l { font-size:10px; color:var(--fg-3); text-transform:uppercase; letter-spacing:.1em; }
+  .desk-stat .v { font-size:18px; font-weight:700; color:var(--fg-1); font-variant-numeric:tabular-nums; }
+  .desk-stat .n { font-size:10.5px; color:var(--fg-3); }
+  .desk-chart { width:100%; height:190px; display:block; }
+  .desk-filters { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px; }
+  .desk-filters button { background:var(--bg-elev); border:1px solid var(--border); color:var(--fg-2); border-radius:5px; padding:5px 10px; font-size:11px; cursor:pointer; }
+  .desk-filters button.active { color:var(--yellow); border-color:var(--yellow); }
+  .grade-pill { display:inline-block; min-width:22px; text-align:center; padding:1px 6px; border-radius:4px; font-weight:800; font-size:11px; }
+  .grade-pill.A, .grade-pill.B { color:var(--green); background:var(--green-soft); } .grade-pill.C { color:var(--amber); background:var(--amber-soft); } .grade-pill.D, .grade-pill.F { color:var(--red); background:var(--red-soft); }
+  .tenor-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
+  .tenor-card { background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+  .tenor-card .t { font-size:12px; font-weight:700; color:var(--fg-1); display:flex; justify-content:space-between; }
+  .tenor-card .t span { color:var(--fg-3); font-weight:400; font-size:11px; }
+  .tenor-card svg { width:100%; height:64px; display:block; margin-top:6px; }
+  .desk-method { font-size:11.5px; color:var(--fg-3); line-height:1.6; }
+  .desk-method b { color:var(--fg-2); }
+  .desk-src a { color:var(--fg-3); }
+  .cal-row td .rx { color:var(--purple); font-size:10px; margin-left:6px; }
+  .op-plain { margin-top:10px; border-top:1px dashed var(--border-strong); padding-top:8px; }
+  .op-plain summary { cursor:pointer; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--cyan); list-style:none; }
+  .op-plain summary::before { content:"▸ "; } .op-plain[open] summary::before { content:"▾ "; }
+  .op-plain ul { margin:8px 0 0 0; padding-left:0; list-style:none; display:grid; gap:6px; }
+  .op-plain li { font-size:12px; color:var(--fg-2); line-height:1.5; }
+  .op-plain li b { color:var(--fg-1); }
+  .op-grade, .grade-pill { cursor:pointer; }
+  .op-grade:hover, .grade-pill:hover { outline:1px solid var(--yellow); }
+  .op-m .l { cursor:help; border-bottom:1px dotted var(--fg-4); display:inline-block; }
+  .gx-overlay { position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:9000; display:none; align-items:center; justify-content:center; padding:20px; }
+  .gx-overlay.open { display:flex; }
+  .gx { background:var(--bg-card); border:1px solid var(--border-strong); border-radius:12px; max-width:720px; width:100%; max-height:88vh; overflow:auto; padding:18px 20px; }
+  .gx h3 { font-size:16px; color:var(--fg-1); margin-bottom:4px; display:flex; align-items:center; gap:10px; }
+  .gx .sub { color:var(--fg-3); font-size:12px; margin-bottom:12px; }
+  .gx table { font-size:12px; margin:10px 0; table-layout:fixed; width:100%; }
+  .gx th, .gx td { white-space:normal; overflow-wrap:anywhere; vertical-align:top; }
+  .gx h3 { overflow-wrap:anywhere; }
+  @media(max-width:600px){ .gx table,.gx tbody{display:block}.gx thead{display:none}.gx tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--border)}.gx td{padding:6px;text-align:left}.gx td:first-child,.gx td:last-child{grid-column:1/-1}.gx td:first-child{font-weight:600}.gx td[data-label]::before{content:attr(data-label);display:block;font-size:9px;color:var(--fg-3);text-transform:uppercase} }
+  .gx td.pos { color:var(--green); } .gx td.neg { color:var(--red); }
+  .gx .close { float:right; background:none; border:1px solid var(--border); color:var(--fg-2); border-radius:6px; padding:4px 10px; cursor:pointer; }
+  .gx .scale { display:flex; gap:4px; margin:8px 0 12px; font-size:11px; }
+  .gx .scale span { flex:1; text-align:center; padding:4px 0; border-radius:4px; background:var(--bg-sunken); color:var(--fg-3); }
+  .gx .scale span.on { color:var(--fg-1); background:var(--bg-elev); outline:1px solid var(--yellow); }
+  .gx ul { padding-left:0; list-style:none; display:grid; gap:7px; }
+  .gx li { font-size:12.5px; color:var(--fg-2); line-height:1.5; } .gx li b { color:var(--fg-1); }
+  .rx-grid { display:grid; grid-template-columns:1.25fr 1fr; gap:18px; margin-bottom:18px; }
+  @media(max-width:1100px){ .rx-grid { grid-template-columns:1fr; } }
+  .rx-call { display:inline-block; min-width:26px; text-align:center; font-weight:800; border-radius:5px; padding:1px 7px; }
+  .rx-call.up { color:var(--green); background:var(--green-soft); } .rx-call.down { color:var(--red); background:var(--red-soft); } .rx-call.flat { color:var(--fg-3); background:var(--bg-sunken); }
+  .rx-hit { font-size:10px; color:var(--fg-3); }
+  .rx-basis { font-size:10.5px; color:var(--fg-3); }
+  .rx-conf { font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; padding:1px 6px; border-radius:3px; background:var(--bg-sunken); color:var(--fg-3); }
+  .rx-conf.high { color:var(--yellow); } .rx-conf.medium { color:var(--fg-2); }
+  .rx-note { font-size:11.5px; color:var(--fg-3); margin-top:8px; line-height:1.55; }
+  .mv { font-variant-numeric:tabular-nums; } .mv.pos { color:var(--green); } .mv.neg { color:var(--red); } .mv.flat { color:var(--fg-3); }
+  .rx-cls { font-size:10px; color:var(--fg-3); }
+  .desk-alerts { background:var(--bg-card); border:1px solid rgba(245,158,11,.45); border-radius:10px; padding:10px 14px; margin:0 0 18px; }
+  .desk-alerts h4 { font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--amber); margin:0 0 6px; }
+  .desk-alerts ul { margin:0; padding-left:0; list-style:none; display:grid; gap:4px; }
+  .desk-alerts li { font-size:12px; color:var(--fg-2); line-height:1.45; }
+  .desk-alerts li .d { color:var(--fg-3); font-size:10.5px; margin-right:6px; font-variant-numeric:tabular-nums; }
+  .desk-alerts li .sev { font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; padding:1px 5px; border-radius:3px; margin-right:6px; }
+  .desk-alerts li .sev.watch { color:var(--amber); background:var(--amber-soft); } .desk-alerts li .sev.info { color:var(--fg-3); background:var(--bg-sunken); }
+  .desk-alerts .rules { font-size:10.5px; color:var(--fg-4); margin-top:6px; }
+  table.cmap td, table.cmap th { white-space:nowrap; font-size:11px; padding:7px 8px; }
+  table.cmap td.tk b { font-size:12px; }
+  .zcell { font-variant-numeric:tabular-nums; font-weight:600; padding:1px 6px; border-radius:4px; display:inline-block; min-width:44px; text-align:right; }
+  .zcell.p2 { color:var(--green); background:var(--green-soft); } .zcell.p1 { color:var(--green); } .zcell.n1 { color:var(--red); } .zcell.n2 { color:var(--red); background:var(--red-soft); } .zcell.flat { color:var(--fg-3); }
+  .zcell.inv.p2 { color:var(--red); background:var(--red-soft); } .zcell.inv.p1 { color:var(--red); } .zcell.inv.n1 { color:var(--green); } .zcell.inv.n2 { color:var(--green); background:var(--green-soft); }
+  .streak { display:inline-flex; gap:2px; }
+  .streak i { display:inline-grid; place-items:center; width:15px; height:15px; border-radius:3px; font-style:normal; font-size:9px; font-weight:800; background:var(--bg-sunken); color:var(--fg-3); }
+  .streak i.A, .streak i.B { color:var(--green); background:var(--green-soft); } .streak i.C { color:var(--amber); background:var(--amber-soft); } .streak i.D, .streak i.F { color:var(--red); background:var(--red-soft); }
+  .streak i.last { outline:1px solid var(--yellow); }
+  .op-metrics.second { margin-top:0; }
+  .op-m.na .v { color:var(--fg-4); font-weight:500; font-size:12px; }
+  .pctl { font-size:10px; color:var(--fg-3); } .pctl b { color:var(--fg-2); }
+  .op-read { font-size:12.5px; color:var(--fg-1); line-height:1.55; margin-top:8px; }
+  .op-read .m { color:var(--fg-2); }
+  .rx-collapsed { background:var(--bg-card); border:1px dashed var(--border-strong); border-radius:8px; padding:8px 12px; margin:0 0 18px; }
+  .crisis-row.current td { background:rgba(6,182,212,.07); font-weight:600; }
+  .crisis-row td.kind { font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--fg-3); }
+  details.legacy-fold { margin:0 0 14px; }
+  details.legacy-fold > summary { cursor:pointer; font-size:12px; color:var(--fg-3); padding:9px 12px; border:1px dashed var(--border-strong); border-radius:8px; background:var(--bg-card); list-style:none; }
+  details.legacy-fold > summary::before { content:"▸ "; color:var(--fg-4); } details.legacy-fold[open] > summary::before { content:"▾ "; }
+  details.legacy-fold[open] > summary { margin-bottom:10px; }
+</style>
+
+<div class="gx-overlay" id="gx-overlay" role="dialog" aria-modal="true" aria-labelledby="gx-title"><div class="gx"><button class="close" id="gx-close" type="button" aria-label="Close">×</button><h3 id="gx-title"></h3><div class="sub" id="gx-sub"></div><div id="gx-body"></div></div></div>
+<div class="desk-delivery-controls" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 12px">
+  <button type="button" id="desk-refresh">Refresh desk</button>
+  <span id="desk-delivery-status" role="status" aria-live="polite" style="overflow-wrap:anywhere">Loading dated research snapshot…</span>
+  <a id="desk-complete-packet" hidden target="_blank" rel="noopener">Download complete packet</a>
+</div>
+<div id="auction-desk-shell" hidden>
+<div class="desk-banner" id="desk-banner">
+  <div class="desk-kicker"><span>Auction desk · day verdict</span><span class="fresh" id="desk-fresh">loading data/auction-desk.json…</span></div>
+  <div class="desk-headline" id="desk-headline">Loading today's operations…</div>
+  <div class="desk-tags" id="desk-tags"></div>
+  <div class="desk-implications" id="desk-implications"></div>
+  <ul class="desk-bullets" id="desk-bullets"></ul>
+  <div class="desk-ai" id="desk-ai" hidden></div>
+</div>
+
+<div class="desk-alerts" id="desk-alerts" hidden></div>
+<section class="box" id="curve-map-box">
+  <div class="head"><h3>🗺 Curve demand map — latest auction per coupon tenor</h3><span class="right" id="curve-map-meta"></span></div>
+  <div style="overflow-x:auto"><table class="cmap"><thead><tr><th>Tenor</th><th>Latest</th><th>Grade</th><th title="newest on the right; hover a tile for date and score">Last 12 grades</th><th class="r">Score</th><th class="r" title="z vs trailing 4-12 same-cohort auctions">BTC z</th><th class="r">Indirect z</th><th class="r">Dealer z</th><th class="r" title="accepted ÷ tendered by primary dealers">Dealer fill</th><th class="r" title="high accepted yield minus median accepted yield">Stop−median</th><th class="r" title="par-curve change over the five sessions before the auction">Set-up 5s</th><th class="r" title="par-curve change prior close → auction-day close (constant-maturity tenor, not a WI tail)">Day move</th></tr></thead><tbody id="curve-map-body"></tbody></table></div>
+  <p class="desk-method" id="curve-map-note" style="padding:8px 14px 12px"></p>
+</section>
+<div class="rx-grid" id="rx-grid">
+  <p class="desk-method rx-collapsed" id="rx-collapsed" style="grid-column:1/-1;margin:0" hidden></p>
+  <section class="box" id="rx-sec-history" style="margin:0">
+    <div class="head"><h3>Cross-asset history — validation status</h3><span class="right" id="rx-meta"></span></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Asset</th><th>Based on</th><th class="r">Same day</th><th class="r">+1 day</th><th class="r">+5 days</th><th class="r">+20 days</th><th class="r">Validation</th></tr></thead><tbody id="rx-pred"><tr><td colspan="7"><div class="skel" style="height:40px"></div></td></tr></tbody></table></div>
+    <div class="body" style="padding-top:8px"><div class="rx-note" id="rx-note"></div></div>
+  </section>
+  <section class="box" id="rx-sec-days" style="margin:0">
+    <div class="head"><h3>📒 What actually happened — recent auction days</h3><span class="right">same-day = prior close → auction-day close; not the release response</span></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Day</th><th>What the tape said</th><th class="r">S&amp;P</th><th class="r">Nasdaq</th><th class="r">TLT</th><th class="r">HYG</th><th class="r">BTC</th><th class="r">Gold</th><th class="r">Silver</th><th class="r">REITs</th></tr></thead><tbody id="rx-board"></tbody></table></div>
+  </section>
+</div>
+
+<section class="box">
+  <div class="head"><h3>🏛️ Today's operations — complete participation inputs against comparable auctions</h3><span class="right" id="desk-ops-meta"></span></div>
+  <div class="body"><div class="desk-ops" id="desk-ops"><div class="skel" style="height:120px"></div></div></div>
+</section>
+
+<div class="desk-grid2">
+  <section class="box" style="margin:0">
+    <div class="head"><h3>Treasury buybacks — accepted par and operation fill</h3><span class="right">Settlement dates as reported · accepted par is not cash paid</span></div>
+    <div class="body">
+      <div class="desk-stats" id="bb-stats"></div>
+      <p class="desk-src" id="bb-sample"></p>
+      <svg class="desk-chart" id="bb-chart" viewBox="0 0 720 190" preserveAspectRatio="none" role="img" aria-label="Buyback accepted par for the displayed operation sample; unavailable results shown as gaps"></svg>
+      <div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Operation</th><th>Bucket</th><th>Type</th><th class="r">Max</th><th class="r">Offered</th><th class="r">Accepted</th><th class="r">Fill</th><th class="r">Cover</th><th>Operation description</th></tr></thead><tbody id="bb-table"></tbody></table></div>
+      <div id="bb-inputs"></div>
+    </div>
+  </section>
+  <section class="box" style="margin:0">
+    <div class="head"><h3>📅 Upcoming — announced & tentative</h3><span class="right">TreasuryDirect upcoming + announced</span></div>
+    <div class="body" style="padding:0"><div style="overflow-x:auto"><table><thead><tr><th>Auction</th><th>Security</th><th class="r">Size</th><th>Settles</th></tr></thead><tbody id="cal-table"></tbody></table></div></div>
+  </section>
+</div>
+
+<section class="box">
+  <div class="head"><h3>🗓 Recent auction days — what each day said</h3><span class="right">verdicts are recomputed from the tape every run</span></div>
+  <div style="overflow-x:auto"><table><thead><tr><th>Day</th><th>Headline</th><th>Tags</th><th class="r">Auctions</th><th class="r">Buyback</th><th>Risk assets</th></tr></thead><tbody id="days-table"></tbody></table></div>
+</section>
+
+<section class="box">
+  <div class="head"><h3>📋 Graded tape — retained auction sample</h3><span class="right" id="tape-meta"></span></div>
+  <div class="body" style="padding-bottom:0"><div class="desk-filters" id="tape-filters"></div></div>
+  <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Security</th><th class="r">Size</th><th class="r">High</th><th class="r" title="Prior-close nominal par comparison; not a when-issued tail">Prior-close gap bp</th><th class="r">BTC</th><th class="r">z</th><th class="r">Indirect</th><th class="r">Dealer</th><th class="r">Direct</th><th class="r">AAH</th><th class="r">Grade</th></tr></thead><tbody id="desk-tape"></tbody></table></div>
+</section>
+
+<section class="box" id="crisis-box">
+  <div class="head"><h3>🚨 Crisis &amp; market-top fingerprints — today vs 2007-2023</h3><span class="right" id="crisis-meta"></span></div>
+  <div class="body">
+    <div class="desk-stats" id="crisis-stats" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+    <div id="crisis-chart-wrap"><svg class="desk-chart" id="crisis-chart" viewBox="0 0 720 210" preserveAspectRatio="none" role="img" aria-label="Monthly mean cohort z-score of coupon auctions since 2003 with crisis and market-top windows shaded" style="height:210px"></svg></div>
+    <div style="overflow-x:auto;margin-top:10px"><table class="cmap"><thead><tr><th>Window</th><th class="r" title="root-mean-square distance from the current window across the scaled axes; smaller = more alike">Distance to now</th><th class="r">Auctions</th><th class="r">Bid-to-cover</th><th class="r">Indirect</th><th class="r">Dealers</th><th class="r" title="accepted ÷ tendered by primary dealers">Dealer fill</th><th class="r" title="mean of high accepted minus median accepted yield">Stop−median</th><th class="r" title="worst single auction in the window">Worst</th><th class="r" title="share of auctions scoring below −0.4 (D/F territory)">Weak share</th><th class="r" title="mean cohort z of bid-to-cover at the time">BTC z</th><th class="r">Indirect z</th><th class="r">Dealer z</th></tr></thead><tbody id="crisis-body"></tbody></table></div>
+    <div class="desk-ai" id="crisis-read" style="margin-top:12px"></div>
+    <details class="op-plain" style="margin-top:10px"><summary>How to read this and what it cannot tell you</summary><ul id="crisis-caveats"></ul></details>
+  </div>
+</section>
+
+<section class="box">
+  <div class="head"><h3>📈 Comparable auction cohorts — bid-to-cover, up to 24 observations</h3><span class="right">same instrument kind, term bucket (coupons by original term) and reopening status · dashed = up to 12-point mean</span></div>
+  <div class="body"><div class="tenor-grid" id="tenor-grid"></div>
+    <p class="desk-method" style="margin-top:12px" id="desk-method"></p>
+  </div>
+</section>
+
+</div><!-- auction-desk-shell: one dated snapshot, committed after all sections render -->
+
+<h2 style="font-size:14px;color:var(--fg-3);letter-spacing:.12em;text-transform:uppercase;margin:26px 0 12px">Crisis lens — the detector composite</h2>
+
+<section id="tenor-research" style="margin:20px 0"><div id="tenor-signals-panel"></div></section>
+<script src="/tenor-signals.js" defer></script>
+
+<script src="/auction-desk-delivery.js"></script>
+<script>
+(function () {
+  const FEED = "https://justhodl-data-proxy.raafouis.workers.dev/data/auction-desk.json";
+  const FEED_S3 = "https://justhodl.ai/data/auction-desk.json";
+  let renderRoot = null;
+  const $ = id => renderRoot ? renderRoot.querySelector('#'+id) : document.getElementById(id);
+  let deliveryClient = null, loadGeneration = 0;
+  const client = () => deliveryClient || (deliveryClient = window.JHAuctionDelivery.createClient());
+  const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const bn = x => x == null ? "—" : (Math.abs(x) >= 1e9 ? "$" + (x / 1e9).toFixed(x >= 1e11 ? 0 : 1) + "B" : "$" + (x / 1e6).toFixed(0) + "M");
+  const pct = (x, d = 0) => x == null ? "—" : x.toFixed(d) + "%";
+  const num = (x, d = 2) => x == null ? "—" : Number(x).toFixed(d);
+  const zs = z => z == null ? "" : (z > 0 ? "+" : "") + z.toFixed(1) + "σ";
+  const toneOf = t => t === "bullish" ? "bull" : t === "bearish" ? "bear" : (t === "mixed" || t === "cautious") ? "warn" : "";
+  const tagClass = t => /BULLISH|EASY|STRONG|MAX FILL|INJECTION/.test(t) ? "bull" : /WEAK|TAIL|BEARISH|OFF/.test(t) ? "bear" : /MIXED|LARGE|HEAVY|WATCH/.test(t) ? "warn" : "";
+  const ago = iso => { if (!iso) return ""; const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 60 ? m + "m ago" : m < 2880 ? Math.round(m / 60) + "h ago" : Math.round(m / 1440) + "d ago"; };
+  const fmtDate = d => d ? new Date(d + "T12:00:00Z").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) : "—";
+
+  function participationGrade(a) {
+    const trace = a.grading_inputs;
+    const full = trace?.contract === 'auction-participation-inputs.v1' && trace.status === 'complete' &&
+      trace.denominator === 3 && typeof trace.score === 'number' && Number.isFinite(trace.score) && trace.grade === a.grade &&
+      ['btc','indirect','pd'].every(key => trace.features?.[key]?.status === 'complete');
+    const compact = !trace && a.grading_contract === 'auction-participation-inputs.v1' && a.grading_status === 'complete';
+    return (full || compact) && ['A','B','C','D','F'].includes(a.grade) ? a.grade : 'n/a';
+  }
+  function participationScore(a) {
+    return participationGrade(a) !== 'n/a' ? a.grading_inputs?.score ?? (a.delivery_contract === 'auction-desk-delivery.v1' ? a.grading_score : null) : null;
+  }
+
+  function renderBanner(D) {
+    const v = D.today && D.today.verdict;
+    const b = $("desk-banner");
+    const stamp = Date.parse(D.generated_at);
+    if (!v || !Number.isFinite(stamp) || stamp > Date.now()+300000 || Date.now()-stamp > 48*3600000) {
+      b.className = "desk-banner";
+      $("desk-headline").textContent = "Current desk assessment unavailable. Dated observations below are an archived snapshot.";
+      $("desk-fresh").textContent = D.generated_at ? "Snapshot generated " + D.generated_at : "Publication time unavailable";
+      for (const id of ["desk-tags","desk-implications","desk-bullets","desk-ai"]) $(id).innerHTML = "";
+      $("desk-ai").hidden = true;
+      return;
+    }
+    b.className = "desk-banner " + (v.risk_assets === "bullish" ? "bullish" : v.risk_assets === "bearish" ? "bearish" : v.risk_assets === "mixed" ? "mixed" : "");
+    $("desk-fresh").textContent = `${fmtDate(v.date)} · engine ran ${ago(D.generated_at)} · newest auction ${D.freshness.newest_auction || "—"} · newest buyback ${D.freshness.newest_buyback || "—"}`;
+    const read = v.read || {};
+    $("desk-headline").textContent = read.headline || v.headline;
+    $("desk-tags").innerHTML = measurementTags(v.tags).map(t => `<span class="desk-tag ${tagClass(t)}">${esc(t)}</span>`).join("");
+    const alerts = D.alerts || {}, items = Array.isArray(alerts.items) ? alerts.items : [];
+    const al = $("desk-alerts");
+    al.hidden = !items.length;
+    al.innerHTML = items.length ? `<h4>Watch flags · last ${esc(alerts.window_days || 14)} days · ${esc(alerts.n_watch ?? 0)} watch · ${items.length - (alerts.n_watch || 0)} info</h4><ul>${items.slice(0, 12).map(x =>
+        `<li><span class="d">${esc(x.date)}</span><span class="sev ${x.severity === "watch" ? "watch" : "info"}">${esc(x.severity)}</span>${esc(x.text)}</li>`).join("")}</ul>
+      <div class="rules">Rules: dealer share ≥ +2σ · indirect share ≤ −2σ · bid-to-cover ≤ −2σ vs the comparable cohort · three consecutive D/F in one tenor · stop ≥ 10bp above median · A/F grades. The when-issued tail rule (&gt;2bp on 10Y/30Y) is defined but has no quote feed, so it cannot fire. Descriptive flags, not trade signals.</div>` : "";
+    const liq = v.liquidity, rates = v.rates, risk = v.risk_assets;
+    $("desk-implications").innerHTML = [
+      ["Treasury cash context", liq === "cash_management_context" ? "Buyback accepted par observed; settlement and financing offsets require separate measurement" : "Net liquidity effect not established", ""],
+      ["Rates", rates, /well bid/.test(rates) ? "bull" : /concession/.test(rates) ? "bear" : ""],
+      ["Decision eligibility", "Measurement only — participation and buyback fill do not authorize a trade or position size", ""],
+    ].map(([l, val, cls]) => `<div class="desk-imp ${cls}"><div class="l">${l}</div><div class="v">${esc(val)}</div></div>`).join("");
+    $("desk-bullets").innerHTML = (v.bullets || []).map(x => `<li>${esc(x)}</li>`).join("");
+    const ai = D.today.ai_note;
+    $("desk-ai").hidden = true;
+    if (ai && ai.what_happened) {
+      $("desk-ai").hidden = false;
+      $("desk-ai").innerHTML = [["What happened", ai.what_happened], ["What it means", ai.what_it_means], ["Watch next", ai.watch_next]]
+        .map(([h, p]) => `<div><h4>${h}</h4><p>${esc(p)}</p></div>`).join("") + `<div style="grid-column:1/-1;font-size:10px;color:var(--fg-4)">Desk explanation: ${esc(ai.generation_method === "deterministic_treasury_v1" ? "deterministic facts; no paid AI" : ai.model || "legacy explanation")} · ${ago(ai.generated_at)}</div>`;
+    }
+  }
+
+  function takeBar(a) {
+    const i = a.indirect_pct || 0, d = a.direct_pct || 0, p = a.pd_pct || 0;
+    return `<div class="op-take"><span class="ind" style="width:${i}%"></span><span class="dir" style="width:${d}%"></span><span class="pd" style="width:${p}%"></span></div>
+      <div class="op-take-l"><span>indirect <b>${pct(a.indirect_pct)}</b></span><span>direct <b>${pct(a.direct_pct)}</b></span><span>dealers <b>${pct(a.pd_pct)}</b></span>${a.soma ? `<span>SOMA <b>${bn(a.soma)}</b></span>` : ""}</div>`;
+  }
+
+  function auctionCard(a, imp) {
+    a = {...a, grade: participationGrade(a), demand_score: participationScore(a)};
+    const z = a.z || {}, t = a.trailing12 || {};
+    const zc = v => v == null ? "" : v > 0 ? "pos" : v < 0 ? "neg" : "";
+    const tone = imp ? toneOf(imp.tone) : "";
+    return `<div class="op-card ${tone}">
+      <div class="op-head"><span class="t">${esc(a.term)} ${esc(a.instrument_kind === "TIPS" ? "TIPS" : a.instrument_kind === "FRN" ? "FRN" : a.type)}${a.reopening ? " (reopen)" : ""}</span><span class="s">${bn(a.total_accepted)} accepted · CUSIP ${esc(a.cusip)}</span><button class="op-grade ${a.grade}" type="button" data-gx="${esc(a.cusip)}|${esc(a.auction_date)}" title="Why this grade? Click to see how it was scored">${esc(a.grade)}</button></div>
+      <div class="op-metrics">
+        <div class="op-m"><div class="l" title="${a.type === "Bill" ? METRIC_HELP["High inv. rate"] : METRIC_HELP["High yield"]}">High ${a.type === "Bill" ? "inv. rate" : a.instrument_kind === "TIPS" ? "real yield" : a.instrument_kind === "FRN" ? "discount margin" : "yield"}</div><div class="v">${num(a.instrument_kind === "FRN" ? a.high_discount_margin : a.high_yield, 3)}%</div><div class="z">${esc(a.quote_basis || "Quote basis unverified")}${a.high_discount_rate != null ? " · disc " + num(a.high_discount_rate, 3) + "%" : ""}</div></div>
+        <div class="op-m"><div class="l" title="${METRIC_HELP["Prior-close gap"]}">Prior-close gap</div><div class="v">${a.tail_bp == null ? "—" : (a.tail_bp > 0 ? "+" : "") + a.tail_bp.toFixed(1) + "bp"}</div><div class="z">${esc(a.tail_missing_reason || "Context only; excluded from score")}</div></div>
+        <div class="op-m"><div class="l" title="${METRIC_HELP["Bid-to-cover"]}">Bid-to-cover</div><div class="v">${num(a.btc)}</div><div class="z ${zc(z.btc)}">${z.btc == null ? "" : "z " + zs(z.btc)} ${t.btc != null ? "· avg " + t.btc.toFixed(2) : ""}</div></div>
+        <div class="op-m"><div class="l" title="${METRIC_HELP["Allotted at high"]}">Allotted at high</div><div class="v">${pct(a.allocation_pct, 1)}</div><div class="z ${zc(-(z.allocation || 0))}">${z.allocation == null ? "" : "z " + zs(z.allocation)}</div></div>
+      </div>
+      ${takeBar(a)}
+      ${interpretationRow(a)}
+      <div class="op-read">${a.read && a.read.what_it_means ? esc(a.read.what_it_means) : esc(a.verdict)}</div>
+      ${a.read && a.read.what_it_means ? `<div class="op-imp">${esc(a.verdict)}</div>` : ""}
+      ${imp ? `<div class="op-imp">Rates: <b class="${toneOf(imp.tone)}">${esc(imp.rates)}</b> · Risk assets: <b class="${toneOf(imp.tone)}">${esc(imp.risk)}</b></div>` : ""}
+      ${(a.explain || []).length ? `<details class="op-plain"><summary>In plain English — every number explained</summary><ul>${a.explain.map(l => `<li><b>${esc(l.metric)}</b> — ${esc(l.text)}</li>`).join("")}</ul></details>` : ""}
+    </div>`;
+  }
+
+  const bp = v => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toFixed(1) + "bp";
+  const pctlNote = (p, key) => p && p.metrics && p.metrics[key] && p.metrics[key].percentile != null ? `<span class="pctl">p<b>${p.metrics[key].percentile}</b> of ${p.metrics[key].n} since ${(p.since || "").slice(0, 4)}</span>` : "";
+  function interpretationRow(a) {
+    const beh = a.behaviour || {}, hits = beh.hit_ratio_pct || {}, disp = beh.dispersion || {}, su = a.setup || {}, p = a.percentiles;
+    const hitTone = h => h == null ? "" : h <= 15 ? "pos" : h >= 35 ? "neg" : "";
+    const cells = [
+      { l: "Dealer fill", help: METRIC_HELP["Dealer fill"], v: hits.pd == null ? "—" : hits.pd.toFixed(0) + "%", z: hits.pd == null ? "tendered amount unavailable" : `of ${bn(a.pd_tendered)} bid · indirects filled ${hits.indirect == null ? "—" : hits.indirect.toFixed(0) + "%"}`, cls: hitTone(hits.pd), extra: pctlNote(p, "pd_hit_pct") },
+      { l: "Stop − median", help: METRIC_HELP["Stop − median"], v: bp(disp.high_minus_median_bp), z: disp.high_minus_median_bp == null ? "median accepted unavailable" : `high − low ${bp(disp.high_minus_low_bp)}`, cls: disp.high_minus_median_bp == null ? "" : disp.high_minus_median_bp >= 8 ? "neg" : "", extra: pctlNote(p, "high_minus_median_bp") },
+      { l: "Set-up (5 sessions)", help: METRIC_HELP["Set-up (5 sessions)"], v: bp(su.concession_bp), z: su.concession_bp == null ? esc(su.reason || "par curve unavailable") : `${esc(su.tenor)} par ${esc((su.dates || {}).five_sessions_before || "")} → ${esc((su.dates || {}).prior_close || "")}`, cls: "" },
+      { l: "Auction-day move", help: METRIC_HELP["Auction-day move"], v: su.reaction_bp == null ? (su.status === "partial" ? "pending" : "—") : bp(su.reaction_bp), z: su.reaction_bp == null ? (su.status === "partial" ? "auction-day par curve not yet published" : esc(su.reason || "")) : `next session ${bp(su.next_day_bp)} · par ${esc(su.tenor)}, not a WI tail`, cls: su.reaction_bp == null ? "" : su.reaction_bp < 0 ? "pos" : su.reaction_bp > 0 ? "neg" : "" },
+    ];
+    return `<div class="op-metrics second">${cells.map(c => `<div class="op-m ${c.v === "—" || c.v === "pending" ? "na" : ""}"><div class="l" title="${esc(c.help)}">${c.l}</div><div class="v">${c.v}</div><div class="z ${c.cls}">${c.z}</div>${c.extra || ""}</div>`).join("")}</div>
+      <div class="op-m na" style="margin:0 0 6px;border:1px dashed var(--border-strong);background:transparent"><div class="l" title="${esc(METRIC_HELP["WI tail"])}">When-issued tail</div><div class="v">not captured — no WI quote feed</div><div class="z">The prior-close gap above is market movement plus security difference, not the tail. ${a.results_pdf ? `Official results: <a href="https://www.treasurydirect.gov/auctions/announcements-data-results/" target="_blank" rel="noopener">${esc(a.results_pdf)}</a>` : ""}</div></div>`;
+  }
+
+  const METRIC_HELP = {
+    "High inv. rate": "Annualised yield the last accepted bidder received (bills quote a discount rate; the investment rate is the comparable yield).",
+    "High yield": "The single yield every accepted bidder is filled at.",
+    "Prior-close gap": "Auction yield minus the prior-close nominal par curve. Includes market movement and security differences; not a when-issued tail. TIPS, FRNs and unverified instruments have no nominal comparison. Excluded from the participation score.",
+    "Bid-to-cover": "Dollars bid for every dollar sold. Higher = more demand.",
+    "Dealer fill": "Primary dealers' accepted ÷ tendered. Dealers must bid; a low fill means end investors outbid them, a high fill means dealers had to absorb the paper.",
+    "Stop − median": "High accepted yield minus the median accepted yield (bills: discount-rate basis). A wide gap means the last bids needed were far from the centre of demand.",
+    "Set-up (5 sessions)": "Change in the constant-maturity par yield over the five sessions before the auction. Positive = the sector cheapened (concession built) before supply.",
+    "Auction-day move": "Change in the constant-maturity par yield from the prior close to the auction-day close. Market movement around the result; it is not a when-issued tail.",
+    "WI tail": "High accepted yield minus the 1 pm when-issued quote. No WI quote feed is retained, so this is shown as not captured rather than approximated.",
+    "Allotted at high": "Proration of bids at the stop: the share of bids at the highest accepted yield that was allotted. This is not the fraction of the whole auction sold and does not establish an auction failure.",
+  };
+
+  const buybackComplete = b => buybackTrace(b)?.contract === "auction-buyback-inputs.v1" && buybackTrace(b).status === "complete";
+  const buybackTrace = b => b?.measurement_inputs || (b?.delivery_contract === 'auction-desk-delivery.v1' ? b.measurement_summary : null);
+  function buybackMetric(b, key) {
+    const t = b?.normalization_inputs, compact = b?.delivery_contract === 'auction-desk-delivery.v1';
+    const f = t?.fields?.[key] || (compact ? b.normalized_metric_summary?.[key] : null);
+    return (t?.contract === "auction-buyback-inputs.v1" || compact) && f?.status === "complete" && f.value === b[key] && Number.isFinite(b[key]) ? b[key] : null;
+  }
+  function deferredEvidence(label, id, region) {
+    return `<details class="grade-inputs" data-desk-evidence="${esc(id)}"><summary>${esc(label)}</summary><p role="status" data-evidence-status>Expand to load the complete retained inputs for this snapshot.</p><button type="button" data-evidence-retry hidden>Retry evidence</button><pre tabindex="0" role="region" aria-label="${esc(region)}" hidden></pre></details>`;
+  }
+  const evidenceId = b => b.delivery_detail.artifact.sha256 + ':' + b.delivery_detail.index;
+  function buybackDisclosure(b) {
+    if (b.delivery_contract === 'auction-desk-delivery.v1') return deferredEvidence('Inspect buyback fields and calculation inputs',evidenceId(b),'Buyback calculation inputs');
+    const inputs = b;
+    return `<details class="grade-inputs"><summary>Inspect buyback fields and calculation inputs</summary><pre tabindex="0" role="region" aria-label="Buyback calculation inputs">${esc(JSON.stringify(inputs, null, 2))}</pre></details>`;
+  }
+  function measurementTags(tags) {
+    // Old ordinary packets remain valid arithmetic during rollout. Their
+    // unsupported cash-language tags must not become current cash evidence.
+    return [...new Set((Array.isArray(tags) ? tags : []).map(tag =>
+      ['TGA-CASH-OUT SIGNAL','TGA CASH-OUT; NOT AN EASING CALL'].includes(tag) ? 'CASH EFFECT UNMEASURED' : tag))];
+  }
+  function buybackCard(b) {
+    const secs = (b.securities || []).slice(0, 40), complete = buybackComplete(b), rank = complete ? b.size_pctile : null;
+    const prior = buybackTrace(b)?.size_comparison;
+    return `<div class="op-card buyback">
+      <div class="op-head"><span class="t">Treasury buyback</span><span class="s">${esc(b.maturity_bucket || "Unknown bucket")} · ${esc(b.operation_type || "Unknown type")} · settles ${esc(b.settlement_date || "Unknown")}</span></div>
+      <div class="desk-tags">${(complete ? measurementTags(b.tags) : ["MEASUREMENT UNAVAILABLE"]).map(t => `<span class="desk-tag">${esc(t)}</span>`).join("")}</div>
+      <div class="op-metrics">
+        <div class="op-m"><div class="l">Maximum par</div><div class="v">${bn(buybackMetric(b,"max_par"))}</div></div>
+        <div class="op-m"><div class="l">Offered par</div><div class="v">${bn(buybackMetric(b,"offered"))}</div><div class="z">${complete && Number.isFinite(b.coverage) ? b.coverage.toFixed(2) + "x accepted" : "Coverage unavailable"}</div></div>
+        <div class="op-m"><div class="l">Accepted par</div><div class="v">${bn(buybackMetric(b,"accepted"))}</div><div class="z">${complete && Number.isFinite(b.fill_pct) ? b.fill_pct.toFixed(1) + "% of max" : "Fill unavailable"}</div></div>
+        <div class="op-m"><div class="l">Prior sample rank</div><div class="v">${Number.isFinite(rank) ? "p" + rank : "—"}</div><div class="z">${esc(prior?.n ?? 0)} strictly earlier comparable operations · ${esc(buybackMetric(b,"n_issues_accepted") ?? "Unknown")} accepted issues</div></div>
+      </div>
+      <div class="op-verdict">${esc(b.verdict || "Retained source mapping is unavailable; no measured fill classification.")}</div>
+      <div class="op-imp">Accepted par is distinct from cash paid. Cash settlement, financing offsets and net duration effects are unmeasured. No trading or sizing permission.</div>
+      ${buybackDisclosure(b)}
+      ${secs.length ? `<details class="op-secs"><summary>${secs.length} security rows shown of ${esc(b.securities_sample?.matched_date_rows ?? "unknown")} date matches; operation identity unverified</summary><p class="desk-src">Latest 12 dated operations; at most 80 published rows per operation, 40 displayed. Acquisition: 45 days, up to three pages of 500. Date matching does not establish which same-day operation bought a security.</p><div class="op-secs-table" tabindex="0" role="region" aria-label="Sample of date-matched securities"><table><thead><tr><th>CUSIP</th><th>Left to maturity</th><th>Original</th><th class="r">Coupon</th><th>Matures</th><th class="r">Par accepted</th><th class="r">Avg price</th></tr></thead><tbody>${secs.map(s => `<tr><td>${esc(s.cusip)}</td><td class="tk">${esc(s.ttm_label || "—")}</td><td>${esc(s.orig_term || "—")}</td><td class="r">${num(s.coupon, 3)}</td><td>${esc(s.maturity)}</td><td class="r">${bn(s.par_accepted)}</td><td class="r">${num(s.price, 3)}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
+    </div>`;
+  }
+
+  function renderOps(D) {
+    const T = D.today || {};
+    const imps = T.implications || {};
+    const html = (T.buybacks || []).map(buybackCard).join("") + (T.auctions || []).map(a => auctionCard(a, imps[a.cusip])).join("");
+    $("desk-ops").innerHTML = html || `<div style="color:var(--fg-3)">No operations on ${esc(T.date || "the latest day")}.</div>`;
+    $("desk-ops-meta").textContent = `${(T.auctions || []).length} auction${(T.auctions || []).length === 1 ? "" : "s"} · ${(T.buybacks || []).length} buyback${(T.buybacks || []).length === 1 ? "" : "s"} · ${fmtDate(T.date)}`;
+  }
+
+  function renderBuybacks(D) {
+    const B = D.buybacks || {}, P = B.program || {}, A = P.aggregate_inputs || P.aggregate_summary || {}, ops = (B.operations || []).slice();
+    const current = A.contract === "auction-buyback-inputs.v1";
+    const amount = key => current && A.windows?.[key]?.status === "complete_supplied_operations" ? A.windows[key].value_usd_par : null;
+    $("bb-stats").innerHTML = [
+      ["Supplied history total", bn(amount("program")), `${P.n_ops ?? "Unknown"} dated ops since ${P.since || "—"}; full program coverage unverified`],
+      ["Fiscal year supplied", bn(amount("fiscal_year")), `from ${P.fy_start || "—"} through ${A.as_of || "—"}`],
+      ["Recent supplied par", bn(amount("last_4w")), `${A.last4w_start || "—"} through ${A.as_of || "—"}, both dates included`],
+      ["Mean operation fill", pct(current ? P.avg_fill_pct : null, 1), "equal weight; withheld for incomplete operations"],
+    ].map(([l, v, n]) => `<div class="desk-stat"><div class="l">${l}</div><div class="v">${v}</div><div class="n">${esc(n)}</div></div>`).join("");
+    const dated = ops.filter(o => typeof o.operation_date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(o.operation_date) && current && o.operation_date <= A.as_of)
+      .sort((a,b) => a.operation_date.localeCompare(b.operation_date));
+    const rows = dated.slice(-40), unavailable = rows.filter(r => !buybackComplete(r)).length;
+    $("bb-sample").textContent = `${rows.length} of ${dated.length} supplied dated operations shown (latest 40). ${unavailable} unavailable results remain gaps. ${A.future_operations ?? "Unknown"} future and ${A.unknown_date_operations ?? "unknown"} undated operations excluded from this chart. Table shows ${Math.min(ops.length,14)} of ${ops.length} retained operations. Source population coverage is unverified.`;
+    const svg = $("bb-chart"); svg.innerHTML = "";
+    if (rows.length) {
+      const W=720,H=190,padL=44,padR=20,padT=24,padB=26, bw=(W-padL-padR)/rows.length;
+      const values=rows.map(r => buybackComplete(r) ? buybackMetric(r,"accepted") : null);
+      const max=Math.max(1,...values.filter(Number.isFinite)), y=v => padT+(H-padT-padB)*(1-v/max);
+      const bars=rows.map((r,i) => {
+        const value=values[i],x=padL+i*bw+bw/2;
+        if (!Number.isFinite(value)) return `<text x="${x.toFixed(1)}" y="${H-padB-3}" fill="#d69c44" text-anchor="middle" font-size="12">×<title>${esc(r.operation_date)}: unavailable</title></text>`;
+        const title=`${r.operation_date} ${r.maturity_bucket || ""}: ${bn(value)} accepted par`;
+        return value === 0 ? `<circle cx="${x.toFixed(1)}" cy="${H-padB}" r="3" fill="#a78bfa"><title>${esc(title)}; measured zero</title></circle>` : `<rect x="${(padL+i*bw+1).toFixed(1)}" y="${y(value).toFixed(1)}" width="${Math.max(1,bw-2).toFixed(1)}" height="${(H-padB-y(value)).toFixed(1)}" fill="#a78bfa"><title>${esc(title)}</title></rect>`;
+      }).join("");
+      const ticks=(values.some(v => Number.isFinite(v) && v>0) ? [0,.5,1] : values.some(Number.isFinite) ? [0] : []).map(f => `<text x="${padL-6}" y="${(y(f*max)+4).toFixed(1)}" font-size="9" fill="#6b7a92" text-anchor="end">${bn(f*max)}</text>`).join("");
+      const labels=[...new Set([0,Math.floor(rows.length/2),rows.length-1])].map(i => `<text x="${(padL+i*bw+bw/2).toFixed(1)}" y="${H-8}" font-size="9" fill="#6b7a92" text-anchor="middle">${esc(rows[i].operation_date)}</text>`).join("");
+      svg.innerHTML=`<line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="rgba(120,145,180,.3)"/>${bars}${ticks}${labels}<text x="${padL}" y="14" font-size="10" fill="#6b7a92">Accepted par per operation · dot = zero · × = unavailable</text>`;
+    } else svg.innerHTML='<text x="24" y="90" fill="#6b7a92">No dated, current-contract operations to plot.</text>';
+    $("bb-table").innerHTML=ops.slice(0,14).map(o => {
+      const complete=buybackComplete(o);
+      return `<tr><td class="tk">${esc(o.operation_date || "Unknown")}</td><td>${esc(o.maturity_bucket || "—")}</td><td>${esc(o.operation_type || "—")}</td><td class="r">${bn(buybackMetric(o,"max_par"))}</td><td class="r">${bn(buybackMetric(o,"offered"))}</td><td class="r"><b>${bn(buybackMetric(o,"accepted"))}</b></td><td class="r">${pct(complete ? o.fill_pct : null,1)}</td><td class="r">${complete && Number.isFinite(o.coverage) ? o.coverage.toFixed(2)+"x" : "—"}</td><td>${complete ? esc(measurementTags(o.tags).join(" · ") || "Measured") : "Unavailable / future"}</td></tr>`;
+    }).join("") || '<tr><td colspan="9" class="flat">No retained buyback operations; totals unavailable.</td></tr>';
+    $("bb-inputs").innerHTML=P.delivery_detail ? deferredEvidence("Inspect aggregate inputs and coverage","program","Buyback aggregate inputs") : `<details class="grade-inputs"><summary>Inspect aggregate inputs and coverage</summary><pre tabindex="0" role="region" aria-label="Buyback aggregate inputs">${esc(JSON.stringify(current ? A : {status:"unavailable",reason:"Legacy aggregate lacks retained calculation inputs"},null,2))}</pre></details>`;
+  }
+
+  function securityLabel(a) {
+    return a.instrument_kind === "TIPS" ? "TIPS" : a.instrument_kind === "FRN" ? "FRN" : a.type || "Unverified";
+  }
+
+  function renderCalendar(D) {
+    const C = D.calendar || {};
+    const rows = (C.auctions || []).map(a => `<tr class="cal-row"><td class="tk">${fmtDate(a.auction_date)}</td><td>${esc(a.term)} ${esc(securityLabel(a))}${a.reopening ? '<span class="rx">REOPEN</span>' : ""}</td><td class="r">${bn(a.offering)}</td><td>${esc(a.issue_date || "")}</td></tr>`);
+    (C.buybacks || []).forEach(b => rows.push(`<tr class="cal-row"><td class="tk">${fmtDate(b.operation_date)}</td><td>Buyback · ${esc(b.maturity_bucket || "")}</td><td class="r">${bn(b.max_par)}</td><td>${esc(b.settlement_date || "")}</td></tr>`));
+    $("cal-table").innerHTML = rows.join("") || `<tr><td colspan="4" class="flat">Nothing announced yet.</td></tr>`;
+
+  }
+
+  function renderDays(D) {
+    $("days-table").innerHTML = (D.recent_days || []).slice(0, 15).map(v => `<tr><td class="tk">${fmtDate(v.date)}</td><td style="white-space:normal;min-width:260px">${esc(v.headline_short || v.headline)}${v.headline_short ? `<div class="rx-cls">${esc(v.headline)}</div>` : ""}</td><td>${measurementTags(v.tags).map(t => `<span class="pill desk-tag ${tagClass(t)}" style="margin:1px 3px 1px 0">${esc(t)}</span>`).join("")}</td><td class="r">${v.n_auctions}</td><td class="r">${v.buyback_accepted != null ? bn(v.buyback_accepted) : "—"}</td><td class="${v.risk_assets === "bullish" ? "pos" : v.risk_assets === "bearish" ? "neg" : "flat"}"><span class="${v.risk_assets === "bullish" ? "pos" : v.risk_assets === "bearish" ? "neg" : "flat"}">${esc(v.risk_assets)}</span></td></tr>`).join("");
+  }
+
+  let tapeFilter = "All";
+  function renderTape(D) {
+    const all = D.auctions || [];
+    const types = ["All", ...new Set(all.map(a => securityLabel(a)))];
+    $("tape-filters").innerHTML = types.map(t => `<button class="${t === tapeFilter ? "active" : ""}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+    $("tape-filters").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { tapeFilter = b.dataset.t; renderTape(D); wireExplainer(D); }));
+    const matches = all.filter(a => tapeFilter === "All" || securityLabel(a) === tapeFilter);
+    const rows = matches.slice(0, 80);
+    $("tape-meta").textContent = `${rows.length} shown of ${matches.length} matching rows · packet sample ${all.length} (latest 200 within 400 days) · ${D.freshness.bank_records ?? "unknown"} banked · historical population coverage unverified`;
+    $("desk-tape").innerHTML = rows.map(a => ({...a, grade:participationGrade(a)})).map(a => `<tr><td class="tk">${esc(a.auction_date)}</td><td>${esc(a.term)} ${esc(securityLabel(a))}${a.reopening ? '<span class="rx" style="color:var(--purple);font-size:9px;margin-left:5px">R</span>' : ""}</td><td class="r">${bn(a.total_accepted)}</td><td class="r">${num(a.instrument_kind === "FRN" ? a.high_discount_margin : a.high_yield, 3)}</td><td class="r"><span class="flat">${a.tail_bp == null ? "—" : (a.tail_bp > 0 ? "+" : "") + a.tail_bp.toFixed(1)}</span></td><td class="r">${num(a.btc)}</td><td class="r"><span class="${(a.z && a.z.btc) > 0.5 ? "pos" : (a.z && a.z.btc) < -0.5 ? "neg" : "flat"}">${a.z && a.z.btc != null ? zs(a.z.btc) : "—"}</span></td><td class="r">${pct(a.indirect_pct)}</td><td class="r">${pct(a.pd_pct)}</td><td class="r">${pct(a.direct_pct)}</td><td class="r">${pct(a.allocation_pct, 1)}</td><td class="r"><button class="grade-pill ${a.grade}" type="button" data-gx="${esc(a.cusip)}|${esc(a.auction_date)}" title="Why this grade? Click for the breakdown">${esc(a.grade)}</button></td></tr>`).join("");
+  }
+
+  function renderTenors(D) {
+    const T = D.chart_cohort_contract === "treasury-comparable-chart.v1" ? D.chart_cohorts || {} : {};
+    const order = Object.keys(T).sort((a, b) => T[b].length - T[a].length).slice(0, 8);
+    $("tenor-grid").innerHTML = order.map(k => {
+      const pts = T[k].slice(0, 24).reverse().filter(p => typeof p.btc === 'number' && Number.isFinite(p.btc)).map(p => ({...p, grade:participationGrade(p)}));
+      if (!pts.length) return "";
+      const W = 260, H = 64, min = Math.min(...pts.map(p => p.btc)) * .97, max = Math.max(...pts.map(p => p.btc)) * 1.03;
+      const x = i => 4 + i * (W - 8) / Math.max(pts.length - 1, 1), y = v => H - 4 - (H - 10) * (v - min) / Math.max(max - min, 1e-6);
+      const path = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.btc).toFixed(1)}`).join(" ");
+      const avg = pts.slice(-12).reduce((s, p) => s + p.btc, 0) / Math.min(12, pts.length);
+      const last = pts[pts.length - 1];
+      return `<div class="tenor-card"><div class="t">${esc(k)}<span>last ${last.btc.toFixed(2)} · ${Math.min(12,pts.length)}-point mean ${avg.toFixed(2)} · <b class="grade-pill ${esc(last.grade)}">${esc(last.grade)}</b></span></div>
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="4" y1="${y(avg).toFixed(1)}" x2="${W - 4}" y2="${y(avg).toFixed(1)}" stroke="#6b7a92" stroke-dasharray="3 3"/><path d="${path}" fill="none" stroke="#06b6d4" stroke-width="1.6"/>${pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.btc).toFixed(1)}" r="1.8" fill="${p.grade === "A" || p.grade === "B" ? "#22c55e" : p.grade === "D" || p.grade === "F" ? "#ef4444" : "#6b7a92"}"><title>${p.d} · BTC ${p.btc.toFixed(2)} · grade ${p.grade}${p.prior_close_concession_bp != null ? " · prior-close context " + p.prior_close_concession_bp.toFixed(1) + "bp" : ""}</title></circle>`).join("")}</svg></div>`;
+    }).join("");
+    const m = D.methodology || {};
+    $("desk-method").innerHTML = `<b>How the grades are made.</b> ${esc(m.z_scores || "")}. Grade: ${esc(m.grade || "")}. Prior-close context: ${esc(m.tail_proxy || "")}. Buyback size and fill: ${esc(m.buyback_signal || "")}. <span class="desk-src">Sources: ${Object.values(D.sources || {}).map(esc).join(" · ")}. Engine <b>justhodl-auction-desk v${esc(D.version)}</b>, ran ${ago(D.generated_at)}.</span>`;
+  }
+
+  function renderReactions(D) {
+    const R = D.reactions || {};
+    const verified = R.price_lineage_verified === true;
+    $("rx-sec-history").hidden = !verified; $("rx-sec-days").hidden = !verified;
+    $("rx-collapsed").hidden = verified;
+    $("rx-collapsed").textContent = verified ? "" : "Cross-asset reaction history (S&P, Nasdaq, TLT, HYG, BTC, gold, silver after each auction day) is withheld until the price feed's original-response lineage is verified. The rows stay in the downloadable packet; nothing is shown as a forecast.";
+    const pred = verified ? R.prediction || [] : [];
+    const f = v => v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(2) + "%";
+    const cell = h => h && h.median != null ? `<span class="mv ${h.median > 0.05 ? "pos" : h.median < -0.05 ? "neg" : "flat"}">${f(h.median)}</span><div class="rx-hit">${h.hit}% up · n ${h.n}</div>` : "<span class=\"flat\">—</span>";
+    const cls = (R.today_classes || []).map(c => (R.class_labels || {})[c] || c).join(" + ");
+    $("rx-meta").textContent = cls ? `today = ${cls}` : "";
+    $("rx-pred").innerHTML = pred.length ? pred.map(p => `<tr><td class="tk" title="${esc(p.asset_class)}">${esc(p.name)} <span class="rx-cls">${esc(p.symbol)}</span></td><td class="rx-basis" style="white-space:normal;max-width:180px">${esc(p.basis_label)}<br>${p.n} days since bank start</td><td class="r">${cell(p.same_day)}</td><td class="r">${cell(p.d1)}</td><td class="r">${cell(p.d5)}</td><td class="r">${cell(p.d20)}</td><td class="r"><span class="flat">Descriptive only</span></td></tr>`).join("")
+      : `<tr><td colspan="7" class="flat">${esc(R.price_lineage_verified !== true ? "Historical reaction display awaits verified price lineage and source replay." : R.note || "No eligible historical sample.")}</td></tr>`;
+    $("rx-note").textContent = "Historical price rows remain in the downloadable packet for investigation. Display requires original-response lineage. Same-day is prior-close to auction-day close, not the price response after an auction announcement. Conditional samples overlap and do not grant forecast confidence or trade authority.";
+    const board = R.price_lineage_verified === true ? R.scoreboard || [] : [];
+    const mv = (m, k) => m && m[k] != null ? `<span class="mv ${m[k] > 0.05 ? "pos" : m[k] < -0.05 ? "neg" : "flat"}">${f(m[k])}${(m.partial || []).includes(k) ? " <i>so far</i>" : ""}</span>` : `<span class="flat">${m && m.pending ? "pending" : "—"}</span>`;
+    const pair = (moves, sym) => { const m = moves[sym]; return `<td class="r">${mv(m, "same_day")}<div class="rx-hit">next ${mv(m, "d1")}</div></td>`; };
+    $("rx-board").innerHTML = board.map(b => `<tr><td class="tk">${fmtDate(b.date)}</td><td style="white-space:normal;min-width:200px">${esc((b.labels || []).join(" + "))}${b.grades && b.grades.length ? ` <span class="rx-cls">grades ${b.grades.join("")}</span>` : ""}${b.buyback_accepted ? ` <span class="rx-cls">buyback ${bn(b.buyback_accepted)}</span>` : ""}<div class="rx-cls">${esc(b.headline || "")}</div></td>${["SPY","QQQ","TLT","HYG","BTC-USD","GLD","SLV","VNQ"].map(s => pair(b.moves || {}, s)).join("")}</tr>`).join("") || `<tr><td colspan="10" class="flat">${R.price_lineage_verified !== true ? "Historical price rows withheld pending original-response verification." : "No eligible historical sample."}</td></tr>`;
+  }
+
+  const zcell = (z, inverse) => z == null ? '<span class="zcell flat">—</span>' : `<span class="zcell ${inverse ? "inv " : ""}${z >= 2 ? "p2" : z >= 0.5 ? "p1" : z <= -2 ? "n2" : z <= -0.5 ? "n1" : "flat"}">${(z > 0 ? "+" : "") + z.toFixed(1)}σ</span>`;
+  const streakHtml = (streak, last) => `<span class="streak">${(streak || []).map((p, i) => `<i class="${esc(p.grade)} ${i === streak.length - 1 ? "last" : ""}" title="${esc(p.d)} ${p.reopening ? "reopening" : "new issue"} ${esc(p.grade)}${p.score == null ? "" : " " + (p.score > 0 ? "+" : "") + p.score.toFixed(2)}">${p.grade === "n/a" ? "·" : esc(p.grade)}</i>`).join("")}</span>`;
+  function renderInterpretation(D) {
+    const M = D.curve_map || {}, rows = Array.isArray(M.rows) ? M.rows : [];
+    $("curve-map-meta").textContent = rows.length ? `${rows.length} coupon tenors · as of ${esc(M.as_of || D.generated_at || "")} · nominal coupons only` : "";
+    $("curve-map-body").innerHTML = rows.map(r => {
+      const su = r.setup || {}, sc = r.score;
+      return `<tr><td class="tk"><b>${esc(r.bucket)}</b></td><td style="white-space:nowrap" title="bid-to-cover ${r.btc == null ? "—" : r.btc.toFixed(2)}">${fmtDate(r.auction_date)}<span class="rx-cls"> · ${r.reopening ? "reopen" : "new"}</span></td>
+        <td><b class="grade-pill ${esc(r.grade)}" data-gx="${esc(r.cusip)}|${esc(r.auction_date)}" title="Open the grade explainer">${esc(r.grade)}</b></td>
+        <td>${streakHtml(r.streak)}${r.consecutive_weak >= 2 ? `<span class="rx-cls" style="color:var(--red);margin-left:6px">${r.consecutive_weak} weak</span>` : ""}</td>
+        <td class="r" style="font-variant-numeric:tabular-nums">${sc == null ? "—" : (sc > 0 ? "+" : "") + sc.toFixed(2)}</td>
+        <td class="r">${zcell(r.z && r.z.btc)}</td><td class="r">${zcell(r.z && r.z.indirect)}</td><td class="r">${zcell(r.z && r.z.pd, true)}</td>
+        <td class="r">${r.pd_hit_pct == null ? "—" : r.pd_hit_pct.toFixed(0) + "%"}</td><td class="r">${bp(r.high_minus_median_bp)}</td>
+        <td class="r">${bp(su.concession_bp)}</td><td class="r">${su.reaction_bp == null ? (su.status === "partial" ? "<span class=\"flat\">pending</span>" : "—") : bp(su.reaction_bp)}</td></tr>`;
+    }).join("") || `<tr><td colspan="12" class="flat">${esc(M.error || "Curve demand map unavailable in this snapshot.")}</td></tr>`;
+    $("curve-map-note").innerHTML = rows.length ? `Each row is the latest auction of that original term, graded against its own cohort (new issues and reopenings graded separately; the 12-grade streak pools both). Green/red z cells: ≥ ±0.5σ light, ≥ ±2σ strong; the dealer column is inverted because a higher dealer share is the weaker reading. Dealer fill and stop−median come from the official results; set-up and day move are constant-maturity par-curve changes, not when-issued tails. ${esc(M.scope || "")}` : "";
+    // crisis fingerprints
+    const C = D.crisis_fingerprints || {}, eps = Array.isArray(C.episodes) ? C.episodes : [], cur = C.current;
+    const f1 = (v, d = 1, suf = "") => v == null ? "—" : Number(v).toFixed(d) + suf;
+    $("crisis-meta").textContent = C.status === "complete" ? `coupon auctions · bank ${esc((C.baseline || {}).first || "")} → ${esc(C.as_of || "")} · descriptive similarity, not a probability` : "";
+    if (C.status !== "complete" || !cur) {
+      $("crisis-stats").innerHTML = ""; $("crisis-body").innerHTML = `<tr><td colspan="13" class="flat">${esc(C.error || C.reason || "Crisis fingerprint comparison unavailable in this snapshot; the full FiscalData bank must be captured with every field.")}</td></tr>`;
+      $("crisis-chart").innerHTML = ""; $("crisis-read").innerHTML = ""; $("crisis-caveats").innerHTML = ""; return;
+    }
+    const near = (C.nearest || [])[0];
+    const gfc = eps.find(e => e.id === "gfc_2008") || {}, base = C.baseline || {};
+    $("crisis-stats").innerHTML = [
+      ["Current 90-day window", `${cur.n_auctions} auctions`, `mean cohort score ${cur.mean_score == null ? "—" : (cur.mean_score > 0 ? "+" : "") + cur.mean_score.toFixed(2)} · ${f1(cur.share_weak_pct, 0, "%")} weak`],
+      ["Dealer fill now vs 2008", `${f1(cur.mean_pd_hit_pct, 0, "%")} vs ${f1(gfc.mean_pd_hit_pct, 0, "%")}`, "share of dealer bids that were filled; dealers absorbed far more in 2008"],
+      ["Stop − median now vs 2008", `${f1(cur.mean_high_minus_median_bp, 1, "bp")} vs ${f1(gfc.mean_high_minus_median_bp, 1, "bp")}`, `worst single auction: ${f1(cur.max_high_minus_median_bp, 1, "bp")} now · ${f1(gfc.max_high_minus_median_bp, 1, "bp")} in 2008`],
+      ["Closest window", near ? esc(near.label) : "—", near ? `distance ${near.distance} · ${esc(near.kind.replace(/_/g, " "))} · smaller = more alike` : "no comparable window"],
+    ].map(([l, v, n]) => `<div class="desk-stat"><div class="l">${l}</div><div class="v" style="font-size:15px">${v}</div><div class="n">${n}</div></div>`).join("");
+    const kindLabel = { crisis: "crisis", market_top: "market top", market_bottom: "market bottom", rates_stress: "rates stress", current: "now", baseline: "baseline" };
+    const trow = (e, cls) => `<tr class="crisis-row ${cls}"><td><b>${esc(e.label)}</b><div class="kind">${esc(kindLabel[e.kind] || e.kind)}${e.anchor ? " · " + esc(e.anchor) : ""}</div></td><td class="r"><b>${e.kind === "current" ? "—" : e.distance_from_current == null ? '<span class="flat">n/a</span>' : e.distance_from_current.toFixed(2)}</b></td><td class="r">${e.n_auctions}</td><td class="r">${f1(e.mean_btc, 2)}</td><td class="r">${f1(e.mean_indirect_pct, 0, "%")}</td><td class="r">${f1(e.mean_pd_pct, 0, "%")}</td><td class="r">${f1(e.mean_pd_hit_pct, 0, "%")}</td><td class="r">${f1(e.mean_high_minus_median_bp, 1, "bp")}</td><td class="r">${f1(e.max_high_minus_median_bp, 1, "bp")}</td><td class="r">${f1(e.share_weak_pct, 0, "%")}</td><td class="r">${zcell(e.mean_z_btc)}</td><td class="r">${zcell(e.mean_z_indirect)}</td><td class="r">${zcell(e.mean_z_pd, true)}</td></tr>`;
+    $("crisis-body").innerHTML = trow(cur, "current") + eps.map(e => trow(e, "")).join("") + (base.n_auctions ? trow(base, "") : "");
+    // timeline chart
+    const rawT = Array.isArray(C.timeline) ? C.timeline.filter(p => p.mean_z_btc != null || p.mean_score != null) : [];
+    const smooth = (arr, key, i) => { const w = arr.slice(Math.max(0, i - 2), i + 1).map(p => p[key]).filter(v => v != null); return w.length ? w.reduce((a, b) => a + b, 0) / w.length : null; };
+    const T = rawT.map((p, i) => ({ ...p, mean_z_btc: smooth(rawT, "mean_z_btc", i), mean_score: smooth(rawT, "mean_score", i), raw_score: p.mean_score, raw_z: p.mean_z_btc }));
+    const svg = $("crisis-chart"); svg.innerHTML = "";
+    if (T.length > 12) {
+      const W = 720, H = 210, padL = 36, padR = 12, padT = 18, padB = 24, n = T.length;
+      const x = i => padL + i * (W - padL - padR) / Math.max(n - 1, 1);
+      const yMin = -2.5, yMax = 2.5, y = v => padT + (H - padT - padB) * (1 - (Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin));
+      const idx = m => { let best = -1; T.forEach((p, i) => { if (p.month <= m) best = i; }); return best; };
+      const bands = (C.episode_windows || []).map((w, k) => { const a = idx(w.start.slice(0, 7)), b = idx(w.end.slice(0, 7)); if (a < 0 && b < 0) return ""; const x0 = x(Math.max(a, 0)), x1 = x(Math.max(b, 0)); const col = w.kind === "crisis" ? "rgba(239,68,68,.22)" : w.kind === "market_top" ? "rgba(245,158,11,.22)" : w.kind === "market_bottom" ? "rgba(34,197,94,.18)" : "rgba(167,139,250,.22)"; return `<rect x="${x0.toFixed(1)}" y="${padT}" width="${Math.max(4, x1 - x0).toFixed(1)}" height="${H - padT - padB}" fill="${col}"><title>${esc(w.label)} (${esc(w.start)} → ${esc(w.end)})</title></rect><text x="${(x0 + 2).toFixed(1)}" y="${padT + 9 + (k % 3) * 10}" font-size="8" fill="#9aa7bd">${esc(w.label.split(" ")[0])}</text>`; }).join("");
+      const line = (key, color, width) => { let d = "", pen = false; T.forEach((p, i) => { if (p[key] == null) { pen = false; return; } d += (pen ? "L" : "M") + x(i).toFixed(1) + "," + y(p[key]).toFixed(1); pen = true; }); return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}"/>`; };
+      const ticks = [-2, -1, 0, 1, 2].map(v => `<line x1="${padL}" y1="${y(v).toFixed(1)}" x2="${W - padR}" y2="${y(v).toFixed(1)}" stroke="rgba(120,145,180,${v === 0 ? ".45" : ".15"})"/><text x="${padL - 4}" y="${(y(v) + 3).toFixed(1)}" font-size="9" fill="#6b7a92" text-anchor="end">${v > 0 ? "+" : ""}${v}σ</text>`).join("");
+      const years = T.map((p, i) => p.month.endsWith("-01") && +p.month.slice(0, 4) % 2 === 1 ? `<text x="${x(i).toFixed(1)}" y="${H - 8}" font-size="9" fill="#6b7a92" text-anchor="middle">${p.month.slice(0, 4)}</text>` : "").join("");
+      const last = T[n - 1];
+      svg.innerHTML = `${bands}${ticks}${line("mean_z_btc", "#6b7a92", 1)}${line("mean_score", "#06b6d4", 1.6)}${years}
+        <text x="${padL}" y="11" font-size="10" fill="#6b7a92">3-month mean of monthly coupon-auction averages · <tspan fill="#06b6d4">cohort score</tspan> · <tspan fill="#9aa7bd">bid-to-cover z (from 2003)</tspan> · shaded: crisis red · top amber · bottom green · rates purple</text>
+        <circle cx="${x(n - 1).toFixed(1)}" cy="${y(last.mean_score != null ? last.mean_score : last.mean_z_btc).toFixed(1)}" r="3" fill="#06b6d4"><title>${esc(last.month)}: 3-month score ${last.mean_score == null ? "—" : last.mean_score.toFixed(2)} (month ${last.raw_score == null ? "—" : last.raw_score.toFixed(2)}), BTC z ${last.mean_z_btc == null ? "—" : last.mean_z_btc.toFixed(2)}, ${last.n} auctions this month</title></circle>`;
+      try { (window.__jhcmQ = window.__jhcmQ || []).push([$("crisis-chart-wrap"), { x: T.map(p => p.month), series: [T.map(p => p.mean_score), T.map(p => p.mean_z_btc)], names: ["Cohort score", "BTC z"], colors: ["#06b6d4", "#6b7a92"], label: "Auction cohort score (3-mo)", svg: svg }]); } catch (e) {}
+    }
+    // computed read
+    const covid = eps.find(e => e.id === "covid_2020") || {}, tops = eps.filter(e => e.kind === "market_top" && e.mean_z_btc != null);
+    const topMean = tops.length ? tops.reduce((s, e) => s + e.mean_z_btc, 0) / tops.length : null;
+    const readBits = [
+      ["What a crisis looked like in the auction tape", `In Sep–Dec 2008 coupon auctions still averaged ${f1(gfc.mean_btc, 2)} bid-to-cover (vs ${f1(base.mean_btc, 2)} since 2010): demand for Treasuries does not collapse in a crisis. What changed was who absorbed the paper and how ragged the bids were — dealers were filled on ${f1(gfc.mean_pd_hit_pct, 0, "%")} of their bids (${f1(cur.mean_pd_hit_pct, 0, "%")} now) and the stop cleared ${f1(gfc.mean_high_minus_median_bp, 1, "bp")} above the median on average, with the worst single auction at ${f1(gfc.max_high_minus_median_bp, 1, "bp")} (${f1(cur.max_high_minus_median_bp, 1, "bp")} now). March 2020 repeated the pattern: ${f1(covid.mean_high_minus_median_bp, 1, "bp")} dispersion and a ${f1(covid.share_weak_pct, 0, "%")} weak share.`],
+      ["What market tops looked like", `The 2007, 2020 and 2022 equity tops did not show up as weak coupon auctions: mean bid-to-cover z was ${topMean == null ? "—" : (topMean > 0 ? "+" : "") + topMean.toFixed(2)}σ in those windows, with normal dispersion. Auction demand is a rates-and-funding gauge, not an equity-top timer; treat any "auction says market top" claim with suspicion. The useful top-adjacent tell is a rising dealer fill while bid-to-cover stays normal — dealers warehousing supply the end buyers no longer want.`],
+      ["Where the current 90 days sit", `${cur.n_auctions} coupon auctions: bid-to-cover ${f1(cur.mean_btc, 2)}, dealer fill ${f1(cur.mean_pd_hit_pct, 0, "%")}, stop−median ${f1(cur.mean_high_minus_median_bp, 1, "bp")}, ${f1(cur.share_weak_pct, 0, "%")} of auctions in D/F territory. Closest documented window: ${near ? esc(near.label) + " (distance " + near.distance + ")" : "none"}. A small distance means the averages look alike; it does not mean the outcome will repeat.`],
+    ];
+    $("crisis-read").innerHTML = readBits.map(([h, p]) => `<div><h4>${h}</h4><p>${p}</p></div>`).join("");
+    $("crisis-caveats").innerHTML = (C.caveats || []).map(c => `<li>${esc(c)}</li>`).join("") + `<li><b>Distance method</b> — ${esc(C.distance_method || "")}</li><li><b>Field availability</b> — ${esc(C.field_availability || "")}</li>`;
+  }
+  function findAuction(D, key) {
+    const [cusip, date] = String(key).split("|");
+    return (D.auctions || []).find(a => a.cusip === cusip && a.auction_date === date) || ((D.today || {}).auctions || []).find(a => a.cusip === cusip && a.auction_date === date);
+  }
+  let gradeReturnFocus = null;
+  function openGradeExplainer(a) {
+    gradeReturnFocus = document.activeElement;
+    const trace = a.grading_inputs;
+    a = {...a, grade: participationGrade(a), demand_score: participationScore(a)};
+    const zsig = v => v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(2) + "σ";
+    const parts = a.score_parts || [];
+    const grades = ["F", "D", "C", "B", "A"];
+    $("gx-title").innerHTML = `<span class="op-grade ${a.grade}" style="cursor:default">${esc(a.grade)}</span> ${esc(a.term)} ${esc(securityLabel(a))} · ${esc(a.auction_date)}`;
+    $("gx-sub").textContent = `${bn(a.total_accepted)} accepted · demand score ${a.demand_score == null ? "n/a" : (a.demand_score > 0 ? "+" : "") + a.demand_score.toFixed(2)} · compared with the last ${(a.trailing12 || {}).n || 0} ${(a.quality || {}).cohort_term || a.term} ${securityLabel(a).toLowerCase()} auctions`;
+    const table = parts.length ? `<table><thead><tr><th>What we measured</th><th class="r">vs usual (σ)</th><th class="r">weight</th><th class="r">points</th><th>why it counts</th></tr></thead><tbody>${parts.map(p => `<tr><td>${esc(p.metric)}</td><td class="r" data-label="Sigma">${zsig(p.z)}</td><td class="r" data-label="Weight">${p.weight > 0 ? "+" : ""}${p.weight}</td><td data-label="Points" class="r ${p.contribution > 0 ? "pos" : p.contribution < 0 ? "neg" : ""}">${p.contribution == null ? "—" : (p.contribution > 0 ? "+" : "") + p.contribution.toFixed(2)}</td><td style="white-space:normal">${esc(p.why)}</td></tr>`).join("")}</tbody></table>` : "<p>No trailing history for this tenor yet, so no grade.</p>";
+    const scale = `<div class="scale">${grades.map(g => `<span class="${g === a.grade ? "on" : ""}">${g}${g === "A" ? " ≥ +1.0" : g === "B" ? " ≥ +0.4" : g === "C" ? " ≥ −0.4" : g === "D" ? " ≥ −1.0" : " < −1.0"}</span>`).join("")}</div>`;
+    const plain = `<ul>${(a.explain || []).map(l => `<li><b>${esc(l.metric)}</b> — ${esc(l.text)}</li>`).join("")}</ul>`;
+    $("gx-body").innerHTML = `<p style="font-size:12.5px;color:var(--fg-2);line-height:1.55">The grade requires every participation input across the same 4–12 prior comparable auctions. Sigma measures distance from that supplied sample mean in population-standard-deviation units; it is not a probability. Missing observations or a zero-variance history withhold the grade. Three weighted contributions share one fixed denominator of three.</p>${table}${scale}<details class="grade-inputs"><summary>Inspect every comparison observation and calculation</summary><pre tabindex="0" role="region" aria-label="Participation calculation inputs">${esc(JSON.stringify(trace || {status:'unavailable',reason:'Complete grade input contract absent'},null,2))}</pre></details><h4 style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3);margin:6px 0">The numbers in plain English</h4>${plain}`;
+    $("gx-overlay").classList.add("open");
+    $("gx-close").focus();
+  }
+  function wireExplainer(D) {
+    document.querySelectorAll("#auction-desk-shell [data-gx]").forEach(el => { el.onclick = async e => {
+      e.stopPropagation(); if (el.dataset.pending) return;
+      const row = findAuction(D,el.dataset.gx); if (!row) return;
+      el.dataset.pending = '1'; el.setAttribute('aria-busy','true');
+      try {
+        if (row.delivery_detail) $("desk-delivery-status").textContent = "Loading complete participation inputs for the displayed snapshot…";
+        const full = row.delivery_detail ? await client().detail(D,row) : row;
+        if (window.__AUCTION_DESK !== D || !el.isConnected) return;
+        openGradeExplainer(full); gradeReturnFocus = el;
+        $("desk-delivery-status").textContent = "Complete participation inputs loaded for " + D.generated_at;
+      } catch (error) {
+        if (window.__AUCTION_DESK === D) $("desk-delivery-status").textContent = "Participation inputs unavailable. Select the grade to retry. " + error.message;
+      } finally { delete el.dataset.pending; el.removeAttribute('aria-busy'); }
+    }; });
+  }
+  function wireEvidence(D) {
+    document.querySelectorAll('#auction-desk-shell [data-desk-evidence]').forEach(el => {
+      let busy = false, done = false;
+      const status = el.querySelector('[data-evidence-status]'), retry = el.querySelector('[data-evidence-retry]'), pre = el.querySelector('pre');
+      const loadInputs = async () => {
+        if (!el.open || busy || done) return;
+        busy = true; retry.hidden = true; status.textContent = 'Loading complete retained inputs…';
+        try {
+          const id = el.dataset.deskEvidence;
+          const row = id === 'program' ? null : [...D.buybacks.operations,...D.today.buybacks].find(b => b.delivery_detail && evidenceId(b) === id);
+          if (id !== 'program' && !row) throw Error('Operation is not in the displayed snapshot');
+          const inputs = id === 'program' ? (await client().program(D)).aggregate_inputs : await client().detail(D,row);
+          if (window.__AUCTION_DESK !== D || !el.isConnected) return;
+          pre.textContent = JSON.stringify(inputs || {status:'unavailable',reason:'Retained calculation contract absent'},null,2);
+          pre.hidden = false; status.textContent = 'Complete retained inputs for ' + D.generated_at + '. Byte integrity does not certify the original provider or grant trading authority.'; done = true;
+        } catch (error) {
+          if (window.__AUCTION_DESK === D && el.isConnected) {status.textContent = 'Inputs unavailable: ' + error.message; retry.hidden = false;}
+        } finally {busy = false;}
+      };
+      el.ontoggle = loadInputs; retry.onclick = loadInputs;
+    });
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    const ov = $("gx-overlay");
+    const close = () => { ov.classList.remove("open"); if (gradeReturnFocus?.isConnected) gradeReturnFocus.focus(); };
+    $("gx-close").addEventListener("click", close);
+    ov.addEventListener("click", e => { if (e.target === ov) close(); });
+    document.addEventListener("keydown", e => {
+      if (!ov.classList.contains("open")) return;
+      if (e.key === "Escape") { e.preventDefault(); close(); }
+      if (e.key === "Tab") {
+        const items = [...ov.querySelectorAll('button, summary, a[href], [tabindex="0"]')].filter(el => el.getClientRects().length);
+        const first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+  });
+
+  function commitSnapshot(D) {
+    const old = document.getElementById('auction-desk-shell'), draft = old.cloneNode(true), previousFilter = tapeFilter;
+    const trigger = document.getElementById('triggers'), triggerDraft = trigger?.cloneNode(true);
+    const source = client().source(D), link = document.getElementById('desk-complete-packet');
+    const previousLink = Object.fromEntries(['href','hidden','download','textContent','title'].map(key => [key,link[key]]));
+    try {
+      renderRoot = draft;
+      renderBanner(D); renderReactions(D); renderOps(D); renderBuybacks(D); renderCalendar(D); renderDays(D); renderTape(D); renderTenors(D); renderInterpretation(D);
+      if (triggerDraft && typeof window.renderTriggers === 'function') window.renderTriggers(D,triggerDraft);
+      renderRoot = null; draft.hidden = false; old.replaceWith(draft);
+      if (triggerDraft) trigger.replaceWith(triggerDraft);
+      try {
+        wireExplainer(D); wireEvidence(D);
+        link.hidden = !source; link.href = source?.url || ''; link.download = source?.download || '';
+        link.textContent = source?.encoding === 'gzip' ? 'Download complete retained packet (.json.gz)' : 'Download this exact packet (.json)';
+        link.title = source ? (source.encoding === 'gzip' ? 'Uncompressed' : 'Received') + ' bytes: ' + source.bytes + '; SHA-256: ' + source.sha256 + '; not original-provider verification' : 'Exact download unavailable in this browser';
+        $("gx-overlay").classList.remove('open');
+      } catch (error) {
+        draft.replaceWith(old); if (triggerDraft) triggerDraft.replaceWith(trigger);
+        Object.assign(link,previousLink); throw error;
+      }
+      window.__AUCTION_DESK = D;
+      return source;
+    } catch (error) {tapeFilter = previousFilter; throw error;}
+    finally {renderRoot = null;}
+  }
+  async function load() {
+    const generation = ++loadGeneration, button = $("desk-refresh"), status = $("desk-delivery-status");
+    button.disabled = true; status.textContent = 'Loading dated research snapshot…';
+    let D;
+    try {
+      D = await client().load();
+      if (generation !== loadGeneration) {if (D !== window.__AUCTION_DESK) client().release(D); return;}
+      const previous = window.__AUCTION_DESK, source = commitSnapshot(D);
+      if (previous && previous !== D) client().release(previous);
+      const note = source?.integrity_basis === 'retained_manifest' ? '. Compact view verified against its retained manifest; complete inputs load on request.' :
+        source ? '. Complete legacy packet; exact received bytes retained for download. Original-provider and manifest verification unavailable.' : '. Complete legacy packet; exact download unavailable in this browser.';
+      status.textContent = 'Snapshot ' + D.generated_at + note;
+    } catch (error) {
+      if (D && D !== window.__AUCTION_DESK) client().release(D);
+      if (generation !== loadGeneration) return;
+      status.textContent = (window.__AUCTION_DESK ? 'Refresh failed. Keeping the complete snapshot from ' + window.__AUCTION_DESK.generated_at + '. ' : 'Desk snapshot unavailable. ') + error.message;
+    } finally {if (generation === loadGeneration) button.disabled = false;}
+  }
+  document.addEventListener("DOMContentLoaded", () => {$("desk-refresh").addEventListener('click',load);});
+  document.addEventListener("DOMContentLoaded", load);
+})();
+</script>
+
+<!-- ─────────── HERO: live composite score + interpretation ─────────── -->
+<div class="hero">
+  <div style="display:flex; align-items:center; justify-content:center;">
+    <div class="score-ring" id="scoreRing">
+      <div class="inner">
+        <div class="num" id="scoreNum">—</div>
+        <div class="label">composite score</div>
+        <div class="regime" id="scoreRegime">loading</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-detail">
+    <h2>Descriptive auction concern — research only</h2>
+    <div class="interpret" id="interpretText">Loading live state from <code>data/auction-crisis.json</code>…</div>
+    <div class="hero-meta">
+      <div class="stat">
+        <div class="l">Auctions in 14d</div>
+        <div class="v" id="m_auctions14d">—</div>
+      </div>
+      <div class="stat">
+        <div class="l">Issuance vs base</div>
+        <div class="v" id="m_issuance">—</div>
+      </div>
+      <div class="stat">
+        <div class="l">Fed Funds</div>
+        <div class="v" id="m_fedfunds">—</div>
+      </div>
+      <div class="stat">
+        <div class="l">Latest auction</div>
+        <div class="v" id="m_latest" style="font-size:13px">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────── DECISIVE CALL (AI brief — falls back to static) ─────────── -->
+<div id="ai-decisive-call"></div>
+
+<!-- Static fallback (only visible if AI brief fails to load) -->
+<div class="call-banner" id="callBanner" style="display:none">
+  <div class="h">RESEARCH STATUS</div>
+  <div class="verdict" id="callVerdict">Loading…</div>
+  <div class="reasoning" id="callReasoning"></div>
+  <div class="stops" id="callStops"></div>
+</div>
+
+<!-- ─────────── TENOR SIGNALS (live) ─────────── -->
+<p class="desk-method">Related research: <a href="/yield-curve.html">yield curve</a> · <a href="/liquidity.html">liquidity measurements</a> · <a href="/signal-scorecard.html">forecast evidence and validation status</a>. Auction heuristics do not establish a Fed decision or offshore funding crisis.</p>
+
+
+<!-- ─────────── 6 CRISIS PATTERN INDICATORS ─────────── -->
+<details class="legacy-fold"><summary>Legacy detector heuristics — the 6 crisis patterns (descriptive thresholds; superseded by the cohort grades, curve map and fingerprints above)</summary>
+<section class="box">
+  <div class="head">
+    <h3>📊 The 6 crisis patterns — current state</h3>
+    <span class="right">descriptive heuristics · predictive calibration unverified</span>
+  </div>
+  <div class="body">
+    <p style="color:var(--fg-2); font-size:12px; margin-bottom:14px; line-height:1.6">
+      The detector reports six auction heuristics and a composite. These thresholds do not establish a crisis probability, a reliable lead time or an independently validated trading rule. Missing inputs must remain unavailable.
+    </p>
+    <div class="indicators" id="indicators"></div>
+  </div>
+</section>
+</details>
+
+<!-- ─────────── LAST 14 DAYS TAPE ─────────── -->
+<section class="box">
+  <div class="head">
+    <h3>📋 Last 14 days — auction tape</h3>
+    <span class="right">live from fiscaldata.treasury.gov</span>
+  </div>
+  <div style="overflow-x:auto">
+    <table>
+      <thead><tr>
+        <th>Date</th><th>Term</th><th>Type</th>
+        <th class="r">High%</th><th class="r">BTC</th>
+        <th class="r">Indirect%</th><th class="r">PD%</th><th class="r">Direct%</th>
+        <th class="r">AAH%</th><th class="r">Score</th>
+      </tr></thead>
+      <tbody id="tapeBody"><tr><td colspan="10"><div class="skel" style="margin:8px 0"></div></td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ─────────── CRISIS COMPARISON ─────────── -->
+<details class="legacy-fold"><summary>Legacy crisis anchors from PDFs — withheld until the historical rows are verified (the fingerprint section above is computed from the FiscalData bank instead)</summary>
+<section class="box">
+  <div class="head">
+    <h3>🏚️ Crisis comparison — today vs historical anchors</h3>
+    <span class="right">side-by-side metric reads</span>
+  </div>
+  <div class="english">
+    <strong>Why this matters.</strong> Auction stress isn't a single number — it's a *pattern* of which metrics
+    move which way. The tells are subtle: <em>BTC alone is misleading</em> (high BTC can mean panic-flight OR
+    healthy demand). <em>Indirect bidder share</em> includes both domestic and foreign customers
+    bidding through intermediaries. It is not a direct measure of foreign buying.
+    Compare like tenors, primary-dealer awards and true when-issued yield tails separately.
+  </div>
+  <div class="body" style="overflow-x:auto">
+    <table>
+      <thead><tr>
+        <th>When</th><th>Tenor</th>
+        <th class="r">BTC</th><th class="r">Indirect</th>
+        <th class="r">Tail</th><th class="r">Score</th>
+        <th>Context</th>
+      </tr></thead>
+      <tbody id="anchorBody"></tbody>
+    </table>
+  </div>
+</section>
+</details>
+
+<!-- ─────────── BITCOIN REGIME OVERLAY ─────────── -->
+<details class="legacy-fold"><summary>Bitcoin relationship — validation pending; no timing or expected-return claim is published</summary>
+<section class="box">
+  <div class="head">
+    <h3>Bitcoin relationship — validation pending</h3>
+    <span class="right">no validated timing or expected-return claim</span>
+  </div>
+  <div class="english">
+    <strong>Historical examples, not a trading rule.</strong> The episodes below do not establish
+    a reliable Bitcoin lead, an event probability or a position-sizing rule. AAH is marginal-bid
+    proration; a high AAH value alone cannot identify a Bitcoin top or Treasury yield tail.
+  </div>
+
+  <div class="body">
+    <h4 style="font-size:12px; color:var(--amber); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px;">
+      Cross-asset evidence status</h4>
+    <div class="btc-eras" id="btcTops"></div>
+  </div>
+
+  <div class="body" style="border-top:1px solid var(--border)">
+    <h4 style="font-size:12px; color:var(--blue); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px;">
+      🕳 Auction tape at BTC cycle BOTTOMS</h4>
+    <div class="btc-eras" id="btcBottoms"></div>
+  </div>
+
+  <div class="body" style="border-top:1px solid var(--border)">
+    <h4 style="font-size:12px; color:var(--green); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px;">
+      🚀 Auction tape during BTC BULL runs</h4>
+    <div class="btc-eras" id="btcBulls"></div>
+  </div>
+
+  <div class="body" style="border-top:1px solid var(--border)">
+    <h4 style="font-size:12px; color:var(--red); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px;">
+      🐻 Auction tape during BTC BEAR markets</h4>
+    <div class="btc-eras" id="btcBears"></div>
+  </div>
+</section>
+</details>
+
+<!-- ─────────── RISK-ON FORWARD RETURNS ─────────── -->
+<details class="legacy-fold"><summary>Risk-on forward returns by auction regime — conditional estimates unavailable (no validated dataset)</summary>
+<section class="box">
+  <div class="head">
+    <h3>📈 Risk-on forward returns by auction regime</h3>
+    <span class="right">conditional estimates unavailable</span>
+  </div>
+  <div class="english">
+    Conditional returns require a declared universe, dated regime labels, compatible price evidence, a reproducible sample and uncertainty estimates. No validated conditional-return dataset is attached here.
+  </div>
+  <div class="body" style="overflow-x:auto">
+    <table class="matrix" id="forwardMatrix">
+      <thead><tr>
+        <th rowspan="2" style="text-align:left">Regime</th>
+        <th colspan="3">SPY</th><th colspan="3">BTC</th><th colspan="3">HYG</th><th colspan="3">GLD</th>
+      </tr><tr>
+        <th>1m</th><th>3m</th><th>6m</th>
+        <th>1m</th><th>3m</th><th>6m</th>
+        <th>1m</th><th>3m</th><th>6m</th>
+        <th>1m</th><th>3m</th><th>6m</th>
+      </tr></thead>
+      <tbody id="forwardMatrixBody"></tbody>
+    </table>
+  </div>
+</section>
+</details>
+
+<!-- ─────────── PLAIN-ENGLISH MARKET IMPACT ─────────── -->
+<section class="box">
+  <div class="head">
+    <h3>What these measurements can support</h3>
+    <span class="right">plain-English synthesis</span>
+  </div>
+  <div class="body" id="marketImpact"></div>
+</section>
+
+<!-- ─────────── TRIGGERS ─────────── -->
+<section class="box">
+  <div class="head">
+    <h3>Upcoming announced auctions — measurements to inspect</h3>
+    <span class="right">source calendar · no fixed-date fallback</span>
+  </div>
+  <div class="body">
+    <div class="triggers" id="triggers"></div>
+  </div>
+</section>
+
+<!-- ─────────── METHODOLOGY ─────────── -->
+<section class="box">
+  <div class="head">
+    <h3>📐 Methodology</h3>
+    <span class="right">how the score is computed</span>
+  </div>
+  <div class="body" style="font-size:12px; color:var(--fg-2); line-height:1.7">
+    <p>Measurements above come from the reported Treasury auction and buyback sources. Compare observation dates separately from engine publication time; a polling schedule is not a guaranteed publication latency.</p>
+    <p>The six detector patterns are legacy descriptive heuristics. Selected crisis examples do not establish calibration, prospective accuracy, causal market impact or portfolio sizing. AAH denotes marginal-bid proration; it is not dealer absorption or a when-issued tail.</p>
+    <p>The composite summarizes those heuristics. Historical conditional estimates require retained source data and a reproducible evaluation before display. No claim of a live historical warning or absence of backtest bias is made here.</p>
+    <p>Security kind, quote basis and reopening status must agree for comparisons. Buyback accepted par and settlement cash are separate quantities. <a href="/data/auction-desk.json">Inspect the current measurement packet</a>.</p>
+  </div>
+</section>
+
+
+<div class="footer">
+  Treasury auction tape · inspect source observation and publication dates above ·
+  source: <a href="https://api.fiscaldata.treasury.gov" target="_blank">api.fiscaldata.treasury.gov</a> ·
+  <a href="/auction-crisis.html">crisis detector page →</a>
+</div>
+
+</div>
+
+<script>
+// ────────────────────────────────────────────────────────────────────
+// STATIC KNOWLEDGE BASE — historical anchors & BTC regime map
+// ────────────────────────────────────────────────────────────────────
+
+// Unsupported static datasets retained only in docs/audit; never displayed as research evidence.
+const S3_URL = "/data/auction-crisis.json";
+const escapeAuction=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[c]));
+let liveData = null;
+
+function fmtNum(v, dp=2) {
+  if (v == null || isNaN(v)) return "—";
+  return Number(v).toFixed(dp);
+}
+function fmtPct(v, dp=1) {
+  if (v == null || isNaN(v)) return "—";
+  return Number(v).toFixed(dp) + "%";
+}
+function fmtMaybeMoney(v) {
+  if (v == null || isNaN(v)) return "—";
+  if (v > 1000) return "$" + (v/1000).toFixed(1) + "K";
+  return "$" + v.toLocaleString();
+}
+function regimeClass(r) {
+  if (!r) return "calm";
+  const m = { "CALM":"calm", "WATCH":"watch", "ELEVATED":"watch",
+              "ACUTE_STRESS":"acute", "CRISIS":"crisis" };
+  return m[r] || "calm";
+}
+
+// Hero / score ring
+function renderHero(d) {
+  for (const id of ["m_auctions14d","m_issuance","m_fedfunds","m_latest"]) document.getElementById(id).textContent = "—";
+  document.getElementById("m_issuance").classList.remove("up", "dn");
+  document.getElementById("scoreRing").style.background = "var(--bg-elev)";
+  document.getElementById("scoreNum").style.color = "var(--fg-3)";
+  document.getElementById("scoreRegime").style.color = "var(--fg-3)";
+  const s = typeof d.composite_score === "number" && Number.isFinite(d.composite_score) && d.composite_score>=0 && d.composite_score<=100 ? d.composite_score : null;
+  if(s==null){document.getElementById("scoreNum").textContent="—";document.getElementById("scoreRegime").textContent="UNAVAILABLE";document.getElementById("interpretText").textContent="No valid auction concern score is available.";return;}
+  document.getElementById("scoreNum").textContent = s.toFixed(1);
+  // Color based on score
+  let color, regimeText;
+  if (s < 30)      { color = "var(--green)"; regimeText = "🟢 CALM"; }
+  else if (s < 50) { color = "var(--amber)"; regimeText = "🟡 WATCH"; }
+  else if (s < 75) { color = "var(--orange)"; regimeText = "🟠 ELEVATED"; }
+  else             { color = "var(--red)"; regimeText = "🔴 ACUTE STRESS"; }
+  document.getElementById("scoreNum").style.color = color;
+  document.getElementById("scoreRegime").textContent = regimeText;
+  document.getElementById("scoreRegime").style.color = color;
+  // Conic gradient progress
+  const pct = Math.min(100, s);
+  document.getElementById("scoreRing").style.background =
+    `conic-gradient(${color} 0%, ${color} ${pct}%, var(--bg-elev) ${pct}%, var(--bg-elev) 100%)`;
+  // Interpretation
+  document.getElementById("interpretText").textContent = "Legacy descriptive concern score. It is not a calibrated event probability or allocation instruction.";
+  // Meta
+  document.getElementById("m_auctions14d").textContent = d.n_recent_auctions_14d ?? "—";
+  const iss = d.issuance_anomaly?.pct_above_baseline;
+  if (typeof iss === 'number' && Number.isFinite(iss)) {
+    const el = document.getElementById("m_issuance");
+    el.textContent = (iss >= 0 ? "+" : "") + iss.toFixed(1) + "%";
+    const cls = iss < 0 ? "up" : (iss > 10 ? "dn" : "");
+    if (cls) el.classList.add(cls);
+  }
+  document.getElementById("m_fedfunds").textContent = typeof d.fed_funds_rate === "number" && Number.isFinite(d.fed_funds_rate) ? d.fed_funds_rate.toFixed(2) + "%" : "—";
+  const fr = d.freshness || {};
+  if (fr.latest_auction_date) {
+    document.getElementById("m_latest").textContent =
+      fr.latest_auction_date + (fr.hours_since_latest_auction != null
+        ? ` (${Math.round(fr.hours_since_latest_auction)}h ago)` : "");
+  }
+}
+
+// Decisive call
+function renderCall(d) {
+  const stamp=Date.parse(d.generated_at);
+  const current=Number.isFinite(stamp) && stamp<=Date.now()+300000 && Date.now()-stamp<48*3600000;
+  const score=current && typeof d.composite_score==='number' && Number.isFinite(d.composite_score) ? d.composite_score : null;
+  document.getElementById("callVerdict").textContent=score==null ? "Auction assessment unavailable" : "Descriptive auction concern score: "+score.toFixed(1)+"/100";
+  document.getElementById("callReasoning").textContent="This heuristic summarizes auction measurements. It has no calibrated event probability or validated portfolio allocation rule.";
+  document.getElementById("callStops").textContent="Read bid-to-cover, primary-dealer awards, indirect participation and AAH separately. Indirect participation is not foreign demand; AAH is not dealer absorption or a when-issued yield tail.";
+}
+
+// 6 indicator cards
+function renderIndicators(d) {
+  // Build from the 6 patterns. Read state from latest auction's indicator_scores or composite.
+  const recent = d.recent_auctions || [];
+  // For each pattern, find max score across recent
+  const patterns = [
+    { key:"zero_rate_floor", name:"Zero-rate floor",
+      desc:"Descriptive near-zero-rate heuristic; requires both the policy rate and applicable bill rate observations.",
+      threshold:"FF ≤ 0.5% AND high_rate ≤ 0.10%" },
+    { key:"btc_extreme", name:"BTC extreme",
+      desc:"High bill bid-to-cover is a participation observation. This threshold alone cannot establish a panic or a funding crisis.",
+      threshold:"BTC ≥ 4.0 on bills" },
+    { key:"tail_stress", name:"Allotted-at-high proration",
+      desc:"Legacy heuristic based on marginal-bid allotment. This is not a yield tail or dealer absorption.",
+      threshold:"Tenor-specific AAH heuristic; uncalibrated" },
+    { key:"pd_absorption", name:"PD absorption",
+      desc:"Elevated primary-dealer awards. Compare the same instrument and offering context before interpreting changes in customer participation.",
+      threshold:"Primary dealer % ≥ 70%" },
+    { key:"indirect_collapse", name:"Indirect collapse",
+      desc:"Tracks low indirect participation, including domestic and foreign customers. It does not measure foreign demand alone.",
+      threshold:"Indirect % ≤ 30%" },
+    { key:"issuance_explosion", name:"Issuance explosion",
+      desc:"Compares the reported issuance window with its baseline. A change in issuance alone does not establish fiscal stress or a net liquidity impulse.",
+      threshold:"4w / 12m baseline ≥ 1.20" },
+  ];
+  const root = document.getElementById("indicators");
+  root.innerHTML = patterns.map(p => {
+    let maxScore = null, status = "unknown", count = 0, observed = 0;
+    for (const a of recent) {
+      const s = a.indicator_scores?.[p.key];
+      if (typeof s === 'number' && Number.isFinite(s)) {
+        observed++;
+        if (maxScore == null || s > maxScore) maxScore = s;
+        if (s >= 50) count++;
+      }
+    }
+    if (p.key === "issuance_explosion") {
+      const iss = d.issuance_anomaly?.pct_above_baseline;
+      if(typeof iss === 'number' && Number.isFinite(iss)) status = iss >= 20 ? "firing" : iss >= 10 ? "watch" : "off";
+    } else if(maxScore != null) {
+      status = maxScore >= 60 ? "firing" : (maxScore >= 30 ? "watch" : "off");
+    }
+    const statusText = status === 'unknown' ? 'UNAVAILABLE' : status === "firing" ? "🔴 FIRING" : status === "watch" ? "⚠ WATCH" : "✓ OFF";
+    const detail = status === 'unknown' ? 'No eligible observation supplied' : p.key === 'issuance_explosion' ? `${d.issuance_anomaly.pct_above_baseline.toFixed(1)}% relative to the reported baseline` : `${count} of ${observed} reported auction indicator observations above the count threshold`;
+    return `<div class="ind ${status}">
+      <div class="status">${statusText}</div>
+      <div class="name">${p.name}</div>
+      <div class="desc">${p.desc}</div>
+      <div class="threshold"><strong>Threshold:</strong> ${p.threshold} · <em>${detail}</em></div>
+    </div>`;
+  }).join("");
+}
+
+// Last 14d tape
+function renderTape(d) {
+  const recent = d.recent_auctions || [];
+  if (recent.length === 0) {
+    document.getElementById("tapeBody").innerHTML = `<tr><td colspan="10" style="color:var(--fg-3); text-align:center; padding:20px">No recent auctions data</td></tr>`;
+    return;
+  }
+  document.getElementById("tapeBody").innerHTML = recent.map(a => {
+    const score = typeof a.composite_score === 'number' && Number.isFinite(a.composite_score) ? a.composite_score : null;
+    const cls = score >= 60 ? "neg" : score >= 30 ? "" : "";
+    const scoreColor = score >= 60 ? "color:var(--red)" : score >= 30 ? "color:var(--amber)" : "color:var(--fg-3)";
+    return `<tr>
+      <td>${escapeAuction(a.auction_date?.slice(0,10) || "—")}</td>
+      <td>${escapeAuction(a.security_term || "—")}</td>
+      <td>${escapeAuction(a.security_type || "—")}</td>
+      <td class="r">${typeof a.high_rate === 'number' && Number.isFinite(a.high_rate) ? a.high_rate.toFixed(3) + "%" : "—"}</td>
+      <td class="r"><strong>${fmtNum(a.btc, 2)}</strong></td>
+      <td class="r">${fmtPct(a.indirect_pct, 1)}</td>
+      <td class="r">${fmtPct(a.primary_dealer_pct, 1)}</td>
+      <td class="r">${fmtPct(a.direct_pct, 1)}</td>
+      <td class="r">${fmtPct(a.allocated_at_high_pct, 1)}</td>
+      <td class="r" style="${scoreColor}; font-weight:600">${fmtNum(score, 1)}</td>
+    </tr>`;
+  }).join("");
+}
+
+// Crisis comparison
+function renderAnchors(d) {
+  document.getElementById("anchorBody").innerHTML = '<tr><td colspan="7">Historical auction comparisons are unavailable until original auction records, instrument identities, quote bases and model versions are bound to each observation. No historical crisis score is inferred from the selected examples.</td></tr>';
+}
+
+// Bitcoin tops/bottoms
+function renderBtc() {
+  document.getElementById("btcTops").textContent = "Cross-asset historical estimates are withheld: the previous static episode figures did not have a reproducible sample or price trail. Auction participation alone does not identify Bitcoin tops, bottoms or expected returns.";
+  for (const id of ["btcBottoms","btcBulls","btcBears"]) document.getElementById(id).parentElement.hidden = true;
+}
+
+// Forward-returns matrix
+function renderForward() {
+  document.getElementById("forwardMatrixBody").innerHTML = '<tr><td colspan="13">Unavailable — no source-backed conditional-return dataset or independent validation is attached. The previous static percentages are not estimates of future returns.</td></tr>';
+}
+
+// Triggers
+function renderTriggers(D, target = document.getElementById("triggers")) {
+  const rows = (D?.calendar?.auctions || []).filter(a=>/^\d{4}-\d{2}-\d{2}$/.test(a.auction_date || ""));
+  const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+  const selected=rows.filter(a=>a.auction_date>=today).sort((a,b)=>a.auction_date.localeCompare(b.auction_date)).slice(0,10);
+  target.innerHTML = selected.length ? selected.map(a=>`<div class="trigger-row"><div class="when">${escapeAuction(a.auction_date)}</div><div class="what">${escapeAuction(a.term)} · ${escapeAuction(a.instrument_kind || a.type || 'unverified instrument')}</div><div class="watch">Compare the published stop, bid-to-cover and bidder awards within the same security/reopening cohort. True when-issued tail requires a contemporaneous when-issued quote; no allocation follows automatically.</div></div>`).join('') : 'No current announced calendar is loaded. Consult the source-backed calendar above; there is no static-date fallback.';
+}
+
+// Plain-English market impact
+function renderMarketImpact(d) {
+  document.getElementById("marketImpact").textContent = "Auction participation is a market observation, not a calibrated forecast for Bitcoin, equities, credit, gold or the dollar. Indirect awards include domestic and foreign customers; AAH is marginal-bid proration, not a when-issued tail. Buyback accepted par is not settlement cash or monetary easing. No portfolio percentage, trim or defensive allocation is supported by this heuristic. Use the dated observations above alongside independently measured funding, credit and portfolio risk.";
+}
+
+async function loadData() {
+  try {
+    const r = await fetch(S3_URL + "?t=" + Date.now());
+    if(!r.ok) throw new Error("Auction source unavailable");
+    const d = await r.json();
+    const stamp=Date.parse(d.generated_at);
+    if(d.quality?.status !== 'fresh' || !Number.isFinite(stamp) || stamp>Date.now()+300000 || Date.now()-stamp>48*3600000) {
+      renderHero({});
+      document.getElementById('interpretText').textContent='Current auction data unavailable; no live scores or calls.';
+      document.getElementById('scoreNum').textContent='—';
+      document.getElementById('scoreRegime').textContent='UNAVAILABLE';
+      renderCall({});renderIndicators({});renderTape({});renderMarketImpact({});
+      return;
+    }
+    liveData = d;
+    renderHero(d);
+    renderCall(d);
+    renderIndicators(d);
+    renderTape(d);
+    renderAnchors(d);
+    renderMarketImpact(d);
+
+    // Keep the measurement summary visible until an independently validated
+    // allocation model exists; narrative confidence is not a position rule.
+    document.getElementById("callBanner").style.display = "";
+  } catch (e) {
+    console.error("Failed to load auction data", e);
+    document.getElementById("interpretText").textContent = "Auction source unavailable; previous live values are withheld.";
+    renderHero({});renderCall({});renderIndicators({});renderTape({});renderMarketImpact({});
+  }
+}
+
+// Init
+renderBtc();
+renderForward();
+renderTriggers();
+loadData();
+// Refresh every 5 minutes
+setInterval(loadData, 5 * 60 * 1000);
+</script>
+
+  <section class="box"><div class="head"><h3>Research evidence and limits</h3></div><div class="body">Reconstructed legacy stress history is withheld pending original-source replay and model-version validation. Dated source observations and the retained investigative history are available in the <a href="/data/auction-desk.json">Treasury measurement packet</a>. Legacy auction rows without retained instrument flags are explicitly unverified and excluded from comparable grades. Retention is not validation. See the <a href="/signal-scorecard.html">prospective research scorecard</a> for separately registered observations.</div></section>
+  <script src="/jh-page-ai.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<!-- P0-7 audit follow-up · dark engine wired (perplexity, 2026-08-05) -->
+<script src="/jh-wire.js" defer
+  data-feeds="data/auction-desk.json|justhodl-auction-desk|TREASURY MEASUREMENT PACKET"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

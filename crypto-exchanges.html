@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crypto exchanges: what they hold — JustHodl AI</title>
+<meta name="description" content="Bitcoin, Ether and stablecoins held on every large exchange since 2022, who gains and loses them, and who trades most.">
+<meta name="jh-primary-engine" content="justhodl-crypto-radar">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><circle cx='50' cy='50' r='34' fill='none' stroke='%23e76624' stroke-width='9'/><path d='M40 30v40M40 32h14a9 9 0 0 1 0 18H40h16a10 10 0 0 1 0 20H40' fill='none' stroke='%23e76624' stroke-width='8'/></svg>">
+<style>/* jh-reskin-skip: this page draws in its own colours, from jh-crypto-kit.js */ html,body{background:#000;color:#e8ebf1}</style></head><body>
+<div class="wrap">
+<nav id="jc-nav" aria-label="Crypto pages"></nav>
+<h1>Exchanges</h1>
+<p class="sub">Coins on exchanges can be sold at once; stablecoins on exchanges can buy at once. Read from the wallets that exchanges publish.</p>
+<div class="jc-st" id="x-status">Loading…</div>
+<div class="jc-read" id="x-read">Loading…</div>
+<div class="jc-tiles" id="x-tiles"></div>
+
+<section id="s-hold" data-jh-sec="1"><h2>Coins held on exchanges</h2><p class="jc-note">An exchange that joins the list later makes no step in the line. New wallets of an old one can.</p>
+<div class="jc-bt" id="x-v"></div><div id="x-chart"></div>
+</section>
+
+<section id="s-rows" data-jh-sec="2"><h2>Exchange by exchange</h2><p class="jc-note">A large outflow in days, not months, is the warning sign of a run.</p>
+<div class="jc-scroll" id="x-rows"></div>
+</section>
+
+<section id="s-spot" data-jh-sec="3"><h2>Who trades most: coins</h2><p class="jc-note">Volume in 24 hours as the exchanges report it. A trust score under 7 means the volume may not be real.</p>
+<div class="jc-scroll" id="x-spot"></div>
+</section>
+
+<section id="s-der" data-jh-sec="4"><h2>Who trades most: futures</h2><p class="jc-note">Open bets and volume.</p>
+<div class="jc-scroll" id="x-der"></div>
+</section>
+
+<section id="s-test" data-jh-sec="5"><h2>Did it say anything about Bitcoin?</h2><p class="jc-note">Bitcoin over the 90 days after each reading, since the record began.</p>
+<div class="jc-read" id="x-test-r"></div><div class="jc-scroll" id="x-test"></div>
+</section>
+</div>
+<script src="/jh-crypto-kit.js?v=202612313"></script>
+<script src="/jh-crypto-exchanges.js?v=202612313"></script>
+<script>JHCryptoExchanges.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

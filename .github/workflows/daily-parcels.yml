@@ -1,0 +1,64 @@
+# Packs the daily page jobs for their AWS engines (scripts/daily_parcel/jobs.json) whenever a file they run on changes: each job's own tests first,
+# then one file a job into the private daily-jobs-bank/v1/. Those engines start on time by themselves; GitHub's own timers start hours late.
+# Starts no engine, prints sizes only. A job whose tests fail keeps the parcel it had.
+name: Daily parcels
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/daily_parcel/**'
+      - 'scripts/new_orders/**'
+      - 'scripts/leading_indicators/**'
+      - 'scripts/boom_signs/**'
+      - 'scripts/spx_direction/**'
+      - 'scripts/market_ai/**'
+      - 'scripts/khalid_ind/**'
+      - 'scripts/refresh_market_banks.py'
+      - 'tests/deployment/test_market_bank_refresh.py'
+      - 'jh-chart-spx.js'
+      - 'jh-chart-indturn.js'
+      - 'aws/shared/*.py'
+      - 'aws/lambdas/justhodl-tv-bars/source/**'
+      - 'aws/lambdas/justhodl-taiwan-moea/source/**'
+      - '.github/workflows/daily-parcels.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: daily-parcels
+  cancel-in-progress: false
+jobs:
+  pack:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -q boto3 numpy==2.6.0 openpyxl==3.1.5
+      - name: Each job's own tests
+        run: |
+          good=""
+          for j in $(python3 -c "import json; print(*json.load(open('scripts/daily_parcel/jobs.json')))"); do
+            t=$(python3 -c "import json,sys; print(json.load(open('scripts/daily_parcel/jobs.json'))[sys.argv[1]]['test'])" "$j")
+            if python3 "$t" > /tmp/test.txt 2>&1; then good="$good $j"; else echo "::error::$j: its tests fail, its parcel stays as it was"; tail -20 /tmp/test.txt; fi
+          done
+          echo "GOOD=$good" >> "$GITHUB_ENV"
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Pack
+        run: |
+          [ -n "$GOOD" ] || exit 1
+          python3 scripts/daily_parcel/build.py /tmp/parcels --put $GOOD
+          [ "$(echo $GOOD | wc -w)" = "$(python3 -c "import json; print(len(json.load(open('scripts/daily_parcel/jobs.json'))))")" ]

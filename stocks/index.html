@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock Research · JustHodl</title>
+<style>
+:root{color-scheme:dark;--bg:#090d15;--panel:#121b29;--line:#263348;--text:#e6edf7;--muted:#a0aec0;--accent:#57d5cf}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:36px 24px}a{color:var(--accent)}header{border-bottom:1px solid var(--line);padding-bottom:24px}h1{font-size:36px;margin:16px 0 6px}h2{font-size:20px}p{color:var(--muted)}.meta{font:12px/1.8 ui-monospace,monospace}.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:24px 0}input,button{font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text)}input{min-width:260px}button{cursor:pointer}#status{color:var(--muted)}.table{overflow:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted);white-space:nowrap}.symbol{font-weight:700;color:var(--accent)}.detail td{padding-top:0;color:var(--muted)}details{margin:12px 0;background:var(--panel);padding:12px 16px;border-radius:8px}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:700px;overflow:auto}.notice{padding:14px;border:1px solid var(--line);border-radius:8px}.count{color:var(--accent)}@media(max-width:600px){main{padding:22px 14px}h1{font-size:28px}}
+</style></head><body><main>
+<header><a href="/">JustHodl</a> · <a href="/invest.html">Investment framework</a><h1>Stock research</h1><p>Company research from the Investment engine, including industry benchmarks, data coverage and each stock's thesis.</p><div class="meta">Engine: justhodl-invest · data/invest.json · <span id="asof">As of unavailable</span></div></header>
+<div class="controls"><label>Filter <input id="filter" placeholder="Ticker or industry" autocomplete="off"></label><button id="refresh" type="button">Refresh</button><span id="status" role="status">Loading engine response…</span></div>
+<div class="notice">These are research candidates. The engine defaults to SPX when industry evidence is insufficient; a stock must clear its own industry benchmark. Missing scores remain unavailable.</div>
+<h2>Company candidates <span id="count" class="count"></span></h2><div class="table"><table><thead><tr><th>Company / industry</th><th>Status</th><th>Composite</th><th>Industry median</th><th>Benchmark</th><th>Engine verdict</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>Engine context</h2><p id="method">Method details will appear with the response.</p><details><summary>Leading indicators and industry gates</summary><pre id="context"></pre></details><details><summary>Complete engine response · all fields and rows</summary><pre id="full"></pre></details>
+</main><script>
+const DATA_URL='https://justhodl-data-proxy.raafouis.workers.dev/data/invest.json';
+let RESPONSE=null,requestVersion=0;
+const el=id=>document.getElementById(id);
+const esc=value=>String(value??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const number=value=>typeof value==='number'&&Number.isFinite(value)?value.toFixed(1):'—';
+function renderRows(){
+ const rows=RESPONSE?.stock_picks||[],query=el('filter').value.trim().toLowerCase();
+ const visible=rows.filter(row=>((row.ticker||'')+' '+(row.industry||'')).toLowerCase().includes(query));
+ el('count').textContent=visible.length+' / '+rows.length;
+ el('rows').innerHTML=visible.length?visible.map(row=>`<tr><td><span class="symbol">${esc(row.ticker||'Industry only')}</span><br>${esc(row.industry)}</td><td>${esc(row.status)}</td><td>${number(row.composite_score)}${row.reweighted?' (reweighted)':''}</td><td>${number(row.industry_median_score)}</td><td>${esc(row.proxy_etf)}</td><td>${esc(row.vs_industry_etf||row.reason)}</td></tr><tr class="detail"><td colspan="6"><details><summary>Thesis and all candidate fields</summary><p>${esc(row.thesis||row.reason)}</p><pre>${esc(JSON.stringify(row,null,2))}</pre></details></td></tr>`).join(''):'<tr><td colspan="6">'+(rows.length?'No candidates match this filter.':'The engine returned no stock candidates. Review the industry gates and data coverage below.')+'</td></tr>';
+}
+async function loadData(){
+ const version=++requestVersion;el('status').textContent='Loading engine response…';
+ try{const response=await fetch(DATA_URL+'?t='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();
+  if(data?.engine!=='justhodl-invest'||data.schema!=='invest/0.1'||!Array.isArray(data.stock_picks))throw new Error('Unexpected investment engine schema');
+  if(version!==requestVersion)return;RESPONSE=data;el('asof').textContent='As of '+(data.generated_at||'unavailable');el('status').textContent=data.stock_picks.length+' candidates returned';
+  el('method').textContent=data.method_notes||'Method unavailable';el('context').textContent=JSON.stringify({gate_params:data.gate_params,leading_indicators:data.leading_indicators,industry_gates:data.industry_gates,base_rates:data.base_rates},null,2);el('full').textContent=JSON.stringify(data,null,2);renderRows();
+ }catch(error){if(version!==requestVersion)return;RESPONSE=null;el('status').textContent='Investment engine unavailable: '+error.message;el('asof').textContent='As of unavailable';el('count').textContent='';el('rows').innerHTML='<tr><td colspan="6">No verified engine response is available.</td></tr>';el('context').textContent='';el('full').textContent='';el('method').textContent='Method unavailable';}
+}
+el('filter').addEventListener('input',renderRows);el('refresh').addEventListener('click',loadData);loadData();
+</script><script src="/jh-engine-pages.js?v=20261211a" defer></script>
+<script src="/jh-phone-fit.js" defer></script>
+</body></html>

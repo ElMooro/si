@@ -1,0 +1,19 @@
+{
+  "runtime": "python3.12",
+  "memory": 512,
+  "timeout": 180,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Deterministic research availability for 12 inputs. Retains evidence, abstains from portfolio recommendations, and makes no AI or notification calls.",
+  "preserved_eventbridge_scheduler_reference": {
+    "schedule_name": "justhodl-ai-website-synthesis-hourly",
+    "cron": "cron(25 * * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Cross-engine AI synthesis hourly"
+  },
+  "schedule": {
+    "scheduler_name": "justhodl-ai-website-synthesis-hourly",
+    "cron": "cron(25 5 * * ? *)"
+  }
+}

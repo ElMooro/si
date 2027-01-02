@@ -1,0 +1,179 @@
+## 1. FMP intraday windows for SPY (how far back each interval goes)
+
+**Status:** success  
+**Duration:** 201.4s  
+**Finished:** 2026-12-16T05:47:50+00:00  
+
+## Log
+- `05:44:29` SPY 4hour 2019-01-02..2019-03-01 -> 200 82 rows 2019-01-02 09:30:00 -> 2019-03-01 13:30:00
+- `05:44:30` SPY 4hour 2022-01-03..2022-03-01 -> 200 80 rows 2022-01-03 09:30:00 -> 2022-03-01 13:30:00
+- `05:44:30` SPY 4hour 2024-06-03..2024-08-01 -> 200 83 rows 2024-06-03 09:30:00 -> 2024-08-01 13:30:00
+- `05:44:30` SPY 1hour 2019-01-02..2019-02-01 -> 200 154 rows 2019-01-02 09:30:00 -> 2019-02-01 15:30:00
+- `05:44:31` SPY 1hour 2022-01-03..2022-02-01 -> 200 147 rows 2022-01-03 09:30:00 -> 2022-02-01 15:30:00
+- `05:44:33` SPY 1hour 2024-06-03..2024-07-01 -> 200 140 rows 2024-06-03 09:30:00 -> 2024-07-01 15:30:00
+- `05:44:33` SPY 30min 2022-01-03..2022-01-20 -> 200 169 rows 2022-01-03 09:30:00 -> 2022-01-20 15:30:00
+- `05:44:34` SPY 30min 2025-06-02..2025-06-20 -> 200 182 rows 2025-06-02 09:30:00 -> 2025-06-20 15:30:00
+- `05:44:34` SPY 15min 2022-01-03..2022-01-14 -> 200 260 rows 2022-01-03 09:30:00 -> 2022-01-14 15:45:00
+- `05:44:35` SPY 15min 2025-06-02..2025-06-13 -> 200 260 rows 2025-06-02 09:30:00 -> 2025-06-13 15:45:00
+- `05:44:35` SPY 5min 2024-01-02..2024-01-08 -> 200 390 rows 2024-01-02 09:30:00 -> 2024-01-08 15:55:00
+- `05:44:38` SPY 5min 2026-06-01..2026-06-05 -> 200 390 rows 2026-06-01 09:30:00 -> 2026-06-05 15:55:00
+- `05:44:38` SPY 1min 2025-01-02..2025-01-03 -> 200 780 rows 2025-01-02 09:30:00 -> 2025-01-03 15:59:00
+- `05:44:39` SPY 1min 2026-10-01..2026-10-02 -> 200 780 rows 2026-10-01 09:30:00 -> 2026-10-02 15:59:00
+- `05:44:39` NVDA 4hour 2019-01-02..2019-03-01 -> 200 82 rows 2019-01-02 09:30:00 -> 2019-03-01 13:30:00
+- `05:44:39` NVDA 4hour 2022-01-03..2022-03-01 -> 200 80 rows 2022-01-03 09:30:00 -> 2022-03-01 13:30:00
+- `05:44:40` NVDA 4hour 2024-06-03..2024-08-01 -> 200 83 rows 2024-06-03 09:30:00 -> 2024-08-01 13:30:00
+- `05:44:40` NVDA 1hour 2019-01-02..2019-02-01 -> 200 154 rows 2019-01-02 09:30:00 -> 2019-02-01 15:30:00
+- `05:44:40` NVDA 1hour 2022-01-03..2022-02-01 -> 200 147 rows 2022-01-03 09:30:00 -> 2022-02-01 15:30:00
+- `05:44:41` NVDA 1hour 2024-06-03..2024-07-01 -> 200 140 rows 2024-06-03 09:30:00 -> 2024-07-01 15:30:00
+- `05:44:41` NVDA 30min 2022-01-03..2022-01-20 -> 200 169 rows 2022-01-03 09:30:00 -> 2022-01-20 15:30:00
+- `05:44:42` NVDA 30min 2025-06-02..2025-06-20 -> 200 182 rows 2025-06-02 09:30:00 -> 2025-06-20 15:30:00
+- `05:44:42` NVDA 15min 2022-01-03..2022-01-14 -> 200 260 rows 2022-01-03 09:30:00 -> 2022-01-14 15:45:00
+- `05:44:42` NVDA 15min 2025-06-02..2025-06-13 -> 200 260 rows 2025-06-02 09:30:00 -> 2025-06-13 15:45:00
+- `05:44:43` NVDA 5min 2024-01-02..2024-01-08 -> 200 390 rows 2024-01-02 09:30:00 -> 2024-01-08 15:55:00
+- `05:44:43` NVDA 5min 2026-06-01..2026-06-05 -> 200 390 rows 2026-06-01 09:30:00 -> 2026-06-05 15:55:00
+- `05:44:44` NVDA 1min 2025-01-02..2025-01-03 -> 200 780 rows 2025-01-02 09:30:00 -> 2025-01-03 15:59:00
+- `05:44:44` NVDA 1min 2026-10-01..2026-10-02 -> 200 780 rows 2026-10-01 09:30:00 -> 2026-10-02 15:59:00
+- `05:44:44` SPY 1hour 2026-08-01..2026-12-16 one request -> 200 431 rows 2026-09-18 09:30:00 -> 2026-12-15 15:30:00
+- `05:44:45` FMP BTCUSD 1hour 2024-01 -> 200 744 rows 2024-01-02 00:00:00 -> 2024-02-01 23:00:00
+- `05:44:45` FMP EURUSD 1hour 2024-01 -> 200 539 rows 2024-01-02 00:00:00 -> 2024-02-01 23:00:00
+## 2. data proxy: a coin and EURUSD under each spelling
+
+- `05:44:48` /ohlc?ticker=BTC-USD&span=hour&mult=4&days=1500 -> 200 301 bars 2026-10-27 04:00 -> 2026-12-16 04:00; src coinbase public market data
+- `05:44:49` /ohlc?ticker=BTC-USD&span=hour&mult=1&days=730 -> 200 1200 bars 2026-10-27 06:00 -> 2026-12-16 05:00; src coinbase public market data
+- `05:44:51` /ohlc?ticker=BTC-USD&span=minute&mult=15&days=90 -> 200 900 bars 2026-12-06 20:45 -> 2026-12-16 05:30; src coinbase public market data
+- `05:44:52` /ohlc?ticker=BTCUSD&span=hour&mult=4&days=1500 -> 200 keys ['ticker', 'span', 'mult', 'bars', 'count', 'source'], no bars, {"ticker": "BTCUSD", "span": "hour", "mult": 4, "bars": [], "count": 0, "source": "polygon (warehouse empty)"}
+- `05:44:53` /ohlc?ticker=EURUSD&span=hour&mult=1&days=730 -> 200 keys ['ticker', 'span', 'mult', 'bars', 'count', 'source'], no bars, {"ticker": "EURUSD", "span": "hour", "mult": 1, "bars": [], "count": 0, "source": "polygon (warehouse empty)"}
+- `05:44:54` /yf-ohlc?symbol=EURUSD=X&range=max&interval=1d -> 200 6098 bars 2003-12-01 00:00 -> 2026-12-16 00:00; src warehouse+yahoo
+- `05:44:54` /yf-ohlc?symbol=EURUSD=X&range=max&interval=1d&nowarehouse=1 -> 200 5979 bars 2003-12-01 00:00 -> 2026-12-16 00:00; src yahoo
+- `05:45:34` /series?id=FX:EURUSD -> 0 b'The read operation timed out'
+- `05:46:14` /series?id=OANDA:EURUSD -> 0 b'The read operation timed out'
+## 3. what the chart resolves BTCUSD and EURUSD to
+
+- `05:46:14` installing playwright
+- `05:46:34` BTCUSD daily: {"ev": {"sym": "BTCUSD", "tf": "1d", "src": "data/warm/katlin/crypto-bars/BTC.json.gz"}, "n": 4466, "first": "2014-09-17T00:00", "last": "2026-12-16T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz"}
+- `05:46:49` BTCUSD 4h: {"ev": {"sym": "BTCUSD", "tf": "1d", "src": "data/warm/katlin/crypto-bars/BTC.json.gz"}, "n": 4466, "first": "2014-09-17T00:00", "last": "2026-12-16T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz"}
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/edgar-insiders/IREN.json
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=earnings&symbol=IREN
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=IREN&span=day&mult=1&days=12000
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/edgar-insiders/CRWV.json
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=earnings&symbol=CRWV
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=CRWV&span=day&mult=1&days=12000
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/edgar-insiders/APLD.json
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=earnings&symbol=APLD
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=APLD&span=day&mult=1&days=12000
+- `05:46:49`   asked https://justhodl.ai/api/trades?symbol=BTCUSDT&limit=500
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/aggTrades?symbol=BTCUSDT&limit=500
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/edgar-insiders/IREN.json?r=1797400007836
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=NBIS
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/edgar-insiders/CRWV.json?r=1797400008117
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=SHAZ
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/edgar-insiders/APLD.json?r=1797400008194
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=CORZ
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/edgar-insiders/NBIS.json
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=earnings&symbol=NBIS
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=NBIS&span=day&mult=1&days=12000
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/edgar-insiders/SHAZ.json
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=earnings&symbol=SHAZ
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=SHAZ&span=day&mult=1&days=12000
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/edgar-insiders/CORZ.json
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=earnings&symbol=CORZ
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=CORZ&span=day&mult=1&days=12000
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/edgar-insiders/NBIS.json?r=1797400008955
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=SHAZ&span=day&days=2200
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/edgar-insiders/SHAZ.json?r=1797400009119
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=WULF
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/edgar-insiders/CORZ.json?r=1797400009283
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc?symbol=NBIS&range=max&interval=1d
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=MRVL
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=AAOI
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/IAI.json
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/edgar-insiders/WULF.json
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=earnings&symbol=WULF
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=WULF&span=day&mult=1&days=12000
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=BTCUSDT&span=day&mult=1&days=12000
+- `05:46:49`   asked https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc?symbol=BTC-USD&range=max&interval=1d
+- `05:47:05` EURUSD daily: {"ev": null, "n": 0, "first": null, "last": null, "src": ""}
+- `05:47:20` EURUSD 4h: {"ev": null, "n": 0, "first": null, "last": null, "src": ""}
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc?symbol=INTF&range=max&interval=1d
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc?symbol=ISCF&range=max&interval=1d
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=VNQI
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=IDEV
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc?symbol=FNDC&range=max&interval=1d
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/VNQI.json
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=VNQI&span=day&mult=1&days=12000
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=IMTM
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/IDEV.json
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=IDEV&span=day&mult=1&days=12000
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/IMTM.json
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=IMTM&span=day&mult=1&days=12000
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=VEA
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc?symbol=IDEV&range=max&interval=1d
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=EZU
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/VEA.json
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/provider-flow-research/histories/1d9e3663541fe61993fde211b234c6aaa995f15eb6cf0c8de4ea74641af87899.json
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=VEA&span=day&mult=1&days=12000
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc?symbol=IMTM&range=max&interval=1d
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=FNDF
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/EZU.json
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=EZU&span=day&mult=1&days=12000
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/FNDF.json
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=FNDF&span=day&mult=1&days=12000
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=EWG
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/EWG.json
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=EWG&span=day&mult=1&days=12000
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=PSP
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc?symbol=FNDF&range=max&interval=1d
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=IPKW
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/PSP.json
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=PSP&span=day&mult=1&days=12000
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/IPKW.json
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=IPKW&span=day&mult=1&days=12000
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=PIZ
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=EURUSD&span=day&mult=1&days=12000
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc?symbol=EURUSD&range=max&interval=1d
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/PIZ.json
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=PIZ&span=day&mult=1&days=12000
+- `05:47:20`   asked https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc?symbol=EURUSD&range=max&interval=1d
+- `05:47:35` FX:EURUSD daily: {"ev": null, "n": 0, "first": null, "last": null, "src": ""}
+- `05:47:50` FX:EURUSD 4h: {"ev": null, "n": 0, "first": null, "last": null, "src": ""}
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/PIE.json
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=PIE&span=day&mult=1&days=12000
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=VWOB
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/DGT.json
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=DGT&span=day&mult=1&days=12000
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/VWOB.json
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=VWOB&span=day&mult=1&days=12000
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=ADR
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/edgar-insiders/ADR.json
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=earnings&symbol=ADR
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=ADR&span=day&mult=1&days=12000
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=SCHE
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc?symbol=DGT&range=max&interval=1d
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=SPEM
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/SCHE.json
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=SCHE&span=day&mult=1&days=12000
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/edgar-insiders/ADR.json?r=1797400067435
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/SPEM.json
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=SPEM&span=day&mult=1&days=12000
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc?symbol=ADR&range=max&interval=1d
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc?symbol=ADR&range=max&interval=1d
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=XSOE
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/XSOE.json
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=XSOE&span=day&mult=1&days=12000
+- `05:47:50`   asked https://justhodl.ai/api/klines?symbol=ADR&interval=1d&limit=1000
+- `05:47:50`   asked https://justhodl.ai/api/yahoo?ticker=ADR&range=max&interval=1d
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc?symbol=SPEM&range=max&interval=1d
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=AIA
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/AIA.json
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=AIA&span=day&mult=1&days=12000
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=ADR&span=day&days=2200
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc?symbol=XSOE&range=max&interval=1d
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=CIL
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=VCEB
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/CIL.json
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=CIL&span=day&mult=1&days=12000
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/VCEB.json
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/ohlc?ticker=VCEB&span=day&mult=1&days=12000
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/fmp?ep=profile&symbol=GLOF
+- `05:47:50`   asked https://justhodl-data-proxy.raafouis.workers.dev/series?id=FX%3AEURUSD
+- `05:47:50` ✅ probe done

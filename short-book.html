@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Short &amp; Avoid Book · JustHodl.AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="/jh-theme.css">
+<script src="/jh-nav-drawer.js" defer></script>
+<style>
+:root{--blue:#22d3ee;--green:#34d399;--amber:#fbbf24;--red:#f87171;--text-primary:#e5e7eb;--text-secondary:#9ca3af;--text-muted:#6b7280;--border-soft:#1f2937;--card:#0b1220}
+body{background:#060a12;color:var(--text-primary);font-family:Inter,system-ui,sans-serif}
+.card{background:var(--card);border:1px solid var(--border-soft);border-radius:14px}
+.eyebrow{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);font-weight:700}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.lens{display:inline-block;padding:1px 8px;border-radius:4px;font-size:.62rem;border:1px solid var(--red);color:var(--red);margin:2px 3px 0 0;font-family:"JetBrains Mono",monospace}
+.srow{display:grid;grid-template-columns:70px 60px 90px 1fr 90px;gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid var(--border-soft)}
+@media(max-width:700px){.srow{grid-template-columns:60px 50px 1fr}.hide-m{display:none}}
+</style>
+</head>
+<body>
+<header class="max-w-[1200px] mx-auto px-4 pt-8 pb-4">
+  <div class="eyebrow mb-1">JustHodl · The Sewage Side</div>
+  <h1 class="text-2xl md:text-3xl font-extrabold" style="color:var(--red)">Short &amp; Avoid Book</h1>
+  <p class="text-sm text-[var(--text-secondary)] max-w-3xl mt-2">Independent bear lenses composed per name — dark-pool distribution, forensic buyback/SBC flags, Beneish manipulation zone, fresh 200-day breakdowns, Wyckoff distribution, double tops. <b>≥2 lenses required.</b> Every name is graded <b>DOWN vs its sector ETF</b>, so the scorecard measures beta-stripped alpha — and if the record proves out, the composer can run these net-short on merit.</p>
+  <div class="text-xs text-[var(--text-muted)] mono mt-1" id="updated">loading…</div>
+</header>
+<section class="max-w-[1200px] mx-auto px-4 pb-10">
+  <div class="card p-5">
+    <div class="srow eyebrow"><span>Ticker</span><span>Score</span><span class="hide-m">Pair (short vs)</span><span>Bear lenses</span><span class="hide-m" style="text-align:right">Mark</span></div>
+    <div id="book"></div>
+    <div class="text-xs text-[var(--text-muted)] mt-3" id="method"></div>
+  </div>
+</section>
+<footer class="max-w-[1200px] mx-auto px-4 pb-12 text-xs text-[var(--text-muted)]">Feed: short-book.json · Sources: dark-pool · share-flows · forensic-screen · chart-patterns · accumulation-radar. Graded via justhodl-signals (type: short-book, benchmark = pair ETF). Research only — not investment advice.</footer>
+<script>
+// what the short costs to carry (engine 1.2.0): one broker's indicative borrow fee and shares on offer, beside the lenses
+function borrowLine(b){
+  if(!b||b.fee_pct==null)return '';
+  var fee=+b.fee_pct,parts=['borrow '+(fee>=100?Math.round(fee).toLocaleString('en-US'):fee.toFixed(fee<10?2:1))+'% a year'+(b.dear?' (dear)':'')];
+  if(b.more_than_shown)parts.push('over 10m shares on offer');
+  else if(b.shares_on_offer!=null)parts.push(Number(b.shares_on_offer).toLocaleString('en-US')+' shares on offer'+(b.scarce?' (scarce)':''));
+  if(b.carry_3m_pct!=null)parts.push('costs '+(+b.carry_3m_pct).toFixed(2)+'% over three months');
+  return '<div class="borrow-line" title="One broker\u2019s indicative figures from its public file, read once a day: not a quote" style="font-size:.62rem;color:var(--text-muted);margin-top:4px">'+parts.join(' \u00b7 ')+'</div>';
+}
+fetch('https://justhodl-data-proxy.raafouis.workers.dev/data/short-book.json?ts='+Date.now())
+.then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+.then(d=>{
+  document.getElementById('updated').textContent='updated '+new Date(d.generated_at).toLocaleString()+' · v'+d.version+' · '+d.n_candidates+' candidates → '+d.n_book+' book · '+d.logged+' graded today';
+  document.getElementById('method').textContent=d.methodology||'';
+  document.getElementById('book').innerHTML=(d.book||[]).map(r=>`<div class="srow mono text-sm">
+    <span style="font-weight:800;color:var(--red)">${r.ticker}</span>
+    <span>${r.score}</span>
+    <span class="hide-m text-[var(--text-secondary)]">${r.pair_etf||'SPY'}${r.sector?'<div style="font-size:.6rem;color:var(--text-muted)">'+r.sector+'</div>':''}</span>
+    <span>${(r.lenses||[]).map(l=>'<span class="lens">'+l.replace('forensic:','')+'</span>').join('')}${borrowLine(r.borrow)}</span>
+    <span class="hide-m" style="text-align:right;color:var(--text-secondary)">${r.mark!=null?(+r.mark).toFixed(2):'—'}</span>
+  </div>`).join('')||'<div class="text-xs text-[var(--text-muted)] py-4">No name clears ≥2 independent bear lenses today.</div>';
+}).catch(e=>{document.getElementById('updated').textContent='load error: '+e.message;});
+</script>
+<script id="OPS3522-short-book">
+(function(){var PX='https://justhodl-data-proxy.raafouis.workers.dev/';
+fetch(PX+'data/proven-alpha.json?ts='+Date.now()).then(function(r){return r.json();}).then(function(D){
+  var S=D.summary||{},top=(D.families||[]).filter(function(f){return f.verdict==='PROVEN';}).slice(0,3);
+  var el=document.createElement('div');
+  el.style.cssText='max-width:1200px;margin:10px auto;padding:10px 14px;border:1px solid #1c2a42;border-radius:12px;background:#0b1322;font-size:.74rem;color:#c9d4e5';
+  el.innerHTML='\ud83c\udfc6 <b>Powered by graded families</b> \u2014 '+(S.n_proven||0)+' PROVEN of '+(S.n_families||0)+' \u00b7 '
+    +top.map(function(f){return '<span style="color:#34d399;font-family:monospace">'+f.family+' '+(f.hit_primary!=null?f.hit_primary.toFixed(1)+'%':'')+'</span>';}).join(' \u00b7 ')
+    +' \u00b7 <a href="/proven-alpha.html" style="color:#22d3ee">full report \u2192</a>'
+    +'<span style="float:right;color:#5d6b82;font-family:monospace;font-size:.62rem">short-book \u00b7 ops3522</span>';
+  var h=document.querySelector('h1');(h&&h.parentNode)?h.parentNode.insertBefore(el,h.nextSibling):document.body.insertBefore(el,document.body.firstChild);
+}).catch(function(){});})();
+</script>
+<script src="/jh-enhance.js" data-feed="data/short-book.json" data-bars="book:ticker:score" data-title="Bear-lens scores" data-max="20"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

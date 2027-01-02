@@ -1,0 +1,55 @@
+name: Set up the coding AI's machine
+description: Languages, the public tasks, and (unless model is no) the program that runs the model
+inputs:
+  model: {description: 'no = only the judge', required: false, default: 'yes'}
+  data: {description: 'no = the tasks come with the plan', required: false, default: 'yes'}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with: {python-version: '3.12'}
+    - uses: actions/setup-node@v4
+      with: {node-version: '22'}
+    - shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p /tmp/out; sudo mkdir -p -m 777 /var/tmp/code-ai-go
+        echo "CODE_AI_DATA=/tmp/code-ai-data" >> "$GITHUB_ENV"; echo "CODE_AI_MODELS=/tmp/models" >> "$GITHUB_ENV"
+        # Rust lives in the runner's own home, where the walled-off user can't go: show it from a place it can read
+        if command -v rustc >/dev/null; then sudo mkdir -p /opt/code-ai-rust; sudo mount --bind "$(rustc --print sysroot)" /opt/code-ai-rust; echo /opt/code-ai-rust/bin >> "$GITHUB_PATH"; fi
+        python3 - <<'PY'
+        import re
+        s = open('scripts/code_ai/requirements.txt').read()
+        parts = re.split(r'\n(?=\S)', s)
+        open('/tmp/req-model.txt', 'w').write('\n'.join(p for p in parts if p.startswith('llama')) + '\n')
+        open('/tmp/req-base.txt', 'w').write('\n'.join(p for p in parts if not p.startswith('llama')) + '\n')
+        PY
+        python3 -m pip install -q --require-hashes --only-binary=:all: -r /tmp/req-base.txt
+    - if: inputs.data != 'no'
+      uses: actions/cache@v4
+      with:
+        path: /tmp/code-ai-data
+        key: code-ai-data-${{ hashFiles('scripts/code_ai/data.sha256') }}
+    - if: inputs.data != 'no'
+      shell: bash
+      run: bash scripts/code_ai/data.sh /tmp/code-ai-data
+    - if: inputs.model != 'no'
+      id: wheel
+      uses: actions/cache/restore@v4
+      with:
+        path: /tmp/wheel
+        key: code-ai-llama-avx2-${{ hashFiles('scripts/code_ai/requirements.txt') }}
+    - if: inputs.model != 'no'
+      shell: bash
+      env:
+        CMAKE_ARGS: '-DGGML_NATIVE=OFF -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_BMI2=ON -DLLAVA_BUILD=OFF'
+      run: |
+        set -euo pipefail
+        ls /tmp/wheel/*.whl 2>/dev/null || CMAKE_BUILD_PARALLEL_LEVEL=4 python3 -m pip wheel -q --no-deps --require-hashes -r /tmp/req-model.txt -w /tmp/wheel
+        python3 -m pip install -q --no-deps /tmp/wheel/*.whl
+        python3 -c "import llama_cpp; print(llama_cpp.__version__)"
+    - if: inputs.model != 'no' && steps.wheel.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: /tmp/wheel
+        key: code-ai-llama-avx2-${{ hashFiles('scripts/code_ai/requirements.txt') }}

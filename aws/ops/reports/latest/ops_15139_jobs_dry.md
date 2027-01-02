@@ -1,0 +1,113 @@
+- `04:26:50` BLS 99 series 1990-2026
+- `04:26:53` BLS 7 series 1939-1989
+**Status:** success  
+**Duration:** 15.7s  
+**Finished:** 2026-12-31T04:26:57+00:00  
+
+## Log
+- `04:26:54` series 99, recession months 2064, S&P months 1872, 13 s
+- `04:26:54` read: US employers added -6k jobs in 2026-11 (3-month average +47k). Unemployment 4.0%. 61% of industries added jobs over 3 months. Most added in a year: Ambulatory health care (+158k); most lost: Insurance (-77k).
+- `04:26:54` counts {'items': 91, 'leaves': 67} newest 2026-11 missing []
+- `04:26:54` test {"early": {"from": "1990-04", "to": "2007-12", "on_n": 37, "on_rec": 14, "on_sn": 53, "on_fall": 38, "off_n": 160, "off_rec": 14, "off_sn": 160, "off_fall": 13}, "late": {"from": "2008-01", "to": "2025-11", "on_n": 20, "on_rec": 0, "on_sn": 39, "on_fall": 31, "off_n": 175, "off_rec": 7, "off_sn": 176, "off_fall": 16}, "verdict": "no edge", "verdict_fall": "held up in both periods", "rule": {"narrow": 50.0, "ahead": 12, "split": "2008-01"}}
+- `04:26:57` BLS 99 series 2016-2026
+- `04:26:57` row CES0000000001 Total nonfarm payrolls lv0 2026-11 v 159209.0 m1 -6.0 m3 47.0 y1 760.0 (0.48%, prev 0.23) pct 23 off -0.0
+- `04:26:57` row CES0500000001 Private payrolls lv0 2026-11 v 135892.0 m1 6.0 m3 56.0 y1 802.0 (0.59%, prev 0.38) pct 28 off 0.0
+- `04:26:57` row CES0600000001 Goods-producing lv1 2026-11 v 21676.0 m1 21.0 m3 21.7 y1 199.0 (0.93%, prev -0.58) pct 44 off 0.0
+- `04:26:57` row CES0800000001 Private service-providing lv1 2026-11 v 114216.0 m1 -15.0 m3 34.3 y1 603.0 (0.53%, prev 0.57) pct 16 off -0.01
+- `04:26:57` row CES1000000001 Mining and logging lv1 2026-11 v 607.0 m1 0.0 m3 -0.3 y1 2.0 (0.33%, prev -3.04) pct 53 off -18.52
+- `04:26:57` row CES1021100001 Oil and gas extraction lv2 2026-11 v 113.5 m1 -0.2 m3 -0.4 y1 -3.0 (-2.58%, prev -3.64) pct 43 off -39.4
+- `04:26:57` row CES1021200001 Mining, except oil and gas lv2 2026-11 v 188.8 m1 -0.8 m3 -0.3 y1 0.2 (0.11%, prev -1.0) pct 34 off -2.63
+- `04:26:57` row CES1021300001 Support activities for mining lv2 2026-11 v 264.6 m1 -0.4 m3 0.1 y1 3.1 (1.19%, prev -3.86) pct 51 off -26.54
+- `04:26:57` row CES1011330001 Logging lv2 2026-11 v 39.8 m1 0.9 m3 0.2 y1 1.8 (4.74%, prev -6.63) pct 97 off -24.05
+- `04:26:57` row CES2000000001 Construction lv1 2026-11 v 8372.0 m1 8.0 m3 6.0 y1 93.0 (1.12%, prev 0.15) pct 22 off 0.0
+- `04:26:57` row CES2023600001 Construction of buildings lv2 2026-11 v 1871.6 m1 0.0 m3 1.1 y1 17.6 (0.95%, prev -0.23) pct 24 off 0.0
+- `04:26:57` row CES2023610001 Residential building lv3 2026-11 v 920.9 m1 -0.3 m3 0.5 y1 -7.5 (-0.81%, prev -0.96) pct 15 off -1.98
+- `04:26:57` row CES2023620001 Nonresidential building lv3 2026-11 v 950.7 m1 0.3 m3 0.6 y1 25.1 (2.71%, prev 0.51) pct 45 off 0.0
+- `04:26:57` row CES2023700001 Heavy and civil engineering lv2 2026-11 v 1213.2 m1 3.1 m3 1.7 y1 23.0 (1.93%, prev 1.69) pct 24 off 0.0
+- `04:26:57` row CES2023800001 Specialty trade contractors lv2 2026-11 v 5287.3 m1 5.4 m3 3.2 y1 52.8 (1.01%, prev -0.08) pct 23 off -0.02
+- `04:26:57` row CES3000000001 Manufacturing lv1 2026-11 v 12697.0 m1 13.0 m3 16.0 y1 104.0 (0.83%, prev -0.93) pct 56 off -1.6
+- `04:26:57` row CES3100000001 Durable goods lv2 2026-11 v 7943.0 m1 14.0 m3 16.3 y1 141.0 (1.81%, prev -1.18) pct 66 off -1.16
+- `04:26:57` row CES3132100001 Wood products lv2 2026-11 v 395.6 m1 1.3 m3 1.2 y1 -1.9 (-0.48%, prev -3.19) pct 44 off -8.26
+- `04:26:57` row CES3132700001 Nonmetallic mineral products lv2 2026-11 v 421.8 m1 0.2 m3 0.0 y1 6.2 (1.49%, prev -0.38) pct 73 off -0.64
+- `04:26:57` row CES3133100001 Primary metals lv2 2026-11 v 375.5 m1 1.7 m3 1.9 y1 12.8 (3.53%, prev -0.63) pct 87 off -3.64
+- `04:26:57` row CES3133200001 Fabricated metal products lv2 2026-11 v 1470.5 m1 3.2 m3 2.5 y1 30.6 (2.13%, prev 0.3) pct 70 off -1.53
+- `04:26:57` row CES3133300001 Machinery lv2 2026-11 v 1105.2 m1 1.6 m3 3.0 y1 20.4 (1.88%, prev -1.51) pct 62 off -2.56
+- `04:26:57` row CES3133400001 Computer and electronic produc lv2 2026-11 v 1010.8 m1 3.3 m3 3.3 y1 21.5 (2.17%, prev -2.64) pct 88 off -4.93
+- `04:26:57` row CES3133440001 Semiconductors and electronic  lv3 2026-11 v 378.8 m1 2.6 m3 2.3 y1 8.0 (2.16%, prev -5.24) pct 76 off -5.54
+- `04:26:57` row CES3133500001 Electrical equipment and appli lv2 2026-11 v 449.3 m1 0.6 m3 1.3 y1 18.1 (4.2%, prev 1.65) pct 92 off 0.0
+- `04:26:57` row CES3133600001 Transportation equipment lv2 2026-11 v 1775.0 m1 3.1 m3 3.8 y1 39.9 (2.3%, prev -2.1) pct 60 off -1.68
+- `04:26:57` row CES3133600101 Motor vehicles and parts lv3 2026-11 v 967.6 m1 1.5 m3 2.0 y1 12.3 (1.29%, prev -3.91) pct 55 off -6.15
+- `04:26:57` row CES3133700001 Furniture lv2 2026-11 v 325.8 m1 -3.0 m3 -1.3 y1 -9.4 (-2.8%, prev -1.12) pct 35 off -17.83
+- `04:26:57` row CES3133900001 Miscellaneous durable goods lv2 2026-11 v 613.2 m1 1.3 m3 0.5 y1 2.5 (0.41%, prev -0.46) pct 49 off -3.13
+- `04:26:57` row CES3200000001 Nondurable goods lv2 2026-11 v 4754.0 m1 -1.0 m3 -0.3 y1 -37.0 (-0.77%, prev -0.52) pct 22 off -2.66
+- `04:26:57` row CES3231100001 Food manufacturing lv2 2026-11 v 1769.5 m1 -0.6 m3 0.1 y1 -11.7 (-0.66%, prev 0.06) pct 15 off -0.9
+- `04:26:57` row CES3232200001 Paper and paper products lv2 2026-11 v 352.7 m1 -0.6 m3 -1.3 y1 -1.9 (-0.54%, prev 0.11) pct 51 off -5.57
+- `04:26:57` row CES3232300001 Printing lv2 2026-11 v 335.0 m1 -0.5 m3 -1.0 y1 -5.0 (-1.47%, prev -3.05) pct 68 off -25.87
+- `04:26:57` row CES3232400001 Petroleum and coal products lv2 2026-11 v 110.6 m1 0.7 m3 0.5 y1 1.5 (1.37%, prev -0.64) pct 71 off -4.98
+- `04:26:57` row CES3232500001 Chemicals lv2 2026-11 v 907.9 m1 1.3 m3 1.0 y1 4.3 (0.48%, prev 0.83) pct 38 off -0.8
+- `04:26:57` row CES3232600001 Plastics and rubber products lv2 2026-11 v 696.0 m1 0.1 m3 1.7 y1 -6.4 (-0.91%, prev -0.97) pct 45 off -8.67
+- `04:26:57` row CES4000000001 Trade, transportation and util lv1 2026-11 v 28769.0 m1 -21.0 m3 0.7 y1 120.0 (0.42%, prev -0.37) pct 51 off -0.38
+- `04:26:57` row CES4142000001 Wholesale trade lv2 2026-11 v 6064.0 m1 -2.4 m3 -1.9 y1 15.8 (0.26%, prev -0.68) pct 38 off -1.12
+- `04:26:57` row CES4200000001 Retail trade lv2 2026-11 v 15475.1 m1 -5.7 m3 -2.5 y1 38.0 (0.25%, prev 0.18) pct 71 off -2.5
+- `04:26:57` row CES4244100001 Motor vehicle and parts dealer lv2 2026-11 v 2043.8 m1 -1.4 m3 -2.3 y1 -5.3 (-0.26%, prev 0.15) pct 13 off -0.6
+- `04:26:57` row CES4244400001 Building material and garden d lv2 2026-11 v 1344.6 m1 -0.9 m3 -2.6 y1 -26.8 (-1.95%, prev -1.56) pct 9 off -7.38
+- `04:26:57` row CES4244500001 Food and beverage retailers lv2 2026-11 v 3232.7 m1 -4.8 m3 -4.2 y1 -29.8 (-0.91%, prev 0.59) pct 7 off -1.02
+- `04:26:57` row CES4245500001 General merchandise retailers lv2 2026-11 v 3301.2 m1 10.3 m3 10.6 y1 69.2 (2.14%, prev 0.17) pct 82 off 0.0
+- `04:26:57` row CES4300000001 Transportation and warehousing lv2 2026-11 v 6619.6 m1 -12.6 m3 5.2 y1 59.4 (0.91%, prev -1.49) pct 39 off -1.04
+- `04:26:57` row CES4348100001 Air transportation lv2 2026-11 v 576.8 m1 1.6 m3 3.0 y1 5.2 (0.91%, prev 1.93) pct 28 off 0.0
+- `04:26:57` row CES4348200001 Rail transportation lv2 2026-11 v 149.4 m1 0.1 m3 -0.1 y1 -3.3 (-2.16%, prev -2.61) pct 34 off -20.45
+- `04:26:57` row CES4348400001 Truck transportation lv2 2026-11 v 1473.6 m1 2.7 m3 1.4 y1 5.8 (0.4%, prev -1.96) pct 52 off -7.24
+- `04:26:57` row CES4349200001 Couriers and messengers lv2 2026-11 v 1081.8 m1 -21.9 m3 -2.8 y1 38.4 (3.68%, prev -4.5) pct 41 off -5.2
+- `04:26:57` row CES4349300001 Warehousing and storage lv2 2026-11 v 1836.4 m1 -1.4 m3 -1.1 y1 -5.6 (-0.3%, prev -1.9) pct 23 off -5.31
+- `04:26:57` row CES4422000001 Utilities lv2 2026-11 v 610.0 m1 -0.4 m3 -0.3 y1 6.2 (1.03%, prev 1.22) pct 52 off -0.16
+- `04:26:57` row CES5000000001 Information lv1 2026-11 v 2739.0 m1 1.0 m3 -2.3 y1 -109.0 (-3.83%, prev -1.28) pct 16 off -12.07
+- `04:26:57` row CES5051200001 Motion picture and sound recor lv2 2026-11 v 331.7 m1 1.7 m3 2.4 y1 -15.9 (-4.57%, prev -5.77) pct 44 off -27.27
+- `04:26:57` row CES5051300001 Publishing lv2 2026-11 v 891.0 m1 2.6 m3 1.4 y1 -14.5 (-1.6%, prev 0.0) pct 18 off -7.75
+- `04:26:57` row CES5051700001 Telecommunications lv2 2026-11 v 555.2 m1 -2.2 m3 -3.2 y1 -36.0 (-6.09%, prev -2.8) pct 2 off -31.17
+- `04:26:57` row CES5051800001 Computing infrastructure and d lv2 2026-11 v 453.8 m1 1.6 m3 -0.6 y1 -25.8 (-5.38%, prev 0.21) pct 1 off -7.24
+- `04:26:57` row CES5500000001 Financial activities lv1 2026-11 v 9082.0 m1 -5.0 m3 -3.3 y1 -103.0 (-1.12%, prev 0.13) pct 13 off -1.4
+- `04:26:57` row CES5552200001 Credit intermediation (banks a lv2 2026-11 v 2518.0 m1 -6.0 m3 -3.3 y1 -46.2 (-1.8%, prev -0.03) pct 16 off -7.21
+- `04:26:57` row CES5552300001 Securities and investments lv2 2026-11 v 1180.6 m1 1.8 m3 2.2 y1 26.5 (2.3%, prev 3.02) pct 59 off 0.0
+- `04:26:57` row CES5552400001 Insurance lv2 2026-11 v 2920.6 m1 -1.4 m3 -4.0 y1 -77.2 (-2.58%, prev -0.5) pct 3 off -3.48
+- `04:26:57` row CES5553100001 Real estate lv2 2026-11 v 1850.6 m1 0.6 m3 1.3 y1 -5.6 (-0.3%, prev -0.16) pct 19 off -0.63
+- `04:26:57` row CES6000000001 Professional and business serv lv1 2026-11 v 22588.0 m1 17.0 m3 20.7 y1 197.0 (0.88%, prev -0.48) pct 44 off -1.15
+- `04:26:57` row CES6054110001 Legal services lv2 2026-11 v 1253.4 m1 1.7 m3 1.8 y1 23.5 (1.91%, prev 2.15) pct 76 off 0.0
+- `04:26:57` row CES6054120001 Accounting and bookkeeping lv2 2026-11 v 1129.9 m1 2.7 m3 1.8 y1 -4.1 (-0.36%, prev 0.54) pct 22 off -2.64
+- `04:26:57` row CES6054130001 Architecture and engineering lv2 2026-11 v 1793.3 m1 6.7 m3 6.3 y1 50.8 (2.92%, prev 2.05) pct 69 off 0.0
+- `04:26:57` row CES6054150001 Computer systems design lv2 2026-11 v 2351.1 m1 0.0 m3 -2.2 y1 -30.4 (-1.28%, prev -1.96) pct 20 off -5.33
+- `04:26:57` row CES6054160001 Management and technical consu lv2 2026-11 v 1908.1 m1 1.3 m3 5.4 y1 39.8 (2.13%, prev 0.32) pct 39 off 0.0
+- `04:26:57` row CES6054170001 Scientific research and develo lv2 2026-11 v 929.2 m1 3.3 m3 3.8 y1 17.3 (1.9%, prev -2.44) pct 37 off -0.68
+- `04:26:57` row CES6055000001 Management of companies lv2 2026-11 v 2635.2 m1 -0.5 m3 4.6 y1 8.8 (0.34%, prev 0.46) pct 28 off -0.02
+- `04:26:57` row CES6056130001 Employment services lv2 2026-11 v 3211.0 m1 11.0 m3 -1.0 y1 54.6 (1.73%, prev -3.13) pct 71 off -18.26
+- `04:26:57` row CES6056132001 Temporary help lv3 2026-11 v 2510.1 m1 11.3 m3 -1.0 y1 44.6 (1.81%, prev -3.31) pct 72 off -20.6
+- `04:26:57` row CES6056170001 Services to buildings lv2 2026-11 v 2299.0 m1 -7.2 m3 -3.3 y1 -0.3 (-0.01%, prev 0.22) pct 15 off -0.77
+- `04:26:57` row CES6056200001 Waste management lv2 2026-11 v 529.7 m1 -1.4 m3 1.3 y1 9.8 (1.88%, prev 0.15) pct 24 off -0.26
+- `04:26:57` row CES6500000001 Private education and health s lv1 2026-11 v 28071.0 m1 24.0 m3 29.0 y1 482.0 (1.75%, prev 2.68) pct 11 off 0.0
+- `04:26:57` row CES6561000001 Private educational services lv2 2026-11 v 4055.0 m1 -0.5 m3 0.2 y1 11.7 (0.29%, prev 0.12) pct 22 off -0.21
+- `04:26:57` row CES6562100001 Ambulatory health care lv2 2026-11 v 9269.9 m1 2.6 m3 6.3 y1 158.0 (1.73%, prev 1.97) pct 11 off 0.0
+- `04:26:57` row CES6562200001 Hospitals lv2 2026-11 v 5823.5 m1 7.8 m3 12.4 y1 122.2 (2.14%, prev 2.33) pct 64 off 0.0
+- `04:26:57` row CES6562300001 Nursing and residential care lv2 2026-11 v 3504.7 m1 6.6 m3 3.2 y1 52.5 (1.52%, prev 2.82) pct 58 off 0.0
+- `04:26:57` row CES6562400001 Social assistance lv2 2026-11 v 5418.1 m1 7.5 m3 7.0 y1 137.8 (2.61%, prev 6.32) pct 10 off 0.0
+- `04:26:57` row CES7000000001 Leisure and hospitality lv1 2026-11 v 16922.0 m1 -31.0 m3 -14.0 y1 -14.0 (-0.08%, prev 0.67) pct 11 off -0.54
+- `04:26:57` row CES7071000001 Arts, entertainment and recrea lv2 2026-11 v 2665.7 m1 -4.9 m3 1.3 y1 0.9 (0.03%, prev 0.67) pct 15 off -1.33
+- `04:26:57` row CES7072100001 Accommodation lv2 2026-11 v 1916.2 m1 -4.7 m3 -2.1 y1 -7.3 (-0.38%, prev -0.74) pct 18 off -9.54
+- `04:26:57` row CES7072200001 Restaurants and bars lv2 2026-11 v 12340.0 m1 -21.6 m3 -13.3 y1 -8.1 (-0.07%, prev 0.9) pct 13 off -0.36
+- `04:26:57` row CES8000000001 Other services lv1 2026-11 v 6045.0 m1 0.0 m3 3.7 y1 30.0 (0.5%, prev 0.79) pct 13 off 0.0
+- `04:26:57` row CES8081100001 Repair and maintenance lv2 2026-11 v 1475.2 m1 -0.6 m3 -1.0 y1 3.1 (0.21%, prev 0.7) pct 22 off -0.33
+- `04:26:57` row CES8081200001 Personal and laundry services lv2 2026-11 v 1629.6 m1 4.1 m3 3.1 y1 23.7 (1.48%, prev 0.98) pct 31 off 0.0
+- `04:26:57` row CES8081300001 Membership associations lv2 2026-11 v 2940.5 m1 -3.5 m3 1.8 y1 3.1 (0.11%, prev 0.73) pct 12 off -2.51
+- `04:26:57` row CES9000000001 Government lv1 2026-11 v 23317.0 m1 -12.0 m3 -9.0 y1 -42.0 (-0.18%, prev -0.62) pct 21 off -1.14
+- `04:26:57` row CES9091100001 Federal, except postal lv2 2026-11 v 2073.2 m1 -2.3 m3 -2.5 y1 -66.8 (-3.12%, prev -11.09) pct 15 off -18.75
+- `04:26:57` row CES9091912001 Postal service lv2 2026-11 v 597.2 m1 -3.8 m3 -1.2 y1 4.6 (0.78%, prev -1.51) pct 76 off -3.48
+- `04:26:57` row CES9092000001 State government lv2 2026-11 v 5484.0 m1 -2.0 m3 3.0 y1 3.0 (0.05%, prev -0.38) pct 34 off -0.74
+- `04:26:57` row CES9093000001 Local government lv2 2026-11 v 15163.0 m1 -3.0 m3 -8.3 y1 18.0 (0.12%, prev 1.01) pct 14 off -0.18
+- `04:26:57` other {"c": "CES0500000003", "n": "Average hourly pay, all private workers", "k": "pay", "m": "2026-11", "v": 38.1, "prev": 38.02, "y1": 37.0, "yoy": 2.97, "ann3": 3.65}
+- `04:26:57` other {"c": "CES0500000008", "n": "Average hourly pay, production and nonsupervisory", "k": "pay", "m": "2026-11", "v": 32.86, "prev": 32.78, "y1": 31.79, "yoy": 3.37, "ann3": 3.86}
+- `04:26:57` other {"c": "CES0500000002", "n": "Average weekly hours, all private workers", "k": "hours", "m": "2026-11", "v": 34.4, "prev": 34.4, "y1": 34.3}
+- `04:26:57` other {"c": "CES0500000007", "n": "Average weekly hours, production and nonsupervisory", "k": "hours", "m": "2026-11", "v": 33.8, "prev": 33.8, "y1": 33.8}
+- `04:26:57` other {"c": "LNS14000000", "n": "Unemployment rate", "k": "rate", "m": "2026-11", "v": 4.0, "prev": 4.1, "y1": 4.5, "rise": -0.03, "low12": 4.0}
+- `04:26:57` other {"c": "LNS13327709", "n": "Unemployment rate including the underemployed (U-6)", "k": "rate", "m": "2026-11", "v": 7.5, "prev": 7.9, "y1": 8.7, "rise": -0.07, "low12": 7.5}
+- `04:26:57` other {"c": "LNS11300000", "n": "Labor force participation rate", "k": "rate", "m": "2026-11", "v": 61.8, "prev": 61.9, "y1": 62.5, "rise": 0.33, "low12": 61.4}
+- `04:26:57` other {"c": "LNS12300060", "n": "Employment rate, ages 25 to 54", "k": "rate", "m": "2026-11", "v": 80.7, "prev": 80.7, "y1": 80.6, "rise": 0.37, "low12": 80.2}
+- `04:26:57` breadth last [['2026-06', 64.2, 58.2], ['2026-07', 53.7, 61.2], ['2026-08', 58.2, 61.2], ['2026-09', 61.2, 52.2], ['2026-10', 68.7, 62.7], ['2026-11', 61.2, 52.2]]
+- `04:26:57` ✅ dry done

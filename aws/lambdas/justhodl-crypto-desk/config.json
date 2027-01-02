@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "architectures": ["arm64"],
+ "update_architecture": true,
+ "memory": 2048,
+ "timeout": 300,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Crypto home page: every crypto tool with today's line, the coin screener, fees and revenue by protocol and chain (data/crypto-desk.json)",
+ "env": {"S3_BUCKET": "justhodl-dashboard-live"},
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-crypto-desk-daily",
+  "cron": "cron(35 14 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Crypto desk, daily 14:35 UTC, after the other crypto engines"
+ }
+}

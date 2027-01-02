@@ -1,0 +1,19 @@
+{
+  "function_name": "justhodl-opportunity-calibrator",
+  "region": "us-east-1",
+  "runtime": "python3.12",
+  "handler": "lambda_function.lambda_handler",
+  "memory": 256,
+  "timeout": 240,
+  "architectures": [
+    "x86_64"
+  ],
+  "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Opportunity Engine Calibrator - measures each scoring factor's Information Coefficient from matured snapshots and writes shrinkage-blended weights to SSM. Output data/opportunity-calibration.json.",
+  "environment": {},
+  "schedule": {
+    "rule_name": "opportunity-calibrator-daily-resurrected",
+    "cron": "cron(20 14 * * ? *)",
+    "description": "Opportunity calibrator, daily 14:20 UTC (the live rule; the weekly rule and its Scheduler copy were retired, config/cadence-plan.json)"
+  }
+}

@@ -1,0 +1,15 @@
+{
+ "why": "2026-12-22: calls are logged only from files someone still writes (aws/shared/current_document.py)",
+ "sources": {
+  "aws/lambdas/justhodl-signal-logger/source/lambda_function.py": {
+   "before_sha256": "a775976383c05a4a6b3cacf17e1bf59b88a71c32c6e4d9cd2c88626c4a35008a",
+   "after_sha256": "25190d400235a65d180ce99520daab10c6211965e5527f81e13cec1ac1784dbd",
+   "edits": [
+    [
+     "        return json.loads(obj[\"Body\"].read().decode(\"utf-8\"))\n    except Exception as e:\n        print(f\"[S3] {key}: {e}\"); return {}",
+     "        # A call is logged only from a file someone still writes (three had stopped in September and November).\n        return __import__(\"current_document\").current(key, json.loads(obj[\"Body\"].read().decode(\"utf-8\")))\n    except Exception as e:\n        print(f\"[S3] {key}: {e}\"); return {}"
+    ]
+   ]
+  }
+ }
+}

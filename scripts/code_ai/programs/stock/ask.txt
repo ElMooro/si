@@ -1,0 +1,9 @@
+Build a stock room program in Python: one file, stock.py, standard library only. It keeps its data in an SQLite file so that it is still there at the next call.
+
+python3 stock.py --db room.db add NAME QTY PLACE      puts QTY pieces of NAME at PLACE (more pieces if there are some already)
+python3 stock.py --db room.db take NAME QTY PLACE     takes pieces away
+python3 stock.py --db room.db move NAME QTY FROM TO   moves pieces
+python3 stock.py --db room.db list [--place PLACE]    prints a JSON list [{"name": "bolt", "place": "A1", "qty": 5}] sorted by name, then place; places where nothing is left are not shown
+python3 stock.py --db room.db total                   prints a JSON object {"bolt": 12} with the pieces of each name over all places, sorted by name; a name with nothing left is not shown
+
+add, take and move print nothing. QTY is a whole number above zero. Names and places may contain spaces, quotes and letters of any language. When a call can't be done (not enough pieces there, a wrong QTY, moving to the same place), nothing changes, a message goes to stderr and the exit code is 1.

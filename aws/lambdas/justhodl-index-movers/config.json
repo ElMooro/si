@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 512,
+ "timeout": 240,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Index point movers (data/index-movers.json): each member's points of the S&P 500, Dow and Russell 2000 move over 1 day to 6 months, lifts, drags, sectors, breadth",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-index-movers-daily",
+  "cron": "cron(22 4 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Index point movers, daily 04:22 UTC: after the strength desk's 03:40 run"
+ }
+}

@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MA Mean-Reversion — Measured, Not Believed — JustHodl AI</title>
+<style>
+:root{--bg:#0a0e14;--bg1:#10151f;--bg2:#161d2a;--border:#1d2636;--fg0:#e8edf5;--fg2:#a8b3c7;--fg3:#5d6b82;--mono:'IBM Plex Mono',ui-monospace,monospace;--cyan:#22d3ee;--green:#34d399;--amber:#fbbf24;--red:#ff5577;--violet:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg0);font-family:Inter,system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(10,14,20,.93);backdrop-filter:blur(8px);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand .dot{display:inline-block;width:8px;height:8px;background:var(--cyan);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--cyan)}
+nav a{color:var(--fg2);text-decoration:none;font-size:12.5px;margin-left:14px}nav a:hover,nav a.on{color:var(--cyan)}
+.wrap{max-width:1150px;margin:0 auto;padding:22px}
+h1{font-size:25px;margin:6px 0}.grad{background:linear-gradient(90deg,var(--green),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--fg2);font-size:13.5px;line-height:1.6;max-width:920px}
+.sec{font-family:var(--mono);font-size:11.5px;letter-spacing:2px;color:var(--fg3);margin:24px 0 10px;text-transform:uppercase}
+.shelves{display:flex;gap:12px;flex-wrap:wrap}
+.sh{background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:12px 16px;font-family:var(--mono)}
+.sh b{font-size:18px}.sh .m{font-size:10.5px;color:var(--fg3);margin-top:3px;line-height:1.5}
+.near{border-color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:12px;background:var(--bg1);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px}
+th{font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--fg3);text-align:right;padding:9px;border-bottom:1px solid var(--border);background:var(--bg2)}
+th:first-child,td:first-child{text-align:left}td{padding:8px 9px;border-bottom:1px solid var(--border);text-align:right;font-family:var(--mono)}
+.hi{color:var(--green)}.lo{color:var(--red)}
+.note{color:var(--fg3);font-size:11.5px;line-height:1.6;margin-top:22px;border-top:1px solid var(--border);padding-top:12px}
+.loading{color:var(--fg3);font-family:var(--mono);padding:30px;text-align:center}
+.tabs span{font-family:var(--mono);font-size:11px;padding:4px 12px;border:1px solid var(--border);border-radius:8px;margin-right:6px;cursor:pointer;color:var(--fg2)}
+.tabs span.on{color:var(--cyan);border-color:var(--cyan)}
+.bigtabs{display:flex;gap:8px;margin:18px 0 4px}.bigtabs span{font-family:var(--mono);font-size:12px;padding:7px 16px;border:1px solid var(--border);border-radius:10px;cursor:pointer;color:var(--fg2);background:var(--bg1)}
+.bigtabs span.on{color:#0a0e14;background:linear-gradient(90deg,var(--green),var(--cyan));font-weight:700;border-color:transparent}
+.xgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:860px){.xgrid{grid-template-columns:1fr}}
+.xcol h4{font-family:var(--mono);font-size:12px;letter-spacing:1px;margin:4px 0 8px}
+.xrow{background:var(--bg1);border:1px solid var(--border);border-radius:10px;padding:9px 12px;margin-bottom:8px;font-family:var(--mono);font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.xrow.m200{border-width:2px}.up .xrow.m200{border-color:var(--green);background:rgba(52,211,153,.06)}.down .xrow.m200{border-color:var(--red);background:rgba(255,85,119,.06)}
+.badge{font-size:9.5px;letter-spacing:1px;padding:2px 8px;border-radius:6px;font-weight:800}
+.up .badge{background:rgba(52,211,153,.15);color:var(--green)}.down .badge{background:rgba(255,85,119,.15);color:var(--red)}
+.rec{color:var(--fg3);font-size:10.5px}.rec b{color:var(--fg2)}
+.idxstrip{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.statrow{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.stat{background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:12px 16px;font-family:var(--mono);min-width:200px}
+.stat h5{margin:0 0 6px;font-size:10px;letter-spacing:1.5px;color:var(--fg3);text-transform:uppercase}
+.stat .big{font-size:19px;font-weight:800}.stat .m{font-size:10.5px;color:var(--fg3);margin-top:4px;line-height:1.7}
+.rules{background:var(--bg1);border:1px solid var(--violet);border-radius:12px;padding:12px 16px;font-size:12px;color:var(--fg2);line-height:1.7;margin-bottom:14px}
+.hm{display:grid;grid-template-columns:70px repeat(3,1fr);gap:5px;font-family:var(--mono);font-size:11px;max-width:560px;margin-bottom:14px}
+.hm div{padding:9px 6px;border-radius:8px;text-align:center}.hm .hd{color:var(--fg3);background:none;font-size:10px}
+.zneg{color:var(--green)}.zpos{color:var(--red)}
+
+
+</style></head><body>
+<header><div class="brand"><span class="dot"></span>JustHodl<span style="color:var(--fg3)">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/ignition.html">Ignition</a><a href="/ma-reversion.html" class="on">📐 MA Reversion</a><a href="/confluence.html">Confluence</a><a href="/skill.html">Skill</a></nav></header>
+<div class="wrap">
+<h1>MA Mean-Reversion — <span class="grad">measured, not believed</span></h1>
+<p class="sub">The crowd watches the 20/50/100/200-day moving averages and assumes "that's where buying liquidity comes in." This page measures that belief on <b>every daily close on file since <span class="since">the start of the record</span></b>: every touch, breakdown and reclaim, split bull/bear, with real n, hit rates and <b>shelf depth</b> (how far below the MA the dip actually goes before the bid shows up). Stock setups require an uptrend and are ranked by each name's <b>own</b> historical bounce rate — folklore gets no free conviction here.</p>
+<div class="bigtabs" id="bigtabs"><span data-p="cross" class="on">🚦 Crossings</span><span data-p="lab">🌀 Reversion Lab</span><span data-p="tables">📊 Tables</span><span data-p="setups">🎯 Setups</span></div>
+<div id="pane-cross">
+<div class="sec">🤖 AI DESK BRIEFING</div>
+<div id="aibrief" style="background:var(--bg1,#10151f);border:1px solid #a78bfa55;border-radius:12px;padding:13px 16px;margin-bottom:6px;color:var(--fg2,#a8b3c7)"><span style="color:#5d6b82">loading…</span></div>
+<div class="sec">Index crossings (last 3 sessions)</div><div class="idxstrip" id="idxx"><span class="loading">Loading…</span></div>
+<div class="sec">Stocks breaking up / breaking down — 200·100·50·20 DMA</div>
+<div class="xgrid"><div class="xcol up"><h4 style="color:var(--green)">▲ BREAKING UP</h4><div id="xup"></div></div>
+<div class="xcol down"><h4 style="color:var(--red)">▼ BREAKING DOWN</h4><div id="xdn"></div></div></div>
+</div>
+<div id="pane-lab" style="display:none">
+<div class="sec">The two-layer model — rules in plain English</div><div class="rules" id="rules"></div>
+<div class="sec">Proof — SPX since <span class="since">the start of the record</span>, in-sample vs out-of-sample</div><div class="statrow" id="proof"></div>
+<div class="sec">Regime layer, measured (where mean-reversion lives and dies)</div><div id="regimes"></div>
+<div class="sec">Parameter heatmap — MA × z-entry (win% / expectancy / n)</div><div class="hm" id="hm"></div>
+<div class="sec">SMA vs EMA · QQQ check</div><div id="matype"></div>
+<div class="sec">Trade examples — best & worst (real dates)</div><div id="examples"></div>
+<div class="sec">🌀 Live stretch scan — z vs 50DMA, regime-labeled</div><div class="idxstrip" id="zidx"></div><div id="zscan"></div>
+</div>
+<div id="pane-tables" style="display:none">
+<div class="sec">Live shelves</div><div class="shelves" id="shelves"><span class="loading">Loading…</span></div>
+<div class="sec">Touch-from-above → forward returns <span class="tabs" id="tabs"></span></div><div id="touch"></div>
+<div class="sec">Stretch vs 200DMA → +21d (the gravity map)</div><div id="stretch"></div>
+<div class="sec">Golden / Death cross record</div><div id="cross"></div>
+</div>
+<div id="pane-setups" style="display:none">
+<div class="sec">🎯 Stock setups (at a major MA, uptrend, own record shown)</div><div id="setups"></div>
+</div>
+<div class="note" id="note"></div>
+</div>
+<script>
+const PX='https://justhodl-data-proxy.raafouis.workers.dev';
+async function gj(p){try{const r=await fetch(`https://justhodl.ai/${p}?t=${Date.now()}`);if(r.ok)return await r.json();}catch(e){}try{const r=await fetch(`${PX}/${p}?t=${Date.now()}`);if(r.ok)return await r.json();}catch(e){}return null;}
+const esc=s=>String(s==null?'—':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+let D=null,IDX='spx';
+document.getElementById('bigtabs').onclick=e=>{const p=e.target.dataset.p;if(!p)return;
+  document.querySelectorAll('#bigtabs span').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
+  for(const k of ['cross','lab','tables','setups'])document.getElementById('pane-'+k).style.display=k===p?'':'none';};
+function rec(r){if(!r)return '<span class="rec">no record</span>';
+  if(r.hit_pct==null)return `<span class="rec">own n=${r.n||0} (thin)</span>`;
+  const c=r.hit_pct>=60?'var(--green)':r.hit_pct<=45?'var(--red)':'var(--fg2)';
+  return `<span class="rec">own: <b style="color:${c}">${r.hit_pct}%</b> +21d · med ${r.median_pct>0?'+':''}${r.median_pct}% · n${r.n}</span>`;}
+function xrow(c){const hi=c.ma===200;
+  return `<div class="xrow m${c.ma}"><span><b>${esc(c.ticker)}</b> <span class="badge">${c.ma}DMA${hi?' · HIGH':''}</span></span>
+  <span class="rec">${esc(c.cross_date)} · vol ${c.vol_ratio??'—'}× · now ${c.dist_pct>0?'+':''}${c.dist_pct}%</span>${rec(c.own_record_21d)}</div>`;}
+function stat(t,x,extra){if(!x||!x.n)return `<div class="stat"><h5>${t}</h5><div class="big">—</div></div>`;
+  return `<div class="stat"><h5>${t}</h5><div class="big ${x.win_pct>=60?'hi':x.win_pct<=48?'lo':''}">${x.win_pct}% win</div>
+  <div class="m">exp ${x.expectancy_pct>0?'+':''}${x.expectancy_pct}% · med ${x.median_pct>0?'+':''}${x.median_pct}% · n=${x.n}<br>hold ${x.avg_hold_d??'—'}d · MAE ${x.med_mae_pct??'—'}% · worst ${x.worst_pct??'—'}%${extra||''}</div></div>`;}
+function renderLab(){
+  const L=D.reversion_lab; if(!L){return;}
+  document.getElementById('rules').textContent=L.rules;
+  const H=L.headline||{},y0=String(L.first_date||(D.spx||{}).first_date||'').slice(0,4);
+  document.querySelectorAll('.since').forEach(e=>{e.textContent=y0});
+  document.getElementById('proof').innerHTML=
+    stat(`FULL ${y0}+ · ${H.ma}DMA z≤−${H.z_entry}`,H.full)+
+    stat(`IN-SAMPLE ${y0}-09`,H.in_sample_71_09)+
+    stat('OUT-OF-SAMPLE 2010+',H.out_of_sample_10_now);
+  const R=L.regime_breakdown||{};
+  document.getElementById('regimes').innerHTML=`<table><thead><tr><th>Regime filter</th><th>n</th><th>Win%</th><th>Expectancy</th><th>Median</th><th>Hold</th></tr></thead><tbody>${
+    ['all','bull','bear','chop','trend'].filter(r=>R[r]).map(r=>{const x=R[r];const warn=r==='trend';
+    return `<tr><td>${r.toUpperCase()}${warn?' ⛔ don\u2019t-fade zone':''}${r==='chop'?' ✅ revert home':''}</td><td>${x.n||0}</td><td class="${(x.win_pct||0)>=60?'hi':(x.win_pct||0)<=48?'lo':''}">${x.win_pct??'—'}%</td><td>${x.expectancy_pct>0?'+':''}${x.expectancy_pct??'—'}%</td><td>${x.median_pct??'—'}%</td><td>${x.avg_hold_d??'—'}d</td></tr>`;}).join('')}</tbody></table>`;
+  const hm=L.heatmap||[];
+  let g='<div class="hd"></div>'+[1.5,2,2.5].map(z=>`<div class="hd">z≤−${z}</div>`).join('');
+  for(const m of [20,50,100,200]){g+=`<div class="hd" style="text-align:right;padding-right:8px">${m}DMA</div>`;
+    for(const z of [1.5,2,2.5]){const c=hm.find(x=>x.ma===m&&x.z===z)||{};const w=c.win_pct||0;
+      const bg=w?`rgba(${w>=58?'52,211,153':w<=50?'255,85,119':'251,191,36'},${0.10+Math.min(0.5,Math.abs(w-54)/30)})`:'var(--bg1)';
+      g+=`<div style="background:${bg};border:1px solid var(--border)"><b>${c.win_pct??'—'}%</b><br><span style="color:var(--fg3);font-size:9.5px">${c.expectancy_pct>0?'+':''}${c.expectancy_pct??'—'}% · n${c.n??'—'}</span></div>`;}}
+  document.getElementById('hm').innerHTML=g;
+  const M=L.ema_vs_sma||{},Q=L.qqq_headline;
+  document.getElementById('matype').innerHTML=`<table><thead><tr><th>Variant</th><th>n</th><th>Win%</th><th>Expectancy</th><th>Hold</th></tr></thead><tbody>${
+    Object.entries(M).map(([t,x])=>`<tr><td>${t} ${H.ma}DMA z≤−${H.z_entry} (SPX)</td><td>${x.n??0}</td><td>${x.win_pct??'—'}%</td><td>${x.expectancy_pct>0?'+':''}${x.expectancy_pct??'—'}%</td><td>${x.avg_hold_d??'—'}d</td></tr>`).join('')}
+    ${Q?`<tr><td>SMA ${H.ma}DMA z≤−${H.z_entry} (QQQ ${String((D.qqq||{}).first_date||'').slice(0,4)}+)</td><td>${Q.n}</td><td>${Q.win_pct}%</td><td>${Q.expectancy_pct>0?'+':''}${Q.expectancy_pct}%</td><td>${Q.avg_hold_d}d</td></tr>`:''}</tbody></table>`;
+  const E=L.trade_examples||{};
+  const exr=(t,arr,cls)=>(arr||[]).map(x=>`<div class="xrow"><span><b class="${cls}">${t}</b> ${esc(x[0])} → ${esc(x[1])}</span><span>${x[2]>0?'+':''}${x[2]}% in ${x[3]}d · MAE ${x[4]}%</span></div>`).join('');
+  document.getElementById('examples').innerHTML=exr('WIN',E.best,'hi')+exr('LOSS',E.worst,'lo')||'<div class="loading">—</div>';
+  const ZS=D.stretch_scan||{};
+  document.getElementById('zidx').innerHTML=(ZS.indexes||[]).map(r=>`<div class="sh"><b>${esc(r.ticker)}</b> z ${r.z50}<div class="m">${esc(r.regime)} · ER ${r.er60}</div></div>`).join('')||'—';
+  const rows=(ZS.stocks||[]).filter(r=>Math.abs(r.z50)>=1.5);
+  document.getElementById('zscan').innerHTML=rows.length?`<table><thead><tr><th>Ticker</th><th>z (50DMA)</th><th>Regime</th><th>ER60</th><th>Own z≤−2 record</th><th>Px</th></tr></thead><tbody>${rows.map(r=>{const o=r.own_record||{};
+    return `<tr><td><b>${esc(r.ticker)}</b></td><td class="${r.z50<=-2?'zneg':r.z50>=2?'zpos':''}">${r.z50}</td><td>${esc(r.regime)}${r.regime==='TREND'&&r.z50<=-1.8?' ⛔':''}${r.regime==='CHOP'&&r.z50<=-1.8?' ✅':''}</td><td>${r.er60??'—'}</td><td>${o.win_pct!=null?o.win_pct+'% · med '+o.median_pct+'% · n'+o.n:'thin'}</td><td>${r.px}</td></tr>`;}).join('')}</tbody></table>`:'<div class="loading">Nothing stretched beyond |z|≥1.5 right now.</div>';
+}
+function renderCross(){
+  const X=(D.crossings)||{};
+  const idx=(X.indexes||[]);
+  document.getElementById('idxx').innerHTML=idx.length?idx.map(c=>`<div class="sh ${c.direction==='UP'?'near':''}" style="border-color:${c.direction==='UP'?'var(--green)':'var(--red)'}"><b>${esc(c.ticker)}</b> ${c.direction==='UP'?'▲':'▼'} ${c.ma}DMA<div class="m">${esc(c.cross_date)} · vol ${c.vol_ratio??'—'}× · ${rec(c.own_record_21d)}</div></div>`).join(''):'<span class="loading">No index crossings in the last 3 sessions.</span>';
+  const up=(X.stocks_up||[]),dn=(X.stocks_down||[]);
+  document.getElementById('xup').innerHTML=up.length?up.map(xrow).join(''):'<div class="loading">None.</div>';
+  document.getElementById('xdn').innerHTML=dn.length?dn.map(xrow).join(''):'<div class="loading">None.</div>';
+}
+function cell(s,inv){if(!s)return '<td>—</td>';const good=inv?s.hit_pct>=55:s.hit_pct>=55;return `<td class="${good?'hi':s.hit_pct<=45?'lo':''}">${s.median_pct>0?'+':''}${s.median_pct}% <span style="color:var(--fg3)">(${s.hit_pct}%✓ n${s.n})</span></td>`;}
+function render(){
+  const X=D[IDX]; if(!X){document.getElementById('touch').innerHTML='<div class="loading">n/a</div>';return;}
+  const cur=X.current||{};
+  document.getElementById('shelves').innerHTML=[20,50,100,200].map(m=>{
+    const d=cur['dist_ma'+m+'_pct'];const near=cur.nearest_shelf&&cur.nearest_shelf.ma===m;
+    return `<div class="sh ${near?'near':''}"><b>${m}DMA</b> ${cur['ma'+m]??'—'}<div class="m">${d!=null?(d>0?'+':'')+d+'% away':'—'}${near?' · NEAREST SHELF':''}</div></div>`;}).join('')
+    +`<div class="sh"><b>${esc(X.label)}</b> ${cur.close}<div class="m">${esc(cur.as_of)} · ${X.n_days} sessions</div></div>`;
+  let rows='';
+  for(const m of [20,50,100,200]){
+    for(const reg of ['bull','bear']){
+      const e=(X.events||{})['ma'+m+'_'+reg]||{};const t=e.touch||{};
+      rows+=`<tr><td>${m}DMA · ${reg}</td><td>${e.touch_n??0}</td>${cell(t[5])}${cell(t[21])}${cell(t[63])}<td>${e.shelf_depth_med_pct??'—'}%</td><td>${e.breakdown_n??0} → ${(e.breakdown&&e.breakdown[21])?((e.breakdown[21].median_pct>0?'+':'')+e.breakdown[21].median_pct+'% ('+e.breakdown[21].hit_pct+'%↓✓)'):'—'}</td></tr>`;
+    }
+  }
+  document.getElementById('touch').innerHTML=`<table><thead><tr><th>MA · regime</th><th>Touches</th><th>+5d</th><th>+21d</th><th>+63d</th><th>Shelf depth</th><th>Breakdowns → +21d</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const st=X.stretch_vs_200||{};
+  document.getElementById('stretch').innerHTML=`<table><thead><tr><th>Distance vs 200DMA</th><th>n</th><th>+21d median</th><th>% positive</th></tr></thead><tbody>${['<-10%','-10..-5%','-5..0%','+0..+5%','+5..+10%','>+10%'].filter(b=>st[b]).map(b=>`<tr><td>${esc(b)}</td><td>${st[b].n}</td><td class="${st[b].med_21d_pct>0?'hi':'lo'}">${st[b].med_21d_pct>0?'+':''}${st[b].med_21d_pct}%</td><td>${st[b].pos_pct}%</td></tr>`).join('')}</tbody></table>`;
+  const cr=X.crosses||{};
+  document.getElementById('cross').innerHTML=`<table><thead><tr><th>Cross</th><th>n</th><th>+21d</th><th>+63d</th></tr></thead><tbody>
+    <tr><td>Golden (50>200)</td><td>${cr.golden_n??0}</td>${cell((cr.golden||{})[21])}${cell((cr.golden||{})[63])}</tr>
+    <tr><td>Death (50<200)</td><td>${cr.death_n??0}</td>${cell((cr.death||{})[21],true)}${cell((cr.death||{})[63],true)}</tr></tbody></table>`;
+}
+async function load(){
+  D=await gj('data/ma-reversion.json');
+  if(!D){document.getElementById('shelves').innerHTML='<span class="loading">brief unavailable — first run pending</span>';return;}
+  const tabs=document.getElementById('tabs');
+  tabs.innerHTML=['spx','qqq'].filter(k=>D[k]).map(k=>`<span class="${k===IDX?'on':''}" data-k="${k}">${k.toUpperCase()}</span>`).join('');
+  tabs.onclick=e=>{const k=e.target.dataset.k;if(k){IDX=k;tabs.querySelectorAll('span').forEach(s=>s.classList.toggle('on',s.dataset.k===k));render();}};
+  render();
+  renderCross();
+  renderLab();
+  const su=(D.stock_setups||[]).map(r=>`<tr><td><b>${esc(r.ticker)}</b></td><td>${r.at_ma}DMA</td><td>+${r.dist_pct}%</td><td class="${(r.own_hit10_pct||0)>=60?'hi':(r.own_hit10_pct||0)<=45&&r.own_touch_n>=8?'lo':''}">${r.own_hit10_pct??'—'}% <span style="color:var(--fg3)">(n${r.own_touch_n})</span></td><td>+${r.above_200_pct}%</td><td>${r.px}</td></tr>`).join('');
+  document.getElementById('setups').innerHTML=su?`<table><thead><tr><th>Ticker</th><th>At</th><th>Above MA</th><th>Own +10d hit</th><th>vs 200</th><th>Px</th></tr></thead><tbody>${su}</tbody></table>`:'<div class="loading">No names sitting at a major MA in an uptrend right now.</div>';
+  document.getElementById('note').textContent=`${D.methodology} · ${D.signals_logged} logged today · v${D.version} · ${D.generated_at} · Research, not advice.`;
+}
+load();
+
+async function aiPanel(key,mount){
+  const el=document.getElementById(mount); if(!el)return;
+  try{
+    const PXA='https://justhodl-data-proxy.raafouis.workers.dev';
+    let r=await fetch('https://justhodl.ai/data/'+key+'.json?t='+Date.now()).catch(()=>null);
+    if(!r||!r.ok)r=await fetch(PXA+'/data/'+key+'.json?t='+Date.now()).catch(()=>null);
+    if(!r||!r.ok)throw 0;
+    const b=await r.json();
+    const skip=new Set(['context_id','title','output_key','generated_at','generated_at_utc','model','error','tokens','cost_usd','schema_version']);
+    let h='';
+    if(b.headline)h+=`<div style="font-size:15px;font-weight:700;color:var(--fg-1,#e8edf5);margin-bottom:8px">${esc(b.headline)}</div>`;
+    const lab=k=>k.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+    for(const[k,v]of Object.entries(b)){
+      if(skip.has(k)||k==='headline'||v==null)continue;
+      if(typeof v==='string'&&v.length>1)h+=`<div style="margin:7px 0"><b style="color:#a78bfa;font-family:var(--mono,monospace);font-size:10px;letter-spacing:1px;text-transform:uppercase">${esc(lab(k))}</b><div style="font-size:12.5px;line-height:1.65">${esc(v)}</div></div>`;
+      else if(Array.isArray(v)&&v.length&&typeof v[0]==='string')h+=`<div style="margin:7px 0"><b style="color:#a78bfa;font-family:var(--mono,monospace);font-size:10px;letter-spacing:1px;text-transform:uppercase">${esc(lab(k))}</b>${v.map(x=>`<div style="font-size:12.5px;line-height:1.6">• ${esc(x)}</div>`).join('')}</div>`;
+      else if(Array.isArray(v)&&v.length&&typeof v[0]==='object')h+=`<div style="margin:7px 0"><b style="color:#a78bfa;font-family:var(--mono,monospace);font-size:10px;letter-spacing:1px;text-transform:uppercase">${esc(lab(k))}</b>${v.slice(0,8).map(o=>`<div style="font-size:12px;line-height:1.55;margin:4px 0;padding:6px 9px;background:rgba(167,139,250,.05);border-radius:8px">${o.ticker?`<b>${esc(o.ticker)}</b> · `:''}${esc(o.headline||o.thesis||o.text||o.what||JSON.stringify(o).slice(0,180))}</div>`).join('')}</div>`;
+    }
+    el.innerHTML=h||'<span style="color:#5d6b82">AI brief generating — next 4-hour router cycle.</span>';
+    const gen=b.generated_at||b.generated_at_utc;
+    if(gen)el.insertAdjacentHTML('beforeend',`<div style="color:#5d6b82;font-size:10px;margin-top:8px;font-family:var(--mono,monospace)">model-written ${esc(String(gen).slice(0,16))} · bound to this page's measured tables</div>`);
+  }catch(e){el.innerHTML='<span style="color:#5d6b82">AI brief generates on the next 4-hour router cycle.</span>';}
+}
+
+aiPanel('ma-reversion-decisive-call','aibrief');
+</script>  <script src="/jh-enhance.js" data-feed="data/ma-reversion.json" data-bars="stretch_scan.stocks:ticker:z50" data-title="MA reversion — 50-day stretch (z-score)" data-sub="mean-reversion candidates" ></script>
+  <script src="/jh-page-ai.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

@@ -1,0 +1,22 @@
+{
+ "runtime": "python3.12",
+ "architectures": [
+  "arm64"
+ ],
+ "update_architecture": true,
+ "memory": 3008,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Beta vs leaders per market (data/beta-leaders/groups.json + g/<group>.json): each market's real leaders vs its high-beta names (crypto, sectors, chips, banks, gold, ...); tested records",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-beta-leaders-daily",
+  "cron": "cron(35 3 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Beta vs leaders indicator, daily 03:35 UTC: after the warehouse writes the closed session (about 02:45)"
+ }
+}

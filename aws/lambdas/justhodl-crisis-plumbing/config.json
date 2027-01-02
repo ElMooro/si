@@ -1,0 +1,9 @@
+{
+  "function_name": "justhodl-crisis-plumbing",
+  "runtime": "python3.12",
+  "memory": 768,
+  "timeout": 240,
+  "handler": "lambda_function.lambda_handler",
+  "schedule": "cron(54 14 * * ? *)",
+  "description": "Native official conditions, credit, rates and OFR original-source research; no portfolio authority"
+}

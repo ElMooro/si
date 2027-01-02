@@ -1,0 +1,758 @@
+{
+  "status": "code_page_and_original_new_policy_publication_accepted_with_partial_source_coverage",
+  "originals": {
+    "aws/lambdas/justhodl-credit-stress/source/credit_research_model.py": {
+      "fixture": "tests/fixtures/pre-credit-cadence-aws--lambdas--justhodl-credit-stress--source--credit_research_model.py.txt",
+      "bytes": 22244,
+      "sha256": "d27df11b694328e6c287bdb44e4d431a33d3d3f461f6e05f3db017eaec67b839"
+    },
+    "aws/lambdas/justhodl-credit-stress/source/credit_research_store.py": {
+      "fixture": "tests/fixtures/pre-credit-cadence-aws--lambdas--justhodl-credit-stress--source--credit_research_store.py.txt",
+      "bytes": 16811,
+      "sha256": "ab3f802c58ebedc73b8b1d710ed4ea898d710604844d9b936cf8668d1e453853"
+    },
+    "aws/shared/credit_research.py": {
+      "fixture": "tests/fixtures/pre-credit-cadence-aws--shared--credit_research.py.txt",
+      "bytes": 6867,
+      "sha256": "3d65d34b553e1ff6266de018e8c4d7dadcf56de3ca69ea31a63f86a349bc867e"
+    },
+    "jh-credit-research.js": {
+      "fixture": "tests/fixtures/pre-credit-cadence-jh-credit-research.js.txt",
+      "bytes": 20064,
+      "sha256": "202cdf0d42e42b7bb1384d15c93fe231d924aacc9d34a206567be50eb17e3b59"
+    },
+    "credit/index.html": {
+      "fixture": "tests/fixtures/pre-credit-cadence-credit--index.html.txt",
+      "bytes": 4203,
+      "sha256": "bfa4977d098e92e50ed67fdf9f068487624c8d6cd5f43b51528b8008447dc875"
+    },
+    "aws/lambdas/justhodl-bond-desk/source/bond_credit.py": {
+      "fixture": "tests/fixtures/pre-credit-cadence-aws--lambdas--justhodl-bond-desk--source--bond_credit.py.txt",
+      "bytes": 6629,
+      "sha256": "4abe8eee60dfe3d743ccc596c2acc7423d379623fd4c6f3da2e159f21f3faec9"
+    },
+    "aws/lambdas/justhodl-bond-desk/source/verify_bond_credit.py": {
+      "fixture": "tests/fixtures/pre-credit-cadence-aws--lambdas--justhodl-bond-desk--source--verify_bond_credit.py.txt",
+      "bytes": 2040,
+      "sha256": "c85b6d66a224b058fb7ce3264530c46ed6ae9791734e7a49b1876fa7feee4aed"
+    },
+    "aws/lambdas/justhodl-bond-desk/source/bond_credit_store.py": {
+      "fixture": "tests/fixtures/pre-credit-cadence-aws--lambdas--justhodl-bond-desk--source--bond_credit_store.py.txt",
+      "bytes": 7049,
+      "sha256": "e7c711555764df117c588064b041d41cfc3f8e5073c89bc12590806cac78bfe5"
+    },
+    "aws/lambdas/justhodl-bond-desk/source/bond_credit_qualification.py": {
+      "fixture": "tests/fixtures/pre-credit-cadence-aws--lambdas--justhodl-bond-desk--source--bond_credit_qualification.py.txt",
+      "bytes": 557,
+      "sha256": "9681a9436172e947d078950afd2726a1492821817c7b3c7d8649b2f29582d36c"
+    },
+    "aws/lambdas/justhodl-bond-desk/source/lambda_function.py": {
+      "fixture": "tests/fixtures/pre-credit-cadence-aws--lambdas--justhodl-bond-desk--source--lambda_function.py.txt",
+      "bytes": 29504,
+      "sha256": "d608acd39164f5161812ccdcb8b5a4b312d02a0d4332f16ae649fdab3557196b"
+    }
+  },
+  "accepted_candidate": {
+    "operation": 6300,
+    "run": 36458397831,
+    "compiler": {
+      "bytes": 4198,
+      "sha256": "2fff74a2ec913299ff08cbb76d06b93b2cc395b2149e4ed3b7281e7fc25f2ba8"
+    },
+    "new_policy_native_logic_ast_matches_candidate": true
+  },
+  "native_producer_changes": {
+    "model_arithmetic_changed": false,
+    "store_emits_version": "2.1.0",
+    "new_inputs_record_collection_policy": true,
+    "new_complete_compiler_count": 4,
+    "legacy_complete_compiler_count": 3,
+    "legacy_expiry_preserved": true,
+    "original_schedules_preserved": true
+  },
+  "affected_functions": [
+    "justhodl-ai-chat",
+    "justhodl-bond-desk",
+    "justhodl-bottleneck-boom",
+    "justhodl-capitulation",
+    "justhodl-credit-composite",
+    "justhodl-credit-stress",
+    "justhodl-cycle-clock",
+    "justhodl-market-extremes",
+    "justhodl-morning-intelligence",
+    "justhodl-vol-radar"
+  ],
+  "consumer_tests": [
+    {
+      "function": "justhodl-ai-chat",
+      "exit_code": 0
+    },
+    {
+      "function": "justhodl-bottleneck-boom",
+      "exit_code": 0
+    },
+    {
+      "function": "justhodl-capitulation",
+      "exit_code": 0
+    },
+    {
+      "function": "justhodl-credit-composite",
+      "exit_code": 0
+    },
+    {
+      "function": "justhodl-cycle-clock",
+      "exit_code": 0,
+      "initial_exit_code": 1,
+      "repair": "Replaced a removed legacy Liquidity Agent function test with actual native retained-context boundary checks."
+    },
+    {
+      "function": "justhodl-market-extremes",
+      "exit_code": 0
+    },
+    {
+      "function": "justhodl-morning-intelligence",
+      "exit_code": 0
+    },
+    {
+      "function": "justhodl-vol-radar",
+      "exit_code": 0
+    }
+  ],
+  "legacy_bond_publication_replay": {
+    "checked_at": "2026-09-28T17:39:15.292273+00:00",
+    "generated_at": "2026-09-28T15:16:06.966947+00:00",
+    "version": "3.2.1",
+    "public_head": {
+      "bytes": 113080,
+      "sha256": "486a31a3e8c3d1016f6510353a60244aceea3631f7741b9ca17586900818b4b0"
+    },
+    "publication": {
+      "manifest_key": "data/bond-desk-research/publications/attempts/0441c83b09f901c23d39bcbac6d090ed4966336de9682fa1e03370640a99fa24.json",
+      "history_rows": 63,
+      "predecessor_history_rows": 62,
+      "previous_dates_unchanged": 62,
+      "snapshot_atomic": false,
+      "original_source_replayed_here": false
+    },
+    "flow_arithmetic": {
+      "contract": "bond-flow-independent-check.v1",
+      "cohorts": 11,
+      "windows_checked": 33,
+      "members_checked": 138,
+      "rational_sums": 66,
+      "complete_windows": 0,
+      "partial_windows": 33,
+      "unavailable_windows": 0,
+      "all_checks_passed": true,
+      "source_packet_sha256": "a4f02ac002dbddc6025bf7e7fb31131568688f12b4710a75ad5f10536d944930",
+      "source_original_replay_required_separately": true,
+      "historical_point_in_time_verified": false,
+      "forecast_qualified": false,
+      "sizing_eligible": false
+    },
+    "credit_arithmetic": {
+      "contract": "bond-credit-rational-check.v1",
+      "comparisons_checked": 0,
+      "unavailable_comparisons": 4,
+      "checks_passed": true,
+      "original_provider_replayed_here": false,
+      "forecast_qualified": false
+    },
+    "component_replay_verified": true,
+    "upstream_originals_replayed_here": false,
+    "other_regions_replayed_here": false,
+    "calls_eligible": false,
+    "sizing_eligible": false,
+    "scope": "Whole derived publication and history binding; flow/credit arithmetic and reviewed compiler closure. No forecast, portfolio or upstream-original qualification.",
+    "read_bytes": 2965553
+  },
+  "tests": {
+    "deployment_static": 511,
+    "deployment_shell": 12,
+    "frontend": 1678,
+    "page_graphs": 599,
+    "page_errors": 0,
+    "wired_feeds": 143,
+    "credit_native_tests": 26,
+    "credit_native_consumer_boundaries": 9,
+    "new_cadence_deployment_groups": 8,
+    "cross_language_policy_cases": 8
+  },
+  "preview": {
+    "legacy_current_count": "0 of 28",
+    "withheld_comparisons": 4,
+    "legacy_rule_visible": true,
+    "desktop_width": 1265,
+    "desktop_viewport": 1280
+  },
+  "exact_native_release_verified": true,
+  "normal_new_policy_publication_verified": false,
+  "scope": "Exact ten-function code/package/receipt and live page acceptance. The old Friday 2.0.0 publication is fully replayed and remains expired. Original scheduled 2.1.0 publication is still pending; no forecast or portfolio authority.",
+  "forecast_qualified": false,
+  "calls_eligible": false,
+  "sizing_eligible": false,
+  "execution_eligible": false,
+  "native_commit": "8f48fc660a266e93b03e42b4a8a8826aa420a36f",
+  "runtime_acceptance": {
+    "actual_runtimes": {
+      "justhodl-ai-chat": {
+        "code_sha256": "0+k7V4uRLWkz6IlW+VTI9ahYtzCcj9Y69D16RJg0Jxs=",
+        "source_files_checked": 28,
+        "handler_bytes": 59020,
+        "timeout": 60,
+        "memory_mb": 512,
+        "receipt": {
+          "status": "matched",
+          "commit": "8f48fc660a266e93b03e42b4a8a8826aa420a36f"
+        },
+        "schedules": [],
+        "function_name": "justhodl-ai-chat",
+        "runtime": "python3.12",
+        "handler": "lambda_function.lambda_handler",
+        "architectures": [
+          "x86_64"
+        ],
+        "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+        "ephemeral_storage_mb": 512
+      },
+      "justhodl-bond-desk": {
+        "code_sha256": "DqkxCPzMgYF9w/v532i93Fre0Aqq/Azm18kNchgGfLk=",
+        "source_files_checked": 18,
+        "handler_bytes": 29504,
+        "timeout": 180,
+        "memory_mb": 256,
+        "receipt": {
+          "status": "matched",
+          "commit": "8f48fc660a266e93b03e42b4a8a8826aa420a36f"
+        },
+        "schedules": [
+          {
+            "kind": "EventBridge rule",
+            "name": "justhodl-bond-desk-daily",
+            "state": "ENABLED",
+            "expression": "cron(15 15 ? * MON-FRI *)",
+            "native_targets": 1
+          }
+        ],
+        "function_name": "justhodl-bond-desk",
+        "runtime": "python3.12",
+        "handler": "lambda_function.lambda_handler",
+        "architectures": [
+          "x86_64"
+        ],
+        "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+        "ephemeral_storage_mb": 512
+      },
+      "justhodl-bottleneck-boom": {
+        "code_sha256": "aZmsMRBLr+YyPVnTen7hRFuKAyJlcukAhcskc4OVPZ4=",
+        "source_files_checked": 15,
+        "handler_bytes": 72458,
+        "timeout": 300,
+        "memory_mb": 512,
+        "receipt": {
+          "status": "matched",
+          "commit": "8f48fc660a266e93b03e42b4a8a8826aa420a36f"
+        },
+        "schedules": [
+          {
+            "kind": "EventBridge rule",
+            "name": "justhodl-bottleneck-boom-daily",
+            "state": "ENABLED",
+            "expression": "cron(45 12 * * ? *)",
+            "native_targets": 1
+          }
+        ],
+        "function_name": "justhodl-bottleneck-boom",
+        "runtime": "python3.12",
+        "handler": "lambda_function.lambda_handler",
+        "architectures": [
+          "x86_64"
+        ],
+        "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+        "ephemeral_storage_mb": 512
+      },
+      "justhodl-capitulation": {
+        "code_sha256": "Rr5etl/NU//cqP8CcTzjQLwve2UK6NdUA2FBCntASWQ=",
+        "source_files_checked": 15,
+        "handler_bytes": 1605,
+        "timeout": 60,
+        "memory_mb": 256,
+        "receipt": {
+          "status": "matched",
+          "commit": "8f48fc660a266e93b03e42b4a8a8826aa420a36f"
+        },
+        "schedules": [
+          {
+            "kind": "EventBridge rule",
+            "name": "capitulation-3h",
+            "state": "ENABLED",
+            "expression": "cron(45 */3 * * ? *)",
+            "native_targets": 1
+          }
+        ],
+        "function_name": "justhodl-capitulation",
+        "runtime": "python3.12",
+        "handler": "lambda_function.lambda_handler",
+        "architectures": [
+          "x86_64"
+        ],
+        "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+        "ephemeral_storage_mb": 512
+      },
+      "justhodl-credit-composite": {
+        "code_sha256": "O+JKgDpkGaCDMqpuQc6112QnH6kTwAaoZ+DTHmJRFws=",
+        "source_files_checked": 5,
+        "handler_bytes": 11831,
+        "timeout": 180,
+        "memory_mb": 256,
+        "receipt": {
+          "status": "matched",
+          "commit": "8f48fc660a266e93b03e42b4a8a8826aa420a36f"
+        },
+        "schedules": [
+          {
+            "kind": "EventBridge Scheduler",
+            "name": "justhodl-credit-composite-daily",
+            "state": "ENABLED",
+            "expression": "cron(40 21 ? * * *)",
+            "timezone": "UTC",
+            "native_targets": 1,
+            "group": "default"
+          }
+        ],
+        "function_name": "justhodl-credit-composite",
+        "runtime": "python3.12",
+        "handler": "lambda_function.lambda_handler",
+        "architectures": [
+          "x86_64"
+        ],
+        "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+        "ephemeral_storage_mb": 512
+      },
+      "justhodl-credit-stress": {
+        "code_sha256": "h5PiuI1uYbAhec/t2lbGCPWoc5EmBYp2je7ORPLtFg8=",
+        "source_files_checked": 10,
+        "handler_bytes": 1684,
+        "timeout": 300,
+        "memory_mb": 512,
+        "receipt": {
+          "status": "matched",
+          "commit": "8f48fc660a266e93b03e42b4a8a8826aa420a36f"
+        },
+        "schedules": [
+          {
+            "kind": "EventBridge rule",
+            "name": "justhodl-credit-stress-cadence",
+            "state": "ENABLED",
+            "expression": "cron(10 22 ? * MON-FRI *)",
+            "native_targets": 1
+          },
+          {
+            "kind": "EventBridge Scheduler",
+            "name": "credit-stress-sched",
+            "state": "ENABLED",
+            "expression": "cron(0 20 ? * MON-FRI *)",
+            "timezone": "UTC",
+            "native_targets": 1,
+            "group": "default"
+          }
+        ],
+        "function_name": "justhodl-credit-stress",
+        "runtime": "python3.12",
+        "handler": "lambda_function.lambda_handler",
+        "architectures": [
+          "x86_64"
+        ],
+        "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+        "ephemeral_storage_mb": 512
+      },
+      "justhodl-cycle-clock": {
+        "code_sha256": "8M9BePTr5rZfSclC1f2nPY1fKh/JHPuAX7OauJbUwtM=",
+        "source_files_checked": 24,
+        "handler_bytes": 1497,
+        "timeout": 300,
+        "memory_mb": 512,
+        "receipt": {
+          "status": "matched",
+          "commit": "8f48fc660a266e93b03e42b4a8a8826aa420a36f"
+        },
+        "schedules": [
+          {
+            "kind": "EventBridge rule",
+            "name": "justhodl-cycle-clock-daily",
+            "state": "ENABLED",
+            "expression": "cron(30 23 * * ? *)",
+            "native_targets": 1
+          }
+        ],
+        "function_name": "justhodl-cycle-clock",
+        "runtime": "python3.12",
+        "handler": "lambda_function.lambda_handler",
+        "architectures": [
+          "x86_64"
+        ],
+        "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+        "ephemeral_storage_mb": 512
+      },
+      "justhodl-market-extremes": {
+        "code_sha256": "AFcYMoU0vktnGBHxIA/gvkOlFvGXTdOnl6/1r8+yGXQ=",
+        "source_files_checked": 14,
+        "handler_bytes": 1608,
+        "timeout": 60,
+        "memory_mb": 256,
+        "receipt": {
+          "status": "matched",
+          "commit": "8f48fc660a266e93b03e42b4a8a8826aa420a36f"
+        },
+        "schedules": [
+          {
+            "kind": "EventBridge Scheduler",
+            "name": "justhodl-market-extremes-daily",
+            "state": "ENABLED",
+            "expression": "cron(0 23 * * ? *)",
+            "timezone": "UTC",
+            "native_targets": 1
+          }
+        ],
+        "function_name": "justhodl-market-extremes",
+        "runtime": "python3.12",
+        "handler": "lambda_function.lambda_handler",
+        "architectures": [
+          "x86_64"
+        ],
+        "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+        "ephemeral_storage_mb": 512
+      },
+      "justhodl-morning-intelligence": {
+        "code_sha256": "uuFWH7T0o+mgSsQ6lhSTQY76LMpb+d/gZluIjWoYavo=",
+        "source_files_checked": 26,
+        "handler_bytes": 99109,
+        "timeout": 120,
+        "memory_mb": 256,
+        "receipt": {
+          "status": "matched",
+          "commit": "8f48fc660a266e93b03e42b4a8a8826aa420a36f"
+        },
+        "schedules": [
+          {
+            "kind": "EventBridge rule",
+            "name": "justhodl-morning-brief-daily",
+            "state": "ENABLED",
+            "expression": "rate(1 day)",
+            "native_targets": 1
+          }
+        ],
+        "function_name": "justhodl-morning-intelligence",
+        "runtime": "python3.12",
+        "handler": "lambda_function.lambda_handler",
+        "architectures": [
+          "arm64"
+        ],
+        "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+        "ephemeral_storage_mb": 512
+      },
+      "justhodl-vol-radar": {
+        "code_sha256": "FF/e27nCPMGNLwd77xchm8EQf6ARyJcMoZjiJgzAOdk=",
+        "source_files_checked": 5,
+        "handler_bytes": 19718,
+        "timeout": 60,
+        "memory_mb": 256,
+        "receipt": {
+          "status": "matched",
+          "commit": "8f48fc660a266e93b03e42b4a8a8826aa420a36f"
+        },
+        "schedules": [
+          {
+            "kind": "EventBridge Scheduler",
+            "name": "justhodl-vol-radar-6h",
+            "state": "ENABLED",
+            "expression": "cron(0 0,6,12,18 * * ? *)",
+            "timezone": "UTC",
+            "native_targets": 1
+          }
+        ],
+        "function_name": "justhodl-vol-radar",
+        "runtime": "python3.12",
+        "handler": "lambda_function.lambda_handler",
+        "architectures": [
+          "x86_64"
+        ],
+        "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+        "ephemeral_storage_mb": 512
+      }
+    },
+    "collection_current": false,
+    "credential_reads": 0,
+    "downstream_output_reads": 0,
+    "evaluated_at": "2026-09-28T18:03:50.025575+00:00",
+    "exact_code_release_verified": true,
+    "expected_commit": "8f48fc660a266e93b03e42b4a8a8826aa420a36f",
+    "freshness": {
+      "pipeline_check_due_at": "2026-09-27T10:11:08.786018+00:00",
+      "source_age_rule": "Five calendar-day ceiling per observed row; source and collection clocks remain separate. Release deadlines not verified.",
+      "valid_until": "2026-09-27T10:11:08.786018+00:00"
+    },
+    "history_writes": 0,
+    "native_invocations": 0,
+    "normal_new_policy_publication_verified": false,
+    "private_account_reads": 0,
+    "provider_requests": 0,
+    "public_head": {
+      "bytes": 170980,
+      "sha256": "8de1af5728f78bc75cac741f54b42d570bfd66167bdc4be6bc94987c1cd84805",
+      "generated_at": "2026-09-25T22:11:08.786018+00:00",
+      "version": "2.0.0"
+    },
+    "public_writes": 0,
+    "retained_original_replay": {
+      "contract": "credit-native-research.v1",
+      "generated_at": "2026-09-25T22:11:08.786018+00:00",
+      "as_of": "2026-09-24",
+      "replayed": true,
+      "quality": {
+        "status": "fresh",
+        "basis": "Strict native response checks and explicit observation-age ceiling; not strategy qualification.",
+        "within_age_ceiling": 28,
+        "reviewed_series": 28,
+        "unavailable_series": [],
+        "release_calendar_verified": false,
+        "provider_families_observed": [
+          "ICE_BofA_indices_via_FRED",
+          "US_Treasury_curve_via_FRED"
+        ],
+        "independence_note": "Rating and maturity subindices share a provider and overlapping constituents; 28 series are not 28 independent votes."
+      },
+      "reviewed_series": 28,
+      "source_originals": 56,
+      "forecast_qualified": false
+    },
+    "schedule_changes": 0,
+    "scope": "Exact ten-function code/receipt acceptance and credit retained-source replay. A legacy public packet is not relabeled as a new-policy publication. No portfolio authority."
+  },
+  "acceptance_operation": 6301,
+  "acceptance_run": 36462452066,
+  "report_commit": "f23355980",
+  "page_acceptance": {
+    "checked_at": "2026-09-28T18:02:59.442770+00:00",
+    "intended_commit": "8f48fc660a266e93b03e42b4a8a8826aa420a36f",
+    "served_commit": "8f48fc660a266e93b03e42b4a8a8826aa420a36f",
+    "assets": {
+      "credit/index.html": {
+        "bytes": 7477,
+        "sha256": "35c1a57b136794b2526e0d773eb2c4c24d959c6d80c8f4cce50767f474b4ef4e",
+        "matches_manifest": true
+      },
+      "jh-credit-research.js": {
+        "bytes": 21618,
+        "sha256": "c2e73736e98c7b56b6335ee458134dfe2d7d11447887b55c4071195662e9ff8b",
+        "matches_manifest": true
+      }
+    },
+    "scope": "Page build acceptance only; native receipts and original replay are separate checks."
+  },
+  "live_browser": {
+    "current_measurements": 0,
+    "withheld_comparisons": 4,
+    "legacy_rule_visible": true,
+    "source_disclosure_keyboard_opened": true,
+    "signed_scenario_usd": 103.7,
+    "document_width": 1270,
+    "viewport_width": 1280,
+    "new_credit_console_errors": 0
+  },
+  "normal_publication_acceptance": {
+    "operation": 6309,
+    "run": 36477141487,
+    "verifier_commit": "457f1eda63f7376e5bda6caeff3b8e75d5a6624d",
+    "report_commit": "75316e531001e9acfa659acedb7d569da9d52590",
+    "evidence": {
+      "actual_runtime": {
+        "code_sha256": "h5PiuI1uYbAhec/t2lbGCPWoc5EmBYp2je7ORPLtFg8=",
+        "source_files_checked": 10,
+        "handler_bytes": 1684,
+        "timeout": 300,
+        "memory_mb": 512,
+        "receipt": {
+          "status": "matched",
+          "commit": "8f48fc660a266e93b03e42b4a8a8826aa420a36f"
+        },
+        "schedules": [
+          {
+            "kind": "EventBridge rule",
+            "name": "justhodl-credit-stress-cadence",
+            "state": "ENABLED",
+            "expression": "cron(10 22 ? * MON-FRI *)",
+            "native_targets": 1
+          },
+          {
+            "kind": "EventBridge Scheduler",
+            "name": "credit-stress-sched",
+            "state": "ENABLED",
+            "expression": "cron(0 20 ? * MON-FRI *)",
+            "timezone": "UTC",
+            "native_targets": 1,
+            "group": "default"
+          }
+        ],
+        "function_name": "justhodl-credit-stress",
+        "runtime": "python3.12",
+        "handler": "lambda_function.lambda_handler",
+        "architectures": [
+          "x86_64"
+        ],
+        "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+        "ephemeral_storage_mb": 512
+      },
+      "collection_current": true,
+      "downstream_output_reads": 0,
+      "evaluated_at": "2026-09-28T20:09:38.843338+00:00",
+      "expected_commit": "8f48fc660a266e93b03e42b4a8a8826aa420a36f",
+      "freshness": {
+        "collection_policy": {
+          "basis": "Next existing weekday collection opportunity plus the observed 300-second native timeout. Not a provider release or holiday calendar.",
+          "collection_times": [
+            "20:00",
+            "22:10"
+          ],
+          "completion_allowance_seconds": 300,
+          "contract": "credit-collection-cadence.v1",
+          "next_collection_at": "2026-09-28T22:10:00+00:00",
+          "pipeline_check_due_at": "2026-09-28T22:15:00+00:00",
+          "provider_release_calendar_verified": false,
+          "successful_collection_asserted": false,
+          "timezone": "UTC",
+          "weekdays": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "pipeline_check_due_at": "2026-09-28T22:15:00+00:00",
+        "source_age_rule": "Five calendar-day ceiling per observed row; source and collection clocks remain separate. Release deadlines not verified.",
+        "valid_until": "2026-09-28T22:15:00+00:00"
+      },
+      "history_writes": 0,
+      "native_invocations": 0,
+      "new_policy_publication_verified": true,
+      "private_account_reads": 0,
+      "provider_requests": 0,
+      "public_head": {
+        "bytes": 168260,
+        "sha256": "df7fd4d874405fcb8f69315358da4bae2721dc609ec29786d5861365fe044f0f",
+        "generated_at": "2026-09-28T20:02:35.876474+00:00",
+        "version": "2.1.0"
+      },
+      "public_writes": 0,
+      "retained_original_replay": {
+        "contract": "credit-native-research.v1",
+        "generated_at": "2026-09-28T20:02:35.876474+00:00",
+        "as_of": "2026-09-25",
+        "replayed": true,
+        "quality": {
+          "status": "partial",
+          "basis": "Strict native response checks and explicit observation-age ceiling; not strategy qualification.",
+          "within_age_ceiling": 27,
+          "reviewed_series": 28,
+          "unavailable_series": [
+            "BAMLC0A3CAEY"
+          ],
+          "release_calendar_verified": false,
+          "provider_families_observed": [
+            "ICE_BofA_indices_via_FRED",
+            "US_Treasury_curve_via_FRED"
+          ],
+          "independence_note": "Rating and maturity subindices share a provider and overlapping constituents; 28 series are not 28 independent votes."
+        },
+        "reviewed_series": 28,
+        "source_originals": 55,
+        "forecast_qualified": false
+      },
+      "schedule_changes": 0,
+      "scope": "Exact deployed Credit package, unchanged original schedules, and complete retained-original replay of the publication observed after the original 20:00 slot. No producer invocation or investment permission."
+    },
+    "public_https": {
+      "status": 200,
+      "bytes": 168260,
+      "sha256": "df7fd4d874405fcb8f69315358da4bae2721dc609ec29786d5861365fe044f0f",
+      "generated_at": "2026-09-28T20:02:35.876474+00:00",
+      "version": "2.1.0",
+      "source_selection_policy": null,
+      "freshness": {
+        "collection_policy": {
+          "basis": "Next existing weekday collection opportunity plus the observed 300-second native timeout. Not a provider release or holiday calendar.",
+          "collection_times": [
+            "20:00",
+            "22:10"
+          ],
+          "completion_allowance_seconds": 300,
+          "contract": "credit-collection-cadence.v1",
+          "next_collection_at": "2026-09-28T22:10:00+00:00",
+          "pipeline_check_due_at": "2026-09-28T22:15:00+00:00",
+          "provider_release_calendar_verified": false,
+          "successful_collection_asserted": false,
+          "timezone": "UTC",
+          "weekdays": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "pipeline_check_due_at": "2026-09-28T22:15:00+00:00",
+        "source_age_rule": "Five calendar-day ceiling per observed row; source and collection clocks remain separate. Release deadlines not verified.",
+        "valid_until": "2026-09-28T22:15:00+00:00"
+      },
+      "capture": null,
+      "coverage": null
+    },
+    "live_page": {
+      "checked_at": "2026-09-28T20:15:21.000069+00:00",
+      "intended_page_commit": "50bc816c12ad5eaff9d81ea49b326ada879c0166",
+      "served_commit": "eacc235a3ad3be73587f28c350c39f3eb838cfb4",
+      "assets": {
+        "credit/index.html": {
+          "bytes": 7477,
+          "sha256": "fb68d3aadc582ac3a1b0479a02fdf9869ba814c9ca23e2ca861a03c26031e92f",
+          "matches_manifest": true
+        },
+        "jh-credit-research.js": {
+          "bytes": 26821,
+          "sha256": "1bb674d98fd2bb76bd1f6f85f7f3bc1f6bac81193b40b5d6b71267929781062b",
+          "matches_manifest": true
+        }
+      }
+    },
+    "live_browser": {
+      "current_readings": 27,
+      "reviewed_readings": 28,
+      "unavailable_series": "BAMLC0A3CAEY",
+      "withheld_unavailable_row_visible": true,
+      "all_four_comparisons_within_age_ceiling": true,
+      "keyboard_hy_trace_opened": true,
+      "hy_minus_ig_bp": 212,
+      "equation": "100 * (2.93 - 0.81) = 212 bp",
+      "provider_row_index": 792,
+      "receipt_references_visible": 4,
+      "desktop_width": 1270,
+      "desktop_viewport": 1280,
+      "mobile_width": 380,
+      "mobile_viewport": 390,
+      "new_console_errors": 0,
+      "trade_status": "WAIT"
+    },
+    "transport_note": "Initial exact-query CLI reads timed out without headers. The browser and later no-generator and exact-query HTTPS reads returned the same whole bytes as IAM verification. No transport code was changed.",
+    "missing_series_diagnostic": {
+      "publication_generated_at": "2026-09-28T20:02:35.876474+00:00",
+      "input_key": "data/credit-research/inputs/254a58b44f1ef1ea179bc3cbb10268d8bc11b4b02129b0692c0ad7b37d98021c.json",
+      "series_id": "BAMLC0A3CAEY",
+      "request_status": {
+        "definition": "provider_http_502",
+        "observations": "retained_success"
+      },
+      "scope": "Public retained request metadata only. No protected provider body or new provider request."
+    }
+  }
+}

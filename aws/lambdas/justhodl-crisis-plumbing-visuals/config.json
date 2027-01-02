@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 1024,
+  "timeout": 600,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Crisis Plumbing Research visuals: monthly series since 1996 with year-over-year change, stress ranks, heat map and a plain-words read from the crisis plumbing packet and warehouse histories. Daily.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-crisis-plumbing-visuals-daily",
+    "cron": "cron(5 17 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Crisis plumbing visuals, daily 17:05 UTC (after justhodl-crisis-plumbing)"
+  }
+}

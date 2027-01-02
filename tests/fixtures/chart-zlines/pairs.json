@@ -1,0 +1,17 @@
+{
+ "$comment": "Khalid, Dec 28 2026 01:06 UTC (\"Add a permanent icon next to copp for Zscore vs own History and another ucon fit Yoy Zscore vs Its own history (to date)\"): the Z views draw lines at -2 and +2 (fredDef lines from jh-fred-ui 1.9.0). chart.html is unchanged. Peeled first inside peelRevx.",
+ "jh-chart-engine.js": {
+  "after": "0fcebee401e022bfff2d0eff92cdf6d0805eee2b8a68ef5f5652be3073730a87",
+  "before": "35141ae6c033297b2aba204d9c73108da1380d4c04d44daacb1ea6fc5d058524",
+  "pairs": [
+   [
+    "    try{ if(!fdP||fdP.zero!=null) s.createPriceLine({price:fdP?fdP.zero:0,color:\"rgba(128,128,128,.55)\",lineWidth:1,lineStyle:2,axisLabelVisible:false}); }catch(eZ){}\n    try{ if(fdP&&fdP.lines) fdP.lines.forEach(function(lv){ s.createPriceLine({price:lv,color:\"rgba(240,180,41,.6)\",lineWidth:1,lineStyle:2,axisLabelVisible:true,title:\"\"}); }); }catch(eZl){} /* 2026-12-28: lines at -2 and +2 on the Z views */\n",
+    "    try{ if(!fdP||fdP.zero!=null) s.createPriceLine({price:fdP?fdP.zero:0,color:\"rgba(128,128,128,.55)\",lineWidth:1,lineStyle:2,axisLabelVisible:false}); }catch(eZ){}\n"
+   ],
+   [
+    "try{if(!fdO||fdO.zero!=null)mainSeries.createPriceLine({price:fdO?fdO.zero:0,color:\"rgba(128,128,128,.55)\",lineWidth:1,lineStyle:2,axisLabelVisible:false});}catch(eZ){} try{if(fdO&&fdO.lines)fdO.lines.forEach(function(lv){mainSeries.createPriceLine({price:lv,color:\"rgba(240,180,41,.6)\",lineWidth:1,lineStyle:2,axisLabelVisible:true,title:\"\"});});}catch(eZl){}",
+    "try{if(!fdO||fdO.zero!=null)mainSeries.createPriceLine({price:fdO?fdO.zero:0,color:\"rgba(128,128,128,.55)\",lineWidth:1,lineStyle:2,axisLabelVisible:false});}catch(eZ){}"
+   ]
+  ]
+ }
+}

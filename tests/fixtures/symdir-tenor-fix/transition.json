@@ -1,0 +1,18 @@
+{
+ "changes": {
+  "aws/lambdas/justhodl-symdir/source/lambda_function.py": {
+   "before_sha256": "06e87d0743f52d8cc68c67c787891192243d947b9fba8be19f505ac9cd01752d",
+   "after_sha256": "3f0adb5d5e8cc4c9b987ab8878c731bfc62e76a2eaa566088c081154d8f28e6b",
+   "replacements": [
+    {
+     "before": "VERSION = \"1.10.2\"   # 1.10.2: standard trader names (US10Y, DXY, SPX, ES1!, ICE BofA YTW) from std-names.json, first in /search; 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)\n",
+     "after": "VERSION = \"1.10.3\"   # 1.10.3: TVC:XX03Y (3-year yield) no longer falls back to the 3-month interbank rate; 1.10.2: standard trader names (US10Y, DXY, SPX, ES1!, ICE BofA YTW) from std-names.json, first in /search; 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)\n"
+    },
+    {
+     "before": "            if cc in _ISO3 and not mm and num in (\"03\", \"3\") and cc != \"US\":\n                out.append((\"fred:IR3TIB01%sM156N\" % cc, \"3-month interbank rate, monthly (OECD via FRED)\"))",
+     "after": "            if cc in _ISO3 and mm and num == \"03\" and cc != \"US\":      # 1.10.3: only a 3-MONTH bill (XX03MY); a 3-year\n                out.append((\"fred:IR3TIB01%sM156N\" % cc, \"3-month interbank rate, monthly (OECD via FRED)\"))   # yield is no 3-month rate"
+    }
+   ]
+  }
+ }
+}

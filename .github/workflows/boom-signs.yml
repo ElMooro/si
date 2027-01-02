@@ -1,0 +1,57 @@
+# Industry booms and busts (Khalid, 2026-12-30: "engines and pages that would give us and edge and intel to predict which stocks would.boom").
+# Once a day after a trading day: brings in the newest factory, metal, order, freight and building figures, scores every US industry on what is
+# known that day, holds the whole way of scoring against history again (failed companies included) and writes data/boom-signs*.json, which
+# boom-signs.html reads. It runs on GitHub's own machine, about five minutes, starts no engine; on AWS it only reads and writes files (under $1 a
+# month). Prints counts only: prices, market values and statements stay in the private bank. A failed run changes nothing: yesterday's page stays.
+# Since Jan 2 2027 its AWS engine justhodl-boom-signs starts it on time; this timer is only the spare and does nothing when that engine has finished.
+name: Industry booms and busts
+on:
+  schedule:
+    - cron: '45 15 * * 2-6'
+  workflow_dispatch:
+    inputs:
+      look:
+        description: 'yes = only draw the page from made-up figures and keep the pictures (no key, nothing read or written)'
+        default: 'no'
+permissions:
+  contents: read
+concurrency:
+  group: boom-signs
+  cancel-in-progress: false
+jobs:
+  look:
+    if: inputs.look == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy openpyxl playwright && python3 -m playwright install --with-deps chromium
+      - run: python3 scripts/boom_signs/fake.py /tmp/made-up
+      - run: python3 scripts/boom_signs/look.py /tmp/made-up /tmp/pictures
+  run:
+    if: github.ref == 'refs/heads/main' && inputs.look != 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q boto3 numpy==2.6.0 openpyxl==3.1.5
+      - run: python3 scripts/boom_signs/run_tests.py
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - run: |
+          if [ "${{ github.event_name }}" = schedule ] && python3 scripts/daily_parcel/fresh.py boom-signs; then exit 0; fi
+          python3 scripts/boom_signs/run.py

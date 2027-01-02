@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="jh-primary-engine" content="justhodl-intelligence">
+<link rel="stylesheet" href="/jh-research-brief.css">
+<meta name="theme-color" content="#0a0d12">
+<title>JustHodl · Today</title>
+<meta name="description" content="Dated macro observations, original source evidence and reproducible research.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0d12; --bg1:#0f131a; --bg2:#141a23; --bg3:#1a2230;
+  --brd:#1c2433; --brd2:#2a3548;
+  --t1:#e9eef7; --t2:#a8b3c7; --t3:#6f7b91; --t4:#475064;
+  --green:#00e676; --green-bg:rgba(0,230,118,.08);
+  --red:#ff174a; --red-bg:rgba(255,23,74,.1);
+  --yellow:#ffc400; --yellow-bg:rgba(255,196,0,.1);
+  --orange:#ff7a18;
+  --cyan:#00d4ff; --cyan-bg:rgba(0,212,255,.1);
+  --display:'Fraunces',Georgia,serif;
+  --sans:'IBM Plex Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{background-image:radial-gradient(ellipse at 90% -5%,rgba(0,212,255,.05),transparent 60%),radial-gradient(ellipse at 0% 110%,rgba(0,230,118,.04),transparent 60%);min-height:100vh;min-height:100dvh}
+
+/* Tab bar at top — sleek mobile */
+.tabs{position:sticky;top:0;background:rgba(15,19,26,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--brd);padding:env(safe-area-inset-top) 0 0;z-index:100}
+.tabs-inner{display:flex;align-items:center;gap:0;padding:0 4px;height:48px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.tabs-inner::-webkit-scrollbar{display:none}
+.brand{font-family:var(--display);font-weight:700;font-size:15px;font-style:italic;color:var(--t1);padding:0 14px;flex-shrink:0;letter-spacing:-.005em}
+.brand i{color:var(--cyan);font-style:normal}
+.tab{padding:8px 12px;font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--t3);text-decoration:none;border-bottom:2px solid transparent;transition:color .15s,border-color .15s;flex-shrink:0}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+
+/* Page */
+.shell{padding:20px 16px 60px;max-width:680px;margin:0 auto}
+
+/* Hero — date + regime */
+.hero{padding:24px 4px 28px;border-bottom:1px solid var(--brd);margin-bottom:24px}
+.hero-eyebrow{font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+.hero-title{font-family:var(--display);font-weight:600;font-size:28px;line-height:1.05;letter-spacing:-.012em;margin-bottom:14px;color:var(--t1)}
+.hero-title em{font-style:italic;color:var(--cyan);font-weight:500}
+.hero-pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.regime-pill{font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:1.2px;padding:5px 11px;border-radius:8px;text-transform:uppercase}
+.regime-CRISIS{background:rgba(255,23,74,.15);color:var(--red);border:1px solid rgba(255,23,74,.4)}
+.regime-BEAR{background:rgba(255,122,24,.12);color:var(--orange);border:1px solid rgba(255,122,24,.35)}
+.regime-NEUTRAL{background:rgba(255,196,0,.12);color:var(--yellow);border:1px solid rgba(255,196,0,.35)}
+.regime-BULL{background:rgba(0,212,255,.12);color:var(--cyan);border:1px solid rgba(0,212,255,.35)}
+.regime-STRONG_BULL{background:rgba(0,230,118,.15);color:var(--green);border:1px solid rgba(0,230,118,.4)}
+.ki-pill{font-family:var(--mono);font-size:11px;color:var(--t2);letter-spacing:.5px}
+.ki-pill strong{color:var(--t1);font-weight:600;font-size:13px}
+.live-dot{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s infinite;margin-right:6px;vertical-align:middle}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Top 3 actionable signals */
+.section-eyebrow{font-family:var(--mono);font-size:10px;color:var(--cyan);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:8px;padding:0 4px}
+.section-title{font-family:var(--display);font-size:22px;font-weight:600;color:var(--t1);margin-bottom:18px;padding:0 4px;letter-spacing:-.01em}
+
+.signals-stack{display:flex;flex-direction:column;gap:14px;margin-bottom:36px}
+.signal{padding:18px 20px;background:var(--bg2);border:1px solid var(--brd);border-radius:14px;border-left:4px solid var(--cyan);position:relative;overflow:hidden}
+.signal.tone-bullish{border-left-color:var(--green)}
+.signal.tone-bearish{border-left-color:var(--red)}
+.signal.tone-warning{border-left-color:var(--yellow)}
+.signal-rank{position:absolute;top:14px;right:14px;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:1px;color:var(--t4);text-transform:uppercase}
+.signal-source{font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:1.4px;text-transform:uppercase;margin-bottom:6px}
+.signal-headline{font-family:var(--display);font-weight:600;font-size:20px;color:var(--t1);line-height:1.2;margin-bottom:8px;letter-spacing:-.01em;padding-right:50px}
+.signal-headline em{font-style:italic;color:var(--cyan);font-weight:500}
+.signal-headline.bullish em{color:var(--green)}
+.signal-headline.bearish em{color:var(--red)}
+.signal-blurb{font-size:14px;color:var(--t2);line-height:1.55;margin-bottom:12px}
+.signal-action{padding:10px 14px;background:var(--bg);border-radius:8px;font-size:13px;color:var(--t2);border-left:3px solid var(--cyan);font-style:italic}
+.signal-action strong{color:var(--t1);font-weight:600;font-style:normal}
+.signal.tone-bullish .signal-action{border-left-color:var(--green)}
+.signal.tone-bearish .signal-action{border-left-color:var(--red)}
+.signal.tone-warning .signal-action{border-left-color:var(--yellow)}
+
+/* Quick links */
+.qlinks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:32px}
+.qlink{display:block;padding:18px 14px;background:var(--bg2);border:1px solid var(--brd);border-radius:12px;text-decoration:none;color:var(--t1);transition:transform .15s,border-color .2s;text-align:center}
+.qlink:active{transform:scale(.98);border-color:var(--brd2)}
+.qlink-icon{font-family:var(--display);font-size:22px;font-weight:700;color:var(--cyan);margin-bottom:6px;letter-spacing:-.01em}
+.qlink-label{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--t3);text-transform:uppercase;display:block}
+.qlink-meta{display:block;font-size:11px;color:var(--t4);margin-top:4px}
+
+/* Footer note */
+.foot{margin-top:36px;padding:18px;background:var(--bg2);border:1px solid var(--brd);border-radius:12px;font-family:var(--mono);font-size:11px;color:var(--t3);line-height:1.6;text-align:center}
+.foot a{color:var(--cyan);text-decoration:none}
+.foot strong{color:var(--t1)}
+
+.skel{background:linear-gradient(90deg,var(--bg2),var(--bg3),var(--bg2));background-size:200% 100%;animation:shimmer 1.6s infinite;border-radius:6px;color:transparent;display:inline-block;min-width:60px;height:1em}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.fade-in{animation:fadeIn .6s cubic-bezier(.4,0,.2,1) backwards}
+.fade-in:nth-child(1){animation-delay:.05s}.fade-in:nth-child(2){animation-delay:.15s}.fade-in:nth-child(3){animation-delay:.25s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Tablet+ */
+@media(min-width:680px){
+  .qlinks{grid-template-columns:repeat(4,1fr)}
+  .hero-title{font-size:32px}
+}
+</style>
+<link rel="manifest" href="/manifest.json">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/service-worker.js",{scope:"/"}).catch(e=>console.warn("[PWA]",e));});}</script>
+<script src="/wss-client.js" defer></script>
+<script src="/tenor-signals.js" defer></script>
+<script src="/liquidity-credit.js" defer></script>
+<script src="/liquidity-pulse.js" defer></script>
+<script src="/ai-synthesis-kit.js"></script>
+<script src="/ai-frontrun-kit.js"></script>
+<script src="/ai-frontrun-history-kit.js"></script>
+</head>
+<body>
+
+<nav class="tabs">
+  <div class="tabs-inner">
+    <span class="brand">just<i>hodl</i></span>
+    <a class="tab active" href="/today.html">Today</a>
+    <a class="tab" href="/frontrun.html" style="color:#ff7a18;font-weight:700;background:rgba(255,122,24,0.12);border:1px solid rgba(255,122,24,0.42);border-radius:4px;padding:4px 10px">🎯 FRONT-RUN</a>
+    <a class="tab" href="/macro-frontrun.html" style="color:#22d3ee;font-weight:700;background:rgba(34,211,238,0.10);border:1px solid rgba(34,211,238,0.40);border-radius:4px;padding:4px 10px">🏛 MACRO FRONT-RUN</a>
+    <a class="tab" href="/alerts.html" style="color:#a78bfa;font-weight:700;background:rgba(167,139,250,0.10);border:1px solid rgba(167,139,250,0.40);border-radius:4px;padding:4px 10px">📡 ALERTS</a>
+    <a class="tab" href="/digest-archive.html" style="color:#a78bfa;font-weight:700">📂 ARCHIVE</a>
+    <a class="tab" href="/digest-trends.html" style="color:#a78bfa;font-weight:700">📊 TRENDS</a>
+    <a class="tab" href="/targets.html" style="color:#ff7a18;font-weight:700;background:rgba(255,122,24,0.10);border:1px solid rgba(255,122,24,0.40);border-radius:4px;padding:4px 10px">🎯 TARGETS</a>
+    <a class="tab" href="/uptime.html" style="color:#26ffaf;font-weight:700">🟢 UPTIME</a>
+    <a class="tab" href="/skill.html" style="color:#a78bfa;font-weight:700">🧠 SKILL</a>
+    <a class="tab" href="/brief.html">Brief</a>
+    <a class="tab" href="/calls.html">Calls</a>
+    <a class="tab" href="/performance.html">Performance</a>
+    <a class="tab" href="/sizing.html">Sizing</a>
+    <a class="tab" href="/backtest.html">Backtest</a>
+    <a class="tab" href="/weights.html">Weights</a>
+    <a class="tab" href="/horizons.html">Horizons</a>
+    <a class="tab" href="/themes.html">Themes</a>
+    <a class="tab" href="/nobrainers.html">Nobrainers</a>
+    <a class="tab" href="/defcon.html">DEFCON</a>
+    <a class="tab" href="/baggers.html">Baggers</a>
+    <a class="tab" href="/insider-clusters.html">Clusters</a>
+    <a class="tab" href="/eps-velocity.html">EPS Velocity</a>
+    <a class="tab" href="/deep-value.html">Deep Value</a>
+    <a class="tab" href="/compound-signals.html">Compound</a>
+    <a class="tab" href="/smart-money.html">SMART MONEY</a>
+    <a class="tab" href="/read.html">Read</a>
+    <a class="tab" href="/signals.html">Signals</a>
+    <a class="tab" href="/insiders.html">Insiders</a>
+    <a class="tab" href="/13f.html">13F</a>
+    <a class="tab" href="/desk.html">Desk</a>
+    <a class="tab" href="/intelligence.html">Intel</a>
+    <a class="tab" href="/ticker.html">Ticker</a>
+    <a class="tab" href="/sectors.html">Sectors</a>
+    <a class="tab" href="/vol.html">Vol</a>
+    <a class="tab" href="/news.html">News</a>
+    <a class="tab" href="/momentum.html">Momentum</a>
+    <a class="tab" href="/allocator.html">Allocator</a>
+    <a class="tab" href="/research.html">Research</a>
+    <a class="tab" href="/accuracy.html">Accuracy</a>
+    <a class="tab" href="/feedback.html">Feedback</a>
+  </div>
+
+  <a href="/stress.html" style="color:#ef4444;font-weight:600">🌪 STRESS</a>
+    <a href="/auctions.html" style="color:#3b82f6;font-weight:600">🏛 AUCTIONS</a>
+    <a href="/bonds.html" style="color:#06b6d4;font-weight:600">📈 BONDS</a>
+</nav>
+
+<main class="shell">
+
+  <section id="research-brief" aria-label="Dated macro research" aria-live="polite"><p>Loading source-backed research…</p></section>
+
+  <div class="section-eyebrow">Go deeper</div>
+  <h2 class="section-title">Pages</h2>
+  <div class="qlinks">
+    <a class="qlink" href="/read.html">
+      <div class="qlink-icon">R</div>
+      <span class="qlink-label">The Read</span>
+      <span class="qlink-meta">Definitions · source evidence</span>
+    </a>
+    <a class="qlink" href="/signals.html">
+      <div class="qlink-icon">11</div>
+      <span class="qlink-label">All Signals</span>
+      <span class="qlink-meta">All sources · live</span>
+    </a>
+    <a class="qlink" href="/insiders.html">
+      <div class="qlink-icon">$</div>
+      <span class="qlink-label">Insiders</span>
+      <span class="qlink-meta">Form 4 · cluster buys</span>
+    </a>
+    <a class="qlink" href="/13f.html">
+      <div class="qlink-icon">13F</div>
+      <span class="qlink-label">Big Investors</span>
+      <span class="qlink-meta">Buys · sells · positions</span>
+    </a>
+  </div>
+
+  <footer class="foot">
+    <strong>JustHodl.AI</strong> · Dated research observations<br>
+    Refresh checks for a new packet; it does not renew source observations. <a href="javascript:location.reload()">Refresh</a>
+  </footer>
+
+</main>
+
+<script src="/jh-research-brief.js?v=5734" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

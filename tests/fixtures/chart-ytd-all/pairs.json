@@ -1,0 +1,17 @@
+{
+ "$comment": "2026-12-28 Khalid: \"Spy history stops at 29 dec 2025\". YTD % drew only this year's bars; now every year from the last close of the year before. [after, before] pairs.",
+ "jh-chart-engine.js": {
+  "after": "bff2e5102f39995265011b9e4c3551313be49352802d74e5ce045ed3df396027",
+  "before": "3d51fed5e8d582f64ca2ce438e2a98628e19ba671fb438b14ace8d13fe3c3b3d",
+  "pairs": [
+   [
+    "  window.jhGetView=function(){ return {symbol:active,tf:tf,kind:kind,mode:mode,scale:scaleMode,invert:!!invert}; };\n  window.jhChgDrawn=function(){ var L=lastChgBars||[]; return L.length?{n:L.length,first:L[0].time,last:L[L.length-1].time}:null; }; /* 2026-12-28: what a change view drew, for live checks */",
+    "  window.jhGetView=function(){ return {symbol:active,tf:tf,kind:kind,mode:mode,scale:scaleMode,invert:!!invert}; };"
+   ],
+   [
+    "    if(m===\"ytd\"){ /* 2026-12-28 (Khalid: \"Spy history stops at 29 dec 2025\"): every year, not only this one. Each bar is measured from the last close of the year before (the usual year-to-date); the first year on file, with no year before it, from its own first close. Before, every bar before this January was dropped. */\n      var out=[], cy=null, base=null, bt=null, pc=null, pt=null; for(var i=0;i<closes.length;i++){ var cv=closes[i].value, y=new Date(closes[i].time*1000).getUTCFullYear(); if(y!==cy){ cy=y; if(pc!=null&&pc!==0){ base=pc; bt=pt; } else { base=cv; bt=closes[i].time; } } if(base&&isFinite(cv)) out.push({time:closes[i].time,value:(cv/base-1)*100,base_time:bt}); if(isFinite(cv)){ pc=cv; pt=closes[i].time; } } return out; }",
+    "    if(m===\"ytd\"){ var yr=new Date().getUTCFullYear(), base=null, out=[]; for(var i=0;i<closes.length;i++){ var y=new Date(closes[i].time*1000).getUTCFullYear(); if(y===yr&&base==null) base=closes[i].value; if(base) out.push({time:closes[i].time,value:(closes[i].value/base-1)*100}); } return out; }"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 300,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Market scatter (data/market-scatter.json): every stock worth $500M or more on any two measures (returns, valuation, quality, growth, street, short interest), S&P 500 medians, sector medians",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-market-scatter-daily",
+  "cron": "cron(31 4 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Market scatter, daily 04:31 UTC: after the factor book (02:50), the strength desk (03:40) and the leaders (03:50)"
+ }
+}

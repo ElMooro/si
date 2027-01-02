@@ -1,0 +1,109 @@
+# What the free publishers of the second round send: read only
+
+**Status:** success  
+**Duration:** 76.0s  
+**Finished:** 2026-12-23T01:31:59+00:00  
+
+## Log
+- `01:31:59` ua|inflation|period=m&date=200001: 2 bytes 
+- `01:31:59` tw|js: 2186 bytes 
+- `01:31:59` ch|px-x-0304010000_101: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` tw|bundle: 20010 bytes 
+- `01:31:59` ru|25: 211011 bytes 
+- `01:31:59` ua|inflation|period=m&date=200501: 2 bytes 
+- `01:31:59` ch|px-x-0304010000_111: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` tw|EF01M01: 79908 bytes 
+- `01:31:59` ua|inflation|period=m&date=200701: 2 bytes 
+- `01:31:59` ua|inflation|period=m&date=201001: 178033 bytes 
+- `01:31:59` ch|px-x-0304010000_112: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ru|27: 238365 bytes 
+- `01:31:59` tw|EF15M01: 125189 bytes 
+- `01:31:59` ua|inflation|period=m&date=201301: 178769 bytes 
+- `01:31:59` ch|px-x-0304010000_121: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ua|inflation|period=m&date=202610: 187591 bytes 
+- `01:31:59` ua|economicactivity|period=m&date=200501: 2 bytes 
+- `01:31:59` ch|px-x-0602050000_101: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ru|29: 35742 bytes 
+- `01:31:59` tw|EF17M01: 125398 bytes 
+- `01:31:59` ua|economicactivity|period=m&date=201001: 2 bytes 
+- `01:31:59` tw|EF1AM01: HTTPError HTTP Error 404: Not Found
+- `01:31:59` ch|px-x-0602050000_102: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ua|economicactivity|period=m&date=201201: 4028 bytes 
+- `01:31:59` ru|37: 289102 bytes 
+- `01:31:59` ch|px-x-0602050000_103: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` tw|EG2AM01: 17500 bytes 
+- `01:31:59` ua|economicactivity|period=m&date=202610: 1536 bytes 
+- `01:31:59` ua|economicactivity|period=q&date=201001: 2 bytes 
+- `01:31:59` tw|EG28M01: HTTPError HTTP Error 404: Not Found
+- `01:31:59` ch|px-x-0602050000_104: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ru|38: 210693 bytes 
+- `01:31:59` ua|economicactivity|period=q&date=202607: 28431 bytes 
+- `01:31:59` ch|px-x-0602050000_105: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` tw|BP01M01: 132145 bytes 
+- `01:31:59` ua|labormarket|period=m&date=201001: 755 bytes 
+- `01:31:59` ua|labormarket|period=m&date=202609: 26382 bytes 
+- `01:31:59` tw|EG33M01: HTTPError HTTP Error 404: Not Found
+- `01:31:59` ch|px-x-0602050000_106: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ru|5: 77107 bytes 
+- `01:31:59` ua|labormarket|period=q&date=201001: 1834 bytes 
+- `01:31:59` tw|EG51M01: 22695 bytes 
+- `01:31:59` ch|px-x-0602050000_107: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ua|labormarket|period=q&date=202607: 2 bytes 
+- `01:31:59` tw|EF33M01: HTTPError HTTP Error 404: Not Found
+- `01:31:59` ua|monetary|date=20030101: 2 bytes 
+- `01:31:59` ua|monetary|date=20100101: 18370 bytes 
+- `01:31:59` ua|res|date=200401: 1237 bytes 
+- `01:31:59` tw|EF05M01: 80435 bytes 
+- `01:31:59` ua|res|date=201001: 1254 bytes 
+- `01:31:59` ru|6: 377747 bytes 
+- `01:31:59` tw|BP05Q01: HTTPError HTTP Error 404: Not Found
+- `01:31:59` ua|key|date=20010101: 239 bytes 
+- `01:31:59` ua|key|date=20100101: 546 bytes 
+- `01:31:59` tw|FA01M01: HTTPError HTTP Error 404: Not Found
+- `01:31:59` ua|budget|period=m&date=201201: 29839 bytes 
+- `01:31:59` tw|dg1: 34467 bytes 
+- `01:31:59` tw|dg2: 2015 bytes 
+- `01:31:59` ua|survey|period=m&date=20200101: 32954 bytes 
+- `01:31:59` tw|ndc: HTTPError HTTP Error 403: Forbidden
+- `01:31:59` tw|ndc2: HTTPError HTTP Error 403: Forbidden
+- `01:31:59` ru|7: 378178 bytes 
+- `01:31:59` ua|survey|period=m&date=20261101: 33047 bytes 
+- `01:31:59` ch|px-x-0301000000_104: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-0301000000_103: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ru|8: 452417 bytes 
+- `01:31:59` ch|px-x-0301000000_101: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-1106010100_101: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ru|9: 24986 bytes 
+- `01:31:59` ru|11: 24959 bytes 
+- `01:31:59` ch|px-x-1106010100_106: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-1106010100_104: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ru|13: 73094 bytes 
+- `01:31:59` ch|px-x-1106010100_105: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-1106010100_103: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ru|14: 72990 bytes 
+- `01:31:59` ch|px-x-1106010100_102: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ru|23: 24936 bytes 
+- `01:31:59` ch|px-x-0304010000_203: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ru|128: 141199 bytes 
+- `01:31:59` ch|px-x-0304010000_201: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ru|132: 47893 bytes 
+- `01:31:59` ch|px-x-0304010000_206: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-0304010000_205: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ru|55: 81304 bytes 
+- `01:31:59` ch|px-x-0304010000_204: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-0304010000_202: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-0604010000_101: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-0602010000_107: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-0602010000_105: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-0602010000_108: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-0602010000_109: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-0602010000_101: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-0602010000_102: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-0602010000_103: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-0602010000_106: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-0602030000_202: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-0602030000_206: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-0602030000_205: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-0602030000_203: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ch|px-x-0602030000_204: HTTPError HTTP Error 400: Bad Request
+- `01:31:59` ✅ 69 answers kept

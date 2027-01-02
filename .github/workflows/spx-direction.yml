@@ -1,0 +1,52 @@
+# The professionals' direction gauges in the S&P 500 drop box on the chart (Khalid, 2026-12-31: "Keep adding popula tools and metrics
+# that  hedge funds and institutions use to predict direction of future sp500 moves"). Once a day: today's readings from free public
+# files and documents JustHodl already writes; once a month: every gauge's tested record again. It runs on GitHub's own machine, which
+# costs nothing; on AWS it only reads and writes files. It starts no engine and asks no paid service. A failed run changes nothing.
+# Since Jan 2 2027 its AWS engine justhodl-spx-direction starts it on time; this timer is only the spare and does nothing when that engine has finished.
+name: S&P 500 direction gauges
+on:
+  schedule:
+    - cron: '18 11 * * *'
+  workflow_dispatch:
+    inputs:
+      args:
+        description: 'dry = work out and print, write nothing; force = again on a day already done'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: spx-direction
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the exact packages
+        run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/market_ai/requirements.txt
+      - name: Test before building
+        run: python3 scripts/spx_direction/run_tests.py
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Build
+        env:
+          ARGS: ${{ github.event.inputs.args }}
+          PYTHONUNBUFFERED: '1'
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = schedule ] && python3 scripts/daily_parcel/fresh.py spx-direction; then exit 0; fi
+          python3 scripts/spx_direction/build.py $ARGS || { echo "once more"; sleep 60; python3 scripts/spx_direction/build.py $ARGS; }

@@ -1,0 +1,152 @@
+- `02:30:11` key read from the parameter store (not shown)
+- `02:30:12` MMMFFAQ027S | Money Market Funds; Total Financial Assets, Level | Q | Mil. of U.S. $ | 1945-10-01..2026-07-01
+**Status:** success  
+**Duration:** 362.8s  
+**Finished:** 2026-12-16T02:36:14+00:00  
+
+## Data
+
+| series_asked | series_found |
+|---|---|
+| 35 | 18 |
+
+## Log
+- `02:30:32` BOGZ1FL634090005Q | missing (HTTP Error 400: Bad Request)
+- `02:30:51` BOGZ1FA634090005Q | missing (HTTP Error 400: Bad Request)
+- `02:30:52` WRMFNS | Retail Money Market Funds | W | Bil. of $ | 1980-02-04..2026-11-02
+- `02:30:53` WIMFNS | Institutional Money Market Funds (DISCONTINUED) | W | Bil. of $ | 1980-02-04..2021-02-01
+- `02:30:55` WRMFSL | Retail Money Market Funds (DISCONTINUED) | W | Bil. of $ | 1980-02-04..2021-02-01
+- `02:30:56` WIMFSL | Institutional Money Market Funds (DISCONTINUED) | W | Bil. of $ | 1980-02-04..2021-02-01
+- `02:30:57` MMMFFAA027N | Money Market Funds; Total Financial Assets, Level | A | Mil. of U.S. $ | 1945-01-01..2025-01-01
+- `02:30:58` BOGZ1FA653064100Q | Mutual Funds; Corporate Equities; Asset, Transactions | Q | Mil. of U.S. $ | 1946-10-01..2026-07-01
+- `02:30:59` BOGZ1FL653064100Q | Mutual Funds; Corporate Equities; Asset, Level | Q | Mil. of U.S. $ | 1945-10-01..2026-07-01
+- `02:31:00` BOGZ1FA654004005Q | Mutual Funds; Debt Securities and Loans; Asset, Transactions | Q | Mil. of U.S. $ | 1946-10-01..2026-07-01
+- `02:31:01` BOGZ1FA654022005Q | Mutual Funds; Debt Securities; Asset (Market Value), Transactions | Q | Mil. of U.S. $ | 1946-10-01..2026-07-01
+- `02:31:02` BOGZ1FA653063005Q | Mutual Funds; Corporate and Foreign Bonds; Asset (Market Value), Transactions | Q | Mil. of U.S. $ | 1946-10-01..2026-07-01
+- `02:31:03` BOGZ1FA563064100Q | Exchange-Traded Funds; Corporate Equities; Asset, Transactions | Q | Mil. of U.S. $ | 1946-10-01..2026-07-01
+- `02:31:04` BOGZ1FL563064100Q | Exchange-Traded Funds; Corporate Equities; Asset, Level | Q | Mil. of U.S. $ | 1945-10-01..2026-07-01
+- `02:31:24` BOGZ1FA564004005Q | missing (HTTP Error 400: Bad Request)
+- `02:31:25` BOGZ1FA564022005Q | Exchange-Traded Funds; Debt Securities; Asset, Transactions | Q | Mil. of U.S. $ | 1946-10-01..2026-07-01
+- `02:31:45` BOGZ1FA563063005Q | missing (HTTP Error 400: Bad Request)
+- `02:32:04` BOGZ1FA653164205Q | missing (HTTP Error 400: Bad Request)
+- `02:32:24` BOGZ1FL653164205Q | missing (HTTP Error 400: Bad Request)
+- `02:32:44` BOGZ1FA563164103Q | missing (HTTP Error 400: Bad Request)
+- `02:33:04` BOGZ1FA153064105Q | missing (HTTP Error 400: Bad Request)
+- `02:33:24` BOGZ1FA153061105Q | missing (HTTP Error 400: Bad Request)
+- `02:33:44` BOGZ1FL153064105Q | missing (HTTP Error 400: Bad Request)
+- `02:33:45` BOGZ1FA154004005Q | Households and Nonprofit Organizations; Debt Securities and Loans; Asset, Transactions | Q | Mil. of U.S. $ | 1951-10-01..2026-07-01
+- `02:34:05` BOGZ1FA154022005Q | missing (HTTP Error 400: Bad Request)
+- `02:34:06` BOGZ1FA893064105Q | All Sectors; Corporate Equities; Asset, Transactions | Q | Mil. of U.S. $ | 1946-10-01..2026-07-01
+- `02:34:25` BOGZ1FA153034005Q | missing (HTTP Error 400: Bad Request)
+- `02:34:45` BOGZ1FA153030005Q | missing (HTTP Error 400: Bad Request)
+- `02:35:05` BOGZ1FL153034005Q | missing (HTTP Error 400: Bad Request)
+- `02:35:24` BOGZ1FA654090005Q | missing (HTTP Error 400: Bad Request)
+- `02:35:44` BOGZ1FL654090005Q | missing (HTTP Error 400: Bad Request)
+- `02:35:45` BOGZ1FA564090005Q | Exchange-Traded Funds; Total Financial Assets, Transactions | Q | Mil. of U.S. $ | 1946-10-01..2026-07-01
+- `02:35:46` BOGZ1FL564090005Q | Exchange-Traded Funds; Total Financial Assets, Level | Q | Mil. of U.S. $ | 1945-10-01..2026-07-01
+- `02:36:05` BOGZ1FA653064000Q | missing (HTTP Error 400: Bad Request)
+- `02:36:06` ## search: money market funds total financial assets
+- `02:36:06`    MMMFFAQ027S | Money Market Funds; Total Financial Assets, Level | Q | 1945-10-01..2026-07-01
+- `02:36:06`    MMMFTAQ027S | Money Market Funds; Total Financial Assets, Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:06`    DABSHNO | Households and Nonprofit Organizations; Total Currency and Deposits Including Money Market Fund Shares; Asset, | Q | 1945-10-01..2026-07-01
+- `02:36:06`    MMMFFAA027N | Money Market Funds; Total Financial Assets, Level | A | 1945-01-01..2025-01-01
+- `02:36:06`    DDSI06USA156NWDB | Liquid Assets to Deposits and Short Term Funding for United States | A | 2000-01-01..2021-01-01
+- `02:36:06`    BOGZ1FL634090073Q | Money Market Funds; Total Financial Assets, Excluding Nonpublic Private Placements (ICI), Level | Q | 1945-10-01..2026-07-01
+- `02:36:06`    BOGZ1FA634090073Q | Money Market Funds; Total Financial Assets, Excluding Nonpublic Private Placements (ICI), Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:06`    BOGZ1FU784090005A | Private Depository Institutions and Money Market Funds; Total Financial Assets, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:06`    BOGZ1FL154000025A | Households and Nonprofit Organizations; Total Currency and Deposits Including Money Market Fund Shares; Asset, | A | 1945-01-01..2025-01-01
+- `02:36:06`    BOGZ1FL634090043Q | Money Market Funds; Total Financial Assets of Prime Funds, Level | Q | 1945-10-01..2026-07-01
+- `02:36:06`    BOGZ1FU634090005Q | Money Market Funds; Total Financial Assets, Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:06`    BOGZ1FL633030000Q | Money Market Funds; Total Time and Savings Deposits; Asset, Level | Q | 1945-10-01..2026-07-01
+- `02:36:07` ## search: mutual funds corporate equities asset transactions
+- `02:36:07`    BOGZ1FU653064100Q | Mutual Funds; Corporate Equities; Asset, Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:07`    BNKTTLA641N | Failures and Assistance Transactions of all Institutions for the United States and Other Areas | A | 1934-01-01..2026-01-01
+- `02:36:07`    BOGZ1FU653064100A | Mutual Funds; Corporate Equities; Asset, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:07`    BOGZ1FA653064100Q | Mutual Funds; Corporate Equities; Asset, Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:07`    BOGZ1FA163064005Q | Nonprofit Organizations; Corporate Equities and Mutual Fund Shares; Asset, Transactions | Q | 1988-01-01..2026-07-01
+- `02:36:07`    BOGZ1FA193064005Q | Households; Corporate Equities and Non-MMF Investment Fund Shares; Asset, Transactions | Q | 1988-01-01..2026-07-01
+- `02:36:07`    BOGZ1FU193064105Q | Households; Corporate Equities and Mutual Fund Shares; Asset, Transactions | Q | 1988-01-01..2026-07-01
+- `02:36:07`    BOGZ1FU103081105Q | Nonfinancial Corporate Business; Total Equity; Asset (IMA), Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:07`    BOGZ1FA163064023A | Nonprofit Organizations; Corporate Equities and Mutual Fund Shares Held by 501c3-9 Organizations; Asset, Trans | A | 1988-01-01..2025-01-01
+- `02:36:07`    BOGZ1FA573064213A | Private Defined Contribution Pension Funds; Corporate Equities Held Indirectly Through Mutual Funds; Asset, Tr | A | 1946-01-01..2025-01-01
+- `02:36:07`    BOGZ1FU163064023Q | Nonprofit Organizations; Corporate Equities and Mutual Fund Shares Held by 501c3-9 Organizations; Asset, Trans | Q | 1988-01-01..2026-07-01
+- `02:36:07`    BOGZ1FA854090085A | Other Financial Corporations and Money Market Funds; Revaluation of Debt Securities and Equity and Investment  | A | 1946-01-01..2024-01-01
+- `02:36:08` ## search: exchange-traded funds corporate equities asset transactions
+- `02:36:08`    BOGZ1FA563064100Q | Exchange-Traded Funds; Corporate Equities; Asset, Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:08`    BOGZ1FU563064100Q | Exchange-Traded Funds; Corporate Equities; Asset, Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:08`    BOGZ1FA483064105Q | Open-End Non-Money Market Funds; Corporate Equities; Asset, Transactions | Q | 1951-10-01..2026-07-01
+- `02:36:08`    BOGZ1FU483064105Q | Open-End Non-Money Market Funds; Corporate Equities; Asset, Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:08`    BOGZ1FU483064105A | Open-End Non-Money Market Funds; Corporate Equities; Asset, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:08`    BOGZ1FA563064100A | Exchange-Traded Funds; Corporate Equities; Asset, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:08`    BOGZ1FU533064105A | Closed-End and Exchange-Traded Funds; Corporate Equities; Asset, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:08`    BOGZ1FA533064105A | Closed-End and Exchange-Traded Funds; Corporate Equities; Asset, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:08`    BOGZ1FA533064105Q | Closed-End and Exchange-Traded Funds; Corporate Equities; Asset, Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:08`    BOGZ1FA483064105A | Open-End Non-Money Market Funds; Corporate Equities; Asset, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:08`    BOGZ1FU563064100A | Exchange-Traded Funds; Corporate Equities; Asset, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:08`    BOGZ1FU533064105Q | Closed-End and Exchange-Traded Funds; Corporate Equities; Asset, Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:09` ## search: mutual funds debt securities asset transactions
+- `02:36:09`    BOGZ1FA654022405A | Mutual Funds; Short-Term Debt Securities; Asset (Market Value), Transactions | A | 1946-01-01..2025-01-01
+- `02:36:09`    BOGZ1FU654022055A | Mutual Funds; Debt Securities Indirectly Held by Households; Asset, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:09`    BOGZ1FU654022605Q | Mutual Funds; Long-Term Debt Securities; Asset (Market Value), Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:09`    BOGZ1FU844022005A | Central Bank, Private Depository Institutions, and Money Market Funds; Debt Securities; Asset, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:09`    BOGZ1FU784022005Q | Private Depository Institutions and Money Market Funds; Debt Securities; Asset, Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:09`    BOGZ1FA844022605Q | Central Bank, Private Depository Institutions, and Money Market Funds; Long-Term Debt Securities; Asset, Trans | Q | 1946-10-01..2026-07-01
+- `02:36:09`    BOGZ1FU854022005Q | Other Financial Corporations and Money Market Funds; Debt Securities; Asset, Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:09`    BOGZ1FU654022405Q | Mutual Funds; Short-Term Debt Securities; Asset (Market Value), Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:09`    BOGZ1FA654022405Q | Mutual Funds; Short-Term Debt Securities; Asset (Market Value), Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:09`    BOGZ1FA854090085A | Other Financial Corporations and Money Market Funds; Revaluation of Debt Securities and Equity and Investment  | A | 1946-01-01..2024-01-01
+- `02:36:09`    BOGZ1FA634022415A | Money Market Funds; Short-Term Debt Securities Issued by Residents; Asset (FWTW), Transactions | A | 1946-01-01..2025-01-01
+- `02:36:09`    BOGZ1FU654022005Q | Mutual Funds; Debt Securities; Asset (Market Value), Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:10` ## search: exchange-traded funds debt securities asset transactions
+- `02:36:10`    BOGZ1FA564022005Q | Exchange-Traded Funds; Debt Securities; Asset, Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:10`    BOGZ1FU864022405Q | Money Market Funds, Mutual Funds, Exchange-Traded Funds, and Hedge Funds; Short-Term Debt Securities; Asset, T | Q | 1946-10-01..2026-07-01
+- `02:36:10`    BOGZ1FA864022405A | Money Market Funds, Mutual Funds, Exchange-Traded Funds, and Hedge Funds; Short-Term Debt Securities; Asset, T | A | 1946-01-01..2025-01-01
+- `02:36:10`    BOGZ1FU564022005Q | Exchange-Traded Funds; Debt Securities; Asset, Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:10`    BOGZ1FA484022005A | Open-End Non-Money Market Funds; Debt Securities; Asset, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:10`    BOGZ1FA864022405Q | Money Market Funds, Mutual Funds, Exchange-Traded Funds, and Hedge Funds; Short-Term Debt Securities; Asset, T | Q | 1946-10-01..2026-07-01
+- `02:36:10`    BOGZ1FU864022405A | Money Market Funds, Mutual Funds, Exchange-Traded Funds, and Hedge Funds; Short-Term Debt Securities; Asset, T | A | 1946-01-01..2025-01-01
+- `02:36:10`    BOGZ1FA864022005A | Money Market Funds, Mutual Funds, Exchange-Traded Funds, and Hedge Funds; Debt Securities; Asset, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:10`    BOGZ1FA484022005Q | Open-End Non-Money Market Funds; Debt Securities; Asset, Transactions | Q | 1951-10-01..2026-07-01
+- `02:36:10`    BOGZ1FA564022005A | Exchange-Traded Funds; Debt Securities; Asset, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:10`    BOGZ1FA864022605Q | Money Market Funds, Mutual Funds, Exchange-Traded Funds, and Hedge Funds; Long-Term Debt Securities; Asset, Tr | Q | 1951-10-01..2026-07-01
+- `02:36:10`    BOGZ1FU864022605A | Money Market Funds, Mutual Funds, Exchange-Traded Funds, and Hedge Funds; Long-Term Debt Securities; Asset, Tr | A | 1946-01-01..2025-01-01
+- `02:36:11` ## search: households money market fund shares transactions
+- `02:36:11`    BOGZ1FU154000025A | Households and Nonprofit Organizations; Total Currency and Deposits Including Money Market Fund Shares; Asset, | A | 1946-01-01..2025-01-01
+- `02:36:11`    BOGZ1FU153034005A | Households and Nonprofit Organizations; Money Market Fund Shares; Asset, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:11`    BOGZ1FA154000025A | Households and Nonprofit Organizations; Total Currency and Deposits Including Money Market Fund Shares; Asset, | A | 1946-01-01..2025-01-01
+- `02:36:11`    HNOMMFQ027S | Households and Nonprofit Organizations; Money Market Fund Shares; Asset, Transactions | Q | 1951-10-01..2026-07-01
+- `02:36:11`    BOGZ1FU193034005Q | Households; Money Market Fund Shares; Asset, Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:11`    BOGZ1FA193034005A | Households; Money Market Fund Shares; Asset, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:11`    HNOMMFA027N | Households and Nonprofit Organizations; Money Market Fund Shares; Asset, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:11`    BOGZ1FA193034005Q | Households; Money Market Fund Shares; Asset, Transactions | Q | 1951-10-01..2026-07-01
+- `02:36:11`    BOGZ1FU153034005Q | Households and Nonprofit Organizations; Money Market Fund Shares; Asset, Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:11`    HNOMMMQ027S | Households and nonprofit organizations; money market mutual fund shares; asset, Level (DISCONTINUED) | Q | 1945-10-01..2017-10-01
+- `02:36:11`    BOGZ1FA154000025Q | Households and Nonprofit Organizations; Total Currency and Deposits Including Money Market Fund Shares; Asset, | Q | 1951-10-01..2026-07-01
+- `02:36:11`    BOGZ1FA153081105A | Households and Nonprofit Organizations; Total Equity; Asset (IMA), Transactions | A | 1946-01-01..2025-01-01
+- `02:36:12` ## search: households mutual fund shares transactions
+- `02:36:12`    HNOMFTA027N | Households and Nonprofit Organizations; Mutual Fund Shares; Asset, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:12`    BOGZ1FU154000025A | Households and Nonprofit Organizations; Total Currency and Deposits Including Money Market Fund Shares; Asset, | A | 1946-01-01..2025-01-01
+- `02:36:12`    BOGZ1FU153034005A | Households and Nonprofit Organizations; Money Market Fund Shares; Asset, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:12`    BOGZ1FA154000025A | Households and Nonprofit Organizations; Total Currency and Deposits Including Money Market Fund Shares; Asset, | A | 1946-01-01..2025-01-01
+- `02:36:12`    HNOMFTQ027S | Households and Nonprofit Organizations; Mutual Fund Shares; Asset, Transactions | Q | 1951-10-01..2026-07-01
+- `02:36:12`    BOGZ1FA193064005Q | Households; Corporate Equities and Non-MMF Investment Fund Shares; Asset, Transactions | Q | 1988-01-01..2026-07-01
+- `02:36:12`    BOGZ1FU193064105Q | Households; Corporate Equities and Mutual Fund Shares; Asset, Transactions | Q | 1988-01-01..2026-07-01
+- `02:36:12`    HNOMFSA027N | Households and nonprofit organizations; mutual fund shares; asset, Revaluation/other changes in volume (DISCON | A | 1946-01-01..2012-01-01
+- `02:36:12`    HNOMMFQ027S | Households and Nonprofit Organizations; Money Market Fund Shares; Asset, Transactions | Q | 1951-10-01..2026-07-01
+- `02:36:12`    BOGZ1FA153064005Q | Households and Nonprofit Organizations; Corporate Equities and Non-MMF Investment Fund Shares; Asset, Transact | Q | 1951-10-01..2026-07-01
+- `02:36:12`    BOGZ1FA193064005A | Households; Corporate Equities and Non-MMF Investment Fund Shares; Asset, Transactions | A | 1988-01-01..2025-01-01
+- `02:36:12`    BOGZ1FU193034005Q | Households; Money Market Fund Shares; Asset, Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:13` ## search: mutual fund shares liability transactions
+- `02:36:13`    MFMFSBA027N | Mutual funds; mutual fund shares; liability, Revaluation/other changes in volume (DISCONTINUED) | A | 1946-01-01..2012-01-01
+- `02:36:13`    MFMFSLQ027S | Mutual Funds; Mutual Fund Shares; Liability, Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:13`    BOGZ1FA793181125A | Domestic Financial Sectors; Equity and Investment Fund Shares Excluding Mutual Fund Shares, Money Market Fund  | A | 1946-01-01..2022-01-01
+- `02:36:13`    BOGZ1FU653164205A | Mutual Funds; Mutual Fund Shares; Liability, Transactions | A | 1946-01-01..2025-01-01
+- `02:36:13`    ROWEMFA027N | Rest of the world; equity and investment fund shares excluding mutual fund shares and money market fund shares | A | 1946-01-01..2012-01-01
+- `02:36:13`    BOGZ1FA783181005Q | Private Depository Institutions and Money Market Funds; Equity and Investment Fund Shares; Liability (IMA), Tr | Q | 1946-10-01..2026-07-01
+- `02:36:13`    BOGZ1FU103181105A | Nonfinancial Corporate Business; Total Equity; Liability (IMA), Transactions | A | 1946-01-01..2025-01-01
+- `02:36:13`    BOGZ1FA103181105Q | Nonfinancial Corporate Business; Total Equity; Liability (IMA), Transactions | Q | 1946-10-01..2026-07-01
+- `02:36:13`    BOGZ1FA103181105A | Nonfinancial Corporate Business; Total Equity; Liability (IMA), Transactions | A | 1946-01-01..2025-01-01
+- `02:36:13`    BOGZ1FA863181005Q | Money Market Funds, Mutual Funds, Exchange-Traded Funds, and Hedge Funds; Equity and Investment Fund Shares; L | Q | 1946-10-01..2026-07-01
+- `02:36:13`    BOGZ1FA263181125Q | Rest of the World; Equity and Investment Fund Shares Excluding Mutual Fund Shares, Money Market Fund Shares, a | Q | 1946-10-01..2023-01-01
+- `02:36:13`    BOGZ1FU663181125Q | Security Brokers and Dealers; Equity and Investment Fund Shares Excluding Mutual Fund Shares, Money Market Fun | Q | 1946-10-01..2023-01-01
+- `02:36:14` ✅ probe done

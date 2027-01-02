@@ -1,0 +1,48 @@
+:root { --bg: #000000; --bg2: #0a0b0e; --bg3: #111318; --line: #1c1f26; --line2: #262a33; --tx: #d1d4dc; --tx2: #8a8e99; --tx3: #5d6270; --acc: #22c55e; --acc2: #22d3ee; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; color: var(--tx); font: 13px/1.35 "Segoe UI", system-ui, -apple-system, sans-serif; overflow: hidden; }
+#backdrop { position: fixed; inset: 0; background: rgba(3, 5, 9, .55); }
+#box { position: fixed; left: 50%; top: 72px; transform: translateX(-50%); width: min(760px, calc(100vw - 40px)); max-height: calc(100vh - 120px); display: flex; flex-direction: column; background: var(--bg2); border: 1px solid var(--line2); border-radius: 12px; box-shadow: 0 24px 70px rgba(0,0,0,.6); overflow: hidden; }
+svg.ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+kbd { font: 11px/1 "Segoe UI", system-ui, sans-serif; color: var(--tx3); border: 1px solid var(--line2); border-radius: 4px; padding: 2px 5px; margin: 0 1px; }
+#qrow { display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 52px; border-bottom: 1px solid var(--line); color: var(--tx3); }
+#qrow svg { width: 19px; height: 19px; }
+#q { flex: 1; height: 100%; background: none; border: 0; outline: 0; color: var(--tx); font-size: 16px; }
+#q::placeholder { color: var(--tx3); }
+#filters { display: flex; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+#filters button { font: inherit; font-size: 12px; color: var(--tx2); background: var(--bg3); border: 1px solid var(--line); border-radius: 14px; padding: 3px 11px; cursor: pointer; }
+#filters button:hover { color: var(--tx); }
+#filters button.on { color: #06120a; background: var(--acc); border-color: var(--acc); font-weight: 600; }
+#filters .n { opacity: .7; margin-left: 4px; font-weight: 400; }
+#list { overflow-y: auto; padding: 6px; min-height: 60px; }
+#list::-webkit-scrollbar { width: 8px; }
+#list::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 4px; }
+.grp { padding: 8px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--tx3); }
+.row { display: flex; align-items: center; gap: 11px; padding: 7px 10px; border-radius: 7px; cursor: pointer; }
+.row.sel { background: var(--bg3); outline: 1px solid var(--line2); }
+.row .k { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; background: var(--bg); border: 1px solid var(--line); color: var(--tx2); flex: none; font-size: 12px; }
+.row.desk .k { color: var(--acc); }
+.row.engine .k { color: var(--acc2); }
+.row.action .k { color: #f59e0b; }
+.row .txt { flex: 1; min-width: 0; }
+.row .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .s { font-size: 11.5px; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .badge { font-size: 10.5px; color: var(--tx3); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; text-transform: uppercase; letter-spacing: .4px; flex: none; }
+.row mark { background: none; color: var(--acc); font-weight: 600; }
+.empty { padding: 26px; text-align: center; color: var(--tx3); }
+#foot { display: flex; gap: 14px; align-items: center; padding: 7px 12px; border-top: 1px solid var(--line); color: var(--tx3); font-size: 11.5px; }
+#foot .grow { flex: 1; }
+.row.chart .k, .row.sym .k { color: #22c55e; }
+
+/* colour tags: faint until the row is selected or hovered, the chosen colour always shows */
+.row .tags { display: flex; gap: 4px; flex: none; opacity: 0; transition: opacity .12s; }
+.row.sel .tags, .row:hover .tags, .row .tags.fav { opacity: 1; }
+.row .tags.fav:not(:hover) .tag:not(.on) { opacity: .25; }
+.row .tag { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--c); background: transparent; padding: 0; cursor: pointer; }
+.row .tag:hover { background: color-mix(in srgb, var(--c) 45%, transparent); }
+.row .tag.on { background: var(--c); box-shadow: 0 0 0 2px var(--bg2), 0 0 0 3px var(--c); }
+
+/* every data series (the search library) */
+#filters { flex-wrap: wrap; row-gap: 5px; }
+.libwait { padding: 8px 10px; font-size: 11.5px; color: var(--tx3); }
+.row.series .k, .row.dataset .k { color: #22d3ee; }

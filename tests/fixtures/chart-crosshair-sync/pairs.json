@@ -1,0 +1,23 @@
+{
+ "$comment": "Crosshair sync across the price chart and every indicator pane (2026-12-14, Khalid: 'When i put the mouse ... over an indicator ... it should also hoover over the chart'). Pairs are [now, before], applied in order to take this layer off.",
+ "jh-chart-engine.js": {
+  "after": "27ec7460917e03b2e1774ca1a7223c8383e7018343588e3c3f09161707f80036",
+  "before": "1bf3659aecf7fbe2f90fb35f517faec02c8b6051d793d08ee67894b987b289a1",
+  "pairs": [
+   [
+    "    xsBind(c);\n  }\n  /* 2026-12-14 (Khalid: \"when i put the mouse over an indicator ... it should also hoover over the chart\"): one date line across the price chart and every\n     indicator pane. Hovering any pane puts the same date on the others, each with its own value at that date; leaving clears them. */\n  var xsyncing=false;\n  function xsKey(t){ return t&&typeof t===\"object\"?JSON.stringify(t):String(t); }\n  function xsVal(p){ var v=p&&(p.value!=null?p.value:p.close); return typeof v===\"number\"&&isFinite(v)?v:null; }\n  function xsTrack(c,s){\n    var row={s:s,m:new Map()}, setData=s.setData, update=s.update; c.__jhXs.push(row);\n    s.setData=function(d){ row.m=new Map(); (d||[]).forEach(function(p){ var v=xsVal(p); if(v!=null) row.m.set(xsKey(p.time),v); }); return setData.apply(s,arguments); };\n    s.update=function(p){ var v=xsVal(p); if(v!=null) row.m.set(xsKey(p.time),v); return update.apply(s,arguments); };\n  }\n  function xsAt(x,t){\n    var k=xsKey(t), list=x.__jhXs||[], i;\n    if(x===chart&&mainSeries) for(i=0;i<list.length;i++) if(list[i].s===mainSeries&&list[i].m.has(k)) return {s:mainSeries,v:list[i].m.get(k)};\n    for(i=0;i<list.length;i++) if(list[i].m.has(k)) return {s:list[i].s,v:list[i].m.get(k)};\n    return null;\n  }\n  function xsBind(c){\n    if(!c||c.__jhXs) return; c.__jhXs=[];\n    [\"addLineSeries\",\"addAreaSeries\",\"addBaselineSeries\",\"addHistogramSeries\",\"addCandlestickSeries\",\"addBarSeries\"].forEach(function(m){\n      var orig=c[m]; if(typeof orig!==\"function\") return;\n      c[m]=function(){ var s=orig.apply(c,arguments); try{ xsTrack(c,s); }catch(e){} return s; };\n    });\n    var rm=c.removeSeries;\n    if(typeof rm===\"function\") c.removeSeries=function(s){ c.__jhXs=c.__jhXs.filter(function(r){ return r.s!==s; }); return rm.apply(c,arguments); };\n    c.subscribeCrosshairMove(function(param){\n      if(xsyncing) return;\n      xsyncing=true;\n      var t=param&&param.time;\n      [chart,chart2,chart3,chart4].concat(oscCharts).forEach(function(x){\n        if(!x||x===c||!x.__jhXs) return;\n        try{\n          var hit=t==null?null:xsAt(x,t);\n          if(hit) x.setCrosshairPosition(hit.v,t,hit.s); else x.clearCrosshairPosition();\n        }catch(e){}\n      });\n      xsyncing=false;\n    });\n  }\n",
+    "  }\n"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "b95243d915ba34ade6f19951f608b97621b74c22fc44b1ce9c9c32e7491b8883",
+  "before": "2ca442e34e3110d30842f610d88ebb682eaf85e5debf891c6bb26200b625a5fa",
+  "pairs": [
+   [
+    "&cp=20261214&xs=20261214&",
+    "&cp=20261214&"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Research Papers — Underlooked Stocks — JustHodl AI</title>
+<style>
+:root{--red:#ff5577;--bg:#0a0e14;--bg1:#10151f;--bg2:#161d2a;--border:#1d2636;--fg-1:#e8edf5;--fg2:#a8b3c7;--fg3:#5d6b82;--mono:'IBM Plex Mono',monospace;--green:#34d399;--cyan:#22d3ee;--violet:#a78bfa;--amber:#fbbf24;--red:#ff5577}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg-1);font-family:Inter,system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(10,14,20,.93);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--green);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--green)}
+nav a{color:var(--fg2);text-decoration:none;font-size:12px;margin-left:12px}nav a:hover,nav a.on{color:var(--green)}
+.wrap{max-width:980px;margin:0 auto;padding:20px 22px}
+h1{font-size:23px;margin:4px 0}.grad{background:linear-gradient(90deg,var(--violet),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--fg2);font-size:13px;line-height:1.6;max-width:880px}
+.hero{display:flex;gap:11px;flex-wrap:wrap;margin:14px 0}
+.g{background:var(--bg1);border:2px solid var(--border);border-radius:13px;padding:11px 16px;font-family:var(--mono)}
+.g b{font-size:21px}.g .m{font-size:10px;color:var(--fg3);margin-top:3px}
+.card{background:var(--bg1);border:1px solid var(--border);border-radius:13px;padding:13px 16px;margin:10px 0;cursor:pointer}
+.card:hover{border-color:var(--violet)}
+.cb{display:flex;align-items:center;gap:11px}
+.scorebar{height:8px;background:var(--bg2);border-radius:4px;overflow:hidden;width:130px}
+.scorebar i{display:block;height:100%;background:var(--violet)}
+.sec{font-family:var(--mono);font-size:10px;letter-spacing:1.6px;color:var(--violet);margin:18px 0 5px;text-transform:uppercase}
+#paper{display:none}#paper p{font-size:13.5px;line-height:1.75;color:var(--fg2)}
+#paper li{font-size:13px;line-height:1.7;color:var(--fg2)}
+.back{font-family:var(--mono);font-size:12px;color:var(--cyan);cursor:pointer}
+.note{color:var(--fg3);font-size:11px;margin-top:18px;line-height:1.65}
+.loading{color:var(--fg3);font-family:var(--mono)}
+table.ul{width:100%;border-collapse:collapse;font-size:11px;background:var(--bg1);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+table.ul th{font-family:var(--mono);font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:var(--fg3);text-align:right;padding:7px;border-bottom:1px solid var(--border);background:var(--bg2)}
+table.ul th:first-child,table.ul td:first-child,table.ul td.l{text-align:left}
+table.ul td{padding:6px 7px;border-bottom:1px solid var(--border);text-align:right;font-family:var(--mono);white-space:nowrap}
+.hi{color:var(--green)}
+</style></head><body>
+<header><div class="brand"><i></i>JustHodl<span style="color:var(--fg3)">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/valuations.html">💰 Valuations</a><a href="/research.html" class="on">📜 Research</a><a href="/market-map.html">Map</a><a href="/insider.html">Insider</a></nav></header>
+<div class="wrap">
+<div id="list">
+<h1>AI Research Papers — <span class="grad">the most underlooked names</span></h1>
+<p class="sub">Every day the desk takes the top <b>underlooked</b> candidates (small + ignored by volume + strong fundamentals + cheap + basing, hard-flagged names excluded) and an AI analyst writes a dossier-locked research note: it may only cite numbers present in the dossier, must say "not in dossier" otherwise, and every thesis is <b>logged to the graded closed loop</b> — so the papers get scored at 21 and 63 days, not just written.</p>
+<div class="hero" id="hero"><span class="loading">Loading…</span></div>
+<div class="sec" style="font-size:11.5px;letter-spacing:2px;color:var(--fg3)">UNDERLOOKED — GLOBAL TOP 25</div>
+<div style="overflow-x:auto"><div id="ultop"></div></div>
+<div class="sec" style="font-size:11.5px;letter-spacing:2px;color:var(--fg3);margin-top:20px">UNDERLOOKED — BY INDUSTRY (top 10 each)</div>
+<select id="indsel" style="background:var(--bg1);color:var(--fg-1);border:1px solid var(--border);border-radius:9px;padding:7px 12px;font-family:var(--mono);font-size:12px;max-width:420px"></select>
+<div style="overflow-x:auto;margin-top:8px"><div id="indtbl"></div></div>
+<div class="sec" style="font-size:11.5px;letter-spacing:2px;color:var(--fg3);margin-top:22px">RESEARCH LIBRARY</div>
+<div id="cards"></div>
+<div class="note" id="note"></div>
+</div>
+<div id="paper">
+<span class="back" id="back">← all papers</span>
+<div id="pbody" style="margin-top:12px"><span class="loading">…</span></div>
+</div>
+</div>
+<script>
+const PX='https://justhodl-data-proxy.raafouis.workers.dev';
+const esc=s=>String(s==null?'—':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+async function gj(p){try{const r=await fetch(`https://justhodl.ai/${p}?t=${Date.now()}`);if(r.ok)return await r.json();}catch(e){}try{const r=await fetch(`${PX}/${p}?t=${Date.now()}`);if(r.ok)return await r.json();}catch(e){}return null;}
+let IDX=null,SV=null;
+/* growth from almost no sales a year ago says nothing about pace: the number is not printed as if it did */
+function growth(v){return v==null?'—':v>500?'<span title="'+esc(v)+'%: sales a year ago were close to nothing">over 500%, tiny base</span>':esc(v)+'%';}
+/* days since the newest paper; the file is stamped every day even when no paper could be written */
+function pause(I){const d=(I.papers||[]).map(p=>String(p.date||'')).sort().pop(),n=d?Math.floor((Date.parse(I.generated_at)-Date.parse(d))/864e5):null;return n>7?`No new paper since ${d}: the text service the papers are written with gives no answer. These ${I.papers.length} are kept as they were written; prices and figures in them are of their own date.`:'';}
+function ulRow(r){return `<tr><td><b>${esc(r.t)}</b></td><td class="l" style="font-size:10px">${esc(r.industry||'—')}</td><td><b style="color:var(--violet)">${r.underlooked}</b></td><td>${r.hp_score}</td><td class="l" style="font-size:9.5px">${esc(r.class||'')}</td><td>$${((r.mcap||0)/1e6).toFixed(0)}M</td><td>${r.turnover_bp??'—'}bp</td><td>${r.ps??'—'}×</td><td class="${(r.rev_yoy_pct||0)>0?'hi':''}">${growth(r.rev_yoy_pct)}</td><td>${(r.rev_yoy_pct||0)>500?'—':r.rule40??'—'}</td><td>${r.off_hi_pct===0?'at high':(r.off_hi_pct??'—')+(r.off_hi_pct==null?'':'%')}</td><td>${r.net_cash?'✓':''}</td></tr>`;}
+const ULH='<thead><tr><th>T</th><th>Industry</th><th>UL</th><th>HP</th><th>Class</th><th>Mcap</th><th>Turnover</th><th>P/S</th><th>Rev YoY</th><th>R40</th><th>off-Hi</th><th>NetCash</th></tr></thead>';
+function renderUL(){if(!SV)return;
+  document.getElementById('ultop').innerHTML=`<table class="ul">${ULH}<tbody>${(SV.underlooked_top||[]).map(ulRow).join('')}</tbody></table>`;
+  const inds=Object.keys(SV.industries||{}).sort();
+  const sel=document.getElementById('indsel');
+  sel.innerHTML=inds.map(k=>`<option>${esc(k)}</option>`).join('');
+  const draw=()=>{const rows=(SV.industries||{})[sel.value]||[];
+    document.getElementById('indtbl').innerHTML=`<table class="ul">${ULH}<tbody>${rows.map(ulRow).join('')}</tbody></table>`;};
+  sel.onchange=draw;if(inds.length)draw();}
+const JSECTIONS=[['debate_verdict','Judge\'s verdict'],['points_conceded_to_bear','Points conceded to the bear']];
+const SECTIONS=[['one_line_thesis','Thesis'],['business_overview','Business'],['why_underlooked','Why it\'s underlooked'],['financial_analysis','Financial analysis'],['valuation_case','Valuation case'],['catalysts','Catalysts'],['risks','Risks'],['bear_case','Bear case'],['what_would_break_the_thesis','What would break the thesis'],['verdict','Verdict']];
+function showList(){document.getElementById('paper').style.display='none';document.getElementById('list').style.display='block';}
+async function showPaper(key){
+  document.getElementById('list').style.display='none';
+  const pd=document.getElementById('paper');pd.style.display='block';
+  const el=document.getElementById('pbody');el.innerHTML='<span class="loading">loading paper…</span>';
+  const d=await gj(key);if(!d){el.innerHTML='<span class="loading">paper unavailable</span>';return;}
+  const p=d.paper||{};
+  let h=`<h1 style="font-size:21px">${esc(p.title||d.ticker)}</h1>
+   <div style="font-family:var(--mono);font-size:11px;color:var(--fg3)">${esc(d.ticker)} · ${esc(d.name||'')} · ${esc((d.generated_at||'').slice(0,10))} · ${esc(d.model_used||'')} · conviction <b style="color:var(--violet)">${p.conviction_1_10??'—'}/10</b></div>`;
+  const db=p.debate||null;
+  if(db&&db.bull){h+=`<div class="sec" style="color:var(--green)">🐂 Bull case</div><p>${esc(db.bull.bull_thesis||'')}</p><ul>${(db.bull.strongest_points||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p style="font-size:12px;color:var(--fg3)">${esc(db.bull.what_the_market_misses||'')}</p>`;}
+  if(db&&db.bear){h+=`<div class="sec" style="color:var(--red,#ff5577)">🐻 Bear rebuttal</div><p>${esc(db.bear.bear_rebuttal||'')}</p><ul>${(db.bear.strongest_attacks||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${(db.bear.kill_conditions||[]).length?`<p style="font-size:12px"><b style="color:var(--amber)">Kill conditions:</b> ${db.bear.kill_conditions.map(esc).join(' · ')}</p>`:''}`;}
+  for(const[k,h2]of JSECTIONS){const v=p[k];if(v==null)continue;h+=`<div class="sec">${esc(h2)}</div>`;if(Array.isArray(v))h+=`<ul>${v.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;else h+=`<p>${esc(v)}</p>`;}
+  if(p.position_stance)h+=`<div class="sec">Stance</div><p><b style="color:var(--cyan)">${esc(p.position_stance)}</b></p>`;
+  for(const[k,h2]of SECTIONS){const v=p[k];if(v==null)continue;
+    h+=`<div class="sec">${esc(h2)}</div>`;
+    if(Array.isArray(v))h+=`<ul>${v.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+    else h+=`<p>${esc(v)}</p>`;}
+  h+=`<div class="note">Dossier-locked AI research; logged to the graded closed loop (research_paper, 63d). Research, not advice.</div>`;
+  el.innerHTML=h;window.scrollTo(0,0);
+}
+document.getElementById('back').onclick=showList;
+(async()=>{IDX=await gj('data/research-papers.json');SV=await gj('data/stock-valuations.json');renderUL();
+  if(!IDX||!(IDX.papers||[]).length){document.getElementById('hero').innerHTML='<span class="loading">first papers generate after the next engine run</span>';return;}
+  const ps=IDX.papers;const avg=(ps.reduce((a,p)=>a+(p.conviction||0),0)/ps.length).toFixed(1);
+  document.getElementById('hero').innerHTML=
+   `<div class="g"><b>${IDX.n_papers}</b><div class="m">papers in library</div></div>
+    <div class="g"><b style="font-size:15px">${esc(ps[0].t)}</b><div class="m">latest · ${esc(ps[0].date)}</div></div>
+    <div class="g"><b class="grad">${avg}</b><div class="m">avg conviction /10</div></div>`;
+  document.getElementById('cards').innerHTML=(pause(IDX)?`<div class="card" style="cursor:default"><b style="color:var(--amber)">${esc(pause(IDX))}</b></div>`:'')+ps.map(p=>`<div class="card" data-k="${esc(p.key)}">
+    <div class="cb"><b style="font-family:var(--mono);font-size:15px;min-width:60px">${esc(p.t)}</b>
+     <div style="flex:1"><div style="font-weight:700;font-size:13.5px">${esc(p.title||'')}</div>
+      <div style="font-size:11.5px;color:var(--fg3)">${esc(p.one_line_thesis||'')}</div></div>
+     <div class="scorebar"><i style="width:${(p.conviction||0)*10}%"></i></div>
+     <b style="font-family:var(--mono);color:var(--violet)">${p.conviction??'—'}/10</b></div></div>`).join('');
+  document.querySelectorAll('#cards .card[data-k]').forEach(c=>c.onclick=()=>showPaper(c.dataset.k));
+  document.getElementById('note').textContent=`${IDX.methodology} v${IDX.version} · ${IDX.generated_at}`;
+})();
+</script>  <script src="/jh-page-ai.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

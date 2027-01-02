@@ -1,0 +1,121 @@
+{
+  "checked_at": "2026-09-28T15:47:14.860096+00:00",
+  "status": "source_tooling_and_live_build_accepted",
+  "counts": {
+    "duplicate_writers": 15,
+    "engines": 893,
+    "engines_without_consumer": 34,
+    "engines_without_schedule": 258,
+    "keys": 1951,
+    "orphan_engine_refs": 443,
+    "orphan_page_refs": 106,
+    "pages": 599,
+    "two_cycles": 64,
+    "unused_outputs": 159,
+    "writers": 1415
+  },
+  "input_files": 3492,
+  "input_identity_sha256": "40aa064baba842cd07c4fdb72cbf55a33872e0ed8bb2af62dbcdfa863877d5ff",
+  "graph_artifact": {
+    "bytes": 13700038,
+    "sha256": "80478fba9aefcc4df654d7d980403243d437d9fe1fc4b285fcdec61c688c2f71"
+  },
+  "cyclic_components": 17,
+  "largest_cyclic_component": 64,
+  "source_parse_errors": 0,
+  "calls_example": {
+    "upstream_engine_references": 468,
+    "unresolved_keys": 282,
+    "independent_evidence_count": null,
+    "calls_eligible": false
+  },
+  "tests": {
+    "focused_groups": 8,
+    "deployment_static": 478,
+    "candidate_shell": 12,
+    "frontend": 1667,
+    "public_page_graphs": 599,
+    "source_syntax_errors": 0,
+    "registry_engines": 893,
+    "registry_routes": 599,
+    "wired_feeds": 143,
+    "same_process_asset_revision": true,
+    "utf8_mode_disabled_registry_check": true,
+    "deterministic_check": true
+  },
+  "predecessors": {
+    "build_dependency_map.py": {
+      "bytes": 9103,
+      "sha256": "36ff7a34d447b15a2ad5d6d7663b5257a04c13f7775ae60aa960ac7b0bdb55cc"
+    },
+    "page_sources.py": {
+      "bytes": 6202,
+      "sha256": "ab7b2467b1b78150a50f13ae931476bfc4a4c24c8309d98e775469addd65102c"
+    }
+  },
+  "limitations": [
+    "Static references include potential paths, not proven runtime consumption.",
+    "Dynamic/wildcard/external writers may leave unresolved keys.",
+    "Source/provider-family identity, observation ancestry, historical availability and independence remain unqualified.",
+    "A cycle in source references is not evidence of a runtime failure.",
+    "No AWS data read, source request, schedule change or new investment authority."
+  ],
+  "deployment": {
+    "commit": "f3eaae8526642291f0456329b8992d20c1deba8e",
+    "page_runs": [
+      36446345267,
+      36446349432
+    ],
+    "deploy_workflow_runs": [
+      36446345005,
+      36446349525
+    ],
+    "push_checks": "all_runs_green",
+    "native_engine_bytes_changed": false
+  },
+  "large_file_readback": {
+    "checked_at": "2026-09-28T15:50:13.216119+00:00",
+    "commit": "f3eaae8526642291f0456329b8992d20c1deba8e",
+    "path": "docs/audit/dependency-map.json",
+    "bytes": 13700038,
+    "github_blob_sha1": "d2212603766b9f08eccdeac1e9e707bb4df3138c",
+    "sha256": "80478fba9aefcc4df654d7d980403243d437d9fe1fc4b285fcdec61c688c2f71",
+    "whole_remote_bytes_match": true,
+    "scope": "Complete remote GitHub blob read back through read-only API after one native atomic Git push. Not an AWS engine deployment."
+  },
+  "live_assets": {
+    "checked_at": "2026-09-28T15:55:25.136985+00:00",
+    "intended_commit": "f3eaae8526642291f0456329b8992d20c1deba8e",
+    "served_commit": "f3eaae8526642291f0456329b8992d20c1deba8e",
+    "assets": {
+      "bond-desk.html": {
+        "bytes": 22166,
+        "sha256": "1b0203f26095ad0fd64d21448268ba129ff69fe28c4d25015bcf24a2022e586f",
+        "matches_manifest": true
+      },
+      "jh-bond-cohorts.js": {
+        "bytes": 6926,
+        "sha256": "2ceb5b85707cee328052880ecfdf210b53c494d555c393084e3555f00524ac0d",
+        "matches_manifest": true
+      },
+      "jh-bond-credit.js": {
+        "bytes": 5748,
+        "sha256": "ae8eb6da31fed89c63ed7e0423f5ab47696827569fce0c26b65d73b1f65071a4",
+        "matches_manifest": true
+      },
+      "jh-fifx-research.js": {
+        "bytes": 18502,
+        "sha256": "0500225270edb6010a965970d008a6b849009d17a3ac8847aeeb5f679ce60bc2",
+        "matches_manifest": true
+      }
+    },
+    "scope": "Build/page acceptance; no native engine bytes changed."
+  },
+  "live_browser": {
+    "build": "f3eaae8526642291f0456329b8992d20c1deba8e",
+    "url": "https://justhodl.ai/bond-desk.html",
+    "cohort_rows": 33,
+    "credit_disclosures": 4,
+    "whole_packet_characters": 113080
+  }
+}

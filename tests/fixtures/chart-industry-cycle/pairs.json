@@ -1,0 +1,41 @@
+{
+ "$comment": "2026-12-12 strong vs weak industries (Khalid: \"build an engine for Strong ve weak industries ...\"): an Industries button right after Korea chips with its click, its workspace entry (industry-cycle.html) and an &indc cache-bust in each of chart.html's two script addresses. Each pair is [now, before]. The newest layer: taken off first, before the compare-change layer.",
+ "jh-chart-engine.js": {
+  "after": "537f274cb1d6ab154ffac706759ab5e8bcffecf4ef716b16e53728a659f669ee",
+  "before": "e7b152321b1ec60f03c5eb62e04488025bacb09b993fd497080473a7c4476427",
+  "pairs": [
+   [
+    "<span class=g>KR</span><span class=l>Korea chips</span></button>\"+\n      \"<button class='wsico wsdesk' id=btn-indc title='Strong vs weak industries · every US industry ranked by a boom or bust score from orders, backlog, capacity use, payrolls, layoffs, prices and trade'><span class=g>IN</span><span class=l>Industries</span></button>\"+\n",
+    "<span class=g>KR</span><span class=l>Korea chips</span></button>\"+\n"
+   ],
+   [
+    "window.jhOpenWorkspace(\"koreatrade\"); };\n    var bindc=document.getElementById(\"btn-indc\"); if(bindc) bindc.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace(\"industrycycle\"); };\n",
+    "window.jhOpenWorkspace(\"koreatrade\"); };\n"
+   ]
+  ]
+ },
+ "jh-chart-tvrail.js": {
+  "after": "084f0ba8e10c0942a6c359046df72ed95f8876d3ed28651bf406174aca4bd5c2",
+  "before": "539302b7942132c2837b9fe96dcab83e29073452a20a0e3316fec354d54e6b2d",
+  "pairs": [
+   [
+    "\"/korea-trade.html\"],\n      industrycycle: [\"Strong vs weak industries · which US industries are about to boom or bust (sources: Census, Federal Reserve, BLS)\", \"/industry-cycle.html\"],\n",
+    "\"/korea-trade.html\"],\n"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "55c92637dc3b3cc0f0e9d7ddbb5a836cf2e31823c4f30f4201a3b50655387363",
+  "before": "b83aebf9cc319f7a69f21fc60aa59d5992077030c80efd5b3c115e225eebe636",
+  "pairs": [
+   [
+    "bnk=20261207&smfp=20261211&wsts=20261211&kor=20261211&indc=20261212&marks=20261119&repo=",
+    "bnk=20261207&smfp=20261211&wsts=20261211&kor=20261211&marks=20261119&repo="
+   ],
+   [
+    "p=20261211&us10y=20261021c&wsts=20261211&kor=20261211&indc=20261212&fit=20261112&wick=20",
+    "p=20261211&us10y=20261021c&wsts=20261211&kor=20261211&fit=20261112&wick=20"
+   ]
+  ]
+ }
+}

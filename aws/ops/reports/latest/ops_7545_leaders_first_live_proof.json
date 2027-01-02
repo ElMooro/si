@@ -1,0 +1,6399 @@
+{
+"generated_at": "2026-12-12T04:00:17.557852+00:00",
+"pages": {
+"/13f.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 15,
+"col": 0,
+"spx_at": -1,
+"first": [
+"INTC",
+"VMRK",
+"SCI",
+"CRWV",
+"MEDP",
+"OSCR"
+],
+"groups": [
+0,
+3,
+12,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+},
+{
+"ti": 2,
+"rows": 15,
+"col": 0,
+"spx_at": -1,
+"first": [
+"MSFT",
+"GOOGL",
+"NVDA",
+"TSM",
+"TSLA",
+"V"
+],
+"groups": [
+0,
+11,
+4,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 4,
+"rows": 15,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AMZN",
+"META",
+"SKHY",
+"SKHY",
+"SKHY",
+"V"
+],
+"groups": [
+0,
+12,
+2,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 5,
+"rows": 15,
+"col": 0,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"S&P 500",
+"S&P 500",
+"MSFT",
+"SPCX",
+"META"
+],
+"groups": [
+3,
+6,
+0,
+6
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 6,
+"rows": 15,
+"col": 0,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"S&P 500",
+"S&P 500",
+"MSFT",
+"MSFT",
+"NVDA"
+],
+"groups": [
+3,
+8,
+0,
+4
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 7,
+"rows": 15,
+"col": 0,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"S&P 500",
+"HD",
+"LIN",
+"APP",
+"STX"
+],
+"groups": [
+2,
+6,
+5,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 8,
+"rows": 10,
+"col": 0,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"S&P 500",
+"AAPL",
+"GOOGL",
+"META",
+"KO"
+],
+"groups": [
+2,
+6,
+0,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 12,
+"rows": 15,
+"col": 0,
+"spx_at": -1,
+"first": [
+"SKHY",
+"BIRK",
+"UEC",
+"ALGM",
+"JMKE",
+"OTF"
+],
+"groups": [
+0,
+3,
+12,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 14,
+"rows": 10,
+"col": 0,
+"spx_at": -1,
+"first": [
+"GOOGL",
+"NVDA",
+"AMZN",
+"META",
+"TSM",
+"AVGO"
+],
+"groups": [
+0,
+9,
+1,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 15,
+"rows": 10,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AAPL",
+"MSFT",
+"GOOGL",
+"NVDA",
+"AMZN",
+"KO"
+],
+"groups": [
+0,
+9,
+0,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 16,
+"rows": 10,
+"col": 0,
+"spx_at": -1,
+"first": [
+"SKHY",
+"JMKE",
+"MFP",
+"KLRA",
+"MQ",
+"LIME"
+],
+"groups": [
+0,
+1,
+7,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 18,
+"rows": 10,
+"col": 0,
+"spx_at": -1,
+"first": [
+"META",
+"TSM",
+"MU",
+"INTC",
+"XEL",
+"CRWV"
+],
+"groups": [
+0,
+4,
+6,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 19,
+"rows": 10,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AMZN",
+"AVGO",
+"ISRG",
+"STX",
+"SNOW",
+"HPE"
+],
+"groups": [
+0,
+4,
+6,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 20,
+"rows": 50,
+"col": 0,
+"spx_at": -1,
+"first": [
+"XOM",
+"YPF",
+"TEVA",
+"FWONK",
+"FWONA",
+"NXT"
+],
+"groups": [
+0,
+6,
+34,
+10
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 22,
+"rows": 11,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AAPL",
+"GOOGL",
+"GOOG",
+"KO",
+"CVX",
+"BAC"
+],
+"groups": [
+0,
+10,
+0,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 24,
+"rows": 4,
+"col": 0,
+"spx_at": -1,
+"first": [
+"DAL",
+"LEN",
+"LEN.B",
+"M"
+],
+"groups": [
+0,
+4,
+0,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 25,
+"rows": 6,
+"col": 0,
+"spx_at": -1,
+"first": [
+"BAC",
+"COF",
+"NUE",
+"KR",
+"DVA",
+"VRSN"
+],
+"groups": [
+0,
+5,
+1,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 26,
+"rows": 10,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AAPL",
+"GOOGL",
+"GOOG",
+"KO",
+"CVX",
+"BAC"
+],
+"groups": [
+0,
+10,
+0,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/accumulation.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 9,
+"col": 0,
+"spx_at": -1,
+"first": [
+"CLF",
+"FPS",
+"GLXY",
+"CSQR",
+"ADIG",
+"RMIX"
+],
+"groups": [
+0,
+0,
+7,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/accuracy.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/ai-rerating.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 25,
+"col": 0,
+"spx_at": -1,
+"first": [
+"MU",
+"BA",
+"SNDK",
+"TFC",
+"TTWO",
+"EME"
+],
+"groups": [
+0,
+10,
+15,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/ai.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 1,
+"rows": 11,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?",
+"?",
+"?",
+"?",
+"?"
+],
+"groups": [
+1,
+0,
+0,
+10
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/alpha-compass.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/alpha-council.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/alpha-scoreboard.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 5,
+"col": 0,
+"spx_at": -1,
+"first": [
+"MP",
+"RELY",
+"KMT",
+"VISN",
+"PICS"
+],
+"groups": [
+0,
+1,
+4,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/altseason.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/analogs.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/analyst-actions.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 1,
+"rows": 20,
+"col": 0,
+"spx_at": -1,
+"first": [
+"BHP",
+"RIO",
+"ABNB",
+"ABNB",
+"GWW",
+"GWW"
+],
+"groups": [
+0,
+10,
+5,
+5
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+},
+{
+"ti": 2,
+"rows": 20,
+"col": 0,
+"spx_at": -1,
+"first": [
+"UBER",
+"ITW",
+"TGT",
+"NE",
+"BIRK",
+"BIRK"
+],
+"groups": [
+0,
+8,
+9,
+3
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 3,
+"rows": 20,
+"col": 0,
+"spx_at": -1,
+"first": [
+"ORCL",
+"ORCL",
+"ORCL",
+"ORCL",
+"ORCL",
+"BMO"
+],
+"groups": [
+0,
+5,
+15,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/apac.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/apex.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/asset-compass.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 31,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?",
+"?",
+"?",
+"?",
+"?"
+],
+"groups": [
+1,
+0,
+0,
+30
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+},
+{
+"ti": 1,
+"rows": 31,
+"col": 0,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"CASH",
+"IEF",
+"TLT",
+"TIP",
+"HYG"
+],
+"groups": [
+1,
+0,
+1,
+29
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": [],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": false
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/attention.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 9,
+"col": 0,
+"spx_at": -1,
+"first": [
+"TFC",
+"BRO",
+"BG",
+"IREN",
+"IESC",
+"KLIC"
+],
+"groups": [
+0,
+4,
+4,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/auction-crisis.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/auctions.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 7,
+"col": 2,
+"spx_at": -1,
+"first": [
+"C",
+"C",
+"D",
+"A",
+"A",
+"F"
+],
+"groups": [
+0,
+7,
+0,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+},
+{
+"ti": 6,
+"rows": 15,
+"col": 1,
+"spx_at": -1,
+"first": [
+"B",
+"D",
+"CF",
+"?",
+"?",
+"?"
+],
+"groups": [
+0,
+3,
+0,
+12
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/backlog.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 100,
+"col": 1,
+"spx_at": -1,
+"first": [
+"MSFT",
+"MSFT",
+"MSFT",
+"GOOGL",
+"GOOGL",
+"GOOGL"
+],
+"groups": [
+0,
+37,
+52,
+11
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/baggers.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/blackswan-watch.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/bls.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/bonds.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 3,
+"rows": 2,
+"col": 0,
+"spx_at": -1,
+"first": [
+"ICE",
+"ICE"
+],
+"groups": [
+0,
+2,
+0,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": false
+}
+},
+{
+"ti": 10,
+"rows": 3,
+"col": 0,
+"spx_at": -1,
+"first": [
+"ICE",
+"ICE",
+"ICE"
+],
+"groups": [
+0,
+3,
+0,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 20,
+"rows": 6,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?",
+"?",
+"?",
+"?",
+"?"
+],
+"groups": [
+1,
+0,
+0,
+5
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/boom-stage.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/bottleneck-boom.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 40,
+"col": 0,
+"spx_at": -1,
+"first": [
+"MU",
+"AMD",
+"ANET",
+"VRT",
+"COHR",
+"F"
+],
+"groups": [
+0,
+8,
+9,
+23
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/bottleneck.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 40,
+"col": 0,
+"spx_at": -1,
+"first": [
+"MU",
+"AMD",
+"ANET",
+"VRT",
+"COHR",
+"F"
+],
+"groups": [
+0,
+8,
+9,
+23
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/brain-compiler.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 200,
+"col": 0,
+"spx_at": -1,
+"first": [
+"GAP",
+"GAP",
+"GAP",
+"GAP",
+"GAP",
+"GAP"
+],
+"groups": [
+0,
+0,
+71,
+129
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": false
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/buybacks.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 175,
+"col": 0,
+"spx_at": -1,
+"first": [
+"BRK.A",
+"BX",
+"BA",
+"ETN",
+"COHR",
+"EME"
+],
+"groups": [
+0,
+11,
+158,
+6
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/calls.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/capital-flow-radar.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 46,
+"col": 0,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?",
+"?",
+"?",
+"?",
+"ENERGY"
+],
+"groups": [
+1,
+1,
+3,
+41
+],
+"bad": "row 13 (GOLD) comes after CRYPTO",
+"own": false,
+"bar": null,
+"pressed": [],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": false
+}
+},
+{
+"ti": 1,
+"rows": 300,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?",
+"?",
+"?",
+"?",
+"?"
+],
+"groups": [
+1,
+0,
+0,
+299
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+},
+{
+"ti": 2,
+"rows": 56,
+"col": 0,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"AAPL",
+"MSFT",
+"GOOGL",
+"NVDA",
+"AMZN"
+],
+"groups": [
+1,
+16,
+3,
+36
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/capital-flow.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 2,
+"rows": 128,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?",
+"?",
+"?",
+"?",
+"?"
+],
+"groups": [
+1,
+0,
+0,
+127
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/capital-inflows.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/capture-gap.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 7,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AVY",
+"FE",
+"PPL",
+"EVRG",
+"OGE",
+"TXNM"
+],
+"groups": [
+0,
+1,
+5,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+},
+{
+"ti": 2,
+"rows": 5,
+"col": 0,
+"spx_at": -1,
+"first": [
+"ALAB",
+"STN",
+"RMBS",
+"AIP",
+"TICKER"
+],
+"groups": [
+0,
+0,
+4,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 3,
+"rows": 51,
+"col": 1,
+"spx_at": -1,
+"first": [
+"TSM",
+"NLY",
+"BMY",
+"ADBE",
+"OTIS",
+"FE"
+],
+"groups": [
+0,
+2,
+44,
+5
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 5,
+"rows": 5,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AFL",
+"MET",
+"ABX",
+"?",
+"ABXL"
+],
+"groups": [
+0,
+2,
+1,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 6,
+"rows": 17,
+"col": 0,
+"spx_at": -1,
+"first": [
+"NEE",
+"AEP",
+"EXC",
+"ED",
+"PCG",
+"AEE"
+],
+"groups": [
+0,
+2,
+14,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 7,
+"rows": 8,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AIG",
+"HIG",
+"ACGL",
+"AEG",
+"?",
+"AEFC"
+],
+"groups": [
+0,
+3,
+1,
+4
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 8,
+"rows": 5,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AMX",
+"ECHO",
+"GSAT",
+"AD",
+"?"
+],
+"groups": [
+0,
+1,
+3,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 9,
+"rows": 7,
+"col": 0,
+"spx_at": -1,
+"first": [
+"DAL",
+"UAL",
+"AAL",
+"ALK",
+"ALGT",
+"AERO"
+],
+"groups": [
+0,
+3,
+3,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 10,
+"rows": 18,
+"col": 0,
+"spx_at": -1,
+"first": [
+"PWR",
+"FER",
+"FIX",
+"EME",
+"APG",
+"ACM"
+],
+"groups": [
+0,
+5,
+12,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 11,
+"rows": 67,
+"col": 0,
+"spx_at": -1,
+"first": [
+"NVDA",
+"TSM",
+"AVGO",
+"MU",
+"AMD",
+"INTC"
+],
+"groups": [
+0,
+6,
+57,
+4
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 13,
+"rows": 9,
+"col": 0,
+"spx_at": -1,
+"first": [
+"ABT",
+"GEHC",
+"DXCM",
+"ALGN",
+"BIO",
+"AHCO"
+],
+"groups": [
+0,
+1,
+7,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 14,
+"rows": 9,
+"col": 0,
+"spx_at": -1,
+"first": [
+"LLY",
+"ABBV",
+"MRK",
+"AMGN",
+"PFE",
+"BMY"
+],
+"groups": [
+0,
+3,
+5,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 15,
+"rows": 10,
+"col": 0,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"JCI",
+"AMRZ",
+"CSL",
+"MAS",
+"OC"
+],
+"groups": [
+1,
+2,
+6,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 17,
+"rows": 17,
+"col": 0,
+"spx_at": -1,
+"first": [
+"ETN",
+"VRT",
+"AME",
+"BE",
+"HUBB",
+"NVT"
+],
+"groups": [
+0,
+5,
+9,
+3
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 18,
+"rows": 8,
+"col": 0,
+"spx_at": -1,
+"first": [
+"ACN",
+"FIS",
+"APLD",
+"CIFR",
+"GDS",
+"ALIT"
+],
+"groups": [
+0,
+1,
+5,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 19,
+"rows": 14,
+"col": 0,
+"spx_at": -1,
+"first": [
+"PGR",
+"TRV",
+"ALL",
+"WRB",
+"CINF",
+"AIZ"
+],
+"groups": [
+0,
+4,
+4,
+6
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 20,
+"rows": 6,
+"col": 0,
+"spx_at": -1,
+"first": [
+"SLB",
+"BKR",
+"HAL",
+"AESI",
+"ACDC",
+"?"
+],
+"groups": [
+0,
+3,
+2,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 21,
+"rows": 9,
+"col": 0,
+"spx_at": -1,
+"first": [
+"ADM",
+"TSN",
+"BG",
+"ANDE",
+"AGRO",
+"AFRI"
+],
+"groups": [
+0,
+3,
+4,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 22,
+"rows": 7,
+"col": 0,
+"spx_at": -1,
+"first": [
+"PKG",
+"AMCR",
+"BALL",
+"AVY",
+"CCK",
+"AMBP"
+],
+"groups": [
+0,
+4,
+2,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 23,
+"rows": 20,
+"col": 1,
+"spx_at": -1,
+"first": [
+"AGNC",
+"AGNC",
+"AGNC",
+"AGNC",
+"AGNC",
+"AGNC"
+],
+"groups": [
+0,
+7,
+0,
+13
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 24,
+"rows": 9,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AMZN",
+"AZO",
+"EBAY",
+"CPNG",
+"CASY",
+"ULTA"
+],
+"groups": [
+0,
+3,
+5,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 25,
+"rows": 15,
+"col": 0,
+"spx_at": -1,
+"first": [
+"LIN",
+"SHW",
+"ECL",
+"APD",
+"PPG",
+"RPM"
+],
+"groups": [
+0,
+5,
+9,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 26,
+"rows": 24,
+"col": 0,
+"spx_at": -1,
+"first": [
+"GEV",
+"PH",
+"TT",
+"ITW",
+"HON",
+"CMI"
+],
+"groups": [
+0,
+4,
+19,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 27,
+"rows": 5,
+"col": 0,
+"spx_at": -1,
+"first": [
+"CAT",
+"DE",
+"OSK",
+"AGCO",
+"?"
+],
+"groups": [
+0,
+3,
+1,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 28,
+"rows": 13,
+"col": 0,
+"spx_at": -1,
+"first": [
+"USB",
+"PNC",
+"TFC",
+"FITB",
+"MTB",
+"HBAN"
+],
+"groups": [
+0,
+3,
+9,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 30,
+"rows": 25,
+"col": 0,
+"spx_at": -1,
+"first": [
+"MRNA",
+"INCY",
+"ALNY",
+"NBIX",
+"BMRN",
+"ABVX"
+],
+"groups": [
+0,
+1,
+22,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 31,
+"rows": 5,
+"col": 0,
+"spx_at": -1,
+"first": [
+"MCK",
+"COR",
+"CAH",
+"?",
+"AHG"
+],
+"groups": [
+0,
+3,
+0,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 32,
+"rows": 9,
+"col": 0,
+"spx_at": -1,
+"first": [
+"VTRS",
+"ALKS",
+"AMRX",
+"ANIP",
+"AMPH",
+"ALVO"
+],
+"groups": [
+0,
+2,
+5,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 33,
+"rows": 14,
+"col": 0,
+"spx_at": -1,
+"first": [
+"GPC",
+"MGA",
+"ALSN",
+"BWA",
+"ALV",
+"APTV"
+],
+"groups": [
+0,
+5,
+7,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 34,
+"rows": 18,
+"col": 0,
+"spx_at": -1,
+"first": [
+"MSFT",
+"PANW",
+"ORCL",
+"CRWD",
+"NET",
+"SNPS"
+],
+"groups": [
+0,
+4,
+12,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 35,
+"rows": 20,
+"col": 0,
+"spx_at": -1,
+"first": [
+"CSCO",
+"MSI",
+"LITE",
+"UI",
+"NOK",
+"CIEN"
+],
+"groups": [
+0,
+6,
+12,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 36,
+"rows": 9,
+"col": 0,
+"spx_at": -1,
+"first": [
+"APO",
+"AMP",
+"RJF",
+"AMG",
+"AAMI",
+"AB"
+],
+"groups": [
+0,
+0,
+7,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 37,
+"rows": 10,
+"col": 0,
+"spx_at": -1,
+"first": [
+"GIS",
+"HRL",
+"DAR",
+"SFD",
+"LW",
+"PPC"
+],
+"groups": [
+0,
+1,
+8,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 38,
+"rows": 24,
+"col": 0,
+"spx_at": -1,
+"first": [
+"CRM",
+"UBER",
+"ADP",
+"CDNS",
+"ADBE",
+"NOW"
+],
+"groups": [
+0,
+3,
+20,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 39,
+"rows": 8,
+"col": 0,
+"spx_at": -1,
+"first": [
+"V",
+"MA",
+"COF",
+"PYPL",
+"AFRM",
+"ALLY"
+],
+"groups": [
+0,
+4,
+3,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 40,
+"rows": 4,
+"col": 0,
+"spx_at": -1,
+"first": [
+"VICI",
+"AAT",
+"AHRT",
+"?"
+],
+"groups": [
+0,
+1,
+2,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 41,
+"rows": 22,
+"col": 0,
+"spx_at": -1,
+"first": [
+"GE",
+"RTX",
+"LMT",
+"BA",
+"GD",
+"HWM"
+],
+"groups": [
+0,
+4,
+16,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 42,
+"rows": 12,
+"col": 0,
+"spx_at": -1,
+"first": [
+"EOG",
+"FANG",
+"DVN",
+"EQT",
+"EXE",
+"PR"
+],
+"groups": [
+0,
+2,
+9,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 43,
+"rows": 13,
+"col": 0,
+"spx_at": -1,
+"first": [
+"APH",
+"GLW",
+"COHR",
+"KEYS",
+"FLEX",
+"CLS"
+],
+"groups": [
+0,
+4,
+8,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 44,
+"rows": 5,
+"col": 0,
+"spx_at": -1,
+"first": [
+"CBRE",
+"JLL",
+"COMP",
+"AGNT",
+"?"
+],
+"groups": [
+0,
+3,
+1,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 46,
+"rows": 10,
+"col": 0,
+"spx_at": -1,
+"first": [
+"NFLX",
+"DIS",
+"LYV",
+"FWONA",
+"WMG",
+"TKO"
+],
+"groups": [
+0,
+4,
+5,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 47,
+"rows": 6,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AEM",
+"AU",
+"CDE",
+"AGI",
+"AAUC",
+"?"
+],
+"groups": [
+0,
+1,
+4,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 48,
+"rows": 10,
+"col": 0,
+"spx_at": -1,
+"first": [
+"MS",
+"GS",
+"SCHW",
+"HUT",
+"RIOT",
+"WULF"
+],
+"groups": [
+0,
+3,
+6,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 49,
+"rows": 4,
+"col": 0,
+"spx_at": -1,
+"first": [
+"CPRT",
+"ABM",
+"ACTG",
+"?"
+],
+"groups": [
+0,
+1,
+2,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 50,
+"rows": 6,
+"col": 0,
+"spx_at": -1,
+"first": [
+"THC",
+"ACHC",
+"ADUS",
+"AGL",
+"AMN",
+"?"
+],
+"groups": [
+0,
+1,
+4,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 51,
+"rows": 4,
+"col": 0,
+"spx_at": -1,
+"first": [
+"OMC",
+"TTD",
+"ADV",
+"?"
+],
+"groups": [
+0,
+2,
+1,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 54,
+"rows": 9,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AVY",
+"RMBS",
+"SSD",
+"IESC",
+"NVEC",
+"MX"
+],
+"groups": [
+0,
+1,
+6,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 55,
+"rows": 9,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AVY",
+"RMBS",
+"SSD",
+"IESC",
+"NVEC",
+"MX"
+],
+"groups": [
+0,
+1,
+6,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 56,
+"rows": 41,
+"col": 0,
+"spx_at": -1,
+"first": [
+"ALKS",
+"TTD",
+"RMBS",
+"CRUS",
+"SIMO",
+"EXTR"
+],
+"groups": [
+0,
+2,
+35,
+4
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 58,
+"rows": 508,
+"col": 0,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"MSFT",
+"NVDA",
+"AMZN",
+"TSM",
+"AVGO"
+],
+"groups": [
+1,
+130,
+337,
+40
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/carry.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 25,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AAPL",
+"AMZN",
+"AVGO",
+"BRK.B",
+"ABBV",
+"COST"
+],
+"groups": [
+0,
+18,
+3,
+4
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/cb-injection.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/ciss.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/comeback.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 13,
+"col": 0,
+"spx_at": -1,
+"first": [
+"BRBR",
+"YDES",
+"GIBO",
+"ANVS",
+"FEAM",
+"ZYBT"
+],
+"groups": [
+0,
+0,
+9,
+4
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+},
+{
+"ti": 1,
+"rows": 26,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AVEX",
+"LYEL",
+"VRXA",
+"ADCT",
+"JLHL",
+"FLNA"
+],
+"groups": [
+0,
+0,
+23,
+3
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 2,
+"rows": 17,
+"col": 0,
+"spx_at": -1,
+"first": [
+"OPTX",
+"BNAI",
+"STFS",
+"MF",
+"REED",
+"SVRN"
+],
+"groups": [
+0,
+0,
+13,
+4
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/compass.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 31,
+"col": 0,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"BTC",
+"INDA",
+"FXI",
+"EEM",
+"ETH"
+],
+"groups": [
+1,
+0,
+1,
+29
+],
+"bad": "row 17 (CASH) comes after TLT",
+"own": false,
+"bar": null,
+"pressed": [],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": false
+}
+},
+{
+"ti": 1,
+"rows": 17,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?",
+"?",
+"?",
+"?",
+"?"
+],
+"groups": [
+1,
+0,
+0,
+16
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/consolidation.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 120,
+"col": 1,
+"spx_at": -1,
+"first": [
+"EOG",
+"H",
+"ADT",
+"HNI",
+"BP",
+"PTC"
+],
+"groups": [
+0,
+4,
+8,
+108
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/construction-housing.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/consumer-pulse.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/correlation.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 9,
+"col": 0,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"NASDAQ",
+"VIX",
+"?",
+"?",
+"HY"
+],
+"groups": [
+1,
+0,
+2,
+6
+],
+"bad": "row 5 (HY) comes after S&P 500",
+"own": false,
+"bar": null,
+"pressed": [],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": false
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/credit-before-equity.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 6,
+"rows": 100,
+"col": 2,
+"spx_at": -1,
+"first": [
+"HY",
+"HY",
+"HY",
+"HY",
+"HY",
+"HY"
+],
+"groups": [
+0,
+0,
+81,
+19
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+},
+{
+"ti": 7,
+"rows": 40,
+"col": 1,
+"spx_at": -1,
+"first": [
+"ORCL",
+"TGT",
+"CI",
+"TRP",
+"D",
+"KHC"
+],
+"groups": [
+0,
+9,
+14,
+17
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 8,
+"rows": 25,
+"col": 0,
+"spx_at": -1,
+"first": [
+"UBS",
+"APA",
+"W",
+"SEI",
+"CORZ",
+"CORZ"
+],
+"groups": [
+0,
+0,
+11,
+14
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 10,
+"rows": 25,
+"col": 0,
+"spx_at": -1,
+"first": [
+"SPCX",
+"BIP",
+"ADT",
+"NE",
+"ESNT",
+"LPX"
+],
+"groups": [
+0,
+7,
+17,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 11,
+"rows": 20,
+"col": 0,
+"spx_at": -1,
+"first": [
+"SPCX",
+"BIP",
+"ADT",
+"NE",
+"LPX",
+"GEO"
+],
+"groups": [
+0,
+6,
+13,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 27,
+"rows": 25,
+"col": 1,
+"spx_at": -1,
+"first": [
+"ORCL",
+"RIG",
+"CRWV",
+"STLA",
+"LUMN",
+"KBH"
+],
+"groups": [
+0,
+2,
+11,
+12
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 28,
+"rows": 25,
+"col": 1,
+"spx_at": -1,
+"first": [
+"APH",
+"DHR",
+"AMT",
+"USB",
+"NKE",
+"TFC"
+],
+"groups": [
+0,
+8,
+6,
+11
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 29,
+"rows": 25,
+"col": 2,
+"spx_at": -1,
+"first": [
+"BKR",
+"USFD",
+"ALSN",
+"WYNN",
+"CWEN",
+"HHH"
+],
+"groups": [
+0,
+6,
+19,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/crisis.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/dark-pool.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/data.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/deal-scanner.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 2,
+"col": 0,
+"spx_at": -1,
+"first": [
+"MOBX",
+"GP"
+],
+"groups": [
+0,
+0,
+2,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/deep-value.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 25,
+"col": 1,
+"spx_at": -1,
+"first": [
+"CNC",
+"OSCR",
+"PPLI",
+"WBTN",
+"TK",
+"PLAB"
+],
+"groups": [
+0,
+0,
+25,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/digest-trends.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 56,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AAPL",
+"MSFT",
+"META",
+"AVGO",
+"MU",
+"AMD"
+],
+"groups": [
+0,
+33,
+23,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/divergence-v2.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/earnings-whisper.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 5,
+"col": 0,
+"spx_at": -1,
+"first": [
+"MU",
+"COST",
+"ORCL",
+"ACN",
+"NKE"
+],
+"groups": [
+0,
+5,
+0,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/earnings.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 101,
+"col": 1,
+"spx_at": -1,
+"first": [
+"BSP",
+"ASND",
+"FIGR",
+"ARX",
+"GDS",
+"MGTX"
+],
+"groups": [
+0,
+0,
+55,
+46
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+},
+{
+"ti": 1,
+"rows": 16,
+"col": 1,
+"spx_at": -1,
+"first": [
+"NUAI",
+"HSDT",
+"SWMR",
+"GNSS",
+"KULR",
+"SRTS"
+],
+"groups": [
+0,
+0,
+12,
+4
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/ecb.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 12,
+"col": 0,
+"spx_at": -1,
+"first": [
+"DE",
+"BE",
+"ES",
+"IT",
+"LU",
+"FR"
+],
+"groups": [
+0,
+2,
+6,
+4
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/edge-discovery.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 21,
+"col": 2,
+"spx_at": -1,
+"first": [
+"L",
+"L",
+"L",
+"L",
+"S",
+"S"
+],
+"groups": [
+0,
+0,
+20,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/engine-leaderboard.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/engines.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/episode-compass.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/estimate-revisions.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 1671,
+"col": 0,
+"spx_at": -1,
+"first": [
+"MSFT",
+"MSFT",
+"MSFT",
+"MSFT",
+"MSFT",
+"MSFT"
+],
+"groups": [
+0,
+790,
+881,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+},
+{
+"ti": 1,
+"rows": 1467,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AAPL",
+"MSFT",
+"GOOGL",
+"NVDA",
+"AMZN",
+"SPCX"
+],
+"groups": [
+0,
+553,
+907,
+7
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/factor-regime.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/finviz-signals.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 40,
+"col": 0,
+"spx_at": -1,
+"first": [
+"IBM",
+"HDB",
+"CMG",
+"RBLX",
+"YUM",
+"VIK"
+],
+"groups": [
+0,
+11,
+28,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+},
+{
+"ti": 1,
+"rows": 40,
+"col": 0,
+"spx_at": -1,
+"first": [
+"MSTR",
+"SMCI",
+"BMNR",
+"IBRX",
+"MXL",
+"MUR"
+],
+"groups": [
+0,
+0,
+36,
+4
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 2,
+"rows": 40,
+"col": 0,
+"spx_at": -1,
+"first": [
+"LYV",
+"YUM",
+"AWK",
+"WTRG",
+"MSGK",
+"CPA"
+],
+"groups": [
+0,
+8,
+21,
+11
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/floor.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 165,
+"col": 0,
+"spx_at": -1,
+"first": [
+"TSLA",
+"RTX",
+"CAT",
+"APH",
+"BA",
+"ETN"
+],
+"groups": [
+0,
+10,
+134,
+21
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+},
+{
+"ti": 1,
+"rows": 250,
+"col": 0,
+"spx_at": -1,
+"first": [
+"GS",
+"HHH",
+"CNC",
+"SYF",
+"KEY",
+"EQH"
+],
+"groups": [
+0,
+2,
+219,
+29
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/flow-lookthrough.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 30,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AAPL",
+"AAPL",
+"ABBV",
+"ABBV",
+"ABT",
+"ABT"
+],
+"groups": [
+0,
+22,
+8,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/flows.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 300,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?",
+"?",
+"?",
+"?",
+"?"
+],
+"groups": [
+1,
+0,
+0,
+299
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+},
+{
+"ti": 1,
+"rows": 46,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?",
+"?",
+"?",
+"?",
+"?"
+],
+"groups": [
+1,
+0,
+0,
+45
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+},
+{
+"ti": 2,
+"rows": 56,
+"col": 0,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"AAPL",
+"MSFT",
+"GOOGL",
+"NVDA",
+"AMZN"
+],
+"groups": [
+1,
+16,
+3,
+36
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": false
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/foreign-flows.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/freight-pulse.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 2,
+"rows": 20,
+"col": 0,
+"spx_at": -1,
+"first": [
+"CPB",
+"CPB",
+"CPB",
+"CPB",
+"CPB",
+"CPB"
+],
+"groups": [
+0,
+0,
+16,
+4
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/fundamental-census.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 101,
+"col": 1,
+"spx_at": -1,
+"first": [
+"JPM",
+"ABBV",
+"MRK",
+"BAC",
+"WFC",
+"AXP"
+],
+"groups": [
+0,
+53,
+47,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/global-cycle.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 2,
+"rows": 12,
+"col": 1,
+"spx_at": -1,
+"first": [
+"M",
+"M",
+"M",
+"M",
+"M",
+"M"
+],
+"groups": [
+0,
+10,
+2,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/global-flows.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/global-recession.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/global-sovereign.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/grid-queue.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/groups.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/hot-money.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/import-canary.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/industry-rotation.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/inflection.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 3,
+"rows": 18,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?",
+"?",
+"?",
+"?",
+"?"
+],
+"groups": [
+1,
+0,
+0,
+17
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/institutional-footprint.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/inventory-drawdown.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 1,
+"rows": 130,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AAPL",
+"MSFT",
+"GOOGL",
+"GOOG",
+"NVDA",
+"AMZN"
+],
+"groups": [
+0,
+51,
+73,
+6
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/lce.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/liquidity-reversal.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/liquidity.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 9,
+"rows": 15,
+"col": 0,
+"spx_at": -1,
+"first": [
+"ICE",
+"ICE",
+"ICE",
+"ICE",
+"ICE",
+"ICE"
+],
+"groups": [
+0,
+12,
+0,
+3
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": false
+}
+},
+{
+"ti": 16,
+"rows": 73,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?",
+"?",
+"?",
+"?",
+"?"
+],
+"groups": [
+1,
+0,
+0,
+72
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/llm-cost.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/ma-crosses.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 128,
+"col": 0,
+"spx_at": -1,
+"first": [
+"TSLA",
+"WMT",
+"HD",
+"NVS",
+"RTX",
+"IBM"
+],
+"groups": [
+0,
+42,
+84,
+2
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/macro-predict.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/market-extremes.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/market-map.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 15,
+"col": 0,
+"spx_at": -1,
+"first": [
+"ACN",
+"MCK",
+"COR",
+"CAH",
+"HUM",
+"KR"
+],
+"groups": [
+0,
+10,
+5,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/master-board.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/metals-miners.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/narrative.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/nowcast-desk.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/ofr.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/orderbook.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 169,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AAPL",
+"MSFT",
+"NVDA",
+"AMZN",
+"META",
+"TSLA"
+],
+"groups": [
+0,
+51,
+86,
+32
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/pairs.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/panels.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 492,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"S&P 500",
+"?",
+"?",
+"?",
+"?"
+],
+"groups": [
+2,
+0,
+0,
+490
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/phases.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 250,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AAPL",
+"GOOGL",
+"GOOG",
+"NVDA",
+"AMZN",
+"AVGO"
+],
+"groups": [
+0,
+137,
+60,
+53
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/physical-economy.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/physical-trade.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/plumbing.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 15,
+"rows": 9,
+"col": 0,
+"spx_at": -1,
+"first": [
+"ICE",
+"ICE",
+"CBOE",
+"?",
+"?",
+"?"
+],
+"groups": [
+0,
+2,
+1,
+6
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/political.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 26,
+"col": 2,
+"spx_at": -1,
+"first": [
+"NVDA",
+"FWONK",
+"SIRI",
+"SIRI",
+"TICKER",
+"?"
+],
+"groups": [
+0,
+4,
+0,
+22
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+},
+{
+"ti": 1,
+"rows": 32,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AAPL",
+"MSFT",
+"GOOGL",
+"NVDA",
+"ABBV",
+"HD"
+],
+"groups": [
+0,
+21,
+7,
+4
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/portwatch.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/ppi-acceleration.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/primary-dealers.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/regime-map.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 3,
+"rows": 40,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?",
+"?",
+"?",
+"?",
+"?"
+],
+"groups": [
+1,
+0,
+0,
+39
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+},
+{
+"ti": 4,
+"rows": 293,
+"col": 0,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"S&P 500",
+"JUP",
+"QNT",
+"VIX",
+"ZR"
+],
+"groups": [
+2,
+4,
+13,
+274
+],
+"bad": "row 3 (QNT) comes after JUP",
+"own": false,
+"bar": null,
+"pressed": [],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": false
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/resilience.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 6,
+"col": 1,
+"spx_at": -1,
+"first": [
+"SPCX",
+"LULU",
+"CLX",
+"HRL",
+"CRI",
+"TICKER"
+],
+"groups": [
+0,
+2,
+3,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+},
+{
+"ti": 1,
+"rows": 9,
+"col": 2,
+"spx_at": -1,
+"first": [
+"SGI",
+"HWC",
+"IRT",
+"FHB",
+"HBT",
+"CBAN"
+],
+"groups": [
+0,
+1,
+7,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 2,
+"rows": 9,
+"col": 0,
+"spx_at": -1,
+"first": [
+"CSCO",
+"CRWD",
+"DELL",
+"CRH",
+"GIS",
+"LRCX"
+],
+"groups": [
+0,
+5,
+3,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 4,
+"rows": 6,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AVGO",
+"MU",
+"DAL",
+"UAL",
+"LUV",
+"SYMBOL"
+],
+"groups": [
+0,
+5,
+0,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 5,
+"rows": 9,
+"col": 0,
+"spx_at": -1,
+"first": [
+"VYLR",
+"HONA",
+"MBGL",
+"OCTV",
+"VSNT",
+"MSGR"
+],
+"groups": [
+0,
+1,
+7,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 6,
+"rows": 9,
+"col": 0,
+"spx_at": -1,
+"first": [
+"ENTG",
+"LI",
+"BHC",
+"GPCR",
+"VNDA",
+"QUIK"
+],
+"groups": [
+0,
+0,
+6,
+3
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 7,
+"rows": 9,
+"col": 0,
+"spx_at": -1,
+"first": [
+"AAPL",
+"MSFT",
+"GOOGL",
+"NVDA",
+"AMZN",
+"META"
+],
+"groups": [
+0,
+8,
+0,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 11,
+"rows": 9,
+"col": 0,
+"spx_at": -1,
+"first": [
+"RDDT",
+"NET",
+"IONQ",
+"S",
+"AVAV",
+"RGTI"
+],
+"groups": [
+0,
+1,
+7,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/risk-regime.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/sector-tilt.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 2,
+"rows": 12,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?",
+"?",
+"?",
+"?",
+"?"
+],
+"groups": [
+1,
+0,
+0,
+11
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/sectors.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 3,
+"rows": 28,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?",
+"?",
+"?",
+"?",
+"?"
+],
+"groups": [
+1,
+0,
+0,
+27
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+},
+{
+"ti": 5,
+"rows": 12,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?",
+"?",
+"?",
+"?",
+"?"
+],
+"groups": [
+1,
+0,
+0,
+11
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+},
+{
+"ti": 6,
+"rows": 12,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?",
+"?",
+"?",
+"?",
+"?"
+],
+"groups": [
+1,
+0,
+0,
+11
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/signal-board.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/sovereign-stress.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/supply-chain.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 9,
+"col": 2,
+"spx_at": -1,
+"first": [
+"M",
+"M",
+"M",
+"UNIT",
+"?",
+"?"
+],
+"groups": [
+0,
+3,
+1,
+5
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/tail-risk.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 3,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?",
+"?"
+],
+"groups": [
+1,
+0,
+0,
+2
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/term-premium.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 1,
+"rows": 60,
+"col": 0,
+"spx_at": -1,
+"first": [
+"D",
+"D",
+"D",
+"D",
+"D",
+"D"
+],
+"groups": [
+0,
+60,
+0,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": false
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/themes.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/tradingview.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 1,
+"rows": 200,
+"col": 0,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"DXY",
+"?",
+"?",
+"US10Y",
+"MOVE"
+],
+"groups": [
+1,
+6,
+5,
+188
+],
+"bad": "row 5 (MOVE) comes after US10Y",
+"own": false,
+"bar": null,
+"pressed": [],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": false
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/upside-radar.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/whales.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 120,
+"col": 0,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"AAPL",
+"MSFT",
+"GOOGL",
+"GOOG",
+"NVDA"
+],
+"groups": [
+1,
+71,
+23,
+25
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/why.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 9,
+"col": 0,
+"spx_at": -1,
+"first": [
+"MSFT",
+"SPCX",
+"AVGO",
+"TSLA",
+"LLY",
+"JPM"
+],
+"groups": [
+0,
+8,
+0,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+},
+{
+"ti": 2,
+"rows": 6,
+"col": 0,
+"spx_at": -1,
+"first": [
+"MSFT",
+"GOOGL",
+"JPM",
+"XOM",
+"MA",
+"TICKER"
+],
+"groups": [
+0,
+5,
+0,
+1
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/yield-curve.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/alpha-atlas.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/ath.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/best-ideas.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/boj-detail.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/boom-board.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/boom-radar.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/brain.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/capital-return.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/catch-up.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/chart-macro.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/chart-pro.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": false,
+"n_leaders": 0,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/compounders.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/conviction.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/deep-value-overlap.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/directory.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/ecb-history.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/edge.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/equity-chokepoint.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/equity-confluence.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/equity-cyclical-bagger.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/eu-dump-radar.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 2,
+"col": -1,
+"spx_at": 0,
+"first": [
+"S&P 500",
+"?"
+],
+"groups": [
+1,
+0,
+0,
+1
+],
+"bad": null,
+"own": false,
+"bar": null,
+"pressed": []
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/euro-fragmentation.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/factor-returns.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/flow-confluence.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/forensic.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/funding-plumbing.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/ma200-radar.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/macro-economic-data.html": {
+"state": {
+"loaded": false
+},
+"errors_with": [],
+"errors_without": []
+},
+"/market-leaders.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/market-machine.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/momentum.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": [
+{
+"ti": 0,
+"rows": 50,
+"col": 1,
+"spx_at": -1,
+"first": [
+"LLY",
+"V",
+"MA",
+"ABBV",
+"COST",
+"PG"
+],
+"groups": [
+0,
+35,
+15,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+],
+"switch": {
+"same_rows": true,
+"back": true,
+"changed": true
+}
+},
+{
+"ti": 1,
+"rows": 20,
+"col": 1,
+"spx_at": -1,
+"first": [
+"MU",
+"AMD",
+"PANW",
+"CRWD",
+"DELL",
+"STX"
+],
+"groups": [
+0,
+14,
+6,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 2,
+"rows": 20,
+"col": 1,
+"spx_at": -1,
+"first": [
+"CSCO",
+"PANW",
+"IBM",
+"APP",
+"STX",
+"WDC"
+],
+"groups": [
+0,
+8,
+12,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 3,
+"rows": 20,
+"col": 1,
+"spx_at": -1,
+"first": [
+"COST",
+"PG",
+"DIS",
+"MCK",
+"REGN",
+"MAR"
+],
+"groups": [
+0,
+14,
+6,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 4,
+"rows": 14,
+"col": 1,
+"spx_at": -1,
+"first": [
+"V",
+"MA",
+"PG",
+"DIS",
+"WELL",
+"CME"
+],
+"groups": [
+0,
+11,
+3,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+},
+{
+"ti": 5,
+"rows": 50,
+"col": 1,
+"spx_at": -1,
+"first": [
+"GOOGL",
+"GOOG",
+"NVDA",
+"BAC",
+"ORCL",
+"MS"
+],
+"groups": [
+0,
+31,
+19,
+0
+],
+"bad": null,
+"own": false,
+"bar": "S&P 500 (SPY) 705.29 \u00b7 day +0.25% \u00b7 week \u22123.13% \u00b7 month \u22127.18% \u00b7 quarter \u22127.31% \u00b7 year +2.58% \u00b7 2026-12-11",
+"pressed": [
+"priority"
+]
+}
+]
+},
+"errors_with": [],
+"errors_without": []
+},
+"/nobrainers.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/options-confluence.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/repo.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/share-flows.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/smart-money.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/snb-detail.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/strategist.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/treasury-noise.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+},
+"/universe-heatmap.html": {
+"state": {
+"loaded": false
+},
+"errors_with": [],
+"errors_without": []
+},
+"/why-cross-signal.html": {
+"state": {
+"loaded": true,
+"version": "1.0.0",
+"index": true,
+"n_leaders": 685,
+"tables": []
+},
+"errors_with": [],
+"errors_without": []
+}
+}
+}

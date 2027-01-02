@@ -1,0 +1,13 @@
+{
+ "_note": "2026-12-11 Khalid: percent change and yearly percent change on every chart. In a change view the compare symbols are drawn changed against their own base. Newest layer: peeled before Korea.",
+ "jh-chart-engine.js": {
+  "after": "e7b152321b1ec60f03c5eb62e04488025bacb09b993fd497080473a7c4476427",
+  "before": "66972744bb9da5d36894ee04f422f725e31052c315bf124f5b9c6af8c8d5ffb8",
+  "pairs": [
+   [
+    "      if(typeof paintChangeExtras===\"function\") paintChangeExtras(d, h, volShow, pct);\n      /* 2026-12-11: compare symbols follow the change mode too (Khalid: percent and yearly percent change on every chart). Each one is\n         changed against its own base, the same way as the main series. Absolute-change modes leave them out: a dollar change of two\n         different prices on one axis says nothing. */\n      if(mode!==\"chg\"&&mode!==\"yoyd\"){\n        for(var cj=0;cj<compare.length;cj++){\n          try{\n            if(chartId(compare[cj])===chartId(active) || bare(compare[cj])===bare(active)) continue;\n            var cbx=await klines(compare[cj], tf, true);\n            if(!current())return;\n            if(!cbx || cbx.length<2) continue;\n            var cpx=mode===\"vsspy\" ? await vsSpy(cbx,current) : computeChange(cbx, mode);\n            if(!current())return;\n            if(!cpx || !cpx.length) continue;\n            var lsx=chart.addLineSeries({\n              color:COLORS[(cj+1)%COLORS.length], lineWidth:1.5, lastValueVisible:true, priceLineVisible:false,\n              title:displayTicker(compare[cj]), crosshairMarkerVisible:true, crosshairMarkerRadius:3,\n              priceFormat:{type:\"custom\",formatter:rightPriceFormatter,minMove:0.0001}\n            });\n            lsx.setData(cpx.filter(function(q){ return q&&isFinite(q.value); }).map(function(q){ return {time:q.time, value:q.value}; }));\n            series.push(lsx);\n          }catch(e){}\n          if(!current())return;\n        }\n      }\n    }",
+    "      if(typeof paintChangeExtras===\"function\") paintChangeExtras(d, h, volShow, pct);\n    }"
+   ]
+  ]
+ }
+}

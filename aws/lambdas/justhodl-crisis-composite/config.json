@@ -1,0 +1,21 @@
+{
+  "memory": 512,
+  "timeout": 60,
+  "runtime": "python3.12",
+  "description": "Native Crisis research: original FRED/ECB observations and date-matched comparisons; no qualified DEFCON or portfolio policy",
+  "environment": {},
+  "inherit_env": [
+    {
+      "from_function": "justhodl-vol-surface",
+      "keys": [
+        "TELEGRAM_TOKEN",
+        "TELEGRAM_CHAT_ID"
+      ]
+    }
+  ],
+  "schedule": {
+    "rule_name": "crisis-composite-hourly",
+    "cron": "cron(47 15 * * ? *)",
+    "description": "Public original-source Crisis research hourly refresh"
+  }
+}

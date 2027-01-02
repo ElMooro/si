@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rents and Housing · Rent in the Price Index, Homes for Sale, Home Values · JustHodl.AI</title>
+<meta name="description" content="US rents and the housing market in one reading: rent and owners' equivalent rent in the price index, new-tenant rents, rental vacancy, homes for sale, price cuts, days on the market, home values and the mortgage rate - each with its publisher named.">
+<meta name="jh-primary-engine" content="justhodl-rents-housing">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🏠</text></svg>">
+<style>
+:root{
+  --bg:#0C0B09;--panel:#12110C;--panel2:#17150E;--line:#2B2820;--line2:#3A3628;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e8e2d4;--mute:#b5ad99;--dim:#8a836f;--faint:#6a6455;--acc:#F0B429;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:0 auto;padding:24px 20px 60px;position:relative}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.rh-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1100px}
+.rh-note{color:var(--mute);font-size:12px;margin:0 0 8px;max-width:1000px}
+.rh-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.rh-status b{color:var(--txt)}
+.rh-warn{color:#e07a6a}
+.rh-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.rh-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.rh-tl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.rh-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.rh-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.rh-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:14px}
+.rh-chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.rh-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.rh-chart{display:block;width:100%;height:auto;touch-action:pan-y}
+.rh-ax{fill:#8a836f;font-family:var(--mono);font-size:11px}
+.rh-val{fill:#e8e2d4;font-family:var(--mono);font-size:11px}
+.rh-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--mute);margin:0 0 6px}
+.rh-legend span,.rh-tip span{display:inline-flex;align-items:center;gap:6px}
+.rh-legend i,.rh-tip i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.rh-tip{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-height:20px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.rh-tip b{color:var(--txt);font-weight:600}
+.rh-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.rh-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.rh-table th,table.rh-table td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.rh-table th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel)}
+table.rh-table .l{text-align:left}
+table.rh-table tbody tr:hover{background:var(--panel2)}
+table.rh-table tr.rh-total td{border-top:1px solid var(--line2);color:var(--txt);font-weight:600}
+.rh-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}
+.rh-count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.rh-btn{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.rh-btn:hover{border-color:var(--acc);color:var(--acc)}
+.rh-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1100px}
+.rh-rules b{color:var(--txt)}
+@media (max-width:640px){
+  .container{padding:16px 12px 48px}
+  .rh-tv{font-size:18px}
+}
+.rh-meter{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,#2B2820,#3A3628);margin:9px 0 4px}
+.rh-meter i{position:absolute;top:-3px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:#c98500;box-shadow:0 0 0 2px #12110C}
+.rh-ml{font-size:10.5px;color:var(--dim);line-height:1.4}
+.rh-ids{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.rh-credits{margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="container" id="rh-host" data-jh-axis="1">
+  <header>
+    <h1>🏠 Rents and Housing</h1>
+    <p class="subtitle">Where rents are heading and how the housing market stands, from figures their publishers give away: rent in the price index, the bureau's new-tenant rents, vacancy, homes for sale and price cuts, home values and the mortgage rate. History from 2000.</p>
+    <nav class="crumbs">
+      <a href="/index.html">desk</a>
+      <a href="/construction-housing.html">construction and housing</a>
+      <a href="/housing-predict-future.html">housing leads</a>
+      <a href="/real-economy-tape.html">real economy</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="rh-status" id="rh-status" data-jh-chrome="1">Reading the document…</div>
+  </header>
+
+  <section id="s-glance" data-jh-sec="1">
+    <h2>At a glance <span class="sub">the newest figures, and where each stands in its own history</span></h2>
+    <div class="rh-tiles" id="rh-tiles" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-rent" data-jh-sec="2">
+    <h2>Rent in the price index <span class="sub">about a third of consumer prices</span></h2>
+    <div class="rh-two">
+      <div class="rh-chartwrap" data-jh-chrome="1"><h3 class="rh-h4">On the year</h3><div id="rh-rent"></div></div>
+      <div class="rh-chartwrap" data-jh-chrome="1"><h3 class="rh-h4">Three-month pace, annual rate</h3><div id="rh-pace"></div></div>
+    </div>
+  </section>
+
+  <section id="s-leases" data-jh-sec="3">
+    <h2>New leases and empty homes <span class="sub">what comes before the index moves</span></h2>
+    <div class="rh-two">
+      <div class="rh-chartwrap" data-jh-chrome="1"><h3 class="rh-h4">New-tenant rent against all-tenant rent</h3><div id="rh-leases"></div></div>
+      <div class="rh-chartwrap" data-jh-chrome="1"><h3 class="rh-h4">Rental vacancy rate</h3><div id="rh-vacancy"></div></div>
+    </div>
+  </section>
+
+  <section id="s-forsale" data-jh-sec="4">
+    <h2>Homes for sale <span class="sub">supply, demand and price cuts</span></h2>
+    <div class="rh-two">
+      <div class="rh-chartwrap" data-jh-chrome="1"><h3 class="rh-h4">Listings, on the year</h3><div id="rh-listings"></div></div>
+      <div class="rh-chartwrap" data-jh-chrome="1"><h3 class="rh-h4">Listings with a price cut</h3><div id="rh-cuts"></div></div>
+    </div>
+  </section>
+
+  <section id="s-values" data-jh-sec="5">
+    <h2>Home values and the cost of a mortgage</h2>
+    <div class="rh-two">
+      <div class="rh-chartwrap" data-jh-chrome="1"><h3 class="rh-h4">Home values, on the year</h3><div id="rh-values"></div></div>
+      <div class="rh-chartwrap" data-jh-chrome="1"><h3 class="rh-h4">30-year mortgage rate</h3><div id="rh-mortgage"></div></div>
+    </div>
+  </section>
+
+  <section id="s-figures" data-jh-sec="6">
+    <h2>The figures, month by month <span class="sub">newest first · percent on the year unless said</span></h2>
+    <div class="rh-row" data-jh-chrome="1"><span class="rh-count" id="rh-figures-count"></span><button type="button" class="rh-btn" id="rh-figures-open">Open the whole history</button></div>
+    <div class="rh-scroll" id="rh-figures" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="7">
+    <h2>Whose figures these are, and what this is not</h2>
+    <div id="rh-sources" data-jh-chrome="1"></div>
+  </section>
+</div>
+
+<script src="/jh-rents-housing.js?v=20261207a"></script>
+<script>
+(function(){ if(window.JHRentsHousing) window.JHRentsHousing.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script defer src="/jh-page-ai.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

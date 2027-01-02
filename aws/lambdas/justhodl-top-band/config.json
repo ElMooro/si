@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 120,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Chart top market band (data/top-band.json): S&P 500 first, world + KBW/industry indexes, yields, SOFR, BTP-Bund, HY yield to worst, Fed balance sheet + Treasury buying, auctions, fails, ETF flows, movers",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-top-band-daily",
+  "cron": "cron(25 21 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Chart top market band, daily 21:25 UTC after the US close; the 5-minute session lane refreshes it in New York market hours"
+ }
+}

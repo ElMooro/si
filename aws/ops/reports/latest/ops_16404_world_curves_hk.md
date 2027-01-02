@@ -1,0 +1,58 @@
+- `19:59:01` monthly-statistical-bulletin/gov-bond/instit-bond-price-yield-daily?segment=Benchmark&pagesize=5 -> {"header":{"success":true,"err_code":"0000","err_msg":"No error found"},"result":{"datasize":5,"records":[{"end_of_day":"2026-11-30","ind_pricing_2y":null,"ind_pricing_3y**":null,"ind_pricing_5y**":null,"ind_pricing_10y**":null,"ind_pricing_15y**":null,"ind_pricing_20y**":null,"closing_ref_rate_2y":null,"closing_ref_rate_3y**":null,"closing_ref_rate_5y**":null,"closing_ref_rate_10y**":null,"closing_ref_rate_15y**":null,"closing_ref_rate_20y**":null},{"end_of_day":"2026-11-27","ind_pricing_2y":null,"ind_pricing_3y**":null,"ind_pricing_5y**":null,"ind_pricing_10y**":null,"ind_pricing_15y**":null,"ind_pricing_20y**":null,"closing_ref_rate_2y":null,"closing_ref_rate_3y**":null,"closing_ref_rate_5y**":null,"closing_ref_rate_10y**":null,"closing_ref_rate_15y**":null,"closing_ref_rate_20y**":null},{"end_of_day":"2026-11-26","ind_pricing_2y":null,"ind_pricing_3y**":null,"ind_pricing_5y**":null,"
+- `19:59:01` monthly-statistical-bulletin/gov-bond/instit-bond-price-yield-endperiod?segment=Benchmark&pagesize=5 -> <HTTPError 400: ''>
+**Status:** success  
+**Duration:** 7.6s  
+**Finished:** 2026-12-23T19:59:07+00:00  
+
+## Log
+- `19:59:01` monthly-statistical-bulletin/gov-bond/instit-bond-price-yield-daily?segment=Benchmark&pagesize=5&offset=2000 -> {"header":{"success":true,"err_code":"0000","err_msg":"No error found"},"result":{"datasize":5,"records":[{"end_of_day":"2018-11-09","ind_pricing_2y":null,"ind_pricing_3y**":2.347,"ind_pricing_5y**":2.388,"ind_pricing_10y**":2.453,"ind_pricing_15y**":2.628,"ind_pricing_20y**":null,"closing_ref_rate_2y":null,"closing_ref_rate_3y**":2.346,"closing_ref_rate_5y**":2.391,"closing_ref_rate_10y**":2.457,"closing_ref_rate_15y**":2.635,"closing_ref_rate_20y**":null},{"end_of_day":"2018-11-08","ind_pricing_2y":null,"ind_pricing_3y**":2.347,"ind_pricing_5y**":2.382,"ind_pricing_10y**":2.446,"ind_pricing_15y**":2.622,"ind_pricing_20y**":null,"closing_ref_rate_2y":null,"closing_ref_rate_3y**":2.347,"closing_ref_rate_5y**":2.383,"closing_ref_rate_10y**":2.446,"closing_ref_rate_15y**":2.622,"closing_ref_rate_20y**":null},{"end_of_day":"2018-11-07","ind_pricing_2y":null,"ind_pricing_3y**":2.347,"ind_pri
+- `19:59:01` monthly-statistical-bulletin/gov-bond/institutional-bond-price-yield-daily?segment=Benchmark&pagesize=5 -> <HTTPError 400: ''>
+- `19:59:01` daily-monetary- -> <HTTPError 400: ''>
+- `19:59:02` monthly-statistical-bulletin/efbn/efbn-indicative-pricing-daily?pagesize=3 -> <HTTPError 400: ''>
+- `19:59:02` monthly-statistical-bulletin/efbn/efbn-yield-daily?pagesize=3 -> {"header":{"success":true,"err_code":"0000","err_msg":"No error found"},"result":{"datasize":3,"records":[{"end_of_day":"2026-11-30","efb_7d":2.9,"efb_30d":2.9,"efb_91d":2.95,"efb_182d":3.15,"efb_273d":3.25,"efb_364d":3.36,"efn_2y":3.586,"efn_3y":null,"efn_4y":null,"efn_5y":null,"efn_7y":null,"efn_10y":null,"efn_15y":null},{"end_of_day":"2026-11-27","efb_7d":2.97,"efb_30d":2.8,"efb_91d":2.93,"efb_182d":3.13,"efb_273d":3.23,"efb_364d":3.34,"efn_2y":3.531,"efn_3y":null,"efn_4y":null,"efn_5y":null,"efn_7y":null,"efn_10y":null,"efn_15y":null},{"end_of_day":"2026-11-26","efb_7d":2.78,"efb_30d":2.65,"efb_91d":2.92,"efb_182d":3.1,"efb_273d":3.2,"efb_364d":3.3,"efn_2y":3.489,"efn_3y":null,"efn_4y":null,"efn_5y":null,"efn_7y":null,"efn_10y":null,"efn_15y":null}]}}
+- `19:59:02` monthly-statistical-bulletin/efbn/indicative-price-yield-endperiod?pagesize=3 -> <HTTPError 400: ''>
+- `19:59:02` monthly-statistical-bulletin/gov-bond/gov-bond-yield-endperiod?pagesize=3 -> <HTTPError 400: ''>
+- `19:59:02` monthly-statistical-bulletin/gov-bond/instit-bond-price-yield-endperiod?pagesize=3 -> <HTTPError 400: ''>
+- `19:59:02` USDJPY 5051 ('2008-01-01', 111.82) ('2026-12-22', 161.588)
+- `19:59:02` JPYUSD 5050 ('2007-12-20', 0.00879) ('2026-12-22', 0.00618735)
+- `19:59:02` USDGBP 5051 ('2007-12-19', 0.5003) ('2026-12-22', 0.78177)
+- `19:59:02` GBPUSD 5051 ('2007-12-19', 1.9978) ('2026-12-22', 1.27973)
+- `19:59:02` USDEUR 5051 ('2008-02-14', 0.6828) ('2026-12-22', 0.9344)
+- `19:59:03` EURUSD 5051 ('2007-11-12', 1.45321) ('2026-12-22', 1.07066)
+- `19:59:03` USDAUD 5051 ('2007-12-19', 1.1637) ('2026-12-22', 1.5377)
+- `19:59:03` AUDUSD 5051 ('2007-12-19', 0.8589) ('2026-12-22', 0.64994)
+- `19:59:03` USDNZD 5051 ('2007-12-18', 1.3232) ('2026-12-22', 1.8568)
+- `19:59:03` NZDUSD 5050 ('2007-12-19', 0.75557) ('2026-12-22', 0.53813)
+- `19:59:03` USDCAD 5051 ('2009-11-17', 1.05057) ('2026-12-22', 1.43466)
+- `19:59:03` CADUSD 5051 ('2009-09-27', 0.92123) ('2026-12-22', 0.6967)
+- `19:59:04` USDCHF 5051 ('2008-02-14', 1.0975) ('2026-12-22', 0.8644)
+- `19:59:04` CHFUSD 5051 ('2008-02-14', 0.9102) ('2026-12-22', 1.15632)
+- `19:59:04` USDMXN 5051 ('2008-01-02', 10.9098) ('2026-12-22', 19.9357)
+- `19:59:04` MXNUSD 5050 ('2007-12-21', 0.09231) ('2026-12-22', 0.05016127)
+- `19:59:04` USDBRL 5052 ('2007-12-19', 1.7995) ('2026-12-22', 5.6594)
+- `19:59:04` BRLUSD 5052 ('2007-12-20', 0.5531) ('2026-12-22', 0.1766)
+- `19:59:04` USDZAR 5051 ('2008-01-01', 6.8438) ('2026-12-22', 17.80133)
+- `19:59:04` ZARUSD 5051 ('2007-12-17', 0.1443) ('2026-12-22', 0.05617331)
+- `19:59:05` USDINR 5052 ('2007-12-19', 39.55) ('2026-12-22', 92.78)
+- `19:59:05` INRUSD 5051 ('2007-12-20', 0.02527) ('2026-12-22', 0.010778)
+- `19:59:05` USDKRW 5051 ('2007-12-21', 940.4) ('2026-12-22', 1336.58)
+- `19:59:05` KRWUSD 5050 ('2007-12-19', 0.001059) ('2026-12-22', 0.00074808864)
+- `19:59:05` USDCNY 5051 ('2007-12-14', 7.3705) ('2026-12-22', 6.706)
+- `19:59:05` CNYUSD 5051 ('2007-12-17', 0.135) ('2026-12-22', 0.14898)
+- `19:59:05` USDNOK 5051 ('2007-12-31', 5.4352) ('2026-12-22', 9.91986)
+- `19:59:05` NOKUSD 5050 ('2007-12-19', 0.17946) ('2026-12-22', 0.10081)
+- `19:59:06` USDSEK 5051 ('2007-12-27', 6.4723) ('2026-12-22', 10.50244)
+- `19:59:06` SEKUSD 5050 ('2007-12-21', 0.1513) ('2026-12-22', 0.09521597)
+- `19:59:06` USDTRY 5051 ('2007-12-27', 1.1735) ('2026-12-22', 51.4841)
+- `19:59:06` TRYUSD 5051 ('2007-12-21', 0.8417) ('2026-12-22', 0.01942789)
+- `19:59:06` USDIDR 5052 ('2007-12-05', 9260) ('2026-12-22', 18439.99997)
+- `19:59:06` IDRUSD 5051 ('2007-12-14', 0.000107) ('2026-12-22', 5.412e-05)
+- `19:59:06` USDPLN 5051 ('2008-01-01', 2.47019) ('2026-12-22', 4.1434)
+- `19:59:07` PLNUSD 5050 ('2007-12-21', 0.3965) ('2026-12-22', 0.24141)
+- `19:59:07` USDHUF 5052 ('2007-11-28', 171.01) ('2026-12-22', 343.29)
+- `19:59:07` HUFUSD 5051 ('2007-11-16', 0.005795) ('2026-12-22', 0.0029146)
+- `19:59:07` USDMYR 5052 ('2007-12-13', 3.311) ('2026-12-22', 4.1715)
+- `19:59:07` MYRUSD 5051 ('2007-12-12', 0.3009) ('2026-12-22', 0.2391)
+- `19:59:07` beta-leaders-bank/v1/closes.json.gz 3846892 b'{"^GSPC":[["1970-01-02",93.0],["1970-01-05",93.45999908447266],["1970-01-06",92.81999969482422],["1970-01-07",92.62999725341797],["1970-01-08",92.68000030517578],["1970-01-09",92.4000015258789],["1970'
+- `19:59:07` asset-performance-bank/v1/_index.json NoSuchKey('An error occurred (NoSuchKey) when calling the GetObject operation: T
+- `19:59:07` ✅ done

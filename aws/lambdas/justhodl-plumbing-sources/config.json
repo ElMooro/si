@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 512,
+  "timeout": 180,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Bank of two plumbing sources the fleet did not hold: the New York Fed's Reserve Demand Elasticity workbook and the Federal Reserve's daylight overdrafts. Asks each once a day (four requests) and writes only what changed.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-plumbing-sources-daily",
+    "cron": "cron(25 13 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Plumbing sources bank, daily 13:25 UTC, before the gauges that read it (13:50); the elasticity is released monthly, overdrafts quarterly"
+  }
+}

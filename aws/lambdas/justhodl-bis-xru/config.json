@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 512,
+  "timeout": 120,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "The BIS exchange-rate bank: every economy's currency against the US dollar, monthly (end of month and average) since 2000, from the BIS's own WS_XRU. One request a day; files are rewritten only when the BIS changed something.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-bis-xru-daily",
+    "cron": "cron(37 21 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "BIS exchange-rate bank, daily 21:37 UTC (before the Dollar desk's run at 23:52 UTC)"
+  }
+}

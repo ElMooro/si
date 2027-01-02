@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal Scorecard · JustHodl.AI</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🎯</text></svg>">
+<style>
+:root{
+  --bg:#0a0e14;--panel:#0f131a;--panel2:#11161f;--line:#1c2433;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e6eaf2;--mute:#a8b3c7;--dim:#6f7b91;
+  --green:#26ffaf;--red:#ff5577;--orange:#ff7a18;--yellow:#ffd266;--cyan:#00d4ff;--purple:#a78bfa;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1500px;margin:0 auto;padding:24px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}
+h1{font-family:var(--mono);font-size:21px;letter-spacing:1px;text-transform:uppercase;margin:0 0 6px;color:var(--cyan)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:24px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1000px}
+nav.crumbs{margin-top:10px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);margin-right:14px}
+nav.crumbs a:hover{color:var(--cyan);border-bottom-color:var(--cyan)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:16px}
+.table-region{overflow-x:auto;max-width:100%}
+.table-region:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.card h3{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);margin:0 0 10px}
+.big{font-family:var(--mono);font-size:32px;font-weight:700;margin:2px 0}
+.read{font-size:12px;color:var(--mute);line-height:1.6;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+th{text-align:left;color:var(--dim);font-weight:600;letter-spacing:.5px;padding:8px 8px;border-bottom:1px solid var(--line);text-transform:uppercase;font-size:10px}
+td{padding:8px 8px;border-bottom:1px solid rgba(28,36,51,.55)}
+tr:hover td{background:var(--panel2)}
+.num{text-align:right}
+.grade{display:inline-block;width:22px;text-align:center;font-weight:700;border-radius:3px;padding:2px 0}
+.gA{background:#26ffaf22;color:var(--green)}.gB{background:#00d4ff22;color:var(--cyan)}
+.gC{background:#ffd26622;color:var(--yellow)}.gD{background:#ff7a1822;color:var(--orange)}
+.gF{background:#ff557722;color:var(--red)}.gN{background:#1c2433;color:var(--dim)}
+.st{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.5px;padding:3px 8px;border-radius:3px}
+.sPROMOTED{background:#26ffaf22;color:var(--green)}.sACTIVE{background:#00d4ff22;color:var(--cyan)}
+.sINSUFFICIENT{background:#ffd26622;color:var(--yellow)}.sDEPRECATED{background:#ff557722;color:var(--red)}
+.bar{display:inline-block;height:7px;border-radius:4px;background:var(--line);width:90px;overflow:hidden;vertical-align:middle}
+.bar span{display:block;height:100%}
+.loading{text-align:center;padding:50px;color:var(--dim);font-family:var(--mono);font-size:12px;letter-spacing:1.5px}
+.timestamp{font-family:var(--mono);font-size:10px;color:var(--dim);text-align:right;margin-top:8px}
+.deprecated td{opacity:.55}
+@media(max-width:820px){.grid4{grid-template-columns:1fr 1fr}.subtitle{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🎯 Signal Scorecard</h1>
+    <p class="subtitle">Performance research with a verifiable price trail. A scored outcome requires an explicit forecast and compatible, dated entry and exit marks for the same instrument. Unverified records remain in the ledger and are counted separately. Descriptive hit rates do not authorize promotion or portfolio sizing; independent out-of-sample validation is still required.</p>
+    <nav class="crumbs">
+      <a href="/index.html">desk</a>
+      <a href="/intelligence/">intelligence</a>
+      <a href="/defcon.html">defcon</a>
+      <a href="/alpha-scoreboard.html">alpha board</a>
+      <a href="/brief.html">brief</a>
+    </nav>
+  </header>
+
+  <div class="grid4" id="kpis"><div class="loading">LOADING SCORECARD…</div></div>
+
+  <div id="permissions" class="card" role="status"></div>
+  <div id="prospective-research" class="card" role="status" style="margin-top:12px">Loading prospective capture status…</div>
+  <div id="dqwrap"></div>
+
+  <h2>All signals — verified observations and evidence gaps</h2>
+  <div class="card" style="padding:6px 10px"><div id="board" class="table-region" tabindex="0" role="region" aria-label="Signal research table"><div class="loading">…</div></div></div>
+  <p class="read" id="legend"></p>
+  <p class="timestamp" id="ts"></p>
+</div>
+<script src="/jh-prospective-research.js?v=20260926-retained" defer></script>
+<script>
+const S3="/data/";
+const J=(k)=>fetch(S3+k+"?_="+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
+const esc=s=>String(s==null?"":s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const gcls=g=>({A:"gA",B:"gB",C:"gC",D:"gD",F:"gF"}[g]||"gN");
+
+function kpi(label,val,sub,color){
+  return `<div class="card"><h3>${label}</h3><div class="big" style="color:${color||'var(--txt)'}">${val}</div><div class="read" style="margin-top:2px">${sub||""}</div></div>`;
+}
+
+(async()=>{
+  const d=await J("signal-scorecard.json");
+  if(!d){document.getElementById("kpis").innerHTML='<div class="card"><div class="loading">SCORECARD NOT YET AVAILABLE — first run pending</div></div>';return;}
+
+  const lineage = d.integrity && d.integrity.contract === "outcome-lineage.v1" && d.integrity.scan_complete === true && d.integrity.price_evidence_contract === "provider-price-replay.v1" && d.integrity.price_archive_verification_required === true;
+  document.getElementById("permissions").textContent = lineage
+    ? "Research only. Scored prices must match retained original provider responses. Hashes alone do not verify a price. Model promotion and sizing remain disabled pending independent out-of-sample validation. Unverified outcomes are preserved, not scored as failures."
+    : "Legacy scorecard: price lineage and validation permissions are unverified. These historical numbers must not drive position sizing.";
+  const lb=d.avg_graded_wilson_lb;
+  const lbc=lb==null?'var(--dim)':lb>=0.55?'var(--green)':lb>=0.5?'var(--cyan)':'var(--orange)';
+  document.getElementById("kpis").innerHTML=
+    kpi("Signals tracked",d.n_signals_tracked,`${d.n_signals_graded} graded · ${d.n_insufficient} insufficient`)+
+    kpi("Quarantined outcomes",d.n_outcomes_quarantined == null ? "—" : d.n_outcomes_quarantined,"missing or incompatible evidence","var(--orange)")+
+    kpi("Sizing permission",lineage ? "NONE" : "UNVERIFIED","validation is required before capital allocation","var(--mute)")+
+    kpi("Mean lower bound",lb==null?"—":(lb*100).toFixed(1)+"%",lb==null?"":`${d.n_outcomes_scored} scored outcomes`,lbc);
+
+  const dq=d.data_quality_flags||[];
+  if(dq.length){
+    const drows=dq.map(f=>`<tr>
+      <td>${esc(f.signal_type)}</td>
+      <td class="num">${f.n_total}</td>
+      <td class="num" style="color:var(--green)">${f.n_scored}</td>
+      <td class="num" style="color:var(--orange)">${f.n_legacy}</td>
+      <td class="num" style="color:var(--orange)">${f.n_unresolved}</td>
+      <td class="num">${f.n_quarantined == null ? "—" : f.n_quarantined}</td><td style="color:var(--mute)">${esc(Object.keys(f.quarantine_reasons || {}).join(", ") || f.note)}</td>
+    </tr>`).join("");
+    document.getElementById("dqwrap").innerHTML=
+      `<h2 style="color:var(--orange)">⚠ Data Quality — signals not gradeable on current outcomes</h2>
+       <div class="card table-region" tabindex="0" role="region" aria-label="Outcome evidence gaps" style="padding:6px 10px"><table><thead><tr>
+         <th>Signal type</th><th class="num">Total outcomes</th><th class="num">Scored</th>
+         <th class="num">Legacy</th><th class="num">Unresolved</th><th class="num">Quarantined</th><th>Evidence gap</th>
+       </tr></thead><tbody>${drows}</tbody></table></div>
+       <p class="read" style="margin:8px 0 0">These records have missing or incompatible price evidence. They remain available in the ledger. Re-admission requires evidence and a reproducible evaluation; an engine refresh alone does not validate old outcomes.</p>`;
+  }
+
+  const rows=(d.scorecard||[]).filter(r=>!r.is_copy_of).map(r=>{
+    const edge=r.n_scored ? r.edge_vs_coinflip_pct : null;
+    const ec=edge>0?'var(--green)':edge<0?'var(--red)':'var(--dim)';
+    const lbpct=Math.round((r.wilson_lb||0)*100);
+    const bw=Math.max(2,Math.min(100,lbpct));
+    const bc=r.wilson_lb>=0.57?'var(--green)':r.wilson_lb>=0.47?'var(--cyan)':r.wilson_lb>=0.4?'var(--orange)':'var(--red)';
+    const ret=r.avg_return_pct;
+    return `<tr class="${r.status==='DEPRECATED'?'deprecated':''}">
+      <td>${esc(r.signal_type)}${(r.same_record_as||[]).length?`<div style="color:var(--dim);font-size:10px;white-space:normal">same calls as ${esc(r.same_record_as.join(", "))}</div>`:''}</td>
+      <td><span class="grade ${gcls(r.grade)}">${esc(r.grade)}</span></td>
+      <td><span class="st s${esc(r.status)}">${esc(r.status)}</span></td>
+      <td class="num">${r.n_scored}${(r.n_neutral+r.n_legacy+r.n_unresolved)?` <span style="color:var(--dim)" title="${r.n_neutral} neutral · ${r.n_legacy} legacy · ${r.n_unresolved} unresolved — excluded from grading">−${r.n_neutral+r.n_legacy+r.n_unresolved}</span>`:''}</td>
+      <td class="num" title="${r.first_call?esc(`calls made ${r.first_call} to ${r.last_call}`):''}">${r.n_separate_periods||'—'}</td>
+      <td class="num">${r.n_scored?(r.hit_rate*100).toFixed(1)+'%':'—'}</td>
+      <td>${r.n_scored ? lbpct+"% to "+(r.wilson_ub == null ? "?" : Math.round(r.wilson_ub*100)+"%") : "—"}</td>
+      <td class="num" style="color:${ec}">${edge == null ? "—" : (edge>0?'+':'')+edge+"%"}</td>
+      <td class="num" style="color:${ret==null?'var(--dim)':ret>=0?'var(--green)':'var(--red)'}">${ret==null?'—':(ret>0?'+':'')+ret+'%'}</td>
+      <td class="num">${r.performance_multiplier}×</td>
+    </tr>`;
+  }).join("");
+  document.getElementById("board").innerHTML=
+    `<table><thead><tr>
+      <th>Signal type</th><th>Grade</th><th>Status</th><th class="num">Scored n</th><th class="num" title="How many check windows fit side by side among the days the calls were made">Separate periods</th>
+      <th class="num">Hit rate</th><th>Descriptive Wilson interval</th>
+      <th class="num">Lower-bound margin vs 50%</th><th class="num">Avg return</th><th class="num">Weight</th>
+    </tr></thead><tbody>${rows}</tbody></table>`;
+
+  document.getElementById("legend").textContent = d.interpretation || "Historical descriptive statistics; validation and pricing lineage unverified.";
+  document.getElementById("ts").textContent="updated "+(d.generated_at||"").slice(0,16).replace("T"," ")+" UTC";
+})();
+</script>
+  <script src="/jh-page-ai.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{
+ "proxy": {
+  "FIM1": [
+   "ecb:BSI:M.FI.N.V.M10.X.1.U2.2300.Z01.E"
+  ],
+  "FIM2": [
+   "ecb:BSI:M.FI.N.V.M20.X.1.U2.2300.Z01.E"
+  ],
+  "FIM3": [
+   "ecb:BSI:M.FI.N.V.M30.X.1.U2.2300.Z01.E"
+  ],
+  "FIBBS": [
+   "ecb:BSI:M.FI.N.A.T00.X.1.Z5.0000.Z01.E",
+   "ecb:BSI:M.FI.N.R.T00.X.1.Z5.0000.Z01.E"
+  ],
+  "FIBLR": [
+   "ecb:MIR:M.FI.B.A2I.AM.R.A.2240.EUR.N",
+   "ecb:MIR:M.FI.B.A2B.A.R.A.2250.EUR.N",
+   "ecb:MIR:M.FI.B.A2C.A.R.A.2250.EUR.N",
+   "ecb:MIR:M.FI.B.A2Z.A.R.A.2250.EUR.N"
+  ],
+  "DELPS": [
+   "ecb:BSI:M.DE.N.A.A20.A.1.U2.2200.Z01.E",
+   "ecb:BSI:M.DE.N.A.A20.A.1.U2.2240.Z01.E",
+   "ecb:BSI:M.DE.N.A.A20.A.1.U2.2250.Z01.E"
+  ],
+  "ITLPS": [
+   "ecb:BSI:M.IT.N.A.A20.A.1.U2.2200.Z01.E",
+   "ecb:BSI:M.IT.N.A.A20.A.1.U2.2240.Z01.E",
+   "ecb:BSI:M.IT.N.A.A20.A.1.U2.2250.Z01.E"
+  ],
+  "ITM1": [
+   "ecb:BSI:M.IT.N.V.M10.X.1.U2.2300.Z01.E"
+  ],
+  "EUCCR": [
+   "ecb:BSI:M.U2.N.A.A21.A.1.U2.2250.Z01.E",
+   "ecb:BSI:M.U2.Y.A.A21.A.1.U2.2250.Z01.E",
+   "ecb:BSI:M.U2.N.A.A21.A.4.U2.2250.Z01.E"
+  ],
+  "EUED": [
+   "ecb:BPS:Q.N.I9.W1.S1.S1.LE.L.FA._T.FGED._Z.EUR._T._X.N.ALL"
+  ],
+  "EUCF": [
+   "ecb:BPS:M.N.I9.W1.S1.S1.T.N.FA.D.F._Z.EUR._T._X.N.ALL",
+   "ecb:BPS:M.N.I9.W1.S1.S1.T.N.FA.P.F._Z.EUR._T.M.N.ALL"
+  ],
+  "EUNGIR": [
+   "eurostat:NRG_TI_GASM:M.G3000.RU.MIO_M3.EA20",
+   "eurostat:NRG_TI_GASM:M.G3000.RU.TJ_GCV.EA20"
+  ]
+ },
+ "natstats": {}
+}

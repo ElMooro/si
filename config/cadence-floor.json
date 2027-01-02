@@ -1,0 +1,71 @@
+{
+ "version": 1,
+ "rule": "Every engine job runs at most once per 24 hours: a cron expression may fire at most once on any day (minutes x hours <= 1), a rate() expression must be >= 24 hours. A 'job' is one function with one payload; several triggers for one job collapse to one.",
+ "max_per_day": 1,
+ "set_by": "Khalid, 2026-10-20 (after the $2,800 October bill)",
+ "exempt_triggers": [
+  {
+   "kind": "sched",
+   "name": "justhodl-spend-backstop-hourly",
+   "why": "Control plane, not an engine (Khalid, 2026-12-24: no anomaly may push a month above the limit, $600 since Dec 30): downloads and database use must be looked at every hour or a flood runs for a day. GitHub's own timer fires only every 4 to 8 hours. About 24 runs of under a minute a day (<$0.02/day)."
+  },
+  {
+   "kind": "sched",
+   "name": "justhodl-spend-governor-tick",
+   "why": "Control plane, not an engine: the $600 cap, the runaway fuse and the daily drift check must be evaluated at least hourly or a storm runs for a day before anything reacts. About 24 small invocations a day (<$0.20/day)."
+  },
+  {
+   "kind": "sched",
+   "name": "jhk-tick-session-5min",
+   "why": "Khalid 2026-10-21: Polygon feeds refresh during market hours Mon-Fri. One Scheduler schedule fans 12 light engines (live snapshot endpoints, 0.2-12 s runs) out every 5 min 09:00-16:55 New York time (~96 firings a day, ~$1-2 a month in total); every engine's own trigger stays daily; the $50/engine cap and the anomaly sentinel apply unchanged."
+  }
+ ],
+ "exempt_functions": [],
+ "notes": [
+  "Enforced by tests/deployment/test_cadence_floor.py on every Lambda deploy and checked daily on the live account by the governor's cadence sentinel.",
+  "GitHub workflow crons and Cloudflare worker crons are held to the same floor by the same test (per file, all cron lines added up).",
+  "To let one engine run more often, add its trigger to exempt_triggers with a reason and a cost estimate; the governor still caps it (see docs/ops/SPEND_GOVERNOR.md)."
+ ],
+ "exempt_workflows": [
+  {
+   "file": "freeze-resume.yml",
+   "why": "One-off: three retries on 2026-11-01 only (date-guarded) to switch the frozen GitHub jobs back on after the governor thaws the fleet; it does not run an engine and disables itself."
+  },
+  {
+   "file": "stranger-watch.yml",
+   "why": "Control plane, not an engine (Khalid, 2026-12-25: \"Let's monitor to see if any more scrapping is successful first\"): reads the request logs we already have and counts answers that went to strangers. Starts no engine; about $1 a month of log reads."
+  },
+  {
+   "file": "spend-backstop.yml",
+   "why": "Control plane, not an engine (Khalid, 2026-12-24: no anomaly may push a month above the limit, $600 since Dec 30): the hourly check from outside AWS that the spend governor is alive, that downloads from the bucket are normal and that nothing runs in another region. Starts no engine; costs nothing but a few hundred S3 reads a run (under $0.20 a month)."
+  },
+  {
+   "file": "governor-alerts.yml",
+   "why": "Control plane, not an engine: hourly relay of the spend governor's own event records (private bucket) into GitHub issues so the cap / anomaly / fuse notices reach Khalid by e-mail without an SNS confirmation click (2026-10-20). Runs on free public-repo minutes, invokes no Lambda, reads a handful of S3 objects."
+  },
+  {
+   "file": "market-ai.yml",
+   "why": "Runs once a day in effect: GitHub starts its timers late and skips some, so there are four chances, and scripts/market_ai/daily.py stops at once when the day is already done. It trains on GitHub's own free machine, starts no engine and invokes no Lambda (Khalid, 2026-12-24, the market prediction AI)."
+  },
+  {
+   "file": "watch-barometers.yml",
+   "why": "Runs once a day in effect: GitHub starts its timers late and skips some, so there are four chances, and scripts/watch_barometers/daily.py stops at once when the day is already done. It reads his watchlists on GitHub's own free machine and starts one engine once a day, the symbol engine's own warm-up of at most 150 rows (Khalid, 2026-12-26, his TradingView watchlists as barometers)."
+  },
+  {
+   "file": "code-ai.yml",
+   "why": "Runs once a day in effect: GitHub starts its timers late and skips some, so there are three chances, and scripts/code_ai/daily.py stops at once when the day is already done. Its desk (a few minutes, six times a day) runs and checks what Khalid's own computers wrote. The coding AI practises on GitHub's own free machines, starts no engine and invokes no Lambda (Khalid, 2026-12-27, his AI learns to code)."
+  },
+  {
+   "file": "brain-reader.yml",
+   "why": "Not an engine (Khalid, 2026-12-28: \"my ai have to keep training and reading and absorbing my brain\"): a free open model reads his new notes on GitHub's own machine; four chances a day because GitHub starts crons late or skips them, and a start with nothing new stops within a minute. Starts no engine; on AWS only a few private file reads and writes a run (well under $0.10 a month)."
+  },
+  {
+   "file": "code-ai-loop.yml",
+   "why": "Not an engine (Khalid, 2026-12-27/28: his coding AI should \"keep improve by itself every day runninf 24 hours a day non stop\"): a check every 4 hours that starts or collects a retraining on Kaggle's free machines and compares the result. Starts no engine and spends no money per run (the rented-teacher pot is fixed and never refills); on AWS only small private file reads and writes (well under $0.10 a month)."
+  },
+  {
+   "file": "khalid-indicators.yml",
+   "why": "Not an engine (Khalid, 2026-12-28: indicators from his brain notes under Khalid on the chart): one daily result with three chances, because GitHub starts crons late or skips them; a run takes under a minute on GitHub's own machine and only reads and writes files on AWS (well under $0.10 a month). Starts no engine."
+  }
+ ]
+}

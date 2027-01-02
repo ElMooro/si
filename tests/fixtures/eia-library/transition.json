@@ -1,0 +1,31 @@
+{
+ "purpose": "2026-12-12: justhodl-symdir serves EIA series from the EIA library (data/library/eia/): eia_series import, provider name, /search branch for provider eia, resolver and cache time. Nothing else in the module changed.",
+ "changes": {
+  "aws/lambdas/justhodl-symdir/source/lambda_function.py": {
+   "before_sha256": "75b2e476db1634b4a410e47931d300cc386967f9c12771f69fa1d4018b0d4a53",
+   "after_sha256": "711f7b8f63b6ee8e702ee832984ade9d0ecc16a01e32829c863a7edc9e7f18c8",
+   "replacements": [
+    {
+     "before": "import regional_fed\n",
+     "after": "import regional_fed\nimport eia_series\n"
+    },
+    {
+     "before": "PROV_NAME = {\"ustpar\": \"US Treasury\",",
+     "after": "PROV_NAME = {\"eia\": \"EIA\", \"ustpar\": \"US Treasury\","
+    },
+    {
+     "before": "    if prov == \"cftc\" or (not prov and re.match(r\"^(?:COT[23",
+     "after": "    if prov == \"eia\" or (not prov and str(q or \"\").lower().startswith(\"eia:\")):\n        found = eia_series.directory(q or \"\", max(1, min(int(limit), 200)), s3, BUCKET)\n        if kind and kind != \"series\":\n            found.update(rows=[], total=0)\n        return found\n    if prov == \"cftc\" or (not prov and re.match(r\"^(?:COT[23"
+    },
+    {
+     "before": "\"boe\": r_boe, \"census\": r_census, \"bls\": r_bls}",
+     "after": "\"boe\": r_boe, \"census\": r_census, \"bls\": r_bls,\n             \"eia\": lambda s, r, d: eia_series.fetch(s, s3, BUCKET, _result)}"
+    },
+    {
+     "before": "\"census\": 86400, \"bls\": 86400}",
+     "after": "\"census\": 86400, \"bls\": 86400, \"eia\": 6 * 3600}"
+    }
+   ]
+  }
+ }
+}

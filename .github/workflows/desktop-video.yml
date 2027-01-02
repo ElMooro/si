@@ -1,0 +1,39 @@
+# The app's video reader with its free speech model, on a short public-domain recording (President Kennedy's 1961 address, the
+# sample of the transformers.js docs). A page of our own stands in for the video page: no run ever opens YouTube, and nothing of the
+# owner's is here. (Khalid, 2026-12-27: a YouTube link on the Brain page is written out.)
+name: Desktop video reader
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/src/main/videos.js', 'desktop/src/shared/video-reader.js', 'desktop/src/shared/listen-cut.js', 'desktop/src/shared/transcript-check.js', 'desktop/src/writer/**', 'desktop/scripts/get-listen-lib.mjs', 'desktop/e2e/*video*', 'desktop/test/fixtures/video/**', '.github/workflows/desktop-video.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  listen:
+    strategy:
+      fail-fast: false
+      matrix: { better: ['0', '1'] }                    # 1: with the larger free speech model beside the small one
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash, working-directory: desktop } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - run: npm ci --no-audit --no-fund && (test -d node_modules/electron/dist || node node_modules/electron/install.js) && node scripts/get-listen-lib.mjs
+      - name: A recorded speech is written out by the free model
+        env: { JH_VIDEO_BETTER: '${{ matrix.better }}' }
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/speech.wav" https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav
+          file "$RUNNER_TEMP/speech.wav"
+          JH_SPEECH="$RUNNER_TEMP/speech.wav" JH_SPEECH_SAYS="your country can do for you,what you can do" JH_VIDEO_WRITER=real xvfb-run -a node_modules/electron/dist/electron --no-sandbox e2e/video.e2e.cjs 2>&1 | grep -v ERROR: | tee video.log
+          grep -q "none left open" video.log && ! grep -q '^FAIL' video.log
+      - name: Speech in Spanish is written out in English, roughly
+        if: matrix.better == '0'
+        run: |
+          sudo apt-get install -y -q espeak-ng ffmpeg > /dev/null
+          espeak-ng -v es -s 135 -w "$RUNNER_TEMP/a.wav" "Buenos días. Mi casa es blanca y muy grande. Mi perro es negro y duerme en la cocina. Mañana voy a comprar pan y leche en el mercado."
+          ffmpeg -v error -y -i "$RUNNER_TEMP/a.wav" -ar 16000 -ac 1 -c:a pcm_s16le "$RUNNER_TEMP/es.wav"
+          JH_SPEECH="$RUNNER_TEMP/es.wav" JH_SPEECH_SAYS="house,dog,market" JH_VIDEO_WRITER=real xvfb-run -a node_modules/electron/dist/electron --no-sandbox e2e/video.e2e.cjs 2>&1 | grep -v ERROR: | tee spanish.log
+          grep -q "none left open" spanish.log && ! grep -q '^FAIL' spanish.log

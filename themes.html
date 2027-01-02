@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Themes — Curated Watchlists — JustHodl AI</title>
+<style>
+:root{--bg:#0a0e14;--bg1:#10151f;--bg2:#161d2a;--border:#1d2636;--fg-1:#e8edf5;--fg2:#a8b3c7;--fg3:#5d6b82;--mono:'IBM Plex Mono',monospace;--cyan:#22d3ee;--green:#34d399;--red:#ff5577;--violet:#a78bfa;--amber:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg-1);font-family:Inter,system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(10,14,20,.93);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--amber);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--amber)}
+nav a{color:var(--fg2);text-decoration:none;font-size:12.5px;margin-left:14px}nav a:hover,nav a.on{color:var(--amber)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 22px}
+h1{font-size:23px;margin:4px 0}.grad{background:linear-gradient(90deg,var(--amber),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--fg2);font-size:13px;max-width:900px;line-height:1.6}
+.bar{display:flex;gap:10px;align-items:center;margin:12px 0}
+button.dl{background:var(--bg1);border:1px solid var(--border);border-radius:9px;color:var(--fg2);padding:7px 13px;font-family:var(--mono);font-size:11.5px;cursor:pointer}
+button.dl:hover{color:var(--amber);border-color:var(--amber)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-top:8px}
+.card{background:var(--bg1);border:2px solid var(--border);border-radius:14px;padding:14px 16px}
+.card h3{margin:0 0 4px;font-size:15px}.rank{font-family:var(--mono);font-size:10px;color:var(--fg3)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;font-family:var(--mono);font-size:11px}
+.chip{padding:3px 8px;border-radius:6px;background:var(--bg2);border:1px solid var(--border)}
+.hi{color:var(--green)}.lo{color:var(--red)}
+.mem{font-family:var(--mono);font-size:10.5px;color:var(--fg3);line-height:1.7}
+.mem b{color:var(--fg2)}
+.note{color:var(--fg3);font-size:11px;margin-top:16px;line-height:1.6}
+</style></head><body>
+<header><div class="brand"><i></i>JustHodl<span style="color:var(--fg3)">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/market-map.html">🗺 Map</a><a href="/groups.html">Groups</a><a href="/themes.html" class="on">🧩 Themes</a><a href="/upside-radar.html">Upside</a></nav></header>
+<div class="wrap">
+<h1>Themes — <span class="grad">curated watchlists, measured</span></h1>
+<p class="sub">Finviz-style thematic baskets computed from the desk's own close-rings: equal-weight performance across six windows, 1D breadth, the month's leader and laggard, and 3M relative strength vs SPY. Ranked by 1M momentum.</p>
+<div class="bar"><button class="dl" id="dl">⬇ CSV (all members)</button><span class="rank" id="meta">loading…</span></div>
+<div class="grid" id="grid"></div>
+<div class="note" id="note"></div>
+</div>
+<script>
+const PX='https://justhodl-data-proxy.raafouis.workers.dev';
+const esc=s=>String(s==null?'—':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+async function gj(p){try{const r=await fetch(`https://justhodl.ai/${p}?t=${Date.now()}`);if(r.ok)return await r.json();}catch(e){}try{const r=await fetch(`${PX}/${p}?t=${Date.now()}`);if(r.ok)return await r.json();}catch(e){}return null;}
+function dlCSV(rows,cols,name){const csv=[cols.join(',')].concat(rows.map(r=>cols.map(c=>{const v=r[c];return v==null?'':String(v).replace(/,/g,';');}).join(','))).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;a.click();}
+const pc=v=>v==null?'—':(v>0?'+':'')+v+'%';
+let D=null;
+(async()=>{D=await gj('data/themes.json');
+  if(!D || !Array.isArray(D.themes)){document.getElementById('meta').textContent='Curated theme data unavailable or incompatible';return;}
+  const T=D.themes||[];
+  document.getElementById('grid').innerHTML=T.map((t,i)=>{const p=t.perf||{};
+    return `<div class="card"><div class="rank">#${i+1} BY 1M MOMENTUM · ${t.n} NAMES · BREADTH ${esc(t.breadth_1d)}</div>
+    <h3>${esc(t.theme)}</h3>
+    <div class="chips">
+      <span class="chip">1D <b class="${p.c>0?'hi':'lo'}">${pc(p.c)}</b></span>
+      <span class="chip">1W <b class="${p.w>0?'hi':'lo'}">${pc(p.w)}</b></span>
+      <span class="chip">1M <b class="${p.m1>0?'hi':'lo'}">${pc(p.m1)}</b></span>
+      <span class="chip">3M <b class="${p.m3>0?'hi':'lo'}">${pc(p.m3)}</b></span>
+      <span class="chip">1Y <b class="${p.y1>0?'hi':'lo'}">${pc(p.y1)}</b></span>
+      <span class="chip">RS3M <b class="${t.rs_3m_vs_spy>0?'hi':'lo'}">${t.rs_3m_vs_spy==null?'—':(t.rs_3m_vs_spy>0?'+':'')+t.rs_3m_vs_spy}</b></span>
+      <span class="chip">P/S med <b>${t.ps_median??'—'}×</b></span>
+    </div>
+    <div class="mem">leader 1M <b class="hi">${esc(t.leader_1m)}</b> · laggard <b class="lo">${esc(t.laggard_1m)}</b><br>${
+      (t.members||[]).slice().sort((a,b)=>(b.m1??-99)-(a.m1??-99)).map(m=>`<b>${esc(m.t)}</b> ${pc(m.m1)}`).join(' · ')}</div></div>`;}).join('');
+  document.getElementById('meta').textContent=`${T.length} themes · as of ${esc(D.as_of_session)}`;
+  document.getElementById('note').textContent=`${D.methodology} · v${D.version} · ${D.generated_at} · Research, not advice.`;
+  document.getElementById('dl').onclick=()=>{const rows=[];T.forEach(t=>(t.members||[]).forEach(m=>rows.push({theme:t.theme,...m})));
+    dlCSV(rows,['theme','t','c','w','m1','m3','m6','y1','hi','ps'],'justhodl-themes.csv');};
+})();
+</script>  <script src="/jh-page-ai.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<!-- P0-7 wave 2 · dark engine wired (perplexity, 2026-08-05) -->
+<script src="/jh-wire.js" defer
+  data-feeds="data/theme-second-wave.json|justhodl-theme-second-wave|THEME SECOND-WAVE (picks-and-shovels);data/momentum-themes.json|justhodl-theme-classifier|MOMENTUM INDUSTRY THEMES;data/theme-momentum.json|justhodl-theme-rotation-engine|ETF THEME MOMENTUM"></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

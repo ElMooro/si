@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Risk Desk &middot; JustHodl.AI</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🛡</text></svg>">
+<style>
+:root{
+  --bg:#0a0e14;--panel:#0f131a;--panel2:#11161f;--line:#1c2433;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e6eaf2;--mute:#a8b3c7;--dim:#6f7b91;
+  --green:#26ffaf;--red:#ff5577;--orange:#ff7a18;--yellow:#ffd266;--cyan:#00d4ff;--purple:#a78bfa;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1180px;margin:0 auto;padding:24px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1px;text-transform:uppercase;margin:0 0 6px;color:var(--green)}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1010px}
+nav.crumbs{margin-top:10px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);margin-right:14px}
+nav.crumbs a:hover{color:var(--cyan);border-bottom-color:var(--cyan)}
+.hero{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--dim);border-radius:8px;padding:18px;margin-bottom:14px}
+.hero .ptag{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-bottom:5px}
+.hero .posture{font-family:var(--mono);font-size:30px;font-weight:700;letter-spacing:2px;margin-bottom:6px}
+.hero .hl{font-family:var(--mono);font-size:13px;color:var(--mute);line-height:1.6}
+.hero .bind{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin-top:8px}
+.hero .bind b{color:var(--txt)}
+.brief{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:8px;padding:13px 15px;margin-bottom:14px}
+.brief .bt{font-family:var(--mono);font-size:10px;color:var(--cyan);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.brief .bb{font-size:12.5px;color:var(--txt);line-height:1.65}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.stat{flex:1;min-width:104px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.stat .sl{font-family:var(--mono);font-size:8.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+.stat .sv{font-family:var(--mono);font-size:18px;font-weight:700;margin-top:3px}
+.sechead{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:24px 0 9px;border-bottom:1px solid var(--line);padding-bottom:5px}
+.sechead small{color:var(--dim);text-transform:none;letter-spacing:0;font-size:10px}
+.grp{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin:14px 0 7px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(264px,1fr));gap:9px}
+.tile{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--dim);border-radius:8px;padding:12px 13px;transition:transform .12s ease,border-color .12s ease,background .12s ease;opacity:0;animation:rise .4s ease forwards}
+.tile:hover{transform:translateY(-2px);background:var(--panel2)}
+@keyframes rise{to{opacity:1;transform:translateY(0)}}
+.tile .trow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tile .tn{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--txt)}
+.tile .ts{font-family:var(--mono);font-size:7.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--dim);margin-top:1px}
+.chip{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.5px;padding:3px 7px;border-radius:4px;white-space:nowrap;flex-shrink:0}
+.tile .th{font-size:11px;color:var(--mute);line-height:1.5;margin-top:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:48px}
+.tile .tf{font-family:var(--mono);font-size:8.5px;color:var(--dim);margin-top:8px;display:flex;justify-content:space-between}
+.deskstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.desk{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:10px 11px}
+.desk .dn{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--txt);display:flex;justify-content:space-between;align-items:baseline}
+.desk .dn .dstat{font-size:7.5px;letter-spacing:.5px;padding:2px 5px;border-radius:3px}
+.desk .dw{font-family:var(--mono);font-size:17px;font-weight:700;color:var(--cyan);margin-top:4px}
+.desk .dbar{height:5px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-top:6px}
+.desk .dbar > i{display:block;height:100%;border-radius:3px;background:var(--cyan)}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fchip{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 11px;min-width:128px}
+.fchip .cl{font-family:var(--mono);font-size:8.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--dim)}
+.fchip .cv{font-family:var(--mono);font-size:14px;font-weight:700;margin-top:3px}
+.loading{text-align:center;padding:48px;color:var(--dim);font-family:var(--mono);font-size:12px;letter-spacing:1.5px}
+.timestamp{font-family:var(--mono);font-size:10px;color:var(--dim);text-align:right;margin-top:14px}
+.note{color:var(--dim);font-size:11px;margin-top:12px;line-height:1.6}
+.tape{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:13px 15px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.tape .tband{display:flex;flex-direction:column;gap:3px;min-width:128px}
+.tape .tk{font-family:var(--mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+.tape .tsev{font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:1px}
+.tape .tmsg{font-size:11.5px;color:var(--mute);flex:1;min-width:210px;line-height:1.55}
+.tape .gauges{display:flex;gap:6px;flex-wrap:wrap}
+.gchip{font-family:var(--mono);font-size:10px;background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:5px 8px;text-align:center;min-width:52px}
+.gchip .gn{color:var(--dim);font-size:8px;letter-spacing:.5px}
+.gchip .gv{font-weight:700;margin-top:1px}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🛡 Risk Desk</h1>
+<script>window.__AI_BRIEF_PAGE__ = "risk-desk";</script>
+<!-- ═════ AI INTELLIGENCE BRIEF — auto-generated daily by Claude ═════ -->
+<style>
+.ai-brief{background:linear-gradient(180deg,#0f131a 0%,#0a0e14 100%);border:1px solid #1c2433;border-radius:10px;padding:18px 22px;margin:16px 0 24px;position:relative;overflow:hidden}
+.ai-brief::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#7c3aed,transparent)}
+.ai-brief-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.ai-brief-badge{display:inline-flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;letter-spacing:1px;color:#a78bfa;background:rgba(124,58,237,0.12);border:1px solid rgba(124,58,237,0.35);padding:4px 9px;border-radius:99px;text-transform:uppercase;font-weight:700}
+.ai-brief-badge .pulse{width:6px;height:6px;background:#a78bfa;border-radius:50%;animation:aiPulse 2s ease-in-out infinite}
+@keyframes aiPulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(124,58,237,0.6)}50%{opacity:0.6;box-shadow:0 0 0 6px rgba(124,58,237,0)}}
+.ai-brief-meta{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;color:#6f7b91;letter-spacing:0.5px;margin-left:auto}
+.ai-brief-headline{font-size:15.5px;font-weight:600;color:#e6eaf2;line-height:1.45;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #1c2433}
+.ai-brief-grid{display:grid;grid-template-columns:repeat(3,1fr) 140px;gap:16px}
+@media(max-width:900px){.ai-brief-grid{grid-template-columns:1fr}}
+.ai-brief-card{padding:0}
+.ai-brief-label{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9.5px;letter-spacing:1.2px;color:#6f7b91;text-transform:uppercase;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.ai-brief-body{color:#cbd2dc;font-size:12.5px;line-height:1.6}
+.ai-brief-score{display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(124,58,237,0.06);border:1px solid rgba(124,58,237,0.2);border-radius:8px;padding:14px}
+.ai-brief-score .val{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:42px;font-weight:800;line-height:1;color:#a78bfa}
+.ai-brief-score .lbl{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:1px;color:#6f7b91;text-transform:uppercase;margin-top:6px}
+.ai-brief-loading{color:#6f7b91;font-size:12.5px;font-style:italic;padding:8px 0}
+</style>
+<div id="ai-brief-panel" class="ai-brief">
+  <div class="ai-brief-hdr">
+    <div class="ai-brief-badge"><span class="pulse"></span>Published source commentary</div>
+    <div class="ai-brief-meta" id="ai-brief-meta">loading…</div>
+  </div>
+  <div class="ai-brief-headline" id="ai-brief-headline">
+    <span class="ai-brief-loading">Checking the published commentary contract.</span>
+  </div>
+  <div class="ai-brief-grid" id="ai-brief-grid"></div>
+</div>
+<script src="/jh-commentary-review.js" defer></script>
+<!-- ═════ END AI INTELLIGENCE BRIEF ═════ -->
+
+    <p class="subtitle">The firm Risk Desk &mdash; the CRO cockpit. One screen for the whole risk stack: the Firm Risk Board's synthesised verdict on top, then every risk engine below as a live status board &mdash; consolidated book, mandate &amp; liquidity limits, scenario &amp; tail stress, factor and P&amp;L attribution, the convexity hedge, the execution ticket that works it and the scorecard that grades its carry. Each tile reads that engine's own output; nothing is re-computed here. Click any tile for the full desk.</p>
+    <nav class="crumbs">
+      <a href="/firm-risk-board.html">risk board</a>
+      <a href="/firm-stress.html">stress desk</a>
+      <a href="/tail-hedge.html">tail hedge</a>
+      <a href="/firm-book.html">firm book</a>
+      <a href="/directory.html">directory</a>
+    </nav>
+  </header>
+  <div id="regime-ribbon"></div>
+  <div id="root"><div class="loading">LOADING RISK DESK&hellip;</div></div>
+</div>
+<script src="/regime-ribbon.js"></script>
+<script>if(window.RegimeRibbon)RegimeRibbon.mount({target:'regime-ribbon',position:'inline'});</script>
+<script>
+const S3="https://justhodl.ai/data/";
+const esc=s=>String(s==null?"":s).replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+const COL={green:"var(--green)",orange:"var(--orange)",red:"var(--red)",cyan:"var(--cyan)",yellow:"var(--yellow)",dim:"var(--dim)"};
+const STALE_H=30;
+
+// The firm risk stack -- every engine, grouped as a CRO would read them.
+const GROUPS=[
+  {grp:"Synthesis, Hedge &amp; Execution",items:[
+    {k:"firm-risk-board",label:"Firm Risk Board",sub:"CRO synthesis",json:"firm-risk-board.json",href:"/firm-risk-board.html",pf:["firm_posture"]},
+    {k:"tail-hedge",label:"Tail Hedge Overlay",sub:"Convexity desk",json:"tail-hedge.json",href:"/tail-hedge.html",pf:["status","hedge_posture"],colorKey:"status_color"},
+    {k:"hedge-planner",label:"Hedge Execution Planner",sub:"Order ticket",json:"hedge-planner.json",href:"/hedge-planner.html",pf:["action"],colorKey:"action_color"},
+    {k:"hedge-pnl",label:"Hedge Overlay Scorecard",sub:"Earning its carry?",json:"hedge-pnl.json",href:"/hedge-pnl.html",pf:["verdict"],colorKey:"verdict_color"},
+  ]},
+  {grp:"Mandate &amp; Liquidity Limits",items:[
+    {k:"risk-monitor",label:"Risk Mandate Monitor",sub:"Limit breach board",json:"risk-monitor.json",href:"/risk-monitor.html",pf:["risk_posture"],colorKey:"posture_color"},
+    {k:"liquidity-capacity",label:"Liquidity &amp; Capacity",sub:"Days-to-liquidate",json:"liquidity-capacity.json",href:"/liquidity-capacity.html",pf:["liquidity_posture"]},
+  ]},
+  {grp:"Scenario &amp; Tail Stress",items:[
+    {k:"firm-stress",label:"Firm Stress Desk",sub:"15-scenario P&amp;L",json:"firm-stress.json",href:"/firm-stress.html",pf:["posture"]},
+    {k:"merger-arb-risk",label:"Merger-Arb Book Risk",sub:"Deal-break stress",json:"merger-arb-risk.json",href:"/merger-arb-risk.html",pf:["posture"]},
+    {k:"vol-radar",label:"Vol Turning-Point Radar",sub:"Spike &amp; peak canaries",json:"vol-radar.json",href:"/vol-radar.html",pf:["posture"],colorKey:"posture_color"},
+  ]},
+  {grp:"Exposure, Factor &amp; Attribution",items:[
+    {k:"firm-book",label:"Firm Book",sub:"Consolidated blotter",json:"firm-book.json",href:"/firm-book.html",pf:[]},
+    {k:"factor-risk",label:"Factor Risk Model",sub:"6-factor decomposition",json:"factor-risk.json",href:"/factor-risk.html",pf:[]},
+    {k:"pnl-attribution",label:"P&amp;L Attribution",sub:"Performance desk",json:"pnl-attribution.json",href:"/pnl-attribution.html",pf:["posture"]},
+    {k:"desk-allocator",label:"Desk Allocator",sub:"Risk-parity capital",json:"desk-allocator.json",href:"/desk-allocator.html",pf:[]},
+    {k:"desk-returns",label:"Desk Returns",sub:"Daily MTM feed",json:"desk-returns.json",href:"/strategy-portfolio.html",pf:[]},
+  ]},
+];
+
+function classify(word){
+  if(word==null) return {color:"cyan",rank:0};
+  const w=String(word).toUpperCase();
+  if(/GREEN|^OK$|LIVE|LIQUID/.test(w))                 return {color:"green",rank:1};
+  if(/AMBER|WATCH|MODERATE/.test(w))                   return {color:"orange",rank:2};
+  if(/RED|ALERT|BREACH|ILLIQUID|^TIGHT/.test(w))       return {color:"red",rank:3};
+  if(/WARMING|UNKNOWN/.test(w))                        return {color:"dim",rank:0};
+  return {color:"cyan",rank:0};
+}
+function statusOf(d,cfg){
+  if(!d) return {word:"NO FEED",color:"red",rank:3,info:false};
+  let word=null;
+  for(const f of (cfg.pf||[])){ if(d[f]!=null){ word=String(d[f]); break; } }
+  if(word==null) return {word:"INFO",color:"cyan",rank:0,info:true};
+  let c=classify(word);
+  if(cfg.colorKey&&typeof d[cfg.colorKey]==="string"&&COL[d[cfg.colorKey]])
+    c={color:d[cfg.colorKey],rank:c.rank};
+  return {word:word,color:c.color,rank:c.rank,info:false};
+}
+function ageHours(d){
+  if(!d||!d.generated_at) return null;
+  const t=Date.parse(d.generated_at);
+  if(isNaN(t)) return null;
+  return (Date.now()-t)/3600000;
+}
+function ageLabel(h){
+  if(h==null) return "age n/a";
+  if(h<1) return Math.round(h*60)+"m ago";
+  if(h<48) return h.toFixed(1)+"h ago";
+  return Math.round(h/24)+"d ago";
+}
+
+Promise.all([
+  Promise.all(GROUPS.flatMap(g=>g.items).map(it=>
+    fetch(S3+it.json+"?t="+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)
+  )),
+  fetch(S3+"cro-escalation.json?t="+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)
+]).then(([all,intraday])=>{
+  const flat=GROUPS.flatMap(g=>g.items);
+  const data={};
+  flat.forEach((it,i)=>data[it.k]=all[i]);
+
+  const board=data["firm-risk-board"];
+  let h="";
+
+  // ---- HERO: the Firm Risk Board verdict -----------------------------------
+  if(board){
+    const fp=board.firm_posture||"--";
+    const pc=classify(fp).color;
+    const bc=board.binding_constraint||{};
+    h+='<div class="hero" style="border-left-color:'+COL[pc]+'">'+
+      '<div class="ptag">Firm Risk Posture &mdash; synthesised by the CRO Risk Board</div>'+
+      '<div class="posture" style="color:'+COL[pc]+'">'+esc(fp)+'</div>'+
+      '<div class="hl">'+esc(board.headline||"")+'</div>';
+    if(bc.label)
+      h+='<div class="bind">Binding constraint: <b>'+esc(bc.label)+'</b> &mdash; '+
+         esc(bc.status||"")+(bc.headline?' &middot; '+esc(bc.headline):'')+'</div>';
+    h+='</div>';
+    if(board.cro_brief)
+      h+='<div class="brief"><div class="bt">CRO Brief</div><div class="bb">'+esc(board.cro_brief)+'</div></div>';
+  }else{
+    h+='<div class="hero" style="border-left-color:var(--red)">'+
+      '<div class="ptag">Firm Risk Posture</div>'+
+      '<div class="posture" style="color:var(--red);font-size:20px">RISK BOARD FEED UNAVAILABLE</div>'+
+      '<div class="hl">The Firm Risk Board synthesis could not be loaded. Per-engine status is shown below; treat the firm-level verdict as stale until the board feed refreshes.</div></div>';
+  }
+
+  // ---- top-line stats ------------------------------------------------------
+  if(board){
+    const tl=board.tightest_limit||{};
+    const st=[
+      ["Firm Posture",esc(board.firm_posture||"--"),COL[classify(board.firm_posture).color]],
+      ["Alerts / Watches",(board.n_alert==null?"-":board.n_alert)+" / "+(board.n_watch==null?"-":board.n_watch),
+        (board.n_alert>0?"var(--red)":board.n_watch>0?"var(--orange)":"var(--green)")],
+      ["Binding Axis",esc((board.binding_constraint||{}).label||"--"),"var(--txt)"],
+      ["Tightest Limit",tl.utilization_pct==null?"--":Number(tl.utilization_pct).toFixed(0)+"%",
+        "var(--mute)"],
+      ["Board Confidence",esc(board.confidence||"--"),
+        board.confidence==="HIGH"?"var(--green)":board.confidence==="LOW"?"var(--red)":"var(--yellow)"],
+    ];
+    h+='<div class="stats">'+st.map(s=>
+      '<div class="stat"><div class="sl">'+s[0]+'</div><div class="sv" style="font-size:'+
+      (String(s[1]).length>9?"12px":"18px")+';color:'+s[2]+'">'+s[1]+'</div></div>').join("")+'</div>';
+  }
+
+  // ---- INTRADAY TAPE STRIP -------------------------------------------------
+  // The hero above is the overnight batch verdict; this strip is the live
+  // intraday read from the cro-escalation tripwire, so the cockpit shows
+  // "right now", not just the morning state.
+  (function(){
+    const SEVCOL={CLEAR:"var(--green)",WATCH:"var(--yellow)",
+                  ALERT:"var(--orange)",SEVERE:"var(--red)"};
+    let label="--",col="var(--dim)",msg="",meta="",gaugesHtml="";
+    if(!intraday){
+      label="--";msg="Intraday tape feed unavailable.";
+    }else if(intraday.simulated){
+      label="STANDBY";
+      msg="Last write was a verification test. A live reading lands at the next intraday checkpoint (14 / 16 / 18 / 20 UTC).";
+      meta="awaiting live read";
+    }else{
+      const ageMin=intraday.generated_at
+        ?(Date.now()-Date.parse(intraday.generated_at))/60000:null;
+      const stale=ageMin==null||ageMin>200;
+      if(stale){
+        label=intraday.severity_label||"--";
+        msg="Last intraday read "+(ageMin!=null?Math.round(ageMin/60)+"h ago":"time unknown")+
+            " \u2014 awaiting the next session checkpoint.";
+        meta="between checkpoints";
+      }else{
+        label=intraday.severity_label||"CLEAR";
+        col=SEVCOL[label]||"var(--cyan)";
+        const trips=intraday.tripped||[];
+        msg=trips.length
+          ?trips.slice(0,2).map(esc).join(" &middot; ")
+          :"Tape calm \u2014 no intraday tripwire. The morning brief still stands.";
+        const imp=intraday.hedge_implication;
+        if(imp&&imp.recommended_action){
+          msg+='<br><b style="color:'+col+'">Hedge implication: '+
+               esc(imp.recommended_action)+
+               (imp.target_leg?" &middot; "+esc(imp.target_leg):"")+
+               '</b> <span style="color:var(--mute)">'+
+               esc(imp.rationale||"")+'</span>';
+        }
+        ["SPY","QQQ","HYG","TLT","VIX"].forEach(g=>{
+          const row=(intraday.tape||{})[g]; if(!row) return;
+          const pct=row.day_pct;
+          const gc=(typeof pct!=="number")?"var(--dim)"
+            :(pct>=0?"var(--green)":"var(--red)");
+          const pv=(typeof pct!=="number")?"n/a"
+            :((pct>=0?"+":"")+pct.toFixed(1)+"%");
+          const lvl=(g==="VIX"&&typeof row.price==="number")
+            ?(" "+row.price.toFixed(0)):"";
+          gaugesHtml+='<div class="gchip"><div class="gn">'+g+lvl+
+            '</div><div class="gv" style="color:'+gc+'">'+pv+'</div></div>';
+        });
+        const np=(intraday.day_state||{}).n_pings||0;
+        meta=(np>0?("&#9888; "+np+" escalation"+(np>1?"s":"")+" pushed today")
+                  :"no escalations today")+
+             " &middot; checkpoint "+esc(intraday.checkpoint_utc||"--")+" UTC";
+      }
+    }
+    h+='<div class="tape" style="border-left:4px solid '+col+'">'+
+      '<div class="tband"><div class="tk">Intraday Tape &middot; live</div>'+
+        '<div class="tsev" style="color:'+col+'">'+esc(label)+'</div></div>'+
+      '<div class="tmsg">'+msg+
+        (meta?'<br><span style="color:var(--dim);font-family:var(--mono);'+
+              'font-size:9px">'+meta+'</span>':'')+'</div>'+
+      (gaugesHtml?'<div class="gauges">'+gaugesHtml+'</div>':'')+
+      '</div>';
+  })();
+
+  // ---- RISK STACK STATUS BOARD --------------------------------------------
+  const flatAll=GROUPS.flatMap(g=>g.items);
+  let nFresh=0,nFeeds=0,stalest=null;
+  flatAll.forEach(it=>{
+    const d=data[it.k]; if(d!=null){ nFeeds++; const a=ageHours(d);
+      if(a!=null&&a<=STALE_H) nFresh++;
+      if(a!=null&&(stalest==null||a>stalest.a)) stalest={k:it.label,a:a}; }
+  });
+  let nAlert=0,nWatch=0;
+  flatAll.forEach(it=>{const s=statusOf(data[it.k],it); if(s.rank===3)nAlert++; else if(s.rank===2)nWatch++;});
+
+  h+='<div class="sechead">Risk Stack Status Board <small>&mdash; '+flatAll.length+
+     ' engines, each reading its own live output</small></div>';
+
+  let idx=0;
+  GROUPS.forEach(g=>{
+    h+='<div class="grp">'+g.grp+'</div><div class="grid">';
+    g.items.forEach(it=>{
+      const d=data[it.k];
+      const s=statusOf(d,it);
+      const a=ageHours(d);
+      const stale=(a!=null&&a>STALE_H);
+      const cv=COL[s.color]||"var(--dim)";
+      const head=d?(d.headline||d.cro_brief||"&mdash;"):"Feed unavailable &mdash; this engine's output could not be loaded.";
+      h+='<a class="tile" href="'+it.href+'" style="border-left-color:'+cv+
+         ';animation-delay:'+(idx*45)+'ms">'+
+        '<div class="trow"><div><div class="tn">'+it.label+'</div>'+
+          '<div class="ts">'+it.sub+'</div></div>'+
+          '<span class="chip" style="background:'+cv+'22;color:'+cv+'">'+
+            esc(s.word)+'</span></div>'+
+        '<div class="th">'+esc(String(head).slice(0,200))+'</div>'+
+        '<div class="tf"><span>'+esc(it.json)+'</span>'+
+          '<span style="color:'+(stale?"var(--orange)":"var(--dim)")+'">'+
+          (stale?"STALE &middot; ":"")+ageLabel(a)+'</span></div>'+
+        '</a>';
+      idx++;
+    });
+    h+='</div>';
+  });
+
+  // ---- STRATEGY DESK ALLOCATION STRIP -------------------------------------
+  const alloc=data["desk-allocator"];
+  const desks=(alloc&&Array.isArray(alloc.desks))?alloc.desks:[];
+  if(desks.length){
+    const maxW=Math.max.apply(null,desks.map(x=>Number(x.capital_weight_pct)||0),1);
+    h+='<div class="sechead">Strategy Desks <small>&mdash; the seven pods the risk stack consolidates, sized by the Desk Allocator</small></div>';
+    h+='<div class="deskstrip">'+desks.map(dk=>{
+      const w=Number(dk.capital_weight_pct)||0;
+      const off=/OFFLINE|DRY|STALE/i.test(dk.status||"");
+      const sc=off?"var(--dim)":"var(--green)";
+      return '<div class="desk"><div class="dn"><span>'+esc(dk.name||dk.key||"--")+'</span>'+
+        '<span class="dstat" style="background:'+sc+'22;color:'+sc+'">'+esc(dk.status||"--")+'</span></div>'+
+        '<div class="dw">'+w.toFixed(1)+'%</div>'+
+        '<div class="dbar"><i style="width:'+Math.max(3,w/maxW*100)+'%"></i></div></div>';
+    }).join("")+'</div>';
+  }
+
+  // ---- FEED HEALTH FOOTER --------------------------------------------------
+  h+='<div class="sechead">Risk Stack Health <small>&mdash; freshness and alert load across the engines</small></div>';
+  h+='<div class="foot">'+
+    '<div class="fchip"><div class="cl">Engines Reporting</div><div class="cv" style="color:'+
+      (nFeeds===flatAll.length?"var(--green)":"var(--orange)")+'">'+nFeeds+' / '+flatAll.length+'</div></div>'+
+    '<div class="fchip"><div class="cl">Feeds Fresh</div><div class="cv" style="color:'+
+      (nFresh===nFeeds?"var(--green)":"var(--orange)")+'">'+nFresh+' / '+nFeeds+'</div></div>'+
+    '<div class="fchip"><div class="cl">Engines In Alert</div><div class="cv" style="color:'+
+      (nAlert>0?"var(--red)":"var(--green)")+'">'+nAlert+'</div></div>'+
+    '<div class="fchip"><div class="cl">Engines On Watch</div><div class="cv" style="color:'+
+      (nWatch>0?"var(--orange)":"var(--green)")+'">'+nWatch+'</div></div>'+
+    '<div class="fchip"><div class="cl">Stalest Feed</div><div class="cv" style="font-size:11px;color:var(--mute)">'+
+      (stalest?esc(stalest.k)+" &middot; "+ageLabel(stalest.a):"--")+'</div></div>'+
+    '</div>';
+
+  h+='<p class="note">The Risk Desk is a read-only cockpit. It aggregates the firm risk stack and never re-computes risk &mdash; the Firm Risk Board remains the single source of truth for the synthesised firm posture, and each tile reflects that engine\'s own most recent run. Built on a hypothetical research book with no costs or slippage. Research and education only, not investment advice.</p>';
+  h+='<div class="timestamp">risk desk rendered '+new Date().toISOString().slice(0,16).replace("T"," ")+
+     ' UTC'+(board&&board.generated_at?' &middot; board run '+esc(board.generated_at.slice(0,16).replace("T"," ")):'')+'</div>';
+
+  document.getElementById("root").innerHTML=h;
+}).catch(e=>{
+  document.getElementById("root").innerHTML='<div class="loading">RISK DESK UNAVAILABLE &mdash; '+esc(e.message||e)+'</div>';
+});
+</script>
+
+<div style="max-width:1180px;margin:0 auto;padding:0 20px 26px"><h2 style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#00d4ff;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid #1c2433">Historical Context — vs Crises, Tops &amp; Bottoms</h2><div id="jhk-hist"><div style="text-align:center;padding:24px;color:#6f7b91;font-family:monospace;font-size:12px">BENCHMARKING vs HISTORY…</div></div></div>
+<script src="/interp-kit.js"></script>
+<script>document.addEventListener("DOMContentLoaded",function(){if(window.JHKit)JHKit.mountHistContext("jhk-hist",['VIXCLS','T10Y2Y','BAMLH0A0HYM2']);});</script>
+  <script src="/jh-page-ai.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/jh-wire.js" defer data-feeds="data/coffee-can-holdings.json|justhodl-coffee-can|COFFEE CAN;data/ka-analysis.json|justhodl-ka-metrics|KA METRICS;data/khalid-analysis.json|justhodl-khalid-metrics|KHALID METRICS;data/stress-factor-loadings.json|justhodl-stress-loadings|STRESS LOADINGS;data/cro-digest.json|justhodl-cro-digest|CRO MORNING DIGEST"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

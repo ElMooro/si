@@ -1,0 +1,17 @@
+{
+ "$comment": "Khalid, Dec 19 2026 15:37 UTC: \"Add an icon under go that tracks different companies sp500 earnings growth or flat or dump\", then \"Also add Dxy as indicator\". S&P 500 earnings desk panes: OSC entries xeps and xdxy (k:\"quant\", drawn by jh-chart-quant.js 1.6.0) and their rows in the QUANT menu block. chart.html is unchanged. Peeled first inside peelMomYoY.",
+ "jh-chart-engine.js": {
+  "after": "84f0952fa46ebf13126f6a478014e73edaaba866f1f64bb84abd40a8a4e27a49",
+  "before": "bb5f4bb9c8e8866554552dac9918a0531b2ad0e0d2acf9967536264955078136",
+  "pairs": [
+   [
+    "    {id:\"xscore\",n:\"Combined score (tested tools blended)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#00e5ff\"},\n    /* 2026-12-19 S&P 500 earnings growth desk (jh-chart-quant.js 1.6.0): earnings breadth and the dollar index against earnings */\n    {id:\"xeps\",n:\"S&P 500 earnings breadth and growth\",on:0,cat:\"Quant\",k:\"quant\",c:\"#ffb300\"},\n    {id:\"xdxy\",n:\"Dollar index vs S&P 500 earnings\",on:0,cat:\"Quant\",k:\"quant\",c:\"#42a5f5\"},\n",
+    "    {id:\"xscore\",n:\"Combined score (tested tools blended)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#00e5ff\"},\n"
+   ],
+   [
+    "      row(\"xscore\",\"Combined score: one buy, hold or sell read\")+\n      row(\"xeps\",\"S&P 500 earnings: growing vs falling companies\")+\n      row(\"xdxy\",\"Dollar index (DXY) vs S&P 500 earnings growth\")+\n",
+    "      row(\"xscore\",\"Combined score: one buy, hold or sell read\")+\n"
+   ]
+  ]
+ }
+}

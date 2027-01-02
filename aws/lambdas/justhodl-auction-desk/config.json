@@ -1,0 +1,14 @@
+{
+  "function_name": "justhodl-auction-desk",
+  "region": "us-east-1",
+  "runtime": "python3.12",
+  "handler": "lambda_function.lambda_handler",
+  "memory": 1024,
+  "timeout": 300,
+  "architectures": ["x86_64"],
+  "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Treasury desk: verified instrument cohorts, descriptive participation grades, prior-close context, buyback par accounting and deterministic no-paid-AI explanations. Owns data/auction-desk.json and Treasury histories.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  }
+}

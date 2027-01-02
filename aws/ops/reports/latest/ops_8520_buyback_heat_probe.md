@@ -1,0 +1,151 @@
+- `15:38:28` keys present: fmp True, fred True
+## 1. FRED Z.1 corporate equities
+**Status:** success  
+**Duration:** 4.7s  
+**Finished:** 2026-12-16T15:38:32+00:00  
+
+## Log
+
+- `15:38:28` ⚠ BOGZ1FA103164103Q: HTTP Error 400: Bad Request
+- `15:38:28` ⚠ BOGZ1FA103164103A: HTTP Error 400: Bad Request
+- `15:38:28` ⚠ BOGZ1FA793164105Q: HTTP Error 400: Bad Request
+- `15:38:29` ⚠ BOGZ1FA893164105Q: HTTP Error 400: Bad Request
+- `15:38:29` ⚠ BOGZ1FA893164105A: HTTP Error 400: Bad Request
+- `15:38:30` BOGZ1FU103164103Q: Nonfinancial Corporate Business; Corporate Equities; Liability, Transactions | units Millions of U.S. Dollars | freq Quarterly, End of Period | 147 rows 1990-01-01..2026-07-01 | [('1996-01-01', '-17156.0'), ('1996-04-01', '-5940.0'), ('1996-07-01', '-18731.0'), ('1996-10-01', '-2999.0'), ('2000-01-01', '49192.0'), ('2000-04-01', '-26850.0'), ('2000-07-01', '11731.0'), ('2000-10-01', '-69963.0'), ('2007-01-01', '-93338.0'), ('2007-04-01', '-148989.0'), ('2007-07-01', '-133385.0'), ('2007-10-01', '-165257.0'), ('2019-01-01', '-152854.0'), ('2019-04-01', '-7704.0'), ('2019-07-01', '-96886.0'), ('2019-10-01', '-82853.0'), ('2024-01-01', '-158221'), ('2024-04-01', '-123602'), ('2024-07-01', '-86217'), ('2024-10-01', '-29774')]
+## 2. FMP yearly statements
+
+- `15:38:30` AAPL SEC bank: fy 2007..2026, splits [{"after": "2014-04-24", "by": "2014-07-23", "ratio": 7.0, "periods": 14, "backed_by_eps": 20}, {"after": "2020-07-31", "by": "2020-10-30", "ratio": 4.0, "periods": 16, "backed_by_eps": 22}]
+- `15:38:30` AAPL cash-flow-statement: 38 rows, 1989-09-30..2026-09-26, fields ['acceptedDate', 'cashAtBeginningOfPeriod', 'cashAtEndOfPeriod', 'commonDividendsPaid', 'commonStockIssuance', 'commonStockRepurchased', 'date', 'filingDate', 'fiscalYear', 'netCommonStockIssuance', 'netDividendsPaid', 'netIncome', 'netPreferredStockIssuance', 'netStockIssuance', 'period', 'preferredDividendsPaid', 'stockBasedCompensation']
+- `15:38:30`    AAPL fy 1996 1996-09-27: repurchased 0, issued 39000000, sbc 0, divs -14000000
+- `15:38:30`    AAPL fy 1999 1999-09-25: repurchased -75000000, issued 86000000, sbc 0, divs 0
+- `15:38:30`    AAPL fy 2003 2003-09-27: repurchased -26000000, issued 53000000, sbc 16000000, divs 0
+- `15:38:30`    AAPL fy 2006 2006-09-30: repurchased -355000000, issued 318000000, sbc 163000000, divs 0
+- `15:38:30`    AAPL fy 2008 2008-09-27: repurchased 0, issued 483000000, sbc 516000000, divs 0
+- `15:38:30`    AAPL fy 2010 2010-09-25: repurchased 0, issued 912000000, sbc 879000000, divs 0
+- `15:38:30`    AAPL fy 2015 2015-09-26: repurchased -35253000000, issued 543000000, sbc 3586000000, divs -11561000000
+- `15:38:30`    AAPL fy 2020 2020-09-26: repurchased -72358000000, issued 880000000, sbc 6829000000, divs -14081000000
+- `15:38:30`    AAPL fy 2025 2025-09-27: repurchased -90711000000, issued 0, sbc 12863000000, divs -15421000000
+- `15:38:30` AAPL income-statement: 40 rows, 1987-09-30..2026-09-26, fields ['acceptedDate', 'bottomLineNetIncome', 'date', 'filingDate', 'fiscalYear', 'netIncome', 'netIncomeDeductions', 'netIncomeFromContinuingOperations', 'netIncomeFromDiscontinuedOperations', 'otherAdjustmentsToNetIncome', 'period']
+- `15:38:30`    AAPL fy 1996 1996-09-27: weighted 13858208000 diluted 13858208000 net income -816000000 | SEC bank fy 1996 None
+- `15:38:30`    AAPL fy 1999 1999-09-25: weighted 16033584000 diluted 19506368000 net income 601000000 | SEC bank fy 1999 None
+- `15:38:30`    AAPL fy 2003 2003-09-27: weighted 20195336000 diluted 20354096000 net income 69000000 | SEC bank fy 2003 None
+- `15:38:30`    AAPL fy 2006 2006-09-30: weighted 23633624000 diluted 24570728000 net income 1989000000 | SEC bank fy 2006 None
+- `15:38:30`    AAPL fy 2008 2008-09-27: weighted 24684576000 diluted 25259892000 net income 4834000000 | SEC bank fy 2008 ('2008-09-27', 24684576000)
+- `15:38:30`    AAPL fy 2010 2010-09-25: weighted 25464933464 diluted 25891961891 net income 14013000000 | SEC bank fy 2010 ('2010-09-25', 25464908000)
+- `15:38:30`    AAPL fy 2015 2015-09-26: weighted 23013684000 diluted 23172276000 net income 53394000000 | SEC bank fy 2015 ('2015-09-26', 23013684000)
+- `15:38:30`    AAPL fy 2020 2020-09-26: weighted 17352119000 diluted 17528214000 net income 57411000000 | SEC bank fy 2020 ('2020-09-26', 17352119000)
+- `15:38:30`    AAPL fy 2025 2025-09-27: weighted 14948500000 diluted 15004697000 net income 112010000000 | SEC bank fy 2025 ('2025-09-27', 14948500000)
+- `15:38:30` AAPL splits: [{"symbol": "AAPL", "date": "2020-08-31", "numerator": 4, "denominator": 1, "splitType": "stock-split"}, {"symbol": "AAPL", "date": "2014-06-09", "numerator": 7, "denominator": 1, "splitType": "stock-split"}, {"symbol": "AAPL", "date": "2005-02-28", "numerator": 2, "denominator": 1, "splitType": "stock-split"}, {"symbol": "AAPL", "date": "2000-06-21", "numerator": 2, "denominator": 1, "splitType":
+- `15:38:30` MSFT SEC bank: fy 2008..2026, splits []
+- `15:38:31` MSFT cash-flow-statement: 38 rows, 1989-06-30..2026-06-30, fields ['acceptedDate', 'cashAtBeginningOfPeriod', 'cashAtEndOfPeriod', 'commonDividendsPaid', 'commonStockIssuance', 'commonStockRepurchased', 'date', 'filingDate', 'fiscalYear', 'netCommonStockIssuance', 'netDividendsPaid', 'netIncome', 'netPreferredStockIssuance', 'netStockIssuance', 'period', 'preferredDividendsPaid', 'stockBasedCompensation']
+- `15:38:31`    MSFT fy 1996 1996-06-30: repurchased -1261000000, issued 504000000, sbc 0, divs 0
+- `15:38:31`    MSFT fy 1999 1999-06-30: repurchased -2950000000, issued 2116000000, sbc 0, divs -28000000
+- `15:38:31`    MSFT fy 2003 2003-06-30: repurchased -6486000000, issued 2120000000, sbc 0, divs -857000000
+- `15:38:31`    MSFT fy 2006 2006-06-30: repurchased -19207000000, issued 2101000000, sbc 0, divs -3545000000
+- `15:38:31`    MSFT fy 2008 2008-06-30: repurchased -12533000000, issued 3494000000, sbc 1479000000, divs -4015000000
+- `15:38:31`    MSFT fy 2010 2010-06-30: repurchased -11269000000, issued 2311000000, sbc 1891000000, divs -4578000000
+- `15:38:31`    MSFT fy 2015 2015-06-30: repurchased -14443000000, issued 634000000, sbc 2574000000, divs -9882000000
+- `15:38:31`    MSFT fy 2020 2020-06-30: repurchased -22968000000, issued 1343000000, sbc 5289000000, divs -15137000000
+- `15:38:31`    MSFT fy 2025 2025-06-30: repurchased -18420000000, issued 2056000000, sbc 11974000000, divs -24082000000
+- `15:38:31` MSFT income-statement: 40 rows, 1987-06-30..2026-06-30, fields ['acceptedDate', 'bottomLineNetIncome', 'date', 'filingDate', 'fiscalYear', 'netIncome', 'netIncomeDeductions', 'netIncomeFromContinuingOperations', 'netIncomeFromDiscontinuedOperations', 'otherAdjustmentsToNetIncome', 'period']
+- `15:38:31`    MSFT fy 1996 1996-06-30: weighted 9340425532 diluted 10209302326 net income 2195000000 | SEC bank fy 1996 None
+- `15:38:31`    MSFT fy 1999 1999-06-30: weighted 10056000000 diluted 10964000000 net income 7785000000 | SEC bank fy 1999 None
+- `15:38:31`    MSFT fy 2003 2003-06-30: weighted 10723000000 diluted 10882000000 net income 7531000000 | SEC bank fy 2003 None
+- `15:38:31`    MSFT fy 2006 2006-06-30: weighted 10438000000 diluted 10531000000 net income 12599000000 | SEC bank fy 2006 None
+- `15:38:31`    MSFT fy 2008 2008-06-30: weighted 9328000000 diluted 9470000000 net income 17681000000 | SEC bank fy 2008 ('2008-06-30', None)
+- `15:38:31`    MSFT fy 2010 2010-06-30: weighted 8813000000 diluted 8927000000 net income 18760000000 | SEC bank fy 2010 ('2010-06-30', None)
+- `15:38:31`    MSFT fy 2015 2015-06-30: weighted 8177000000 diluted 8254000000 net income 12193000000 | SEC bank fy 2015 ('2015-06-30', None)
+- `15:38:31`    MSFT fy 2020 2020-06-30: weighted 7610000000 diluted 7683000000 net income 44281000000 | SEC bank fy 2020 ('2020-06-30', None)
+- `15:38:31`    MSFT fy 2025 2025-06-30: weighted 7433000000 diluted 7465000000 net income 101832000000 | SEC bank fy 2025 ('2025-06-30', None)
+- `15:38:31` MSFT splits: [{"symbol": "MSFT", "date": "2003-02-18", "numerator": 2, "denominator": 1, "splitType": "stock-split"}, {"symbol": "MSFT", "date": "1999-03-29", "numerator": 2, "denominator": 1, "splitType": "stock-split"}, {"symbol": "MSFT", "date": "1998-02-23", "numerator": 2, "denominator": 1, "splitType": "stock-split"}, {"symbol": "MSFT", "date": "1996-12-09", "numerator": 2, "denominator": 1, "splitType":
+- `15:38:31` JPM SEC bank: fy 2007..2025, splits []
+- `15:38:31` JPM cash-flow-statement: 37 rows, 1989-12-31..2025-12-31, fields ['acceptedDate', 'cashAtBeginningOfPeriod', 'cashAtEndOfPeriod', 'commonDividendsPaid', 'commonStockIssuance', 'commonStockRepurchased', 'date', 'filingDate', 'fiscalYear', 'netCommonStockIssuance', 'netDividendsPaid', 'netIncome', 'netPreferredStockIssuance', 'netStockIssuance', 'period', 'preferredDividendsPaid', 'stockBasedCompensation']
+- `15:38:31`    JPM fy 1996 1996-12-31: repurchased 0, issued 0, sbc 0, divs -1188000000
+- `15:38:31`    JPM fy 1999 1999-12-31: repurchased 0, issued 0, sbc 0, divs -2133000000
+- `15:38:31`    JPM fy 2003 2003-12-31: repurchased 0, issued 0, sbc 0, divs -2865000000
+- `15:38:31`    JPM fy 2006 2006-12-31: repurchased -4077000000, issued 1659000000, sbc 2368000000, divs -4846000000
+- `15:38:31`    JPM fy 2008 2008-12-31: repurchased 0, issued 11500000000, sbc 2637000000, divs -5911000000
+- `15:38:31`    JPM fy 2010 2010-12-31: repurchased -3351000000, issued 0, sbc 3251000000, divs -1486000000
+- `15:38:31`    JPM fy 2015 2015-12-31: repurchased -5616000000, issued 0, sbc 0, divs -7873000000
+- `15:38:31`    JPM fy 2020 2020-12-31: repurchased -7947000000, issued 4500000000, sbc 0, divs -12690000000
+- `15:38:31`    JPM fy 2025 2025-12-31: repurchased -34591000000, issued 3000000000, sbc 0, divs -16625000000
+- `15:38:31` JPM income-statement: 40 rows, 1986-12-31..2025-12-31, fields ['acceptedDate', 'bottomLineNetIncome', 'date', 'filingDate', 'fiscalYear', 'netIncome', 'netIncomeDeductions', 'netIncomeFromContinuingOperations', 'netIncomeFromDiscontinuedOperations', 'otherAdjustmentsToNetIncome', 'period']
+- `15:38:31`    JPM fy 1996 1996-12-31: weighted 1311111000 diluted 1360200000 net income 2461000000 | SEC bank fy 1996 None
+- `15:38:31`    JPM fy 1999 1999-12-31: weighted 1226242000 diluted 1247307000 net income 7501000000 | SEC bank fy 1999 None
+- `15:38:31`    JPM fy 2003 2003-12-31: weighted 2009000000 diluted 2055000000 net income 6719000000 | SEC bank fy 2003 None
+- `15:38:31`    JPM fy 2006 2006-12-31: weighted 3470000000 diluted 3574000000 net income 14444000000 | SEC bank fy 2006 None
+- `15:38:31`    JPM fy 2008 2008-12-31: weighted 3501100000 diluted 3604900000 net income 5605000000 | SEC bank fy 2008 ('2008-12-31', None)
+- `15:38:31`    JPM fy 2010 2010-12-31: weighted 3956300000 diluted 3976900000 net income 16406000000 | SEC bank fy 2010 ('2010-12-31', None)
+- `15:38:31`    JPM fy 2015 2015-12-31: weighted 3707800000 diluted 3775167000 net income 24442000000 | SEC bank fy 2015 ('2015-12-31', None)
+- `15:38:31`    JPM fy 2020 2020-12-31: weighted 3082400000 diluted 3087400000 net income 29131000000 | SEC bank fy 2020 ('2020-12-31', None)
+- `15:38:31`    JPM fy 2025 2025-12-31: weighted 2776500000 diluted 2781500000 net income 57048000000 | SEC bank fy 2025 ('2025-12-31', None)
+- `15:38:31` JPM splits: [{"symbol": "JPM", "date": "2000-06-12", "numerator": 3, "denominator": 2, "splitType": "stock-split"}, {"symbol": "JPM", "date": "1998-06-15", "numerator": 2, "denominator": 1, "splitType": "stock-split"}, {"symbol": "JPM", "date": "1984-04-16", "numerator": 3, "denominator": 2, "splitType": "stock-split"}, {"symbol": "JPM", "date": "1982-04-16", "numerator": 3, "denominator": 2, "splitType": "st
+- `15:38:31` ⚠ XOM SEC bank not read: An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist
+- `15:38:31` XOM cash-flow-statement: 37 rows, 1989-12-31..2025-12-31, fields ['acceptedDate', 'cashAtBeginningOfPeriod', 'cashAtEndOfPeriod', 'commonDividendsPaid', 'commonStockIssuance', 'commonStockRepurchased', 'date', 'filingDate', 'fiscalYear', 'netCommonStockIssuance', 'netDividendsPaid', 'netIncome', 'netPreferredStockIssuance', 'netStockIssuance', 'period', 'preferredDividendsPaid', 'stockBasedCompensation']
+- `15:38:31`    XOM fy 1996 1996-12-31: repurchased -801000000, issued 347000000, sbc 0, divs -4193000000
+- `15:38:31`    XOM fy 1999 1999-12-31: repurchased -670000000, issued 348000000, sbc 0, divs -6091000000
+- `15:38:31`    XOM fy 2003 2003-12-31: repurchased -5881000000, issued 0, sbc 0, divs -6945000000
+- `15:38:31`    XOM fy 2006 2006-12-31: repurchased -29558000000, issued 1173000000, sbc 0, divs -7628000000
+- `15:38:31`    XOM fy 2008 2008-12-31: repurchased -35734000000, issued 753000000, sbc 0, divs -8058000000
+- `15:38:31`    XOM fy 2010 2010-12-31: repurchased -13093000000, issued 1043000000, sbc 0, divs -8498000000
+- `15:38:31`    XOM fy 2015 2015-12-31: repurchased -4039000000, issued 5000000, sbc 855000000, divs -12090000000
+- `15:38:31`    XOM fy 2020 2020-12-31: repurchased -405000000, issued 0, sbc 672000000, divs -14865000000
+- `15:38:31`    XOM fy 2025 2025-12-31: repurchased -20273000000, issued 0, sbc 0, divs -17231000000
+- `15:38:31` XOM income-statement: 40 rows, 1986-12-31..2025-12-31, fields ['acceptedDate', 'bottomLineNetIncome', 'date', 'filingDate', 'fiscalYear', 'netIncome', 'netIncomeDeductions', 'netIncomeFromContinuingOperations', 'netIncomeFromDiscontinuedOperations', 'otherAdjustmentsToNetIncome', 'period']
+- `15:38:31`    XOM fy 1996 1996-12-31: weighted 4972093023 diluted 5040201005 net income 7510000000 | SEC bank fy 1996 None
+- `15:38:31`    XOM fy 1999 1999-12-31: weighted 6907017544 diluted 6999111111 net income 7910000000 | SEC bank fy 1999 None
+- `15:38:31`    XOM fy 2003 2003-12-31: weighted 6638888889 diluted 6659442724 net income 21510000000 | SEC bank fy 2003 None
+- `15:38:31`    XOM fy 2006 2006-12-31: weighted 5913173653 diluted 5966767372 net income 39500000000 | SEC bank fy 2006 None
+- `15:38:31`    XOM fy 2008 2008-12-31: weighted 5149000000 diluted 5203682394 net income 45220000000 | SEC bank fy 2008 None
+- `15:38:31`    XOM fy 2010 2010-12-31: weighted 4885000000 diluted 4897000000 net income 30460000000 | SEC bank fy 2010 None
+- `15:38:31`    XOM fy 2015 2015-12-31: weighted 4194805195 diluted 4194805195 net income 16150000000 | SEC bank fy 2015 None
+- `15:38:31`    XOM fy 2020 2020-12-31: weighted 4271000000 diluted 4271000000 net income -22440000000 | SEC bank fy 2020 None
+- `15:38:31`    XOM fy 2025 2025-12-31: weighted 4305000000 diluted 4305000000 net income 28844000000 | SEC bank fy 2025 None
+- `15:38:31` XOM splits: [{"symbol": "XOM", "date": "2001-07-19", "numerator": 2, "denominator": 1, "splitType": "stock-split"}, {"symbol": "XOM", "date": "1997-04-14", "numerator": 2, "denominator": 1, "splitType": "stock-split"}, {"symbol": "XOM", "date": "1987-09-15", "numerator": 2, "denominator": 1, "splitType": "stock-split"}, {"symbol": "XOM", "date": "1981-06-12", "numerator": 2, "denominator": 1, "splitType": "st
+- `15:38:31` NVDA SEC bank: fy 2008..2026, splits [{"after": "2021-05-26", "by": "2021-08-20", "ratio": 4.0, "periods": 16, "backed_by_eps": 14}, {"after": "2024-05-29", "by": "2024-08-28", "ratio": 10.0, "periods": 16, "backed_by_eps": 14}]
+- `15:38:31` NVDA cash-flow-statement: 28 rows, 1999-01-31..2026-01-25, fields ['acceptedDate', 'cashAtBeginningOfPeriod', 'cashAtEndOfPeriod', 'commonDividendsPaid', 'commonStockIssuance', 'commonStockRepurchased', 'date', 'filingDate', 'fiscalYear', 'netCommonStockIssuance', 'netDividendsPaid', 'netIncome', 'netPreferredStockIssuance', 'netStockIssuance', 'period', 'preferredDividendsPaid', 'stockBasedCompensation']
+- `15:38:31`    NVDA fy 1999 1999-01-31: repurchased 0, issued 37900000, sbc 0, divs 0
+- `15:38:31`    NVDA fy 2003 2003-01-26: repurchased 0, issued 25487000, sbc 0, divs 0
+- `15:38:31`    NVDA fy 2006 2006-01-29: repurchased -188509000, issued 127497000, sbc 0, divs 0
+- `15:38:31`    NVDA fy 2008 2008-01-31: repurchased -552512000, issued 225969000, sbc 0, divs 0
+- `15:38:31`    NVDA fy 2010 2010-01-31: repurchased 0, issued 138029000, sbc 242826000, divs 0
+- `15:38:31`    NVDA fy 2015 2015-01-25: repurchased -814000000, issued 0, sbc 158000000, divs -186000000
+- `15:38:31`    NVDA fy 2020 2020-01-26: repurchased 0, issued 149000000, sbc 844000000, divs -390000000
+- `15:38:31`    NVDA fy 2025 2025-01-26: repurchased -33706000000, issued 0, sbc 4737000000, divs -834000000
+- `15:38:31` NVDA income-statement: 28 rows, 1999-01-31..2026-01-25, fields ['acceptedDate', 'bottomLineNetIncome', 'date', 'filingDate', 'fiscalYear', 'netIncome', 'netIncomeDeductions', 'netIncomeFromContinuingOperations', 'netIncomeFromDiscontinuedOperations', 'otherAdjustmentsToNetIncome', 'period']
+- `15:38:31`    NVDA fy 1999 1999-01-31: weighted 13148640000 diluted 13148640000 net income 4100000 | SEC bank fy 1999 None
+- `15:38:31`    NVDA fy 2003 2003-01-26: weighted 18412353840 diluted 20197061480 net income 90799000 | SEC bank fy 2003 None
+- `15:38:31`    NVDA fy 2006 2006-01-29: weighted 20352623680 diluted 21931274360 net income 301176000 | SEC bank fy 2006 None
+- `15:38:31`    NVDA fy 2008 2008-01-31: weighted 22004320000 diluted 24269280000 net income 797645000 | SEC bank fy 2008 ('2008-01-27', 22004320)
+- `15:38:31`    NVDA fy 2010 2010-01-31: weighted 21982960000 diluted 21982960000 net income -67987000 | SEC bank fy 2010 ('2010-01-31', 21982960000)
+- `15:38:31`    NVDA fy 2015 2015-01-25: weighted 22092760000 diluted 22522720000 net income 631000000 | SEC bank fy 2015 ('2015-01-25', 22080000000)
+- `15:38:31`    NVDA fy 2020 2020-01-26: weighted 24360000000 diluted 24720000000 net income 2796000000 | SEC bank fy 2020 ('2020-01-26', 24390000000)
+- `15:38:31`    NVDA fy 2025 2025-01-26: weighted 24555000000 diluted 24804000000 net income 72880000000 | SEC bank fy 2025 ('2025-01-26', 24555000000)
+- `15:38:32` NVDA splits: [{"symbol": "NVDA", "date": "2024-06-10", "numerator": 10, "denominator": 1, "splitType": "stock-split"}, {"symbol": "NVDA", "date": "2021-07-20", "numerator": 4, "denominator": 1, "splitType": "stock-split"}, {"symbol": "NVDA", "date": "2007-09-11", "numerator": 3, "denominator": 2, "splitType": "stock-split"}, {"symbol": "NVDA", "date": "2006-04-07", "numerator": 2, "denominator": 1, "splitType"
+- `15:38:32` BRK.B SEC bank: fy 2007..2025, splits []
+- `15:38:32` ⚠ BRK.B cash-flow-statement: []
+- `15:38:32` ⚠ BRK.B income-statement: []
+- `15:38:32` BRK.B splits: []
+- `15:38:32` WMT SEC bank: fy 2008..2026, splits [{"after": "2023-11-30", "by": "2024-03-15", "ratio": 3.0, "periods": 14, "backed_by_eps": 12}]
+- `15:38:32` WMT cash-flow-statement: 37 rows, 1990-01-31..2026-01-31, fields ['acceptedDate', 'cashAtBeginningOfPeriod', 'cashAtEndOfPeriod', 'commonDividendsPaid', 'commonStockIssuance', 'commonStockRepurchased', 'date', 'filingDate', 'fiscalYear', 'netCommonStockIssuance', 'netDividendsPaid', 'netIncome', 'netPreferredStockIssuance', 'netStockIssuance', 'period', 'preferredDividendsPaid', 'stockBasedCompensation']
+- `15:38:32`    WMT fy 1996 1996-01-31: repurchased -105000000, issued 0, sbc 0, divs -458000000
+- `15:38:32`    WMT fy 1999 1999-01-31: repurchased -1202000000, issued 0, sbc 0, divs -693000000
+- `15:38:32`    WMT fy 2003 2003-01-31: repurchased -3383000000, issued 0, sbc 0, divs -1328000000
+- `15:38:32`    WMT fy 2006 2006-01-31: repurchased -3580000000, issued 0, sbc 0, divs -2511000000
+- `15:38:32`    WMT fy 2008 2008-01-31: repurchased -7691000000, issued 0, sbc 0, divs -3586000000
+- `15:38:32`    WMT fy 2010 2010-01-31: repurchased -7276000000, issued 0, sbc 0, divs -4217000000
+- `15:38:32`    WMT fy 2015 2015-01-31: repurchased -1015000000, issued 0, sbc 0, divs -6185000000
+- `15:38:32`    WMT fy 2020 2020-01-31: repurchased -5717000000, issued 0, sbc 0, divs -6048000000
+- `15:38:32`    WMT fy 2025 2025-01-31: repurchased -4494000000, issued 0, sbc 0, divs -6688000000
+- `15:38:32` WMT income-statement: 40 rows, 1987-01-31..2026-01-31, fields ['acceptedDate', 'bottomLineNetIncome', 'date', 'filingDate', 'fiscalYear', 'netIncome', 'netIncomeDeductions', 'netIncomeFromContinuingOperations', 'netIncomeFromDiscontinuedOperations', 'otherAdjustmentsToNetIncome', 'period']
+- `15:38:32`    WMT fy 1996 1996-01-31: weighted 13776000000 diluted 13794000000 net income 2740000000 | SEC bank fy 1996 None
+- `15:38:32`    WMT fy 1999 1999-01-31: weighted 13392000000 diluted 13455000000 net income 4430000000 | SEC bank fy 1999 None
+- `15:38:32`    WMT fy 2003 2003-01-31: weighted 13290000000 diluted 13338000000 net income 7955000000 | SEC bank fy 2003 None
+- `15:38:32`    WMT fy 2006 2006-01-31: weighted 12549000000 diluted 12564000000 net income 11231000000 | SEC bank fy 2006 None
+- `15:38:32`    WMT fy 2008 2008-01-31: weighted 12198000000 diluted 12216000000 net income 12731000000 | SEC bank fy 2008 ('2008-01-31', 12198000000)
+- `15:38:32`    WMT fy 2010 2010-01-31: weighted 11598000000 diluted 11631000000 net income 14370000000 | SEC bank fy 2010 ('2010-01-31', 11598000000)
+- `15:38:32`    WMT fy 2015 2015-01-31: weighted 9690000000 diluted 9729000000 net income 16363000000 | SEC bank fy 2015 ('2015-01-31', 9690000000)
+- `15:38:32`    WMT fy 2020 2020-01-31: weighted 8550000000 diluted 8604000000 net income 14881000000 | SEC bank fy 2020 ('2020-01-31', 8550000000)
+- `15:38:32`    WMT fy 2025 2025-01-31: weighted 8041000000 diluted 8081000000 net income 19436000000 | SEC bank fy 2025 ('2025-01-31', 8041000000)
+- `15:38:32` WMT splits: [{"symbol": "WMT", "date": "2024-02-26", "numerator": 3, "denominator": 1, "splitType": "stock-split"}, {"symbol": "WMT", "date": "1999-04-20", "numerator": 2, "denominator": 1, "splitType": "stock-split"}, {"symbol": "WMT", "date": "1993-02-26", "numerator": 2, "denominator": 1, "splitType": "stock-split"}, {"symbol": "WMT", "date": "1990-07-09", "numerator": 2, "denominator": 1, "splitType": "st
+- `15:38:32` ✅ probe ran

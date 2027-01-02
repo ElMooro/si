@@ -1,0 +1,801 @@
+- `07:10:12` vault rows 11321, keys ['adjustment', 'age_basis', 'age_reference_at', 'asof', 'cached', 'cadence', 'calculated_at', 'calls_eligible', 'category', 'change', 'change_unit', 'chg_pct', 'comparison_basis', 'comparison_eligible', 'contract_specification_verified', 'contract_version', 'currency', 'definition', 'evidence', 'exact', 'exchange', 'exchanges', 'execution_eligible', 'fetched_at', 'frequency', 'identity_conflict', 'identity_scope', 'instrument_id', 'instrument_type', 'mapping']
+- `07:10:13` ROW|TWEXPYY|tv 44.8 (Taiwan Exports YoY)|vault 60.84642442770585 None LIVE|None|
+**Status:** success  
+**Duration:** 1.2s  
+**Finished:** 2026-12-28T07:10:13+00:00  
+
+## Data
+
+| flagged | yearly_rows |
+|---|---|
+| 220 | 568 |
+
+## Log
+- `07:10:13` ROW|ARGDPYY|tv -1.3 (Argentina GDP YoY)|vault 1.97 2026-04-01 LIVE|yearly:ns-imf-gdp:ARG.B1GQ_Q_NSA_XDC.Q|Real GDP, change on a year earlier (IMF from the national accounts, co
+- `07:10:13` ROW|BDGDPYY|tv 4.6 (Bangladesh GDP YoY)|vault 3.49 None LIVE|None|
+- `07:10:13` ROW|BHGDPYY|tv -3.8 (Bahrain GDP YoY)|vault 3.48 None LIVE|None|
+- `07:10:13` ROW|BJGDPYY|tv 6.6 (Benin GDP YoY)|vault 8.07 None LIVE|None|
+- `07:10:13` ROW|BTGDPYY|tv 6.46 (Bhutan GDP YoY)|vault 8.01 None LIVE|None|
+- `07:10:13` ROW|BZGDPYY|tv 1.4 (Belize GDP YoY)|vault 2.75 None LIVE|None|
+- `07:10:13` ROW|COGDPYY|tv 3.5 (Colombia GDP YoY)|vault 0.49 2026-07-01 LIVE|yearly:ns-imf-gdp:COL.B1GQ_Q_NSA_XDC.Q|Real GDP, change on a year earlier (IMF from the national accounts, co
+- `07:10:13` ROW|CRGDPYY|tv 3.4 (Costa Rica GDP YoY)|vault 1.95 2026-07-01 LIVE|yearly:ns-imf-gdp:CRI.B1GQ_Q_NSA_XDC.Q|Real GDP, change on a year earlier (IMF from the national accounts, co
+- `07:10:13` ROW|CVGDPYY|tv 8.9 (Cape Verde GDP YoY)|vault 6.3 None LIVE|None|
+- `07:10:13` ROW|DKGDPYY|tv 3.3 (Denmark GDP YoY)|vault 5.65 2026-04-01 LIVE|yearly:ns-imf-gdp:DNK.B1GQ_Q_SA_XDC.Q|Real GDP, change on a year earlier (IMF from the national accounts, co
+- `07:10:13` ROW|ECGDPYY|tv 2.1 (Ecuador GDP YoY)|vault 3.73 None LIVE|None|
+- `07:10:13` ROW|ETGDPYY|tv 7.3 (Ethiopia GDP YoY)|vault 9.77 None LIVE|None|
+- `07:10:13` ROW|GNGDPYY|tv 5.6 (Guinea GDP YoY)|vault 7.45 None LIVE|None|
+- `07:10:13` ROW|HRGDPYY|tv 2.9 (Croatia GDP YoY)|vault 1.69 2026-04-01 LIVE|yearly:ns-imf-gdp:HRV.B1GQ_Q_SA_XDC.Q|Real GDP, change on a year earlier (IMF from the national accounts, co
+- `07:10:13` ROW|ILGDPYY|tv 7.34 (Israel GDP YoY)|vault 2.93 None LIVE|None|
+- `07:10:13` ROW|IQGDPYY|tv -0.4 (Iraq GDP YoY)|vault -2.16 None LIVE|None|
+- `07:10:13` ROW|IRGDPYY|tv 1.59 (Iran GDP YoY)|vault -2.83 None LIVE|None|
+- `07:10:13` ROW|ISGDPYY|tv -4.2 (Iceland GDP YoY)|vault 0.3 2026-04-01 LIVE|yearly:ns-imf-gdp:ISL.B1GQ_Q_SA_XDC.Q|Real GDP, change on a year earlier (IMF from the national accounts, co
+- `07:10:13` ROW|JMGDPYY|tv -2.9 (Jamaica GDP YoY)|vault 0.08 None LIVE|None|
+- `07:10:13` ROW|KWGDPYY|tv -4.63 (Kuwait GDP YoY)|vault 2.73 None LIVE|None|
+- `07:10:13` ROW|KZGDPYY|tv 4.2 (Kazakhstan GDP YoY)|vault 6.5 None LIVE|None|
+- `07:10:13` ROW|LVGDPYY|tv 2.2 (Latvia GDP YoY)|vault 3.45 2026-04-01 LIVE|yearly:ns-imf-gdp:LVA.B1GQ_Q_SA_XDC.Q|Real GDP, change on a year earlier (IMF from the national accounts, co
+- `07:10:13` ROW|LYGDPYY|tv 6.9 (Libya GDP YoY)|vault 13.37 None LIVE|None|
+- `07:10:13` ROW|MDGDPYY|tv 0.9 (Moldova GDP YoY)|vault 2.42 None LIVE|None|
+- `07:10:13` ROW|MEGDPYY|tv 3.8 (Montenegro GDP YoY)|vault 2.74 None LIVE|None|
+- `07:10:13` ROW|MOGDPYY|tv 0.1 (Macau GDP YoY)|vault 4.67 None LIVE|None|
+- `07:10:13` ROW|MRGDPYY|tv 6.3 (Mauritania GDP YoY)|vault 4.03 None LIVE|None|
+- `07:10:13` ROW|MVGDPYY|tv 0.03 (Maldives GDP YoY)|vault 6.31 None LIVE|None|
+- `07:10:13` ROW|MZGDPYY|tv 1.7 (Mozambique GDP YoY)|vault -0.52 None LIVE|None|
+- `07:10:13` ROW|NAGDPYY|tv 4.8 (Namibia GDP YoY)|vault 1.73 None LIVE|None|
+- `07:10:13` ROW|NZGDPYY|tv 1.7 (New Zealand GDP YoY)|vault 3.01 2026-04-01 LIVE|yearly:ns-imf-gdp:NZL.B1GQ_Q_SA_XDC.Q|Real GDP, change on a year earlier (IMF from the national accounts, co
+- `07:10:13` ROW|OMGDPYY|tv 5.1 (Oman GDP YoY)|vault 2.4 None LIVE|None|
+- `07:10:13` ROW|PAGDPYY|tv 6.4 (Panama GDP YoY)|vault 4.35 None LIVE|None|
+- `07:10:13` ROW|PKGDPYY|tv 2 (Pakistan GDP YoY)|vault 3.7 None LIVE|None|
+- `07:10:13` ROW|QAGDPYY|tv -15.7 (Qatar GDP YoY)|vault 2.9 None LIVE|None|
+- `07:10:13` ROW|ROGDPYY|tv 0.3 (Romania GDP YoY)|vault -1.87 2026-04-01 LIVE|yearly:ns-imf-gdp:ROU.B1GQ_Q_SA_XDC.Q|Real GDP, change on a year earlier (IMF from the national accounts, co
+- `07:10:13` ROW|SCGDPYY|tv -0.5 (Seychelles GDP YoY)|vault 5.8 None LIVE|None|
+- `07:10:13` ROW|SGGDPYY|tv 6.1 (Singapore GDP YoY)|vault 5.03 None LIVE|None|
+- `07:10:13` ROW|SIGDPYY|tv 3.4 (Slovenia GDP YoY)|vault 4.87 2026-04-01 LIVE|yearly:ns-imf-gdp:SVN.B1GQ_Q_SA_XDC.Q|Real GDP, change on a year earlier (IMF from the national accounts, co
+- `07:10:13` ROW|SRGDPYY|tv 3.2 (Suriname GDP YoY)|vault 1.79 None LIVE|None|
+- `07:10:13` ROW|SSGDPYY|tv -27.6 (South Sudan GDP YoY)|vault -10.79 None STALE|None|
+- `07:10:13` ROW|TDGDPYY|tv 3.4 (Chad GDP YoY)|vault 5.59 None LIVE|None|
+- `07:10:13` ROW|TLGDPYY|tv 4.5 (East Timor GDP YoY)|vault 6.98 None LIVE|None|
+- `07:10:13` ROW|UAGDPYY|tv 0.4 (Ukraine GDP YoY)|vault 1.82 None LIVE|None|
+- `07:10:13` ROW|VEGDPYY|tv 7.14 (Venezuela GDP YoY)|vault 1.57 None LIVE|None|
+- `07:10:13` ROW|VNGDPYY|tv 9.95 (Vietnam GDP YoY)|vault 8.02 None LIVE|None|
+- `07:10:13` ROW|ZMGDPYY|tv 7.2 (Zambia GDP YoY)|vault 3.76 None LIVE|None|
+- `07:10:13` ROW|ALIPYY|tv 2.6 (Albania Industrial Production YoY)|vault -4.9 None STALE|None|
+- `07:10:13` ROW|AMIPYY|tv -4.5 (Armenia Industrial Production YoY)|vault 4.0 None STALE|None|
+- `07:10:13` ROW|AOIPYY|tv 8.5 (Angola Industrial Production YoY)|vault 56.7 None STALE|None|
+- `07:10:13` ROW|ARIPYY|tv -2.7 (Argentina Industrial Production YoY)|vault -5.7 None STALE|None|
+- `07:10:13` ROW|BIIPYY|tv 28.5 (Burundi Industrial Production YoY)|vault 13.4 None STALE|None|
+- `07:10:13` ROW|BJIPYY|tv -5.7 (Benin Industrial Production YoY)|vault -0.4 None STALE|None|
+- `07:10:13` ROW|BWIPYY|tv 47.8 (Botswana Industrial Production YoY)|vault 6.6 None STALE|None|
+- `07:10:13` ROW|BYIPYY|tv 0.5 (Belarus Industrial Production YoY)|vault -0.7 None STALE|None|
+- `07:10:13` ROW|CAIPYY|tv 3.86 (Canada Industrial Production YoY)|vault 0.96 2026-09-01 LIVE|yearly:oecd:CANPRINTO01GYSAM|Industrial production, change on a year earlier (OECD, industry withou
+- `07:10:13` ROW|CIIPYY|tv 4.4 (Ivory Coast Industrial Production YoY)|vault 0.1 None STALE|None|
+- `07:10:13` ROW|COIPYY|tv 0 (Colombia Industrial Production YoY)|vault 1.51 2026-09-01 LIVE|yearly:oecd:COLPRINTO01GYSAM|Industrial production, change on a year earlier (OECD, industry withou
+- `07:10:13` ROW|CRIPYY|tv 1.4 (Costa Rica Industrial Production YoY)|vault 3.0 None STALE|None|
+- `07:10:13` ROW|DKIPYY|tv 5.7 (Denmark Industrial Production YoY)|vault 13.28 2026-10-01 LIVE|yearly:oecd:DNKPRINTO01GYSAM|Industrial production, change on a year earlier (OECD, industry withou
+- `07:10:13` ROW|FJIPYY|tv 1.5 (Fiji Industrial Production YoY)|vault -2.7 None STALE|None|
+- `07:10:13` ROW|GEIPYY|tv 17.7 (Georgia Industrial Production YoY)|vault 20.7 None STALE|None|
+- `07:10:13` ROW|GWIPYY|tv 1.4 (Guinea Bissau Industrial Production YoY)|vault 20.3 None STALE|None|
+- `07:10:13` ROW|HUIPYY|tv 9.1 (Hungary Industrial Production YoY)|vault 11.77 2026-10-01 LIVE|yearly:oecd:HUNPRINTO01GYSAM|Industrial production, change on a year earlier (OECD, industry withou
+- `07:10:13` ROW|IDIPYY|tv 1.73 (Indonesia Industrial Production YoY)|vault -3.82 None STALE|None|
+- `07:10:13` ROW|IEIPYY|tv -15.6 (Ireland Industrial Production YoY)|vault -3.51 2026-10-01 LIVE|yearly:oecd:IRLPRINTO01GYSAM|Industrial production, change on a year earlier (OECD, industry withou
+- `07:10:13` ROW|JOIPYY|tv 3.3 (Jordan Industrial Production YoY)|vault 0.34 None STALE|None|
+- `07:10:13` ROW|JPIPYY|tv 4.84 (Japan Industrial Production YoY)|vault 0.68 2026-10-01 LIVE|yearly:oecd:JPNPRINTO01GYSAM|Industrial production, change on a year earlier (OECD, industry withou
+- `07:10:13` ROW|KGIPYY|tv -4.4 (Kyrgyzstan Industrial Production YoY)|vault 5.0 None STALE|None|
+- `07:10:13` ROW|KRIPYY|tv 16.1 (South Korea Industrial Production YoY)|vault 10.233393 2026-10-01 LIVE|yoy:KORPROINDMISMEI|Production, Sales, Work Started and Orders: Production Volume: Economi
+- `07:10:13` ROW|KZIPYY|tv 3.6 (Kazakhstan Industrial Production YoY)|vault 9.5 2026-10-01 LIVE|yearly:ns-kazakhstan:701625.2695732|Industrial production, change on a year earlier (Bureau of National St
+- `07:10:13` ROW|LKIPYY|tv 0.2 (Sri Lanka Industrial Production YoY)|vault 1.6 None STALE|None|
+- `07:10:13` ROW|LTIPYY|tv 7.7 (Lithuania Industrial Production YoY)|vault 10.63 2026-10-01 LIVE|yearly:oecd:LTUPRINTO01GYSAM|Industrial production, change on a year earlier (OECD, industry withou
+- `07:10:13` ROW|LUIPYY|tv -7.2 (Luxembourg Industrial Production YoY)|vault -10.53 2026-10-01 LIVE|yearly:oecd:LUXPRINTO01GYSAM|Industrial production, change on a year earlier (OECD, industry withou
+- `07:10:13` ROW|LVIPYY|tv 7.1 (Latvia Industrial Production YoY)|vault 5.11 2026-10-01 LIVE|yearly:oecd:LVAPRINTO01GYSAM|Industrial production, change on a year earlier (OECD, industry withou
+- `07:10:13` ROW|MAIPYY|tv -4.5 (Morocco Industrial Production YoY)|vault -1.4 None STALE|None|
+- `07:10:13` ROW|MDIPYY|tv -0.7 (Moldova Industrial Production YoY)|vault 8.2 None STALE|None|
+- `07:10:13` ROW|MEIPYY|tv 18.9 (Montenegro Industrial Production YoY)|vault 53.38 2026-08-01 LIVE|yearly:ns-imf-gdp:MNE.IND_YOY_PCH_PT.M|Industrial production, change on a year earlier (IMF from the national
+- `07:10:13` ROW|MRIPYY|tv 2.3 (Mauritania Industrial Production YoY)|vault 0.2 None STALE|None|
+- `07:10:13` ROW|MXIPYY|tv 2.5 (Mexico Industrial Production YoY)|vault 0.66 None STALE|None|
+- `07:10:13` ROW|NGIPYY|tv 2.42 (Nigeria Industrial Production YoY)|vault 3.69 None STALE|None|
+- `07:10:13` ROW|NZIPYY|tv 4.4 (New Zealand Industrial Production YoY)|vault 0.61 2026-07-01 LIVE|yearly:office:OECD.NZL|Industrial production, change on a year earlier (OECD from Stats NZ, s
+- `07:10:13` ROW|PHIPYY|tv 12.7 (Philippines Industrial Production YoY)|vault 10.35 2026-10-01 LIVE|yearly:ns-philippines:0032G4CMPO2.0.1|Industrial production, change on a year earlier (Philippine Statistics
+- `07:10:13` ROW|PKIPYY|tv 3.03 (Pakistan Industrial Production YoY)|vault -0.98 None STALE|None|
+- `07:10:13` ROW|PLIPYY|tv 9 (Poland Industrial Production YoY)|vault 1.48 2026-10-01 LIVE|yearly:oecd:POLPRINTO01GYSAM|Industrial production, change on a year earlier (OECD, industry withou
+- `07:10:13` ROW|RUIPYY|tv 1.8 (Russia Industrial Production YoY)|vault 5.55 None STALE|None|
+- `07:10:13` ROW|RWIPYY|tv 7.2 (Rwanda Industrial Production YoY)|vault 0.7 None STALE|None|
+- `07:10:13` ROW|SAIPYY|tv -10.9 (Saudi Arabia Industrial Production YoY)|vault 2.07 2026-10-01 LIVE|yearly:ns-saudi:IPY.Industrial_Production_Index.Industrial_Production_Index|Industrial production, change on a year earlier (General Authority for
+- `07:10:13` ROW|SCIPYY|tv 18.1 (Seychelles Industrial Production YoY)|vault -14.9 None STALE|None|
+- `07:10:13` ROW|SEIPYY|tv -3.7 (Sweden Industrial Production YoY)|vault 0.19 2026-10-01 LIVE|yearly:oecd:SWEPRINTO01GYSAM|Industrial production, change on a year earlier (OECD, industry withou
+- `07:10:13` ROW|SGIPYY|tv 10.8 (Singapore Industrial Production YoY)|vault 6.1 2026-10-01 LIVE|yearly:ns-singapore:M355411.1|Industrial production, change on a year earlier (Singapore Department 
+- `07:10:13` ROW|SNIPYY|tv -2.2 (Senegal Industrial Production YoY)|vault -7.2 None STALE|None|
+- `07:10:13` ROW|SVIPYY|tv 4.3 (El Salvador Industrial Production YoY)|vault 6.3 None STALE|None|
+- `07:10:13` ROW|TGIPYY|tv 11.8 (Togo Industrial Production YoY)|vault 3.0 None STALE|None|
+- `07:10:13` ROW|THIPYY|tv 2.05 (Thailand Industrial Production YoY)|vault -3.1 None STALE|None|
+- `07:10:13` ROW|TNIPYY|tv 4.7 (Tunisia Industrial Production YoY)|vault 8.9 None STALE|None|
+- `07:10:13` ROW|UAIPYY|tv -6.1 (Ukraine Industrial Production YoY)|vault -1.71 2026-07-01 LIVE|yearly:ns-imf-gdp:UKR.IND_YOY_PCH_PT.M|Industrial production, change on a year earlier (IMF from the national
+- `07:10:13` ROW|UYIPYY|tv 7.7 (Uruguay Industrial Production YoY)|vault -3.5 None STALE|None|
+- `07:10:13` ROW|VNIPYY|tv 15 (Vietnam Industrial Production YoY)|vault 12.7 None STALE|None|
+- `07:10:13` ROW|AFIRYY|tv 7.8 (Afghanistan Inflation Rate YoY)|vault -6.6 None LIVE|None|
+- `07:10:13` ROW|ARIRYY|tv 31.9 (Argentina Inflation Rate YoY)|vault 33.13 2026-10-01 LIVE|yearly:ns-imf-prices:ARG.CPI_T_YOY_PCH_PA_PT.M|Consumer prices, change on a year earlier (IMF from the national stati
+- `07:10:13` ROW|AUIRYY|tv 4.9 (Australia Inflation Rate YoY)|vault 3.9 2026-09-01 LIVE|yearly:bis:AUS|Consumer prices, change on a year earlier (Bank for International Sett
+- `07:10:13` ROW|BIIRYY|tv 14.63 (Burundi Inflation Rate YoY)|vault 10.22 2026-10-01 LIVE|yearly:ns-imf-prices:BDI.CPI_T_YOY_PCH_PA_PT.M|Consumer prices, change on a year earlier (IMF from the national stati
+- `07:10:13` ROW|EGIRYY|tv 14.3 (Egypt Inflation Rate YoY)|vault 12.7 2026-10-01 LIVE|yearly:ns-imf-prices:EGY.CPI_T_YOY_PCH_PA_PT.M|Consumer prices, change on a year earlier (IMF from the national stati
+- `07:10:13` ROW|FJIRYY|tv 11.49 (Fiji Inflation Rate YoY)|vault 6.13 2026-06-01 LIVE|yearly:ns-imf-prices:FJI.CPI_T_YOY_PCH_PA_PT.M|Consumer prices, change on a year earlier (IMF from the national stati
+- `07:10:13` ROW|GAIRYY|tv 0.3 (Gabon Inflation Rate YoY)|vault 1.77 None LIVE|None|
+- `07:10:13` ROW|GMIRYY|tv 6.06 (Gambia Inflation Rate YoY)|vault 11.56 None LIVE|None|
+- `07:10:13` ROW|GNIRYY|tv 5.38 (Guinea Inflation Rate YoY)|vault 3.57 None LIVE|None|
+- `07:10:13` ROW|KHIRYY|tv 5.79 (Cambodia Inflation Rate YoY)|vault 2.35 None LIVE|None|
+- `07:10:13` ROW|KMIRYY|tv 1.2 (Comoros Inflation Rate YoY)|vault 3.94 2026-09-01 LIVE|yearly:ns-imf-prices:COM.CPI_T_YOY_PCH_PA_PT.M|Consumer prices, change on a year earlier (IMF from the national stati
+- `07:10:13` ROW|MAIRYY|tv 2.95 (Morocco Inflation Rate YoY)|vault 0.5 2026-09-01 LIVE|yearly:ns-imf-prices:MAR.CPI_T_YOY_PCH_PA_PT.M|Consumer prices, change on a year earlier (IMF from the national stati
+- `07:10:13` ROW|MGIRYY|tv 6.75 (Madagascar Inflation Rate YoY)|vault 8.05 None LIVE|None|
+- `07:10:13` ROW|MOIRYY|tv 1.44 (Macau Inflation Rate YoY)|vault 0.33 None LIVE|None|
+- `07:10:13` ROW|MWIRYY|tv 18.1 (Malawi Inflation Rate YoY)|vault 19.39 2026-09-01 LIVE|yearly:ns-imf-prices:MWI.CPI_T_YOY_PCH_PA_PT.M|Consumer prices, change on a year earlier (IMF from the national stati
+- `07:10:13` ROW|NAIRYY|tv 6.5 (Namibia Inflation Rate YoY)|vault 4.41 2026-07-01 LIVE|yearly:ns-imf-prices:NAM.CPI_T_YOY_PCH_PA_PT.M|Consumer prices, change on a year earlier (IMF from the national stati
+- `07:10:13` ROW|NGIRYY|tv 13.92 (Nigeria Inflation Rate YoY)|vault 15.39 2026-08-01 LIVE|yearly:ns-imf-prices:NGA.CPI_T_YOY_PCH_PA_PT.M|Consumer prices, change on a year earlier (IMF from the national stati
+- `07:10:13` ROW|NPIRYY|tv 6.37 (Nepal Inflation Rate YoY)|vault 2.65 None LIVE|None|
+- `07:10:13` ROW|PEIRYY|tv 4.06 (Peru Inflation Rate YoY)|vault 5.3 2026-10-01 LIVE|yearly:bis:PER|Consumer prices, change on a year earlier (Bank for International Sett
+- `07:10:13` ROW|QAIRYY|tv 2.67 (Qatar Inflation Rate YoY)|vault 1.27 None LIVE|None|
+- `07:10:13` ROW|SSIRYY|tv 41.6 (South Sudan Inflation Rate YoY)|vault 91.44 None LIVE|None|
+- `07:10:13` ROW|UGIRYY|tv 7.2 (Uganda Inflation Rate YoY)|vault 5.77 2026-10-01 LIVE|yearly:ns-imf-prices:UGA.CPI_T_YOY_PCH_PA_PT.M|Consumer prices, change on a year earlier (IMF from the national stati
+- `07:10:13` ROW|XKIRYY|tv 7.1 (Kosovo Inflation Rate YoY)|vault 3.86 None LIVE|None|
+- `07:10:13` ROW|ALMPRYY|tv 2.29 (Albania Manufacturing Production YoY)|vault -1.5 None STALE|None|
+- `07:10:13` ROW|AOMPRYY|tv 47.8 (Angola Manufacturing Production YoY)|vault 8.93 None STALE|None|
+- `07:10:13` ROW|ATMPRYY|tv 2.9 (Austria Manufacturing Production YoY)|vault 5.97 2026-09-01 LIVE|yearly:ns-imf-prices:AUT.PPI_YOY_PCH_PT.M|Producer prices, change on a year earlier (IMF from the national stati
+- `07:10:13` ROW|AUMPRYY|tv 0.8 (Australia Manufacturing Production YoY)|vault -6.96 None STALE|None|
+- `07:10:13` ROW|AZMPRYY|tv 3.4 (Azerbaijan Manufacturing Production YoY)|vault 9.83 None STALE|None|
+- `07:10:13` ROW|BDMPRYY|tv 2.92 (Bangladesh Manufacturing Production YoY)|vault 17.69 None STALE|None|
+- `07:10:13` ROW|BEMPRYY|tv -6.4 (Belgium Manufacturing Production YoY)|vault 13.59 None LIVE|None|
+- `07:10:13` ROW|BGMPRYY|tv 1.8 (Bulgaria Manufacturing Production YoY)|vault 20.83 None LIVE|None|
+- `07:10:13` ROW|BRMPRYY|tv -3.7 (Brazil Manufacturing Production YoY)|vault 5.84 2026-10-01 LIVE|yearly:ns-brazil:6903.1394.46608|Producer prices, change on a year earlier (IBGE, all industry)
+- `07:10:13` ROW|CAMPRYY|tv 3.35 (Canada Manufacturing Production YoY)|vault 8.62 2026-11-01 LIVE|yearly:office:CA.ppi|Producer prices, change on a year earlier (Statistics Canada, industri
+- `07:10:13` ROW|CHMPRYY|tv 0.7 (Switzerland Manufacturing Production YoY)|vault -1.15 None LIVE|None|
+- `07:10:13` ROW|CLMPRYY|tv -2.1 (Chile Manufacturing Production YoY)|vault 23.91 2026-10-01 LIVE|yearly:ns-latin-america:CHL.544.M|Producer prices, change on a year earlier (Chile's producer price inde
+- `07:10:13` ROW|CNMPRYY|tv 4.8 (China Manufacturing Production YoY)|vault 5.3 2026-11-01 LIVE|yearly:office:CN.producer|Producer prices, change on a year earlier (National Bureau of Statisti
+- `07:10:13` ROW|CRMPRYY|tv -1.1 (Costa Rica Manufacturing Production YoY)|vault 11.06 2026-09-01 LIVE|yearly:ns-imf-prices:CRI.PPI_YOY_PCH_PT.M|Producer prices, change on a year earlier (IMF from the national stati
+- `07:10:13` ROW|CYMPRYY|tv -2.5 (Cyprus Manufacturing Production YoY)|vault 5.99 2026-09-01 LIVE|yearly:ns-imf-prices:CYP.PPI_YOY_PCH_PT.M|Producer prices, change on a year earlier (IMF from the national stati
+- `07:10:13` ROW|CZMPRYY|tv 2.9 (Czech Republic Manufacturing Production YoY)|vault 3.7 None LIVE|None|
+- `07:10:13` ROW|DEMPRYY|tv -2.6 (Germany Manufacturing Production YoY)|vault 5.81 2026-09-01 LIVE|yearly:ns-imf-prices:DEU.PPI_YOY_PCH_PT.M|Producer prices, change on a year earlier (IMF from the national stati
+- `07:10:13` ROW|DKMPRYY|tv 5.7 (Denmark Manufacturing Production YoY)|vault 10.5 None LIVE|None|
+- `07:10:13` ROW|EEMPRYY|tv 6.8 (Estonia Manufacturing Production YoY)|vault 4.24 None LIVE|None|
+- `07:10:13` ROW|EGMPRYY|tv -25.6 (Egypt Manufacturing Production YoY)|vault -1.77 None STALE|None|
+- `07:10:13` ROW|ESMPRYY|tv -0.7 (Spain Manufacturing Production YoY)|vault 14.83 None LIVE|None|
+- `07:10:13` ROW|FIMPRYY|tv 3.6 (Finland Manufacturing Production YoY)|vault 9.69 2026-11-01 LIVE|yearly:ns-finland:118m.SSS.1|Producer prices, change on a year earlier (Statistics Finland, manufac
+- `07:10:13` ROW|FRMPRYY|tv 2 (France Manufacturing Production YoY)|vault 7.8 2026-11-01 LIVE|yearly:office:ES.pd.FR|Producer prices, change on a year earlier (Eurostat, sold at home)
+- `07:10:13` ROW|GBMPRYY|tv 3.6 (United Kingdom Manufacturing Production YoY)|vault 4.98 2026-11-01 LIVE|yearly:office:GB.ppi|Producer prices, change on a year earlier (Office for National Statist
+- `07:10:13` ROW|GEMPRYY|tv 17.77 (Georgia Manufacturing Production YoY)|vault 4.63 None LIVE|None|
+- `07:10:13` ROW|GRMPRYY|tv -3.9 (Greece Manufacturing Production YoY)|vault 20.41 None LIVE|None|
+- `07:10:13` ROW|IEMPRYY|tv -15.1 (Ireland Manufacturing Production YoY)|vault 11.09 None LIVE|None|
+- `07:10:13` ROW|ILMPRYY|tv 18.4 (Israel Manufacturing Production YoY)|vault -0.58 None STALE|None|
+- `07:10:13` ROW|INMPRYY|tv 7.6 (India Manufacturing Production YoY)|vault 11.6 2026-11-01 LIVE|yearly:office:IN.ppi|Producer prices, change on a year earlier (Office of the Economic Advi
+- `07:10:13` ROW|ITMPRYY|tv 0.9 (Italy Manufacturing Production YoY)|vault 15.2 2026-11-01 LIVE|yearly:office:ES.pt.IT|Producer prices, change on a year earlier (Eurostat, sold at home and 
+- `07:10:13` ROW|JOMPRYY|tv 3.7 (Jordan Manufacturing Production YoY)|vault 9.96 None STALE|None|
+- `07:10:13` ROW|JPMPRYY|tv 1.9 (Japan Manufacturing Production YoY)|vault 7.7 2026-11-01 LIVE|yearly:ns-japan:0703040400000030010.M|Producer prices, change on a year earlier (Bank of Japan producer pric
+- `07:10:13` ROW|KGMPRYY|tv -8.7 (Kyrgyzstan Manufacturing Production YoY)|vault 3.67 None STALE|None|
+- `07:10:13` ROW|KRMPRYY|tv 1.6 (South Korea Manufacturing Production YoY)|vault 6.6 2026-11-01 LIVE|yearly:office:KR.ppi|Producer prices, change on a year earlier (Bank of Korea, all items, f
+- `07:10:13` ROW|KZMPRYY|tv 10.4 (Kazakhstan Manufacturing Production YoY)|vault 9.8 2026-11-01 LIVE|yearly:ns-kazakhstan:703039.18716910.M|Producer prices, change on a year earlier (Bureau of National Statisti
+- `07:10:13` ROW|LKMPRYY|tv 1.3 (Sri Lanka Manufacturing Production YoY)|vault 1.55 None STALE|None|
+- `07:10:13` ROW|LTMPRYY|tv 11.4 (Lithuania Manufacturing Production YoY)|vault 17.41 None LIVE|None|
+- `07:10:13` ROW|LUMPRYY|tv -12.3 (Luxembourg Manufacturing Production YoY)|vault 12.77 None STALE|None|
+- `07:10:13` ROW|LVMPRYY|tv 7.9 (Latvia Manufacturing Production YoY)|vault 2.92 None LIVE|None|
+- `07:10:13` ROW|MEMPRYY|tv -6 (Montenegro Manufacturing Production YoY)|vault -0.6 2026-10-01 LIVE|yearly:office:ES.pd.ME|Producer prices, change on a year earlier (Eurostat, sold at home)
+- `07:10:13` ROW|MKMPRYY|tv 1.9 (Macedonia Manufacturing Production YoY)|vault 6.92 None LIVE|None|
+- `07:10:13` ROW|MNMPRYY|tv -7.9 (Mongolia Manufacturing Production YoY)|vault 27.5 None STALE|None|
+- `07:10:13` ROW|MTMPRYY|tv 4.1 (Malta Manufacturing Production YoY)|vault 1.66 None LIVE|None|
+- `07:10:13` ROW|MUMPRYY|tv 1.9 (Mauritius Manufacturing Production YoY)|vault 1.82 None STALE|None|
+- `07:10:13` ROW|MXMPRYY|tv 0.6 (Mexico Manufacturing Production YoY)|vault 8.68 None STALE|None|
+- `07:10:13` ROW|MYMPRYY|tv 9.4 (Malaysia Manufacturing Production YoY)|vault 13.97 2026-10-01 LIVE|yearly:ns-malaysia:ppi.index.growth_yoy|Producer prices, change on a year earlier (Department of Statistics Ma
+- `07:10:13` ROW|NLMPRYY|tv 12.8 (Netherlands Manufacturing Production YoY)|vault 8.32 None LIVE|None|
+- `07:10:13` ROW|NOMPRYY|tv 2.2 (Norway Manufacturing Production YoY)|vault 48.84 None LIVE|None|
+- `07:10:13` ROW|PKMPRYY|tv 0.67 (Pakistan Manufacturing Production YoY)|vault 10.7 None STALE|None|
+- `07:10:13` ROW|PLMPRYY|tv 4 (Poland Manufacturing Production YoY)|vault 7.6 2026-10-01 LIVE|yearly:office:ES.pt.PL|Producer prices, change on a year earlier (Eurostat, sold at home and 
+- `07:10:13` ROW|PTMPRYY|tv -2.5 (Portugal Manufacturing Production YoY)|vault 9.12 None LIVE|None|
+- `07:10:13` ROW|QAMPRYY|tv -2.8 (Qatar Manufacturing Production YoY)|vault 2.2 None STALE|None|
+- `07:10:13` ROW|ROMPRYY|tv -6.7 (Romania Manufacturing Production YoY)|vault 13.8 None LIVE|None|
+- `07:10:13` ROW|RSMPRYY|tv 5.1 (Serbia Manufacturing Production YoY)|vault 9.58 None LIVE|None|
+- `07:10:13` ROW|RUMPRYY|tv 5.6 (Russia Manufacturing Production YoY)|vault 0.65 None STALE|None|
+- `07:10:13` ROW|RWMPRYY|tv 0.4 (Rwanda Manufacturing Production YoY)|vault 22.6 None STALE|None|
+- `07:10:13` ROW|SAMPRYY|tv -1.1 (Saudi Arabia Manufacturing Production YoY)|vault 9.05 2026-10-01 LIVE|yearly:ns-saudi:PPI.General.Producer_Price_Index_Growth_Rate_YoY|Producer prices, change on a year earlier (General Authority for Stati
+- `07:10:13` ROW|SEMPRYY|tv 0.5 (Sweden Manufacturing Production YoY)|vault 11.32 None LIVE|None|
+- `07:10:13` ROW|SIMPRYY|tv 2 (Slovenia Manufacturing Production YoY)|vault 3.9 None LIVE|None|
+- `07:10:13` ROW|SKMPRYY|tv -3.1 (Slovakia Manufacturing Production YoY)|vault 4.94 None LIVE|None|
+- `07:10:13` ROW|TNMPRYY|tv 7.5 (Tunisia Manufacturing Production YoY)|vault -0.23 None STALE|None|
+- `07:10:13` ROW|TRMPRYY|tv 2.9 (Turkey Manufacturing Production YoY)|vault 28.0 2026-11-01 LIVE|yearly:office:ES.pd.TR|Producer prices, change on a year earlier (Eurostat, sold at home)
+- `07:10:13` ROW|TWMPRYY|tv 20.21 (Taiwan Manufacturing Production YoY)|vault 20.14 2026-11-01 LIVE|yearly:office:TW.producer|Producer prices, change on a year earlier (Taiwan's statistics office 
+- `07:10:13` ROW|USMPRYY|tv 1.1 (United States Manufacturing Production YoY)|vault 11.055156 2026-11-01 LIVE|yoy:PPIACO|Producer Price Index by Commodity: All Commodities
+- `07:10:13` ROW|VNMPRYY|tv 15.7 (Vietnam Manufacturing Production YoY)|vault 54.86 None STALE|None|
+- `07:10:13` ROW|BARSYY|tv 17.9 (Bosnia and Herzegovina Retail Sales YoY)|vault 14.7 None STALE|None|
+- `07:10:13` ROW|BJRSYY|tv 8.8 (Benin Retail Sales YoY)|vault -5.2 None STALE|None|
+- `07:10:13` ROW|BYRSYY|tv 8.7 (Belarus Retail Sales YoY)|vault 7.6 None STALE|None|
+- `07:10:13` ROW|CARSYY|tv 6.09 (Canada Retail Sales YoY)|vault 2.48 2026-10-01 LIVE|yearly:oecd:CANSLRTTO01GYSAM|Retail trade, change on a year earlier (OECD, volume, seasonally adjus
+- `07:10:13` ROW|CORSYY|tv 10.2 (Colombia Retail Sales YoY)|vault 3.71 2026-09-01 LIVE|yearly:oecd:COLSLRTTO01GYSAM|Retail trade, change on a year earlier (OECD, volume, seasonally adjus
+- `07:10:13` ROW|DKRSYY|tv 4.4 (Denmark Retail Sales YoY)|vault 2.64 2026-10-01 LIVE|yearly:oecd:DNKSLRTTO01GYSAM|Retail trade, change on a year earlier (OECD, volume, seasonally adjus
+- `07:10:13` ROW|FIRSYY|tv 4.8 (Finland Retail Sales YoY)|vault 2.87 2026-10-01 LIVE|yearly:oecd:FINSLRTTO01GYSAM|Retail trade, change on a year earlier (OECD, volume, seasonally adjus
+- `07:10:13` ROW|GERSYY|tv 11.9 (Georgia Retail Sales YoY)|vault 13.0 None STALE|None|
+- `07:10:13` ROW|GWRSYY|tv 6.3 (Guinea Bissau Retail Sales YoY)|vault 4.1 None STALE|None|
+- `07:10:13` ROW|HKRSYY|tv -1.7 (Hong Kong Retail Sales YoY)|vault 0.3 2026-10-01 LIVE|yearly:office:HK.retail|Retail trade, change on a year earlier (Census and Statistics Departme
+- `07:10:13` ROW|ILRSYY|tv 6.6 (Israel Retail Sales YoY)|vault 4.43 2026-09-01 LIVE|yearly:oecd:ISRSLRTTO01GYSAM|Retail trade, change on a year earlier (OECD, volume, seasonally adjus
+- `07:10:13` ROW|ITRSYY|tv 0.9 (Italy Retail Sales YoY)|vault -0.82 2026-10-01 LIVE|yearly:oecd:ITASLRTTO01GYSAM|Retail trade, change on a year earlier (OECD, volume, seasonally adjus
+- `07:10:13` ROW|JPRSYY|tv 2.2 (Japan Retail Sales YoY)|vault 3.65 2026-10-01 LIVE|yearly:ns-japan:0601010201010010000.M|Retail trade, change on a year earlier (Ministry of Economy, Trade and
+- `07:10:13` ROW|KGRSYY|tv 16.9 (Kyrgyzstan Retail Sales YoY)|vault 20.7 None STALE|None|
+- `07:10:13` ROW|KRRSYY|tv -0.4 (South Korea Retail Sales YoY)|vault -5.1 2026-10-01 LIVE|yearly:oecd:KORSLRTTO01GYSAM|Retail trade, change on a year earlier (OECD, volume, seasonally adjus
+- `07:10:13` ROW|KZRSYY|tv 5 (Kazakhstan Retail Sales YoY)|vault 1.2 None STALE|None|
+- `07:10:13` ROW|LURSYY|tv 7 (Luxembourg Retail Sales YoY)|vault 2.05 2026-11-01 LIVE|yearly:oecd:LUXSLRTTO01GYSAM|Retail trade, change on a year earlier (OECD, volume, seasonally adjus
+- `07:10:13` ROW|MDRSYY|tv 16.3 (Moldova Retail Sales YoY)|vault 18.8 None STALE|None|
+- `07:10:13` ROW|MERSYY|tv 1.7 (Montenegro Retail Sales YoY)|vault 0.0 None STALE|None|
+- `07:10:13` ROW|MKRSYY|tv 5.3 (Macedonia Retail Sales YoY)|vault 3.2 2026-10-01 LIVE|yearly:office:ES.rs.MK|Retail trade, change on a year earlier (Eurostat, volume, adjusted for
+- `07:10:13` ROW|MLRSYY|tv 1 (Mali Retail Sales YoY)|vault 2.6 None STALE|None|
+- `07:10:13` ROW|MORSYY|tv 6.2 (Macau Retail Sales YoY)|vault 9.1 2026-07-01 LIVE|yearly:ns-macau:7011|Retail trade, change on a year earlier (Statistics and Census Service 
+- `07:10:13` ROW|NERSYY|tv 5 (Niger Retail Sales YoY)|vault 8.7 None STALE|None|
+- `07:10:13` ROW|NLRSYY|tv 2.7 (Netherlands Retail Sales YoY)|vault 1.38 2026-10-01 LIVE|yearly:oecd:NLDSLRTTO01GYSAM|Retail trade, change on a year earlier (OECD, volume, seasonally adjus
+- `07:10:13` ROW|PLRSYY|tv 5.4 (Poland Retail Sales YoY)|vault 2.05 2026-10-01 LIVE|yearly:oecd:POLSLRTTO01GYSAM|Retail trade, change on a year earlier (OECD, volume, seasonally adjus
+- `07:10:13` ROW|PTRSYY|tv 0.1 (Portugal Retail Sales YoY)|vault 2.13 2026-10-01 LIVE|yearly:oecd:PRTSLRTTO01GYSAM|Retail trade, change on a year earlier (OECD, volume, seasonally adjus
+- `07:10:13` ROW|RURSYY|tv 3.9 (Russia Retail Sales YoY)|vault 7.3 None STALE|None|
+- `07:10:13` ROW|SERSYY|tv 4.7 (Sweden Retail Sales YoY)|vault 6.0 2026-11-01 LIVE|yearly:office:ES.rs.SE|Retail trade, change on a year earlier (Eurostat, volume, adjusted for
+- `07:10:13` ROW|SNRSYY|tv -2.3 (Senegal Retail Sales YoY)|vault -0.9 None STALE|None|
+- `07:10:13` ROW|TGRSYY|tv 8.6 (Togo Retail Sales YoY)|vault -2.2 None STALE|None|
+- `07:10:13` ROW|THRSYY|tv 15.2 (Thailand Retail Sales YoY)|vault -14.5 None STALE|None|
+- `07:10:13` ROW|TRRSYY|tv 5.6 (Turkey Retail Sales YoY)|vault 7.4 2026-10-01 LIVE|yearly:oecd:TURSLRTTO01GYSAM|Retail trade, change on a year earlier (OECD, volume, seasonally adjus
+- `07:10:13` ALL|AFGDPYY|1.5|1.87|None|LIVE|None
+- `07:10:13` ALL|AFIRYY|7.8|-6.6|None|LIVE|None
+- `07:10:13` ALL|ALGDPYY|3.61|3.61|2026-04-01|LIVE|yearly:ns-imf-gdp:ALB.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|ALIPYY|2.6|-4.9|None|STALE|None
+- `07:10:13` ALL|ALIRYY|3.15|3.15|2026-10-01|LIVE|yearly:ns-imf-prices:ALB.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|ALMPRYY|2.29|-1.5|None|STALE|None
+- `07:10:13` ALL|ALRSYY|6.6|6.6|2026-09-01|LIVE|yearly:office:ES.rs.AL
+- `07:10:13` ALL|AMGDPYY|6.7|7.2|None|LIVE|None
+- `07:10:13` ALL|AMIPYY|-4.5|4.0|None|STALE|None
+- `07:10:13` ALL|AMIRYY|4.31|4.31|2026-09-01|LIVE|yearly:ns-imf-prices:ARM.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|AMRSYY|0|-0.1|None|STALE|None
+- `07:10:13` ALL|AOIPYY|8.5|56.7|None|STALE|None
+- `07:10:13` ALL|AOIRYY|8.05|8.05|2026-11-01|LIVE|yearly:ns-imf-prices:AGO.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|AOMPRYY|47.8|8.93|None|STALE|None
+- `07:10:13` ALL|ARGDPYY|-1.3|1.97|2026-04-01|LIVE|yearly:ns-imf-gdp:ARG.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|ARIPYY|-2.7|-5.7|None|STALE|None
+- `07:10:13` ALL|ARIRYY|31.9|33.13|2026-10-01|LIVE|yearly:ns-imf-prices:ARG.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|ATGDPYY|0.4|0.58|2026-07-01|LIVE|yearly:ns-imf-gdp:AUT.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|ATIPYY|2.4|2.04|2026-10-01|LIVE|yearly:oecd:AUTPRINTO01GYSAM
+- `07:10:13` ALL|ATIRYY|3.06|3.5|2026-10-01|LIVE|yearly:ns-imf-prices:AUT.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|ATMPRYY|2.9|5.97|2026-09-01|LIVE|yearly:ns-imf-prices:AUT.PPI_YOY_PCH_PT.M
+- `07:10:13` ALL|ATRSYY|0.8|0.72|2026-10-01|LIVE|yearly:oecd:AUTSLRTTO01GYSAM
+- `07:10:13` ALL|AUGDPYY|1.9|1.91|2026-07-01|LIVE|yearly:ns-imf-gdp:AUS.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|AUIPYY|0.9|0.81|2026-07-01|LIVE|yearly:office:OECD.AUS
+- `07:10:13` ALL|AUIRYY|4.9|3.9|2026-09-01|LIVE|yearly:bis:AUS
+- `07:10:13` ALL|AUMPRYY|0.8|-6.96|None|STALE|None
+- `07:10:13` ALL|AZGDPYY|1.8|1.45|None|LIVE|None
+- `07:10:13` ALL|AZIPYY|-0.8|0.1|None|STALE|None
+- `07:10:13` ALL|AZIRYY|5.44|5.44|2026-09-01|LIVE|yearly:ns-imf-prices:AZE.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|AZMPRYY|3.4|9.83|None|STALE|None
+- `07:10:13` ALL|AZRSYY|3.8|3.7|None|STALE|None
+- `07:10:13` ALL|BAIPYY|-1.4|-0.43|2026-09-01|LIVE|yearly:ns-imf-gdp:BIH.IND_YOY_PCH_PT.M
+- `07:10:13` ALL|BARSYY|17.9|14.7|None|STALE|None
+- `07:10:13` ALL|BBGDPYY|2.7|2.7|None|LIVE|None
+- `07:10:13` ALL|BBIPYY|-6.5|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|BBIRYY|2.11|1.58|2026-08-01|LIVE|yearly:ns-imf-prices:BRB.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|BBMPRYY|-8.6|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|BDGDPYY|4.6|3.49|None|LIVE|None
+- `07:10:13` ALL|BDIRYY|7.96|8.34|2026-09-01|LIVE|yearly:ns-imf-prices:BGD.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|BDMPRYY|2.92|17.69|None|STALE|None
+- `07:10:13` ALL|BEGDPYY|0.8|0.7|2026-04-01|LIVE|yearly:ns-imf-gdp:BEL.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|BEIPYY|-7.1|-6.68|2026-10-01|LIVE|yearly:oecd:BELPRINTO01GYSAM
+- `07:10:13` ALL|BEIRYY|5.15|5.09|2026-11-01|LIVE|yearly:ns-imf-prices:BEL.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|BEMPRYY|-6.4|13.59|None|LIVE|None
+- `07:10:13` ALL|BERSYY|-0.2|-0.11|2026-10-01|LIVE|yearly:oecd:BELSLRTTO01GYSAM
+- `07:10:13` ALL|BFIPYY|1.3|1.5|None|STALE|None
+- `07:10:13` ALL|BFIRYY|4.67|4.67|2026-10-01|LIVE|yearly:ns-imf-prices:BFA.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|BFRSYY|1.4|1.3|None|STALE|None
+- `07:10:13` ALL|BGGDPYY|2.5|2.76|2026-04-01|LIVE|yearly:ns-imf-gdp:BGR.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|BGIPYY|0.5|0.5|2026-10-01|LIVE|yearly:office:ES.ip.BG
+- `07:10:13` ALL|BGIRYY|5.86|5.86|2026-11-01|LIVE|yearly:ns-imf-prices:BGR.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|BGMPRYY|1.8|20.83|None|LIVE|None
+- `07:10:13` ALL|BGRSYY|3.8|3.8|2026-10-01|LIVE|yearly:office:ES.rs.BG
+- `07:10:13` ALL|BHGDPYY|-3.8|3.48|None|LIVE|None
+- `07:10:13` ALL|BHIRYY|4|4.03|2026-10-01|LIVE|yearly:ns-imf-prices:BHR.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|BIGDPYY|4.6|4.24|None|LIVE|None
+- `07:10:13` ALL|BIIPYY|28.5|13.4|None|STALE|None
+- `07:10:13` ALL|BIIRYY|14.63|10.22|2026-10-01|LIVE|yearly:ns-imf-prices:BDI.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|BJGDPYY|6.6|8.07|None|LIVE|None
+- `07:10:13` ALL|BJIPYY|-5.7|-0.4|None|STALE|None
+- `07:10:13` ALL|BJIRYY|2.5|2.51|2026-10-01|LIVE|yearly:ns-imf-prices:BEN.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|BJRSYY|8.8|-5.2|None|STALE|None
+- `07:10:13` ALL|BNGDPYY|0|0.67|None|LIVE|None
+- `07:10:13` ALL|BNIRYY|0.31|0.31|2026-10-01|LIVE|yearly:ns-imf-prices:BRN.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|BOGDPYY|-1.14|-1.58|None|LIVE|None
+- `07:10:13` ALL|BRGDPYY|1.1|1.07|2026-07-01|LIVE|yearly:ns-imf-gdp:BRA.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|BRIPYY|-2.8|-2.8|2026-10-01|LIVE|yearly:sidra:8888.11602.129314
+- `07:10:13` ALL|BRIRYY|4.82|4.82|2026-11-01|LIVE|yearly:ns-imf-prices:BRA.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|BRMPRYY|-3.7|5.84|2026-10-01|LIVE|yearly:ns-brazil:6903.1394.46608
+- `07:10:13` ALL|BRRSYY|1.7|1.7|2026-10-01|LIVE|yearly:ns-brazil:8880.11709.56734
+- `07:10:13` ALL|BSGDPYY|3.8|3.38|None|LIVE|None
+- `07:10:13` ALL|BSIRYY|3.64|3.64|2026-07-01|LIVE|yearly:ns-imf-prices:BHS.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|BTGDPYY|6.46|8.01|None|LIVE|None
+- `07:10:13` ALL|BTIRYY|5.51|5.32|2026-10-01|LIVE|yearly:ns-imf-prices:BTN.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|BWGDPYY|-1.3|-0.73|None|LIVE|None
+- `07:10:13` ALL|BWIPYY|47.8|6.6|None|STALE|None
+- `07:10:13` ALL|BWIRYY|9.2|9.35|2026-08-01|LIVE|yearly:ns-imf-prices:BWA.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|BYGDPYY|3.2|3.23|2026-04-01|LIVE|yearly:ns-imf-gdp:BLR.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|BYIPYY|0.5|-0.7|None|STALE|None
+- `07:10:13` ALL|BYRSYY|8.7|7.6|None|STALE|None
+- `07:10:13` ALL|BZGDPYY|1.4|2.75|None|LIVE|None
+- `07:10:13` ALL|BZIRYY|5.1|5.05|2026-10-01|LIVE|yearly:ns-imf-prices:BLZ.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|CAGDPYY|1.62|1.62|2026-07-01|LIVE|yearly:ns-imf-gdp:CAN.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|CAIPYY|3.86|0.96|2026-09-01|LIVE|yearly:oecd:CANPRINTO01GYSAM
+- `07:10:13` ALL|CAIRYY|2.4|3.09|2026-10-01|LIVE|yearly:ns-imf-prices:CAN.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|CAMPRYY|3.35|8.62|2026-11-01|LIVE|yearly:office:CA.ppi
+- `07:10:13` ALL|CARSYY|6.09|2.48|2026-10-01|LIVE|yearly:oecd:CANSLRTTO01GYSAM
+- `07:10:13` ALL|CHGDPYY|2.5|2.63|2026-04-01|LIVE|yearly:ns-imf-gdp:CHE.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|CHIPYY|0.8|0.79|2026-07-01|LIVE|yearly:PRINTO01CHQ659S
+- `07:10:13` ALL|CHIRYY|1.4|1.4|2026-11-01|LIVE|yearly:ns-imf-prices:CHE.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|CHMPRYY|0.7|-1.15|None|LIVE|None
+- `07:10:13` ALL|CHRSYY|3.8|3.55|2026-10-01|LIVE|yearly:oecd:CHESLRTTO01GYSAM
+- `07:10:13` ALL|CIGDPYY|6|6.5|None|LIVE|None
+- `07:10:13` ALL|CIIPYY|4.4|0.1|None|STALE|None
+- `07:10:13` ALL|CIIRYY|1.4|1.4|2026-10-01|LIVE|yearly:ns-imf-prices:CIV.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|CIRSYY|6.8|6.0|None|STALE|None
+- `07:10:13` ALL|CLGDPYY|-1.1|-1.09|2026-07-01|LIVE|yearly:imf:CHL.B1GQ.Q.NSA.XDC
+- `07:10:13` ALL|CLIPYY|-2.7|-2.28|2026-10-01|LIVE|yearly:oecd:CHLPROINDMISMEI
+- `07:10:13` ALL|CLIRYY|4.84|4.84|2026-11-01|LIVE|yearly:ns-imf-prices:CHL.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|CLMPRYY|-2.1|23.91|2026-10-01|LIVE|yearly:ns-latin-america:CHL.544.M
+- `07:10:13` ALL|CLRSYY|4.4|5.1|None|STALE|None
+- `07:10:13` ALL|CMGDPYY|2.7|3.2|None|LIVE|None
+- `07:10:13` ALL|CMIPYY|2|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|CMIRYY|3.4|3.4|None|LIVE|None
+- `07:10:13` ALL|CMMPRYY|-6.7|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|CNEXPYY|30.2|30.08|2026-11-01|LIVE|yearly:oecd:XTEXVA01CNM667N
+- `07:10:13` ALL|CNGDPYY|4.5|4.5|2026-07-01|LIVE|yearly:oecd-g20:CHN.B1GQ.GY
+- `07:10:13` ALL|CNIPYY|4.6|4.6|2026-11-01|LIVE|yearly:office:CN.industry
+- `07:10:13` ALL|CNIRYY|0.6|0.6|2026-11-01|LIVE|yoy:CHNCPIALLMINMEI
+- `07:10:13` ALL|CNMPRYY|4.8|5.3|2026-11-01|LIVE|yearly:office:CN.producer
+- `07:10:13` ALL|CNPPIYY|5.3|5.3|2026-11-01|LIVE|yearly:office:CN.producer
+- `07:10:13` ALL|CNRSYY|0.5|0.5|2026-11-01|LIVE|yearly:office:CN.retail
+- `07:10:13` ALL|COGDPYY|3.5|0.49|2026-07-01|LIVE|yearly:ns-imf-gdp:COL.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|COIPYY|0|1.51|2026-09-01|LIVE|yearly:oecd:COLPRINTO01GYSAM
+- `07:10:13` ALL|COIRYY|6.62|6.3|2026-10-01|LIVE|yearly:bis:COL
+- `07:10:13` ALL|CORSYY|10.2|3.71|2026-09-01|LIVE|yearly:oecd:COLSLRTTO01GYSAM
+- `07:10:13` ALL|CRGDPYY|3.4|1.95|2026-07-01|LIVE|yearly:ns-imf-gdp:CRI.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|CRIPYY|1.4|3.0|None|STALE|None
+- `07:10:13` ALL|CRIRYY|0.78|0.34|2026-09-01|LIVE|yearly:ns-imf-prices:CRI.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|CRMPRYY|-1.1|11.06|2026-09-01|LIVE|yearly:ns-imf-prices:CRI.PPI_YOY_PCH_PT.M
+- `07:10:13` ALL|CVGDPYY|8.9|6.3|None|LIVE|None
+- `07:10:13` ALL|CVIRYY|3.49|3.49|2026-10-01|LIVE|yearly:ns-imf-prices:CPV.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|CYGDPYY|3.1|3.3|2026-04-01|LIVE|yearly:ns-imf-gdp:CYP.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|CYIPYY|-1.3|-1.32|2026-08-01|LIVE|yearly:ns-imf-gdp:CYP.IND_YOY_PCH_PT.M
+- `07:10:13` ALL|CYIRYY|3.68|3.68|2026-09-01|LIVE|yearly:ns-imf-prices:CYP.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|CYMPRYY|-2.5|5.99|2026-09-01|LIVE|yearly:ns-imf-prices:CYP.PPI_YOY_PCH_PT.M
+- `07:10:13` ALL|CYRSYY|7.7|7.9|2026-10-01|LIVE|yearly:ns-cyprus:0810037E.1.47
+- `07:10:13` ALL|CZGDPYY|1.7|1.62|2026-07-01|LIVE|yearly:ns-imf-gdp:CZE.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|CZIPYY|3.6|3.74|2026-10-01|LIVE|yearly:oecd:CZEPRINTO01GYSAM
+- `07:10:13` ALL|CZMPRYY|2.9|3.7|None|LIVE|None
+- `07:10:13` ALL|CZRSYY|3.7|4.0|2026-10-01|LIVE|yearly:oecd:CZESLRTTO01GYSAM
+- `07:10:13` ALL|DEGDPYY|1.1|1.25|2026-07-01|LIVE|yearly:ns-imf-gdp:DEU.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|DEIPYY|-2.29|-2.61|2026-10-01|LIVE|yearly:oecd:DEUPROINDMISMEI
+- `07:10:13` ALL|DEIRYY|2.6|2.607987|2026-11-01|LIVE|yoy:DEUCPIALLMINMEI
+- `07:10:13` ALL|DEMPRYY|-2.6|5.81|2026-09-01|LIVE|yearly:ns-imf-prices:DEU.PPI_YOY_PCH_PT.M
+- `07:10:13` ALL|DERSYY|-2.1|-2.08|2026-10-01|LIVE|yearly:oecd:DEUSLRTTO01GYSAM
+- `07:10:13` ALL|DJGDPYY|7.1|6.5|None|LIVE|None
+- `07:10:13` ALL|DJIRYY|1.92|1.92|2026-08-01|LIVE|yearly:ns-imf-prices:DJI.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|DKGDPYY|3.3|5.65|2026-04-01|LIVE|yearly:ns-imf-gdp:DNK.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|DKIPYY|5.7|13.28|2026-10-01|LIVE|yearly:oecd:DNKPRINTO01GYSAM
+- `07:10:13` ALL|DKIRYY|2.3|2.19|2026-10-01|LIVE|yearly:ns-imf-prices:DNK.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|DKMPRYY|5.7|10.5|None|LIVE|None
+- `07:10:13` ALL|DKRSYY|4.4|2.64|2026-10-01|LIVE|yearly:oecd:DNKSLRTTO01GYSAM
+- `07:10:13` ALL|DZGDPYY|3.9|3.82|None|LIVE|None
+- `07:10:13` ALL|DZIPYY|6.3|6.3|None|STALE|None
+- `07:10:13` ALL|DZIRYY|10.07|9.42|2026-10-01|LIVE|yearly:ns-imf-prices:DZA.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|ECGDPYY|2.1|3.73|None|LIVE|None
+- `07:10:13` ALL|ECIPYY|30.32|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|ECIRYY|1.32|1.32|2026-07-01|LIVE|yearly:ns-imf-prices:ECU.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|EEGDPYY|2.9|2.2|2026-07-01|LIVE|yearly:ns-imf-gdp:EST.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|EEIPYY|8.2|8.15|2026-10-01|LIVE|yearly:oecd:ESTPRINTO01GYSAM
+- `07:10:13` ALL|EEIRYY|4.6|4.21|2026-10-01|LIVE|yearly:ns-imf-prices:EST.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|EEMPRYY|6.8|4.24|None|LIVE|None
+- `07:10:13` ALL|EERSYY|0.3|0.95|2026-10-01|LIVE|yearly:oecd:ESTSLRTTO01GYSAM
+- `07:10:13` ALL|EGGDPYY|4.73|4.39|None|LIVE|None
+- `07:10:13` ALL|EGIPYY|3.9|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|EGIRYY|14.3|12.7|2026-10-01|LIVE|yearly:ns-imf-prices:EGY.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|EGMPRYY|-25.6|-1.77|None|STALE|None
+- `07:10:13` ALL|ESGDPYY|2.7|2.66|2026-07-01|LIVE|yearly:ns-imf-gdp:ESP.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|ESIPYY|0.2|0.0|2026-10-01|LIVE|yoy:ESPPROINDMISMEI
+- `07:10:13` ALL|ESIRYY|4|4.87|2026-10-01|LIVE|yearly:ns-imf-prices:ESP.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|ESMPRYY|-0.7|14.83|None|LIVE|None
+- `07:10:13` ALL|ESRSYY|-1|-0.98|2026-10-01|LIVE|yearly:oecd:ESPSLRTTO01GYSAM
+- `07:10:13` ALL|ETGDPYY|7.3|9.77|None|LIVE|None
+- `07:10:13` ALL|ETIRYY|14.7|15.09|2026-08-01|LIVE|yearly:ns-imf-prices:ETH.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|FIGDPYY|1.5|1.51367|2026-07-01|LIVE|yoy:CLVMNACSCAB1GQFI
+- `07:10:13` ALL|FIIPYY|1.7|1.647287|2026-10-01|LIVE|yoy:FINPROINDMISMEI
+- `07:10:13` ALL|FIIRYY|3.2|3.13|2026-10-01|LIVE|yearly:ns-imf-prices:FIN.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|FIMPRYY|3.6|9.69|2026-11-01|LIVE|yearly:ns-finland:118m.SSS.1
+- `07:10:13` ALL|FIRSYY|4.8|2.87|2026-10-01|LIVE|yearly:oecd:FINSLRTTO01GYSAM
+- `07:10:13` ALL|FJGDPYY|2.5|3.2|None|LIVE|None
+- `07:10:13` ALL|FJIPYY|1.5|-2.7|None|STALE|None
+- `07:10:13` ALL|FJIRYY|11.49|6.13|2026-06-01|LIVE|yearly:ns-imf-prices:FJI.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|FJRSYY|31.4|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|FRGDPYY|-0.2|-0.07|2026-07-01|LIVE|yearly:ns-imf-gdp:FRA.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|FRIPYY|0.5|0.49|2026-10-01|LIVE|yearly:oecd:FRAPRINTO01GYSAM
+- `07:10:13` ALL|FRIRYY|2.8|3.4|2026-10-01|LIVE|yearly:ns-imf-prices:FRA.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|FRMPRYY|2|7.8|2026-11-01|LIVE|yearly:office:ES.pd.FR
+- `07:10:13` ALL|FRRSYY|0.9|0.83|2026-11-01|LIVE|yearly:oecd:FRASLRTTO01GYSAM
+- `07:10:13` ALL|GAGDPYY|2.7|2.47|None|LIVE|None
+- `07:10:13` ALL|GAIRYY|0.3|1.77|None|LIVE|None
+- `07:10:13` ALL|GBGDPYY|1.8|1.94|2026-07-01|LIVE|yearly:ns-imf-gdp:GBR.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|GBIPYY|1.8|1.7|2026-10-01|LIVE|yearly:oecd:GBRPRINTO01GYSAM
+- `07:10:13` ALL|GBMPRYY|3.6|4.98|2026-11-01|LIVE|yearly:office:GB.ppi
+- `07:10:13` ALL|GBRSYY|2.7|2.85|2026-11-01|LIVE|yearly:oecd:GBRSLRTTO01GYSAM
+- `07:10:13` ALL|GEGDPYY|6.9|6.7|2026-04-01|LIVE|yearly:ns-imf-gdp:GEO.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|GEIPYY|17.7|20.7|None|STALE|None
+- `07:10:13` ALL|GEIRYY|5.85|5.85|2026-11-01|LIVE|yearly:ns-imf-prices:GEO.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|GEMPRYY|17.77|4.63|None|LIVE|None
+- `07:10:13` ALL|GERSYY|11.9|13.0|None|STALE|None
+- `07:10:13` ALL|GHGDPYY|6|5.95|None|LIVE|None
+- `07:10:13` ALL|GHIRYY|5.4|5.36|2026-11-01|LIVE|yearly:ns-imf-prices:GHA.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|GMGDPYY|5.7|5.89|None|LIVE|None
+- `07:10:13` ALL|GMIRYY|6.06|11.56|None|LIVE|None
+- `07:10:13` ALL|GNGDPYY|5.6|7.45|None|LIVE|None
+- `07:10:13` ALL|GNIPYY|-17.1|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|GNIRYY|5.38|3.57|None|LIVE|None
+- `07:10:13` ALL|GRGDPYY|2|1.86|2026-04-01|LIVE|yearly:ns-imf-gdp:GRC.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|GRIPYY|-1.6|-1.24|2026-10-01|LIVE|yearly:oecd:GRCPRINTO01GYSAM
+- `07:10:13` ALL|GRIRYY|5.4|5.74|2026-10-01|LIVE|yearly:ns-imf-prices:GRC.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|GRMPRYY|-3.9|20.41|None|LIVE|None
+- `07:10:13` ALL|GRRSYY|8|8.03|2026-09-01|LIVE|yearly:oecd:GRCSLRTTO01GYSAM
+- `07:10:13` ALL|GTGDPYY|4.3|4.27|2026-04-01|LIVE|yearly:ns-imf-gdp:GTM.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|GWIPYY|1.4|20.3|None|STALE|None
+- `07:10:13` ALL|GWIRYY|-1.1|-1.1|2026-10-01|LIVE|yearly:ns-imf-prices:GNB.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|GWRSYY|6.3|4.1|None|STALE|None
+- `07:10:13` ALL|GYGDPYY|19.3|19.34|None|LIVE|None
+- `07:10:13` ALL|GYIRYY|4.21|3.37|2026-09-01|LIVE|yearly:ns-imf-prices:GUY.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|HKEXPYY|65.6|65.6|2026-10-01|LIVE|yearly:office:HK.exports
+- `07:10:13` ALL|HKGDPYY|5.2|5.2|2026-07-01|LIVE|yearly:office:HK.gdp
+- `07:10:13` ALL|HKIPYY|2.67|2.7|2026-07-01|LIVE|yearly:office:HK.industry
+- `07:10:13` ALL|HKIRYY|2.2|2.19|2026-10-01|LIVE|yearly:ns-imf-prices:HKG.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|HKRSYY|-1.7|0.3|2026-10-01|LIVE|yearly:office:HK.retail
+- `07:10:13` ALL|HNGDPYY|2.7|2.73|2026-04-01|LIVE|yearly:ns-imf-gdp:HND.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|HNIRYY|6.53|7.31|2026-11-01|LIVE|yearly:ns-imf-prices:HND.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|HRGDPYY|2.9|1.69|2026-04-01|LIVE|yearly:ns-imf-gdp:HRV.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|HRIPYY|5.8|5.8|2026-10-01|LIVE|yearly:office:ES.ip.HR
+- `07:10:13` ALL|HRRSYY|2.9|2.0|2026-10-01|LIVE|yearly:office:ES.rs.HR
+- `07:10:13` ALL|HTGDPYY|-2.7|-2.71|None|LIVE|None
+- `07:10:13` ALL|HTIRYY|16.22|16.22|2026-10-01|LIVE|yearly:ns-imf-prices:HTI.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|HUGDPYY|1.5|1.46|2026-07-01|LIVE|yearly:ns-imf-gdp:HUN.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|HUIPYY|9.1|11.77|2026-10-01|LIVE|yearly:oecd:HUNPRINTO01GYSAM
+- `07:10:13` ALL|HUIRYY|2.2|1.97|2026-10-01|LIVE|yearly:ns-imf-prices:HUN.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|HURSYY|3.8|3.85|2026-10-01|LIVE|yearly:oecd:HUNSLRTTO01GYSAM
+- `07:10:13` ALL|IDGDPYY|5.47|5.47|2026-07-01|LIVE|yearly:ns-imf-gdp:IDN.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|IDIPYY|1.73|-3.82|None|STALE|None
+- `07:10:13` ALL|IDIRYY|3.01|3.01|2026-11-01|LIVE|yearly:ns-imf-prices:IDN.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|IEGDPYY|3.9|3.65|2026-07-01|LIVE|yearly:ns-imf-gdp:IRL.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|IEIPYY|-15.6|-3.51|2026-10-01|LIVE|yearly:oecd:IRLPRINTO01GYSAM
+- `07:10:13` ALL|IEIRYY|4.2|4.33|2026-10-01|LIVE|yearly:ns-imf-prices:IRL.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|IEMPRYY|-15.1|11.09|None|LIVE|None
+- `07:10:13` ALL|IERSYY|3.9|3.36|2026-10-01|LIVE|yearly:ns-ireland:RSM08.RSM08C04.X1320
+- `07:10:13` ALL|ILGDPYY|7.34|2.93|None|LIVE|None
+- `07:10:13` ALL|ILIPYY|17.8|18.75|2026-09-01|LIVE|yearly:oecd:ISRPRINTO01GYSAM
+- `07:10:13` ALL|ILIRYY|1.4|1.35|2026-11-01|LIVE|yearly:ns-imf-prices:ISR.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|ILMPRYY|18.4|-0.58|None|STALE|None
+- `07:10:13` ALL|ILRSYY|6.6|4.43|2026-09-01|LIVE|yearly:oecd:ISRSLRTTO01GYSAM
+- `07:10:13` ALL|INGDPYY|7.9|7.92|2026-07-01|LIVE|yearly:ns-imf-gdp:IND.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|INIPYY|13.2|13.59|2026-10-01|LIVE|yearly:oecd:INDPRINTO01GYSAM
+- `07:10:13` ALL|INIRYY|6.17|5.54|2026-09-01|LIVE|yearly:ns-imf-prices:IND.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|INMPRYY|7.6|11.6|2026-11-01|LIVE|yearly:office:IN.ppi
+- `07:10:13` ALL|IQGDPYY|-0.4|-2.16|None|LIVE|None
+- `07:10:13` ALL|IQIPYY|-22.5|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|IQIRYY|6.24|6.24|2026-10-01|LIVE|yearly:ns-imf-prices:IRQ.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|IRGDPYY|1.59|-2.83|None|LIVE|None
+- `07:10:13` ALL|IRIPYY|3.2|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|IRIRYY|88.66|88.66|2026-10-01|LIVE|yearly:ns-imf-prices:IRN.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|ISGDPYY|-4.2|0.3|2026-04-01|LIVE|yearly:ns-imf-gdp:ISL.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|ISIRYY|5.2|5.9|2026-10-01|LIVE|yearly:ns-imf-prices:ISL.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|ITGDPYY|0.9|0.75|2026-07-01|LIVE|yearly:ns-imf-gdp:ITA.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|ITIPYY|1.2|1.070664|2026-10-01|LIVE|yoy:ITAPROINDMISMEI
+- `07:10:13` ALL|ITIRYY|5.4|5.51|2026-10-01|LIVE|yearly:ns-imf-prices:ITA.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|ITMPRYY|0.9|15.2|2026-11-01|LIVE|yearly:office:ES.pt.IT
+- `07:10:13` ALL|ITRSYY|0.9|-0.82|2026-10-01|LIVE|yearly:oecd:ITASLRTTO01GYSAM
+- `07:10:13` ALL|JMGDPYY|-2.9|0.08|None|LIVE|None
+- `07:10:13` ALL|JOGDPYY|3|2.95|2026-04-01|LIVE|yearly:ns-imf-gdp:JOR.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|JOIPYY|3.3|0.34|None|STALE|None
+- `07:10:13` ALL|JOIRYY|2.94|2.94|2026-10-01|LIVE|yearly:ns-imf-prices:JOR.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|JOMPRYY|3.7|9.96|None|STALE|None
+- `07:10:13` ALL|JPEXPYY|11.5|11.48|2026-11-01|LIVE|yearly:XTEXVA01JPM664N
+- `07:10:13` ALL|JPGDPYY|1.1|1.156133|2026-07-01|LIVE|yoy:JPNRGDPEXP
+- `07:10:13` ALL|JPIPYY|4.84|0.68|2026-10-01|LIVE|yearly:oecd:JPNPRINTO01GYSAM
+- `07:10:13` ALL|JPIRYY|2.5|2.5|2026-11-01|LIVE|yearly:estat:0703010601010030000
+- `07:10:13` ALL|JPMPRYY|1.9|7.7|2026-11-01|LIVE|yearly:ns-japan:0703040400000030010.M
+- `07:10:13` ALL|JPPPIYY|7.7|7.7|2026-11-01|LIVE|yearly:estat:0703040400000030010
+- `07:10:13` ALL|JPRSYY|2.2|3.65|2026-10-01|LIVE|yearly:ns-japan:0601010201010010000.M
+- `07:10:13` ALL|KEGDPYY|5.1|4.63|None|LIVE|None
+- `07:10:13` ALL|KEIRYY|7.6|6.76|2026-09-01|LIVE|yearly:ns-imf-prices:KEN.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|KGGDPYY|11.9|11.1|None|LIVE|None
+- `07:10:13` ALL|KGIPYY|-4.4|5.0|None|STALE|None
+- `07:10:13` ALL|KGIRYY|10.98|10.98|2026-06-01|LIVE|yearly:ns-imf-prices:KGZ.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|KGMPRYY|-8.7|3.67|None|STALE|None
+- `07:10:13` ALL|KGRSYY|16.9|20.7|None|STALE|None
+- `07:10:13` ALL|KHGDPYY|5.3|5.35|None|LIVE|None
+- `07:10:13` ALL|KHIRYY|5.79|2.35|None|LIVE|None
+- `07:10:13` ALL|KMGDPYY|3.8|3.75|None|LIVE|None
+- `07:10:13` ALL|KMIRYY|1.2|3.94|2026-09-01|LIVE|yearly:ns-imf-prices:COM.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|KRGDPYY|3.5|3.48|2026-07-01|LIVE|yearly:ns-imf-gdp:KOR.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|KRIPYY|16.1|10.233393|2026-10-01|LIVE|yoy:KORPROINDMISMEI
+- `07:10:13` ALL|KRIRYY|2.7|2.73|2026-11-01|LIVE|yearly:ns-imf-prices:KOR.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|KRMPRYY|1.6|6.6|2026-11-01|LIVE|yearly:office:KR.ppi
+- `07:10:13` ALL|KRRSYY|-0.4|-5.1|2026-10-01|LIVE|yearly:oecd:KORSLRTTO01GYSAM
+- `07:10:13` ALL|KWGDPYY|-4.63|2.73|None|LIVE|None
+- `07:10:13` ALL|KWIRYY|2.4|2.19|2026-07-01|LIVE|yearly:ns-imf-prices:KWT.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|KZGDPYY|4.2|6.5|None|LIVE|None
+- `07:10:13` ALL|KZIPYY|3.6|9.5|2026-10-01|LIVE|yearly:ns-kazakhstan:701625.2695732
+- `07:10:13` ALL|KZMPRYY|10.4|9.8|2026-11-01|LIVE|yearly:ns-kazakhstan:703039.18716910.M
+- `07:10:13` ALL|KZRSYY|5|1.2|None|STALE|None
+- `07:10:13` ALL|LAGDPYY|4.8|4.54|None|LIVE|None
+- `07:10:13` ALL|LAIRYY|7.68|7.68|2026-10-01|LIVE|yearly:ns-imf-prices:LAO.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|LBGDPYY|-7.5|-7.08|None|LIVE|None
+- `07:10:13` ALL|LBIRYY|16.66|16.66|2026-08-01|LIVE|yearly:ns-imf-prices:LBN.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|LKGDPYY|4.2|4.17|2026-04-01|LIVE|yearly:ns-imf-gdp:LKA.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|LKIPYY|0.2|1.6|None|STALE|None
+- `07:10:13` ALL|LKIRYY|9.4|9.41|2026-11-01|LIVE|yearly:ns-imf-prices:LKA.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|LKMPRYY|1.3|1.55|None|STALE|None
+- `07:10:13` ALL|LRGDPYY|5.1|5.02|None|LIVE|None
+- `07:10:13` ALL|LRIRYY|5.02|5.02|2026-06-01|LIVE|yearly:ns-imf-prices:LBR.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|LSGDPYY|2.82|1.98|None|LIVE|None
+- `07:10:13` ALL|LSIRYY|3.55|3.55|2026-10-01|LIVE|yearly:ns-imf-prices:LSO.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|LTGDPYY|2|2.26|2026-07-01|LIVE|yearly:ns-imf-gdp:LTU.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|LTIPYY|7.7|10.63|2026-10-01|LIVE|yearly:oecd:LTUPRINTO01GYSAM
+- `07:10:13` ALL|LTIRYY|6.6|6.71|2026-10-01|LIVE|yearly:ns-imf-prices:LTU.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|LTMPRYY|11.4|17.41|None|LIVE|None
+- `07:10:13` ALL|LTRSYY|4.1|4.57|2026-10-01|LIVE|yearly:oecd:LTUSLRTTO01GYSAM
+- `07:10:13` ALL|LUGDPYY|1.3|0.64|None|LIVE|None
+- `07:10:13` ALL|LUIPYY|-7.2|-10.53|2026-10-01|LIVE|yearly:oecd:LUXPRINTO01GYSAM
+- `07:10:13` ALL|LUIRYY|2.65|2.65|2026-10-01|LIVE|yearly:ns-imf-prices:LUX.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|LUMPRYY|-12.3|12.77|None|STALE|None
+- `07:10:13` ALL|LURSYY|7|2.05|2026-11-01|LIVE|yearly:oecd:LUXSLRTTO01GYSAM
+- `07:10:13` ALL|LVGDPYY|2.2|3.45|2026-04-01|LIVE|yearly:ns-imf-gdp:LVA.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|LVIPYY|7.1|5.11|2026-10-01|LIVE|yearly:oecd:LVAPRINTO01GYSAM
+- `07:10:13` ALL|LVIRYY|3.5|3.12|2026-10-01|LIVE|yearly:ns-imf-prices:LVA.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|LVMPRYY|7.9|2.92|None|LIVE|None
+- `07:10:13` ALL|LVRSYY|3.2|2.83|2026-10-01|LIVE|yearly:oecd:LVASLRTTO01GYSAM
+- `07:10:13` ALL|LYGDPYY|6.9|13.37|None|LIVE|None
+- `07:10:13` ALL|LYIRYY|16.65|16.65|2026-09-01|LIVE|yearly:ns-imf-prices:LBY.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|MAGDPYY|4|3.99|2026-04-01|LIVE|yearly:ns-imf-gdp:MAR.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|MAIPYY|-4.5|-1.4|None|STALE|None
+- `07:10:13` ALL|MAIRYY|2.95|0.5|2026-09-01|LIVE|yearly:ns-imf-prices:MAR.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|MDGDPYY|0.9|2.42|None|LIVE|None
+- `07:10:13` ALL|MDIPYY|-0.7|8.2|None|STALE|None
+- `07:10:13` ALL|MDIRYY|6.33|6.33|2026-07-01|LIVE|yearly:ns-imf-prices:MDA.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|MDRSYY|16.3|18.8|None|STALE|None
+- `07:10:13` ALL|MEGDPYY|3.8|2.74|None|LIVE|None
+- `07:10:13` ALL|MEIPYY|18.9|53.38|2026-08-01|LIVE|yearly:ns-imf-gdp:MNE.IND_YOY_PCH_PT.M
+- `07:10:13` ALL|MEMPRYY|-6|-0.6|2026-10-01|LIVE|yearly:office:ES.pd.ME
+- `07:10:13` ALL|MERSYY|1.7|0.0|None|STALE|None
+- `07:10:13` ALL|MGGDPYY|3.1|3.0|None|LIVE|None
+- `07:10:13` ALL|MGIPYY|0.8|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|MGIRYY|6.75|8.05|None|LIVE|None
+- `07:10:13` ALL|MKGDPYY|4.3|3.49|None|LIVE|None
+- `07:10:13` ALL|MKIPYY|2.4|2.37|2026-09-01|LIVE|yearly:ns-imf-gdp:MKD.IND_YOY_PCH_PT.M
+- `07:10:13` ALL|MKIRYY|3.03|3.03|2026-11-01|LIVE|yearly:ns-imf-prices:MKD.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|MKMPRYY|1.9|6.92|None|LIVE|None
+- `07:10:13` ALL|MKRSYY|5.3|3.2|2026-10-01|LIVE|yearly:office:ES.rs.MK
+- `07:10:13` ALL|MLGDPYY|5.9|5.6|None|LIVE|None
+- `07:10:13` ALL|MLIPYY|2|2.2|None|STALE|None
+- `07:10:13` ALL|MLIRYY|3.4|3.88|2026-10-01|LIVE|yearly:ns-imf-prices:MLI.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|MLRSYY|1|2.6|None|STALE|None
+- `07:10:13` ALL|MNGDPYY|7.7|6.7|2026-07-01|LIVE|yearly:ns-imf-gdp:MNG.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|MNIPYY|6.8|6.83|2026-09-01|LIVE|yearly:ns-imf-gdp:MNG.IND_YOY_PCH_PT.M
+- `07:10:13` ALL|MNIRYY|13.94|13.94|2026-11-01|LIVE|yearly:ns-imf-prices:MNG.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|MNMPRYY|-7.9|27.5|None|STALE|None
+- `07:10:13` ALL|MOGDPYY|0.1|4.67|None|LIVE|None
+- `07:10:13` ALL|MOIPYY|37|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|MOIRYY|1.44|0.33|None|LIVE|None
+- `07:10:13` ALL|MOMPRYY|33.9|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|MORSYY|6.2|9.1|2026-07-01|LIVE|yearly:ns-macau:7011
+- `07:10:13` ALL|MRGDPYY|6.3|4.03|None|LIVE|None
+- `07:10:13` ALL|MRIPYY|2.3|0.2|None|STALE|None
+- `07:10:13` ALL|MRMPRYY|2.6|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|MTGDPYY|4.5|5.01|2026-04-01|LIVE|yearly:ns-imf-gdp:MLT.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|MTIPYY|5.6|5.6|2026-10-01|LIVE|yearly:office:ES.ip.MT
+- `07:10:13` ALL|MTIRYY|2.4|2.49|2026-06-01|LIVE|yearly:ns-imf-prices:MLT.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|MTMPRYY|4.1|1.66|None|LIVE|None
+- `07:10:13` ALL|MTRSYY|3|3.6|None|STALE|None
+- `07:10:13` ALL|MUGDPYY|3|3.15|None|LIVE|None
+- `07:10:13` ALL|MUIPYY|1.8|1.7|None|STALE|None
+- `07:10:13` ALL|MUMPRYY|1.9|1.82|None|STALE|None
+- `07:10:13` ALL|MVGDPYY|0.03|6.31|None|LIVE|None
+- `07:10:13` ALL|MVIRYY|1.76|1.17|2026-09-01|LIVE|yearly:ns-imf-prices:MDV.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|MWGDPYY|2.5|1.89|None|LIVE|None
+- `07:10:13` ALL|MWIPYY|-12.47|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|MWIRYY|18.1|19.39|2026-09-01|LIVE|yearly:ns-imf-prices:MWI.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|MXGDPYY|3.3|3.31|2026-07-01|LIVE|yearly:ns-imf-gdp:MEX.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|MXIPYY|2.5|0.66|None|STALE|None
+- `07:10:13` ALL|MXIRYY|3.88|3.75|2026-10-01|LIVE|yearly:ns-imf-prices:MEX.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|MXMPRYY|0.6|8.68|None|STALE|None
+- `07:10:13` ALL|MXRSYY|2.2|1.6|None|STALE|None
+- `07:10:13` ALL|MYGDPYY|5.5|5.15|None|LIVE|None
+- `07:10:13` ALL|MYIPYY|6.2|6.18|2026-10-01|LIVE|yearly:ns-malaysia:ipi.index.growth_yoy
+- `07:10:13` ALL|MYIRYY|1.9|1.92|2026-10-01|LIVE|yearly:ns-imf-prices:MYS.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|MYMPRYY|9.4|13.97|2026-10-01|LIVE|yearly:ns-malaysia:ppi.index.growth_yoy
+- `07:10:13` ALL|MYRSYY|6.5|7.2|None|STALE|None
+- `07:10:13` ALL|MZGDPYY|1.7|-0.52|None|LIVE|None
+- `07:10:13` ALL|MZIPYY|0.4|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|MZIRYY|6.4|6.32|2026-10-01|LIVE|yearly:ns-imf-prices:MOZ.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|MZRSYY|-0.4|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|NAGDPYY|4.8|1.73|None|LIVE|None
+- `07:10:13` ALL|NAIRYY|6.5|4.41|2026-07-01|LIVE|yearly:ns-imf-prices:NAM.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|NEGDPYY|7|7.01|None|LIVE|None
+- `07:10:13` ALL|NEIPYY|-10.6|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|NEIRYY|3.26|3.26|2026-10-01|LIVE|yearly:ns-imf-prices:NER.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|NERSYY|5|8.7|None|STALE|None
+- `07:10:13` ALL|NGGDPYY|4.99|4.01|None|LIVE|None
+- `07:10:13` ALL|NGIPYY|2.42|3.69|None|STALE|None
+- `07:10:13` ALL|NGIRYY|13.92|15.39|2026-08-01|LIVE|yearly:ns-imf-prices:NGA.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|NGMPRYY|3.29|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|NIGDPYY|2.2|2.17|2026-04-01|LIVE|yearly:ns-imf-gdp:NIC.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|NIIPYY|15.4|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|NIIRYY|4.31|4.31|2026-10-01|LIVE|yearly:ns-imf-prices:NIC.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|NLGDPYY|2.2|2.07|2026-07-01|LIVE|yearly:ns-imf-gdp:NLD.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|NLIPYY|10.7|10.4|2026-10-01|LIVE|yearly:oecd:NLDPRINTO01GYSAM
+- `07:10:13` ALL|NLIRYY|3.4|3.71|2026-10-01|LIVE|yearly:ns-imf-prices:NLD.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|NLMPRYY|12.8|8.32|None|LIVE|None
+- `07:10:13` ALL|NLRSYY|2.7|1.38|2026-10-01|LIVE|yearly:oecd:NLDSLRTTO01GYSAM
+- `07:10:13` ALL|NOGDPYY|2|1.6|2026-04-01|LIVE|yearly:ns-imf-gdp:NOR.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|NOIPYY|-1.5|-1.77|2026-10-01|LIVE|yearly:oecd:NORPRINTO01GYSAM
+- `07:10:13` ALL|NOIRYY|3.3|3.57|2026-10-01|LIVE|yearly:ns-imf-prices:NOR.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|NOMPRYY|2.2|48.84|None|LIVE|None
+- `07:10:13` ALL|NORSYY|-0.4|-0.31|2026-10-01|LIVE|yearly:oecd:NORSLRTTO01GYSAM
+- `07:10:13` ALL|NPGDPYY|3.9|4.43|None|LIVE|None
+- `07:10:13` ALL|NPIRYY|6.37|2.65|None|LIVE|None
+- `07:10:13` ALL|NZGDPYY|1.7|3.01|2026-04-01|LIVE|yearly:ns-imf-gdp:NZL.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|NZIPYY|4.4|0.61|2026-07-01|LIVE|yearly:office:OECD.NZL
+- `07:10:13` ALL|NZIRYY|3.7|3.7|2026-09-01|LIVE|yearly:bis:NZL
+- `07:10:13` ALL|NZRSYY|3.5|3.47|2026-07-01|LIVE|yearly:oecd:SLRTTO01NZQ659S
+- `07:10:13` ALL|OMGDPYY|5.1|2.4|None|LIVE|None
+- `07:10:13` ALL|OMIRYY|2.5|3.17|2026-09-01|LIVE|yearly:ns-imf-prices:OMN.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|PAGDPYY|6.4|4.35|None|LIVE|None
+- `07:10:13` ALL|PAIPYY|5.9184|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|PAIRYY|2.66|2.66|2026-09-01|LIVE|yearly:ns-imf-prices:PAN.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|PEGDPYY|2.6|2.74|2026-04-01|LIVE|yearly:ns-imf-gdp:PER.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|PEIPYY|2.9|2.8|None|STALE|None
+- `07:10:13` ALL|PEIRYY|4.06|5.3|2026-10-01|LIVE|yearly:bis:PER
+- `07:10:13` ALL|PHGDPYY|2.1|2.14|2026-07-01|LIVE|yearly:ns-imf-gdp:PHL.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|PHIPYY|12.7|10.35|2026-10-01|LIVE|yearly:ns-philippines:0032G4CMPO2.0.1
+- `07:10:13` ALL|PHIRYY|7.4|7.8|2026-10-01|LIVE|yearly:bis:PHL
+- `07:10:13` ALL|PHRSYY|2.1|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|PKGDPYY|2|3.7|None|LIVE|None
+- `07:10:13` ALL|PKIPYY|3.03|-0.98|None|STALE|None
+- `07:10:13` ALL|PKIRYY|9.74|9.74|2026-11-01|LIVE|yearly:ns-imf-prices:PAK.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|PKMPRYY|0.67|10.7|None|STALE|None
+- `07:10:13` ALL|PLGDPYY|3.5|3.97|2026-04-01|LIVE|yearly:ns-imf-gdp:POL.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|PLIPYY|9|1.48|2026-10-01|LIVE|yearly:oecd:POLPRINTO01GYSAM
+- `07:10:13` ALL|PLIRYY|3.1|3.41|2026-10-01|LIVE|yearly:ns-imf-prices:POL.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|PLMPRYY|4|7.6|2026-10-01|LIVE|yearly:office:ES.pt.PL
+- `07:10:13` ALL|PLRSYY|5.4|2.05|2026-10-01|LIVE|yearly:oecd:POLSLRTTO01GYSAM
+- `07:10:13` ALL|PTGDPYY|2.4|2.64|2026-04-01|LIVE|yearly:ns-imf-gdp:PRT.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|PTIPYY|-2.7|-2.97|2026-10-01|LIVE|yearly:oecd:PRTPRINTO01GYSAM
+- `07:10:13` ALL|PTIRYY|3.4|3.04|2026-07-01|LIVE|yearly:ns-imf-prices:PRT.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|PTMPRYY|-2.5|9.12|None|LIVE|None
+- `07:10:13` ALL|PTRSYY|0.1|2.13|2026-10-01|LIVE|yearly:oecd:PRTSLRTTO01GYSAM
+- `07:10:13` ALL|PYGDPYY|4|4.02|2026-04-01|LIVE|yearly:ns-imf-gdp:PRY.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|QAGDPYY|-15.7|2.9|None|LIVE|None
+- `07:10:13` ALL|QAIPYY|0.2|0.2|None|STALE|None
+- `07:10:13` ALL|QAIRYY|2.67|1.27|None|LIVE|None
+- `07:10:13` ALL|QAMPRYY|-2.8|2.2|None|STALE|None
+- `07:10:13` ALL|ROGDPYY|0.3|-1.87|2026-04-01|LIVE|yearly:ns-imf-gdp:ROU.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|ROIPYY|-6.6|-6.4|2026-10-01|LIVE|yearly:office:ES.ip.RO
+- `07:10:13` ALL|ROIRYY|6.74|6.94|2026-10-01|LIVE|yearly:ns-imf-prices:ROU.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|ROMPRYY|-6.7|13.8|None|LIVE|None
+- `07:10:13` ALL|RORSYY|0|0.0|2026-10-01|LIVE|yearly:office:ES.rs.RO
+- `07:10:13` ALL|RSGDPYY|4.4|3.82|2026-04-01|LIVE|yearly:ns-imf-gdp:SRB.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|RSIPYY|3.2|3.11|2026-09-01|LIVE|yearly:ns-imf-gdp:SRB.IND_YOY_PCH_PT.M
+- `07:10:13` ALL|RSIRYY|4.6|4.4|2026-10-01|LIVE|yearly:bis:SRB
+- `07:10:13` ALL|RSMPRYY|5.1|9.58|None|LIVE|None
+- `07:10:13` ALL|RSRSYY|4.1|4.1|2026-10-01|LIVE|yearly:office:ES.rs.RS
+- `07:10:13` ALL|RUGDPYY|1|1.31|2026-04-01|LIVE|yearly:ns-imf-gdp:RUS.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|RUIPYY|1.8|5.55|None|STALE|None
+- `07:10:13` ALL|RUIRYY|7.29|6.32|2026-09-01|LIVE|yearly:ns-imf-prices:RUS.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|RUMPRYY|5.6|0.65|None|STALE|None
+- `07:10:13` ALL|RURSYY|3.9|7.3|None|STALE|None
+- `07:10:13` ALL|RWGDPYY|9.4|9.38|None|LIVE|None
+- `07:10:13` ALL|RWIPYY|7.2|0.7|None|STALE|None
+- `07:10:13` ALL|RWIRYY|31.7|31.7|2026-11-01|LIVE|yearly:ns-imf-prices:RWA.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|RWMPRYY|0.4|22.6|None|STALE|None
+- `07:10:13` ALL|SAIPYY|-10.9|2.07|2026-10-01|LIVE|yearly:ns-saudi:IPY.Industrial_Production_Index.Industrial_Production_Index
+- `07:10:13` ALL|SAIRYY|1.7|1.7|2026-10-01|LIVE|yearly:ns-imf-prices:SAU.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|SAMPRYY|-1.1|9.05|2026-10-01|LIVE|yearly:ns-saudi:PPI.General.Producer_Price_Index_Growth_Rate_YoY
+- `07:10:13` ALL|SCGDPYY|-0.5|5.8|None|LIVE|None
+- `07:10:13` ALL|SCIPYY|18.1|-14.9|None|STALE|None
+- `07:10:13` ALL|SCIRYY|0.84|1.05|2026-10-01|LIVE|yearly:ns-imf-prices:SYC.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|SEGDPYY|2.8|2.82|2026-07-01|LIVE|yearly:ns-imf-gdp:SWE.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|SEIPYY|-3.7|0.19|2026-10-01|LIVE|yearly:oecd:SWEPRINTO01GYSAM
+- `07:10:13` ALL|SEIRYY|1.9|0.91|2026-10-01|LIVE|yearly:ns-imf-prices:SWE.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|SEMPRYY|0.5|11.32|None|LIVE|None
+- `07:10:13` ALL|SERSYY|4.7|6.0|2026-11-01|LIVE|yearly:office:ES.rs.SE
+- `07:10:13` ALL|SGGDPYY|6.1|5.03|None|LIVE|None
+- `07:10:13` ALL|SGIPYY|10.8|6.1|2026-10-01|LIVE|yearly:ns-singapore:M355411.1
+- `07:10:13` ALL|SGIRYY|2.3|1.87|2026-10-01|LIVE|yearly:ns-imf-prices:SGP.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|SIGDPYY|3.4|4.87|2026-04-01|LIVE|yearly:ns-imf-gdp:SVN.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|SIIPYY|8.4|8.11|2026-10-01|LIVE|yearly:oecd:SVNPRINTO01GYSAM
+- `07:10:13` ALL|SIIRYY|3.43|3.33|2026-10-01|LIVE|yearly:ns-imf-prices:SVN.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|SIMPRYY|2|3.9|None|LIVE|None
+- `07:10:13` ALL|SIRSYY|3.3|3.39|2026-10-01|LIVE|yearly:oecd:SVNSLRTTO01GYSAM
+- `07:10:13` ALL|SKGDPYY|0.3|0.89|2026-04-01|LIVE|yearly:ns-imf-gdp:SVK.B1GQ_Q_SA_XDC.Q
+- `07:10:13` ALL|SKIPYY|-1.6|-2.27|2026-10-01|LIVE|yearly:oecd:SVKPRINTO01GYSAM
+- `07:10:13` ALL|SKIRYY|2.4|3.14|2026-09-01|LIVE|yearly:ns-imf-prices:SVK.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|SKMPRYY|-3.1|4.94|None|LIVE|None
+- `07:10:13` ALL|SKRSYY|2.4|2.51|2026-10-01|LIVE|yearly:oecd:SVKSLRTTO01GYSAM
+- `07:10:13` ALL|SNGDPYY|6.1|6.68|None|LIVE|None
+- `07:10:13` ALL|SNIPYY|-2.2|-7.2|None|STALE|None
+- `07:10:13` ALL|SNIRYY|1.64|1.64|2026-10-01|LIVE|yearly:ns-imf-prices:SEN.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|SNRSYY|-2.3|-0.9|None|STALE|None
+- `07:10:13` ALL|SOGDPYY|3.1|2.99|None|LIVE|None
+- `07:10:13` ALL|SOIRYY|6.7|6.23|2026-11-01|LIVE|yearly:ns-africa:alhlnpg.PCPI_IX-2022.M
+- `07:10:13` ALL|SRGDPYY|3.2|1.79|None|LIVE|None
+- `07:10:13` ALL|SRIRYY|7.18|7.18|2026-10-01|LIVE|yearly:ns-imf-prices:SUR.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|SSGDPYY|-27.6|-10.79|None|STALE|None
+- `07:10:13` ALL|SSIRYY|41.6|91.44|None|LIVE|None
+- `07:10:13` ALL|SVGDPYY|5.06|5.23|2026-04-01|LIVE|yearly:ns-imf-gdp:SLV.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|SVIPYY|4.3|6.3|None|STALE|None
+- `07:10:13` ALL|TDGDPYY|3.4|5.59|None|LIVE|None
+- `07:10:13` ALL|TDIPYY|-12.4|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|TDIRYY|0.56|0.56|2026-10-01|LIVE|yearly:ns-imf-prices:TCD.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|TGGDPYY|6.5|6.31|None|LIVE|None
+- `07:10:13` ALL|TGIPYY|11.8|3.0|None|STALE|None
+- `07:10:13` ALL|TGIRYY|3.17|3.17|2026-10-01|LIVE|yearly:ns-imf-prices:TGO.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|TGRSYY|8.6|-2.2|None|STALE|None
+- `07:10:13` ALL|THGDPYY|2.9|2.44|None|LIVE|None
+- `07:10:13` ALL|THIPYY|2.05|-3.1|None|STALE|None
+- `07:10:13` ALL|THIRYY|3.13|3.9|2026-10-01|LIVE|yearly:bis:THA
+- `07:10:13` ALL|THRSYY|15.2|-14.5|None|STALE|None
+- `07:10:13` ALL|TJGDPYY|8.2|8.4|None|LIVE|None
+- `07:10:13` ALL|TJIPYY|13.8|13.4|None|STALE|None
+- `07:10:13` ALL|TJIRYY|3.97|3.97|2026-10-01|LIVE|yearly:ns-imf-prices:TJK.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|TJRSYY|6.4|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|TLGDPYY|4.5|6.98|None|LIVE|None
+- `07:10:13` ALL|TLIRYY|-0.1|0.16|2026-11-01|LIVE|yearly:ns-imf-prices:TLS.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|TNGDPYY|2.3|2.49|None|LIVE|None
+- `07:10:13` ALL|TNIPYY|4.7|8.9|None|STALE|None
+- `07:10:13` ALL|TNIRYY|5.63|5.63|2026-09-01|LIVE|yearly:ns-imf-prices:TUN.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|TNMPRYY|7.5|-0.23|None|STALE|None
+- `07:10:13` ALL|TRGDPYY|3|2.32|2026-04-01|LIVE|yearly:ns-imf-gdp:TUR.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|TRIPYY|2.6|2.89|2026-10-01|LIVE|yearly:oecd:TURPRINTO01GYSAM
+- `07:10:13` ALL|TRIRYY|30.08|29.77|2026-10-01|LIVE|yearly:ns-imf-prices:TUR.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|TRMPRYY|2.9|28.0|2026-11-01|LIVE|yearly:office:ES.pd.TR
+- `07:10:13` ALL|TRRSYY|5.6|7.4|2026-10-01|LIVE|yearly:oecd:TURSLRTTO01GYSAM
+- `07:10:13` ALL|TTIPYY|24.1|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|TWEXPYY|44.8|60.84642442770585|None|LIVE|None
+- `07:10:13` ALL|TWGDPYY|14.39|14.39|2026-07-01|LIVE|yearly:office:TW.gdp
+- `07:10:13` ALL|TWIPYY|29.38|29.38|2026-11-01|LIVE|yearly:office:TW.industry
+- `07:10:13` ALL|TWIRYY|2.53|2.53|2026-11-01|LIVE|yearly:ns-taiwan-stats:A030101015.1
+- `07:10:13` ALL|TWMPRYY|20.21|20.14|2026-11-01|LIVE|yearly:office:TW.producer
+- `07:10:13` ALL|TWRSYY|8.5|8.0|None|STALE|None
+- `07:10:13` ALL|TZGDPYY|6.5|5.85|None|LIVE|None
+- `07:10:13` ALL|TZIRYY|4.3|4.24|2026-10-01|LIVE|yearly:ns-imf-prices:TZA.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|UAGDPYY|0.4|1.82|None|LIVE|None
+- `07:10:13` ALL|UAIPYY|-6.1|-1.71|2026-07-01|LIVE|yearly:ns-imf-gdp:UKR.IND_YOY_PCH_PT.M
+- `07:10:13` ALL|UAIRYY|12|11.98|2026-11-01|LIVE|yearly:ns-imf-prices:UKR.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|UARSYY|2.7|2.3|2026-09-01|LIVE|yearly:ns-ukraine:activity.ea_trade_rte.YOY
+- `07:10:13` ALL|UGGDPYY|6.8|6.33|None|LIVE|None
+- `07:10:13` ALL|UGIRYY|7.2|5.77|2026-10-01|LIVE|yearly:ns-imf-prices:UGA.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|USGDPYY|2.28|2.282564|2026-07-01|LIVE|yoy:GDPC1
+- `07:10:13` ALL|USIPYY|1.84|1.840979|2026-11-01|LIVE|yoy:INDPRO
+- `07:10:13` ALL|USIRYY|3.7|3.732507|2026-11-01|LIVE|yoy:CPIAUCSL
+- `07:10:13` ALL|USMPRYY|1.1|11.055156|2026-11-01|LIVE|yoy:PPIACO
+- `07:10:13` ALL|USPPIYY|5.7|5.713906|2026-11-01|LIVE|yoy:PPIFID
+- `07:10:13` ALL|USRSYY|6.25|6.248279|2026-11-01|LIVE|yoy:RSAFS
+- `07:10:13` ALL|UYGDPYY|-0.5|-0.49|2026-04-01|LIVE|yearly:ns-imf-gdp:URY.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|UYIPYY|7.7|-3.5|None|STALE|None
+- `07:10:13` ALL|UYIRYY|4.55|4.55|2026-08-01|LIVE|yearly:ns-imf-prices:URY.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|UYRSYY|18.02|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|UZGDPYY|8.3|7.7|None|LIVE|None
+- `07:10:13` ALL|UZIPYY|8|7.21|2026-07-01|LIVE|yearly:ns-imf-gdp:UZB.IND_YOY_PCH_PT.M
+- `07:10:13` ALL|UZIRYY|6.41|6.41|2026-09-01|LIVE|yearly:ns-imf-prices:UZB.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|UZRSYY|20.2|19.2|2026-11-01|LIVE|yearly:ns-uzbekistan:2700.T
+- `07:10:13` ALL|VEGDPYY|7.14|1.57|None|LIVE|None
+- `07:10:13` ALL|VEIPYY|-20.6|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|VEIRYY|376.9|376.9|2026-10-01|LIVE|yearly:ns-imf-prices:VEN.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|VNGDPYY|9.95|8.02|None|LIVE|None
+- `07:10:13` ALL|VNIPYY|15|12.7|None|STALE|None
+- `07:10:13` ALL|VNIRYY|3.14|3.14|2026-11-01|LIVE|yearly:ns-imf-prices:VNM.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|VNMPRYY|15.7|54.86|None|STALE|None
+- `07:10:13` ALL|VNRSYY|14.7|14.8|None|STALE|None
+- `07:10:13` ALL|XKGDPYY|4.06|3.59|None|LIVE|None
+- `07:10:13` ALL|XKIPYY|-12.8|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|XKIRYY|7.1|3.86|None|LIVE|None
+- `07:10:13` ALL|ZAGDPYY|1.1|1.08|2026-07-01|LIVE|yearly:ns-imf-gdp:ZAF.B1GQ_Q_NSA_XDC.Q
+- `07:10:13` ALL|ZAIPYY|-4.2|-4.3|None|STALE|None
+- `07:10:13` ALL|ZAIRYY|5.4|5.22|2026-10-01|LIVE|yearly:ns-imf-prices:ZAF.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|ZARSYY|2.1|1.65|2026-10-01|LIVE|yearly:oecd:ZAFSLRTTO01GYSAM
+- `07:10:13` ALL|ZMGDPYY|7.2|3.76|None|LIVE|None
+- `07:10:13` ALL|ZMIPYY|6.4|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ALL|ZMIRYY|6.4|6.35|2026-10-01|LIVE|yearly:ns-imf-prices:ZMB.CPI_T_YOY_PCH_PA_PT.M
+- `07:10:13` ALL|ZMMPRYY|2.4|None|None|NO_FREE_SOURCE|None
+- `07:10:13` ✅ 568 yearly rows, 220 flagged

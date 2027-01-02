@@ -1,0 +1,11 @@
+{
+ "path": "cloudflare/workers/justhodl-data-proxy/src/index.js",
+ "before_sha256": "88519c118f9c7b09720ac92cf71ba6ba168a1ace75ff314bc6cd90c67c9bf492",
+ "after_sha256": "5b3bcf4adfe529c5e653b3a78688e303c353c1ca72b08a7ac2c3442ea6d55b95",
+ "replacements": [
+  {
+   "before": "    if (url.pathname === \"/gov\") { return handleGov(url); }\n",
+   "after": "    if (url.pathname === \"/gov\" && request.method !== \"OPTIONS\") { return handleGov(url); }   // a preflight comes past the door unasked, so it never gets an answer with content\n"
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "ECONOMICS:XKBOT": {
+  "kind": "route",
+  "target": "lib:ns-kosovo/08_qarkullimi.2",
+  "name": "Kosovo Balance Of Trade",
+  "why": "Kosovo Agency of Statistics, monthly trade balance in goods (the same September figure, 534,001 thousand euros, as TradingView's, ops 10749); shown in euros",
+  "scale": 1000.0
+ }
+}

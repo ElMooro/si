@@ -1,0 +1,17 @@
+- `02:40:46` quotes: 200 in 0.4 s, {'tickers': 2, 'ts': '1798771246810'}
+- `02:40:46` news: 200 in 0.2 s, {'ticker': 'SPY', 'news': 20}
+**Status:** success  
+**Duration:** 1.7s  
+**Finished:** 2027-01-01T02:40:48+00:00  
+
+## Log
+- `02:40:47` news of a name not asked before: 200 in 0.2 s, {'ticker': 'KO', 'news': 20}
+- `02:40:47` 5-minute bars: 200 in 0.3 s, {'symbol': 'SPY', 'bars': 8539, 'source': 'warehouse', 'warehouse_key': 'data/warm/tv-bars/universe/US__SPY.json.gz', 'last_modified': '2027-01-01T02:19:12+00:00', 'span': 'day', 'mult': '1', 'count': '8539'}
+- `02:40:47` daily bars: 200 in 0.1 s, {'symbol': 'SPY', 'bars': 8539, 'source': 'warehouse', 'warehouse_key': 'data/warm/tv-bars/universe/US__SPY.json.gz', 'last_modified': '2027-01-01T02:19:12+00:00', 'span': 'day', 'mult': '1', 'count': '8539'}
+- `02:40:47` spark v8: 200 in 0.1 s, 713 letters, {"MSFT":{"timestamp":[1798727400],"symbol":"MSFT","start":null,"end":null,"close":[457.31],"previousClose":null,"chartPreviousClose":462.17,"dataGranularity":300,"fulldayChange":-5.67,"fulldayChangePercent":-1.227,"fulldayPrice":457.31},"AAPL":{"timestamp":[1798727400],"symbol":"AAPL","start":null,"end":null,"close":[337.33],"previousClose":null,"chartPreviousClose":339.98,"dataGranularity":300,"fulldayChange":-2.968,"fulldayChangePercent":-0.873,"fulldayPrice":337.33},"BRK-B":{"timestamp":[1798727400],"symbol":"BRK-B","start":null,"end":null,"close":[587.01],"previousClose":null,"chartPreviousClose":591.36,"dataGranularity":300,"fulldayChange":-5.171,"fulldayChangePercent":-0.874,"fulldayPr
+- `02:40:47` spark v8 5 days: 200 in 0.1 s, 617 letters, {"MSFT":{"timestamp":[1798122600,1798468200,1798554600,1798641000,1798727400],"symbol":"MSFT","start":null,"fulldayChange":-5.67,"fulldayChangePercent":-1.227,"fulldayPrice":457.31,"end":null,"close":[466.63,463.73,461.84,462.17,457.31],"dataGranularity":300,"previousClose":null,"chartPreviousClose":460.21},"AAPL":{"timestamp":[1798122600,1798468200,1798554600,1798641000,1798727400],"symbol":"AAPL","start":null,"fulldayChange":-2.968,"fulldayChangePercent":-0.873,"fulldayPrice":337.33,"end":null,"close":[345.67,343.76,343.4,339.98,337.33],"dataGranularity":300,"previousClose":null,"chartPreviousClose":342.43}}
+- `02:40:47` spark v7: 200 in 0.1 s, 5458 letters, {"spark":{"result":[{"symbol":"MSFT","response":[{"meta":{"currency":"USD","symbol":"MSFT","exchangeName":"NMS","isCMEFuture":false,"fullExchangeName":"NasdaqGS","instrumentType":"EQUITY","firstTradeDate":511108200,"regularMarketTime":1798750801,"hasPrePostMarketData":true,"gmtoffset":-18000,"timezone":"EST","exchangeTimezoneName":"America/New_York","regularMarketPrice":457.31,"regularMarketChangePercent":-1.052,"fulldayPrice":457.31,"fulldayChange":-5.67,"fulldayChangePercent":-1.227,"fiftyTwoWeekHigh":559.15,"fiftyTwoWeekLow":349.2,"regularMarketDayHigh":462.6,"regularMarketDayLow":452.99,"regularMarketVolume":14545148,"longName":"Microsoft Corporation","shortName":"Microsoft Corporation",
+- `02:40:48` headlines: 200 in 0.2 s, 14344 letters, items 20, tags ['channel', 'copyright', 'description', 'guid', 'height', 'image', 'item', 'language', 'lastBuildDate', 'link', 'pubDate', 'rss', 'title', 'url', 'width']
+- `02:40:48` FMP itself: 429 in 0.1 s, {
+  "Error Message": "Bandwidth Limit Reach . Please upgrade your plan or visit our documentation for more details at https://site.financialmodelingprep.com/"
+}

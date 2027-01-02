@@ -1,0 +1,35 @@
+{
+ "$comment": "Dec 17 undo / redo cover drawing moves, drags and style edits like TradingView (main chat follow-up on Khalid's 18:02-18:04 UTC drawing tools asks): saveDraw records an edit entry with before/after snapshots; undoDraw/redoDraw apply them; jhDrawCore gains undo/redo for jh-chart-drawpro.js's bar; chart.html engine address &dund=20261217, drawpro ?v=20261217b.",
+ "jh-chart-engine.js": {
+  "after": "cebbdf89559600ed9da37d518b7506ca5663b9891106d2d7a1bc7f6b4ab4f970",
+  "before": "7baf2366aa292a82abbca7e26dc3073a2febd87827b92c5ca72b6be696d3f0e8",
+  "pairs": [
+   [
+    "  /* 2026-12-17 undo / redo also cover moves, drags and style edits, like TradingView: each save compares every drawing with the last saved copy */\n  var drawBase={}, drawNoTrack=false;\n  function drawSnap(d){ return JSON.stringify(d,function(k,v){ return (k===\"xside\"||k===\"xfired\"||(k&&k.charAt(0)===\"_\"))?undefined:v; }); }\n  function drawRebase(){ drawBase={}; drawings.forEach(function(d){ if(d&&d.id!=null) drawBase[d.id]=drawSnap(d); }); }\n  function drawTrack(){\n    if(drawNoTrack) return;\n    var top=undo[undo.length-1];\n    if(top&&top.op===\"add\"&&pending&&pending.id===top.id) top.open=true;\n    drawings.forEach(function(d){\n      if(!d||d.id==null) return;\n      var b=drawBase[d.id]; if(b==null) return;\n      var s=drawSnap(d); if(s===b) return;\n      if(top&&top.op===\"add\"&&top.id===d.id&&top.open){ if(!(pending&&pending.id===d.id)) top.open=false; return; }\n      if(pending&&pending.id===d.id) return;\n      undo.push({op:\"edit\",id:d.id,before:b,after:s}); redo=[];\n    });\n  }\n  function drawApply(id,snap){\n    var d=drawings.find(function(x){ return x.id===id; }); if(!d||!snap) return false;\n    var xs=d.xside, xf=d.xfired, v=JSON.parse(snap);\n    Object.keys(d).forEach(function(k){ if(k!==\"xside\"&&k!==\"xfired\") delete d[k]; });\n    Object.keys(v).forEach(function(k){ d[k]=v[k]; });\n    if(xs!=null) d.xside=xs; if(xf!=null) d.xfired=xf;\n    return true;\n  }\n  function saveDraw(){ drawTrack(); var all=loadJSON(DRAW_KEY,{}); all[active]=drawings; saveJSON(DRAW_KEY, all); drawRebase(); }\n  function loadDraw(){ var all=loadJSON(DRAW_KEY,{}); drawings=all[active]||[]; pending=null; selDraw=null; drawRebase(); }\n",
+    "  function saveDraw(){ var all=loadJSON(DRAW_KEY,{}); all[active]=drawings; saveJSON(DRAW_KEY, all); }\n  function loadDraw(){ var all=loadJSON(DRAW_KEY,{}); drawings=all[active]||[]; pending=null; selDraw=null; }\n"
+   ],
+   [
+    "  function undoDraw(){\n    var u=undo.pop(); if(!u) return; redo.push(u);\n    if(u.op===\"add\"){ drawings=drawings.filter(function(d){ return d.id!==u.id; }); if(pending&&pending.id===u.id) pending=null; if(selDraw===u.id) selDraw=null; }\n    else if(u.op===\"del\" && u.item) drawings.push(u.item);\n    else if(u.op===\"edit\") drawApply(u.id,u.before);\n    drawNoTrack=true; try{ saveDraw(); } finally { drawNoTrack=false; } drawSVG(); renderProps();\n  }\n  function redoDraw(){\n    var u=redo.pop(); if(!u) return; undo.push(u);\n    if(u.op===\"add\" && u.item){ if(!drawings.some(function(d){return d.id===u.id;})) drawings.push(u.item); }\n    else if(u.op===\"del\" && u.item){ drawings=drawings.filter(function(d){ return d.id!==u.item.id; }); if(selDraw===u.item.id) selDraw=null; }\n    else if(u.op===\"edit\") drawApply(u.id,u.after);\n    drawNoTrack=true; try{ saveDraw(); } finally { drawNoTrack=false; } drawSVG(); renderProps();\n  }\n",
+    "  function undoDraw(){\n    var u=undo.pop(); if(!u) return; redo.push(u);\n    if(u.op===\"add\") drawings=drawings.filter(function(d){ return d.id!==u.id; });\n    else if(u.op===\"del\" && u.item) drawings.push(u.item);\n    saveDraw(); drawSVG();\n  }\n  function redoDraw(){\n    var u=redo.pop(); if(!u) return; undo.push(u);\n    if(u.op===\"add\" && u.item){ if(!drawings.some(function(d){return d.id===u.id;})) drawings.push(u.item); }\n    else if(u.op===\"del\" && u.item) drawings=drawings.filter(function(d){ return d.id!==u.item.id; });\n    saveDraw(); drawSVG();\n  }\n"
+   ],
+   [
+    "    groups:function(){ return GROUPS; }, rail:function(){ renderRail(); },\n    undo:function(){ undoDraw(); }, redo:function(){ redoDraw(); }, history:function(){ return {undo:undo.length, redo:redo.length, last:undo.length?undo[undo.length-1].op:null}; }\n  };",
+    "    groups:function(){ return GROUPS; }, rail:function(){ renderRail(); }\n  };"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "1e151a8596cbf7e22d8a68b380fd4951a48beeb046c361e2623cb06e8c4ce91a",
+  "before": "a50cbdea1e1f59556813cb85ab1353fd7b6cd18737c0b6e012a38de3fd6fe44a",
+  "pairs": [
+   [
+    "&dpro=20261217&tq=20261217&dund=20261217&fit=",
+    "&dpro=20261217&tq=20261217&fit="
+   ],
+   [
+    "<script src=\"/jh-chart-drawpro.js?v=20261217b\"></script>",
+    "<script src=\"/jh-chart-drawpro.js?v=20261217\"></script>"
+   ]
+  ]
+ }
+}

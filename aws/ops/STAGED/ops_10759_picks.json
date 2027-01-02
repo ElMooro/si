@@ -1,0 +1,50 @@
+{
+ "ECONOMICS:BFCU": {
+  "kind": "route",
+  "target": "lib:ns-bceao/cu.BF",
+  "name": "Burkina Faso Capacity Utilization",
+  "why": "BCEAO quarterly statistics bulletin, table 7.3, capacity utilisation of firms (67.8 for 2026 Q2, the same as TradingView's; Q3 provisional since, ops 10757)"
+ },
+ "ECONOMICS:BJCU": {
+  "kind": "route",
+  "target": "lib:ns-bceao/cu.BJ",
+  "name": "Benin Capacity Utilization",
+  "why": "BCEAO quarterly statistics bulletin, table 7.3, capacity utilisation of firms (60.8 for 2026 Q2, the same as TradingView's; Q3 provisional since, ops 10757)"
+ },
+ "ECONOMICS:CICU": {
+  "kind": "route",
+  "target": "lib:ns-bceao/cu.CI",
+  "name": "Ivory Coast Capacity Utilization",
+  "why": "BCEAO quarterly statistics bulletin, table 7.3, capacity utilisation of firms (71.5 for 2026 Q2, the same as TradingView's; Q3 provisional since, ops 10757)"
+ },
+ "ECONOMICS:GWCU": {
+  "kind": "route",
+  "target": "lib:ns-bceao/cu.GW",
+  "name": "Guinea Bissau Capacity Utilization",
+  "why": "BCEAO quarterly statistics bulletin, table 7.3, capacity utilisation of firms (67.9 for 2026 Q2, the same as TradingView's; Q3 provisional since, ops 10757)"
+ },
+ "ECONOMICS:MLCU": {
+  "kind": "route",
+  "target": "lib:ns-bceao/cu.ML",
+  "name": "Mali Capacity Utilization",
+  "why": "BCEAO quarterly statistics bulletin, table 7.3, capacity utilisation of firms (80.7 for 2026 Q2, the same as TradingView's; Q3 provisional since, ops 10757)"
+ },
+ "ECONOMICS:NECU": {
+  "kind": "route",
+  "target": "lib:ns-bceao/cu.NE",
+  "name": "Niger Capacity Utilization",
+  "why": "BCEAO quarterly statistics bulletin, table 7.3, capacity utilisation of firms (91.4 for 2026 Q2, the same as TradingView's; Q3 provisional since, ops 10757)"
+ },
+ "ECONOMICS:SNCU": {
+  "kind": "route",
+  "target": "lib:ns-bceao/cu.SN",
+  "name": "Senegal Capacity Utilization",
+  "why": "BCEAO quarterly statistics bulletin, table 7.3, capacity utilisation of firms (91.9 for 2026 Q2, the same as TradingView's; Q3 provisional since, ops 10757)"
+ },
+ "ECONOMICS:TGCU": {
+  "kind": "route",
+  "target": "lib:ns-bceao/cu.TG",
+  "name": "Togo Capacity Utilization",
+  "why": "BCEAO quarterly statistics bulletin, table 7.3, capacity utilisation of firms (96.7 for 2026 Q2, the same as TradingView's; Q3 provisional since, ops 10757)"
+ }
+}

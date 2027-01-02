@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dispersion and correlation monitor: how S&amp;P 500 stocks move together — JustHodl AI</title>
+<meta name="description" content="How closely S&amp;P 500 stocks move together and how far apart their returns are, every day since 1998, the way volatility and stock-picking desks watch them, each reading ranked in its own history and tested against S&amp;P 500 falls.">
+<meta name="jh-primary-engine" content="justhodl-dispersion">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M18 78V52h12v26zM38 78V34h12v44zM58 78V44h12v34zM78 78V22h-0z' fill='%234da3ff'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}h3{font-size:13.5px;margin:14px 0 4px}section{scroll-margin-top:64px}
+a{color:var(--acc)}#dp-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#dp-read{background:var(--bg1);border:1px solid var(--line);border-left:3px solid #2fbf71;border-radius:10px;padding:12px 14px;margin:8px 0;max-width:1100px;font-size:14px;line-height:1.55}
+#dp-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:10px 0}.dp-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.dp-tile .k{font-size:11.5px;color:var(--tx3)}.dp-tile .v{font:600 18px var(--mono);margin:3px 0}.dp-tile .x{font-size:11.5px;color:var(--tx2)}
+.dp-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
+.dp-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+#dp-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--tx)}#dp-tip[hidden]{display:none}
+.dp-t{border-collapse:collapse;width:100%;font-size:12.5px;font-family:var(--mono)}.dp-t th,.dp-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.dp-t thead th{position:sticky;top:0;background:var(--bg1);color:var(--tx2);font-weight:500;z-index:1}.dp-t .l{text-align:left}.dp-t tbody th{font-weight:500}
+.dp-t tr.bench th,.dp-t tr.bench td{background:#0f1622}.dp-t tr.pick{cursor:pointer}.dp-t tr.pick:hover{background:#121621}.up{color:#2fbf71}.dn{color:#ff5c6c}.mut{color:var(--tx3)}
+.dp-svg{width:100%;height:auto;display:block;margin:6px 0}.dp-svg .ax{fill:var(--tx3);font:10.5px var(--mono)}
+.dp-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:860px){.dp-two{grid-template-columns:1fr}}
+.dp-bar{display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;font:12.5px var(--mono);padding:3px 0;cursor:pointer}.dp-bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp-bar .bk{background:#11141a;border-radius:4px;height:12px;overflow:hidden}.dp-bar .bk i{display:block;height:100%}.buy .bk i{background:#2fbf71}.sell .bk i{background:#ff5c6c}.dp-bar .vl{text-align:right}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}h1{font-size:19px}.dp-bar{grid-template-columns:110px 1fr 80px}}
+.dp-key{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--tx2);margin:2px 0 8px}.dp-key i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
+.am{color:#d28e05}.dp-btns{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.dp-btns button{background:var(--bg1);border:1px solid var(--line);color:var(--tx2);border-radius:7px;padding:5px 10px;font-size:12.5px;cursor:pointer}.dp-btns button.on{border-color:#ff9f43;color:var(--tx)}
+.dp-heat td{padding:3px 4px;font-size:11px;text-align:center;min-width:26px}.dp-heat th{padding:3px 6px}
+.dp-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:860px){.dp-two{grid-template-columns:1fr}}
+.dp-mv{display:grid;grid-template-columns:1fr 150px 60px;gap:8px;font:12.5px var(--mono);padding:4px 0;border-bottom:1px solid var(--line);cursor:pointer}.dp-mv .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dp-mv .vl{text-align:right}.dp-mv.upm .vl{color:#ff5c6c}.dp-mv.dnm .vl{color:#2fbf71}
+
+.dp-t tr.sec th{background:#0b0e14;color:var(--tx2);text-align:left;font-family:Inter,system-ui,sans-serif;font-size:12px;padding-top:9px}
+.dp-t th.l1{padding-left:18px}.dp-t th.l2{padding-left:30px}.dp-t th.l3{padding-left:42px;color:var(--tx2)}
+.dp-pct{display:inline-block;width:46px;height:8px;background:#11141a;border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden}.dp-pct i{display:block;height:100%;background:#ff9f43}
+.dp-lg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--tx2);margin:2px 0 8px}.dp-lg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.dp-bar.pos .bk i{background:#2fbf71}.dp-bar.neg .bk i{background:#ff5c6c}
+</style></head><body>
+<div class="wrap">
+<h1>Dispersion, correlation, liquidity and night-and-day monitor</h1>
+<p class="sub">How closely S&amp;P 500 stocks move together and how far apart their returns are, the way volatility desks and stock pickers watch them. High correlation means the market trades as one block (usually in a scare), so picking stocks matters less; high dispersion means winners and losers are far apart, so picking matters more. Counted every day since 1998 over the members of each day, companies that later left included.</p>
+<div id="dp-status">Loading…</div>
+<div id="dp-read">Loading the counts…</div>
+<div id="dp-tiles"></div>
+
+<section id="s-corr" data-jh-sec="1">
+  <h2>Average correlation since 1998 <span>how closely the members' daily returns moved together over the last three months; 0 = not at all, 1 = in lockstep</span></h2>
+  <div id="dp-corr"></div>
+</section>
+
+<section id="s-disp" data-jh-sec="2">
+  <h2>Dispersion since 1998 <span>spread (standard deviation) of the members' returns over the last month, %</span></h2>
+  <div id="dp-disp"></div>
+</section>
+
+<section id="s-liq" data-jh-sec="3">
+  <h2>Market liquidity since 1998 <span>how easily S&amp;P 500 stocks trade: the middle member's price move per $1 million traded (Amihud) and its bid-ask spread estimated from daily highs and lows (Corwin and Schultz), basis points, 21-day averages</span></h2>
+  <div id="dp-illiq"></div>
+  <div id="dp-hl"></div>
+</section>
+
+<section id="s-night" data-jh-sec="4">
+  <h2>Night and day <span>when S&amp;P 500 stocks make their money: the average member held only overnight against held only during the trading day, and the turn of each month against other days, since 1998</span></h2>
+  <div id="dp-night"></div>
+</section>
+
+<section id="s-years" data-jh-sec="5">
+  <h2>Year by year <span>average correlation and average monthly spread each calendar year</span></h2>
+  <div class="dp-scroll" id="dp-years"></div>
+</section>
+
+<section id="s-test" data-jh-sec="6">
+  <h2>Did high readings come before falls? <span>correlation, dispersion, illiquidity and trading spread: months in the top fifth of their own history so far against the rest: how often the S&amp;P 500 fell 10% or more within 6 months, and the average 6-month move</span></h2>
+  <div id="dp-test"></div>
+</section>
+
+<section id="s-method" data-jh-sec="7"><h2>Method and sources</h2>
+  <p class="dp-note">Each trading day the members of that day's S&amp;P 500 with three months of daily returns are taken. Average correlation is worked out from the variance of their equal-weight basket against their own variances (the standard shortcut desks use, equal weights). Dispersion is the spread of their one-month returns; the day's spread of returns is kept too. Illiquidity is each member's 21-day average of its absolute daily return divided by the dollars traded (Amihud, 2002), the middle member shown; the trading spread is each member's bid-ask spread estimated from two days' highs and lows (Corwin and Schultz, 2012), the middle member's averaged over 21 days. Prices are split- and dividend-adjusted closes from Khalid's Sharadar history (personal use): only these daily statistics leave it. A reading's rank uses only months up to it. Night and day: each member's day is split into the move from the open to the close and the rest of its total return (close to the next open, dividends included), averaged across members with equal weight. Illiquidity and the trading spread have fallen for decades, so for ranks and the test each is taken as a multiple of its own average over the previous 12 months. The test compares months in the top fifth with the rest on the S&amp;P 500's monthly level from Robert Shiller's data (datasets/s-and-p-500, PDDL), looks at 1998 to 2010 and judges 2011 onward. See also <a href="/quant-tools.html">Quant tools</a>, <a href="/vol-desk.html">Volatility desk</a> and <a href="/sp500.html">S&amp;P 500</a>.</p>
+</section>
+</div>
+<div id="dp-tip" hidden></div>
+<script src="/jh-dispersion.js?v=20261231"></script>
+<script>JHDispersion.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

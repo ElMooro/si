@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Currency Matrix · Cross Rates, Currency Strength Ranking, Every Currency vs the Dollar Since 1996 · JustHodl.AI</title>
+<meta name="description" content="Cross rates between the most traded currencies, how much each moved against each other, a ranking of 30 currencies by their average move against all the others, and each one against the dollar since 1996.">
+<meta name="jh-primary-engine" content="justhodl-asset-returns">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>💱</text></svg>">
+<link rel="stylesheet" href="/jh-pro-screens.css?v=20261213a">
+</head>
+<body>
+<div class="container" id="ps-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Currency matrix</h1>
+    <p class="subtitle">Who is strong and who is weak among the world's currencies. Strength is a currency's average move against every other ranked currency, the dollar included, so a currency can rise against the dollar and still be weak. The grid gives today's cross rate for every pair of the most traded currencies, or how much the row currency moved against the column currency.</p>
+    <nav class="crumbs">
+      <a href="/asset-returns.html">cross-asset returns</a>
+      <a href="/dollar.html">dollar</a>
+      <a href="/world-indices.html">world indices</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ps-status" id="ps-status" data-jh-chrome="1">Reading the document…</div>
+  </header>
+
+  <section id="s-rank" data-jh-sec="1">
+    <h2>Currency strength <span class="sub">average move against every other ranked currency, strongest first · the dollar in gold</span></h2>
+    <div class="ps-row" id="fx-periods" data-jh-chrome="1"></div>
+    <div class="ps-chartwrap" id="fx-rank" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-matrix" data-jh-sec="2">
+    <h2>Cross rates and moves <span class="sub">the dollar first, then by how much each currency is traded</span></h2>
+    <div class="ps-row" id="fx-mxmodes" data-jh-chrome="1"></div>
+    <div id="fx-matrix" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-every" data-jh-sec="3">
+    <h2>Every currency against the dollar <span class="sub">a plus means the currency bought more dollars · a click draws it since 1996</span></h2>
+    <div class="ps-scroll" id="fx-table" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-long" data-jh-sec="4">
+    <h2><span id="fx-long-title">The dollar against the average currency</span> <span class="sub">month-end, and the change from a year before</span></h2>
+    <div class="ps-row" id="fx-spans" data-jh-chrome="1"></div>
+    <div class="ps-chartwrap" id="fx-long" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="9">
+    <h2>Method and sources</h2>
+    <div id="ps-sources" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-pro-screens.js?v=20261213a"></script>
+<script>
+  (function () { if (window.JHProScreens) window.JHProScreens.mount(window, 'fx-matrix'); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

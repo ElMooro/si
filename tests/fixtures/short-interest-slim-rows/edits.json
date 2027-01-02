@@ -1,0 +1,10 @@
+{
+ "target": "aws/shared/short_interest_tickers.py",
+ "reason": "2026-12-17: each row repeated the artifact's top-level source (~2.2 MB over 23,770 tickers), which pushed data/short-interest-tickers.json past the 16 MiB context-store limit; the layer has not published since at least Dec 4. The top-level source stays.",
+ "edits": [
+  [
+   "        \"latest_flag_status\": \"reported_boolean\" if type(latest_settlement_present) is bool else \"invalid_or_missing\",\n        \"source\": SOURCE,\n    }\n",
+   "        \"latest_flag_status\": \"reported_boolean\" if type(latest_settlement_present) is bool else \"invalid_or_missing\",\n    }\n"
+  ]
+ ]
+}

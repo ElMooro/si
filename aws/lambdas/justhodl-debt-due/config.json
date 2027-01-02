@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 3008,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Debt due within a year (data/debt-due.json): can each company pay it from cash and a year of operating cash flow; squeeze rule tested on S&P 500 members as filed since 2010",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-debt-due-daily",
+  "cron": "cron(5 10 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Debt due within a year, daily 10:05 UTC: after the fundamentals history bank (about 08:10 UTC)"
+ }
+}

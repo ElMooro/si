@@ -1,0 +1,70 @@
+# Leading indicators (Khalid, 2026-12-31: "Do the same for Leading indicators. There is also a tradinview list for that one too"). Once a day: the
+# 62 tickers of his TradingView list from the OECD, FRED and the national offices, how each one did before recessions and S&P 500 falls, and the
+# share of countries whose leading index is rising. It writes data/leading-indicators.json, which leading-indicators.html reads. It runs on
+# GitHub's own machine, which costs nothing; on AWS it only reads and writes files. It starts no engine and asks no paid service. A failed run
+# changes nothing: yesterday's page stays.
+# Since Jan 2 2027 its AWS engine justhodl-leading-indicators starts it on time; this timer is only the spare and does nothing when that engine has finished.
+name: Leading indicators
+on:
+  schedule:            # once a day, as every engine; GitHub now and then skips a day, which figures that come out once a month can stand
+    - cron: '26 17 * * *'
+  workflow_dispatch:
+    inputs:
+      args:
+        description: 'dry = work out and print, change no page; force = again on a day already done; look = only draw the page from made-up figures (no key, nothing read or written); live = prove the live page on desktop and phone, change nothing'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: leading-indicators-${{ inputs.args == 'look' && 'look' || inputs.args == 'live' && 'live' || 'run' }}
+  cancel-in-progress: false
+jobs:
+  look:
+    if: inputs.args == 'look'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy openpyxl playwright && python3 -m playwright install --with-deps chromium
+      - run: python3 scripts/leading_indicators/look.py /tmp/made-up /tmp/pictures
+  run:
+    if: github.ref == 'refs/heads/main' && inputs.args != 'look'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q boto3 numpy==2.6.0 openpyxl==3.1.5
+      - run: python3 scripts/leading_indicators/run_tests.py
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Prove the live page
+        if: inputs.args == 'live'
+        run: |
+          pip install -q requests
+          rc=0
+          python3 aws/ops/STAGED/ops_19841_leading_indicators_live.py || rc=$?
+          cat aws/ops/reports/latest/ops_19841_leading_indicators_live.md
+          exit $rc
+      - name: Build
+        if: inputs.args != 'live'
+        env:
+          ARGS: ${{ github.event.inputs.args }}
+          PYTHONUNBUFFERED: '1'
+        run: |
+          if [ "${{ github.event_name }}" = schedule ] && python3 scripts/daily_parcel/fresh.py leading-indicators; then exit 0; fi
+          python3 scripts/leading_indicators/build.py $ARGS

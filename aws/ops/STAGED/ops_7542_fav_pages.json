@@ -1,0 +1,1005 @@
+{
+ "/13f.html": {
+  "data/13f-desk.json": "justhodl-13f-positions",
+  "data/13f-by-ticker.json": "justhodl-13f-positions",
+  "data/13f-flows-by-ticker.json": "justhodl-13f-positions",
+  "data/13f-book.json": "justhodl-13f-book",
+  "data/13f-security-master.json": "justhodl-13f-book",
+  "data/13f-positions.json": "justhodl-13f-positions",
+  "data/13f-etf-classes-learned.json": "justhodl-13f-book",
+  "data/holdings-research.json": "justhodl-13f-positions",
+  "data/13f-tickers.json": "justhodl-13f-book",
+  "data/13f-cusip-map.json": "justhodl-13f-positions",
+  "data/13f-state/first-seen.json": "justhodl-13f-positions",
+  "data/13f-price-anchors.json": "justhodl-13f-positions"
+ },
+ "/accumulation.html": {
+  "data/forensic-screen.json": "justhodl-forensic-screen",
+  "data/share-flows.json": "justhodl-share-flows",
+  "data/sequence-alpha.json": "justhodl-sequence-alpha-detector",
+  "data/accumulation-radar.json": "justhodl-accumulation-radar",
+  "data/consensus-bottom.json": "justhodl-consensus-bottom"
+ },
+ "/accuracy.html": {
+  "data/calibration-snapshot.json": "justhodl-calibration-snapshot"
+ },
+ "/ai-rerating.html": {
+  "data/ai-rerating-radar.json": "justhodl-ai-rerating-radar"
+ },
+ "/ai.html": {
+  "data/ai.json": "justhodl-ai",
+  "data/ai/control.json": "justhodl-ai"
+ },
+ "/alpha-atlas.html": {
+  "data/alpha-atlas.json": null
+ },
+ "/alpha-compass.html": {
+  "data/alpha-compass.json": "justhodl-alpha-compass",
+  "data/alpha-brief.json": "justhodl-alpha-daily-brief",
+  "data/alpha-compass-history.json": "justhodl-alpha-compass",
+  "data/alpha-research/migration-brief.json": "justhodl-alpha-daily-brief",
+  "data/alpha-research/migration-compass.json": "justhodl-alpha-compass"
+ },
+ "/alpha-council.html": {
+  "data/alpha-council.json": "justhodl-alpha-council"
+ },
+ "/alpha-scoreboard.html": {
+  "data/compound-signals.json": "justhodl-compound-aggregator",
+  "data/eps-revision-velocity.json": "justhodl-eps-revision-velocity",
+  "data/insider-clusters.json": "justhodl-insider-cluster-scanner",
+  "opportunities/asymmetric-equity.json": "justhodl-asymmetric-scorer",
+  "data/sector-rotation.json": "justhodl-sector-rotation",
+  "data/asymmetric-scorer.json": "justhodl-asymmetric-scorer",
+  "data/smart-money-clusters.json": "justhodl-smart-money-cluster",
+  "data/deep-value.json": "justhodl-deep-value-screener",
+  "data/theme-tiers.json": "justhodl-theme-tier-classifier",
+  "data/prime-convergence.json": "justhodl-compound-aggregator",
+  "data/alpha-scoreboard-research.json": "justhodl-alpha-research",
+  "data/alpha-track-record.json": "justhodl-alpha-research",
+  "data/compound-history.json": "justhodl-compound-aggregator",
+  "data/compound-signals-state.json": "justhodl-compound-aggregator",
+  "data/alpha-prev-state.json": "justhodl-alpha-research",
+  "data/compound-firstseen.json": "justhodl-compound-aggregator"
+ },
+ "/altseason.html": {
+  "data/altseason.json": "justhodl-altseason",
+  "data/_altseason/global-history.json": "justhodl-altseason"
+ },
+ "/analogs.html": {
+  "data/historical-analogs.json": "justhodl-historical-analogs"
+ },
+ "/analyst-actions.html": {
+  "data/analyst-actions.json": "justhodl-analyst-actions"
+ },
+ "/apac.html": {
+  "data/apac-flows.json": "justhodl-apac-flows",
+  "data/history/apac-flows.json": "justhodl-apac-flows",
+  "data/apac-leadlag.json": "justhodl-apac-leadlag",
+  "data/apac-leadlag-series.json": "justhodl-apac-leadlag"
+ },
+ "/apex.html": {
+  "data/apex-fusion.json": "justhodl-apex-fusion"
+ },
+ "/asset-compass.html": {
+  "data/asset-compass.json": "justhodl-asset-compass",
+  "data/compass-forecast-ledger.json": "justhodl-asset-compass",
+  "data/asset-discovery.json": "justhodl-asset-discovery"
+ },
+ "/ath.html": {
+  "data/report.json": "justhodl-crypto-enricher",
+  "data/report-measurements.json": "justhodl-daily-report-v3",
+  "data/ath.json": "justhodl-daily-report-v3",
+  "data/fred-cache.json": "justhodl-daily-report-v3"
+ },
+ "/attention.html": {
+  "data/attention-confluence.json": "justhodl-attention-confluence",
+  "data/attention-signals.json": "justhodl-attention-signals",
+  "data/search-attention.json": "justhodl-search-attention",
+  "data/search-attention-titlemap.json": "justhodl-search-attention"
+ },
+ "/auction-crisis.html": {
+  "data/auction-crisis.json": "justhodl-auction-crisis-detector",
+  "data/archive-indexes/justhodl-auction-crisis-ai.json": "justhodl-auction-crisis-ai",
+  "data/auction-crisis-alert-state.json": "justhodl-auction-crisis-ai",
+  "data/auction-crisis-ai.json": "justhodl-auction-crisis-ai"
+ },
+ "/auctions.html": {
+  "data/auction-crisis.json": "justhodl-auction-crisis-detector",
+  "data/auction-desk.json": "justhodl-auction-desk",
+  "data/warm/treasury-auctions/composite-history.json": "justhodl-auction-desk",
+  "data/warm/treasury-auctions/buybacks.json": "justhodl-auction-desk",
+  "data/warm/treasury-auctions/history.json.gz": "justhodl-auction-desk",
+  "data/warm/treasury-auctions/assets.json.gz": "justhodl-auction-desk",
+  "data/warm/treasury-auctions/history-full.json.gz": "justhodl-auction-desk",
+  "data/auction-desk-view.json": "justhodl-auction-desk"
+ },
+ "/backlog.html": {
+  "data/backlog.json": "justhodl-backlog",
+  "data/backlog-coverage-cache.json": "justhodl-backlog"
+ },
+ "/baggers.html": {
+  "data/global-liquidity.json": "justhodl-global-liquidity",
+  "data/hiring-velocity.json": "justhodl-hiring-velocity",
+  "data/insider-aggregate.json": "justhodl-insider-aggregate",
+  "data/global-liquidity-history.json": "justhodl-global-liquidity",
+  "data/bagger-engine.json": "justhodl-bagger-engine",
+  "data/insider-aggregate-history.json": "justhodl-insider-aggregate",
+  "data/coffee-can.json": "justhodl-coffee-can",
+  "data/coffee-can-holdings.json": "justhodl-coffee-can"
+ },
+ "/best-ideas.html": {
+  "data/best-ideas.json": "justhodl-best-ideas"
+ },
+ "/blackswan-watch.html": {
+  "data/blackswan-watch.json": "justhodl-blackswan-watch",
+  "data/warm/blackswan/stoxx_V2TX.json": "justhodl-blackswan-watch"
+ },
+ "/bls.html": {
+  "data/bls-labor.json": "bls-labor-agent",
+  "data/bls-employment.json": "bls-labor-agent"
+ },
+ "/boj-detail.html": {
+  "data/boj-detail.json": "justhodl-boj-detail"
+ },
+ "/bonds.html": {
+  "data/auction-crisis.json": "justhodl-auction-crisis-detector",
+  "data/bond-warroom.json": "justhodl-bond-warroom",
+  "data/report.json": "justhodl-crypto-enricher",
+  "data/report-measurements.json": "justhodl-daily-report-v3",
+  "data/crisis-plumbing.json": "justhodl-crisis-plumbing",
+  "data/archive-indexes/justhodl-crisis-plumbing.json": "justhodl-crisis-plumbing",
+  "regime/history.json": "justhodl-bond-regime-detector",
+  "regime/current.json": "justhodl-bond-regime-detector",
+  "data/ath.json": "justhodl-daily-report-v3",
+  "data/move-index.json": "justhodl-move-index",
+  "data/fred-cache.json": "justhodl-daily-report-v3",
+  "data/warm/bond-warroom/tv-bank.json.gz": "justhodl-bond-warroom"
+ },
+ "/boom-board.html": {
+  "screener/opportunity-screener.json": "justhodl-opportunity-screener"
+ },
+ "/boom-radar.html": {
+  "data/boom-radar.json": "justhodl-boom-radar"
+ },
+ "/boom-stage.html": {
+  "data/boom-stage.json": "justhodl-boom-stage",
+  "boom/boom-stage-history.json": "justhodl-boom-stage"
+ },
+ "/bottleneck-boom.html": {
+  "data/bottleneck-boom.json": "justhodl-bottleneck-boom",
+  "data/bottleneck-track-record.json": "justhodl-bottleneck-research",
+  "data/bottleneck-boom-research.json": "justhodl-bottleneck-research",
+  "data/bottleneck-prev-state.json": "justhodl-bottleneck-research",
+  "data/bottleneck-pressure-history.json": "justhodl-bottleneck-research"
+ },
+ "/bottleneck.html": {},
+ "/brain-compiler.html": {
+  "data/brain-compiler.json": "justhodl-brain-compiler"
+ },
+ "/brain.html": {
+  "data/brain.json": null
+ },
+ "/buybacks.html": {
+  "data/buyback-engine.json": "justhodl-buyback-engine"
+ },
+ "/calls.html": {
+  "data/ai-brief-public.json": "justhodl-ai-brief",
+  "data/decisive-call-history.json": "justhodl-ai-brief"
+ },
+ "/capital-flow-radar.html": {
+  "data/capital-flow-radar.json": "justhodl-capital-flow-radar",
+  "data/provider-flow-research/migration.json": "justhodl-capital-flow-radar"
+ },
+ "/capital-flow.html": {
+  "data/capital-flow.json": "justhodl-capital-flow",
+  "data/capital-flow-history.json": "justhodl-capital-flow"
+ },
+ "/capital-inflows.html": {
+  "data/capital-inflows.json": "justhodl-capital-inflows",
+  "data/tic-research/migration.json": "justhodl-capital-inflows"
+ },
+ "/capital-return.html": {
+  "data/capital-return.json": "justhodl-capital-return"
+ },
+ "/capture-gap.html": {
+  "data/chokepoint.json": "justhodl-chokepoint",
+  "chokepoint/fundamentals-ledger.json": "justhodl-chokepoint",
+  "data/_cache/chokepoint-irreplaceability.json": "justhodl-chokepoint"
+ },
+ "/carry.html": {
+  "data/carry-surface.json": "justhodl-carry-surface",
+  "data/carry-research/migration.json": "justhodl-carry-surface",
+  "data/carry-surface/alert-history.json": "justhodl-carry-surface"
+ },
+ "/catch-up.html": {
+  "data/beta-laggards.json": "justhodl-beta-laggard"
+ },
+ "/cb-injection.html": {
+  "data/cb-injection.json": "justhodl-cb-injection",
+  "data/archive-indexes/justhodl-cb-injection.json": "justhodl-cb-injection"
+ },
+ "/chart-macro.html": {},
+ "/chart-pro.html": {
+  "data/trade-tickets-ai-rationale.json": null,
+  "data/tv-watchlists.json": null,
+  "data/finra-short.json": null,
+  "data/symdir/instruments.json.gz": null,
+  "data/devils-advocate-public.json": null,
+  "data/crypto-exchange-flows-history.json": null,
+  "data/ciss-dollar-shortage.json": null,
+  "data/history/apac-flows.json": null,
+  "data/retail-sentiment.json": null,
+  "data/polygon-options-flow.json": null,
+  "data/provider-catalog.json": null,
+  "data/political-ai-investigation.json": null,
+  "data/search/provider-shards.json": null,
+  "data/executive-intel.json": null,
+  "data/catalyst-calendar.json": null,
+  "data/theme-cascade.json": null,
+  "data/political-intel.json": null,
+  "data/stablecoin-supply-history.json": null,
+  "data/trade-tickets.json": null,
+  "data/crypto-etf-flows-history.json": null,
+  "data/cascade-calibration.json": null,
+  "data/backlog.json": null,
+  "data/ici-fund-flows.json": null,
+  "data/best-setups.json": null,
+  "data/opportunities.json": null,
+  "data/symbol-map.json": null,
+  "data/capital-flow.json": null,
+  "data/deep-value-overlap.json": null,
+  "data/cryptoquant-series.json": null,
+  "data/predictions-snapshots/latest.json": null,
+  "data/dislocations.json": null,
+  "data/insider-clusters.json": null
+ },
+ "/ciss.html": {
+  "data/ciss-dollar-shortage.json": "justhodl-ciss-stress",
+  "data/ciss-sovereign-world.json": "justhodl-ciss-stress",
+  "data/ciss-sovereign.json": "justhodl-ciss-stress",
+  "data/ciss-stress.json": "justhodl-ciss-stress",
+  "data/ciss-ai.json": "justhodl-ciss-ai",
+  "data/ciss-research/sovereign/world-state.json": "justhodl-ciss-stress",
+  "data/ciss-research/sovereign/dollar-state.json": "justhodl-ciss-stress",
+  "data/ciss-sovereign-history.json": "justhodl-ciss-stress"
+ },
+ "/comeback.html": {
+  "data/comeback-screener.json": "justhodl-comeback-screener"
+ },
+ "/compass.html": {
+  "data/asset-compass.json": "justhodl-asset-compass",
+  "data/forward-returns.json": "justhodl-forward-returns",
+  "data/compass-forecast-ledger.json": "justhodl-asset-compass"
+ },
+ "/compounders.html": {
+  "data/opportunities.json": "justhodl-opportunity-engine",
+  "data/estimate-revisions-latest.json": "justhodl-opportunity-engine"
+ },
+ "/consolidation.html": {
+  "data/finviz-signals.json": "justhodl-finviz-signals"
+ },
+ "/construction-housing.html": {
+  "data/construction-housing.json": "justhodl-construction-housing"
+ },
+ "/consumer-pulse.html": {
+  "data/archive-indexes/justhodl-consumer-pulse.json": "justhodl-consumer-pulse",
+  "data/consumer-pulse.json": "justhodl-consumer-pulse"
+ },
+ "/conviction.html": {
+  "data/conviction.json": "justhodl-conviction-engine",
+  "data/archive-indexes/justhodl-conviction-engine.json": "justhodl-conviction-engine"
+ },
+ "/correlation.html": {
+  "data/gap-metrics.json": "justhodl-gap-metrics",
+  "data/correlation-break-trades.json": "justhodl-correlation-break-trade-router",
+  "data/archive-indexes/justhodl-correlation-breaks.json": "justhodl-correlation-breaks",
+  "data/revision-breadth.json": "justhodl-gap-metrics",
+  "data/sloos.json": "justhodl-gap-metrics",
+  "data/global-m2.json": "justhodl-gap-metrics",
+  "data/miner-margin.json": "justhodl-gap-metrics",
+  "data/bill-share.json": "justhodl-gap-metrics",
+  "data/correlation-breaks.json": "justhodl-correlation-breaks",
+  "data/ofr-fsi.json": "justhodl-gap-metrics",
+  "data/baltic-dry.json": "justhodl-gap-metrics",
+  "data/em-carry.json": "justhodl-gap-metrics",
+  "data/muni-ratio.json": "justhodl-gap-metrics",
+  "data/implied-corr.json": "justhodl-gap-metrics",
+  "data/sifma-issuance.json": "justhodl-gap-metrics",
+  "data/stock-bond-corr.json": "justhodl-gap-metrics",
+  "data/gap-est-snapshots.json": "justhodl-gap-metrics"
+ },
+ "/credit-before-equity.html": {
+  "data/credit-before-equity-evidence.json": "justhodl-credit-before-equity",
+  "data/credit-before-equity.json": "justhodl-credit-before-equity",
+  "data/credit-before-equity-funds.json": "justhodl-credit-before-equity",
+  "data/credit-before-equity-history.json": "justhodl-credit-before-equity",
+  "data/credit-before-equity-bonds.json": "justhodl-credit-before-equity",
+  "credit/credit-before-equity-history.json": "justhodl-credit-before-equity"
+ },
+ "/crisis.html": {
+  "data/crisis-plumbing.json": "justhodl-crisis-plumbing",
+  "data/archive-indexes/justhodl-crisis-plumbing.json": "justhodl-crisis-plumbing"
+ },
+ "/dark-pool.html": {
+  "data/dark-pool.json": "justhodl-dark-pool",
+  "data/archive-indexes/justhodl-dark-pool.json": "justhodl-dark-pool"
+ },
+ "/data.html": {
+  "data/etf-desk-research.json": "justhodl-etf-global-desk",
+  "data/massive-research.json": "justhodl-massive-signals",
+  "data/treasury-fiscal.json": "justhodl-warm-bridge",
+  "data/option-flow-research.json": "justhodl-polygon-options-flow",
+  "data/option-population-research.json": "justhodl-dealer-gex",
+  "data/soma-holdings.json": "justhodl-warm-bridge",
+  "data/bls-macro.json": "justhodl-warm-bridge",
+  "data/bea-gdp.json": "justhodl-warm-bridge",
+  "data/dealer-gex.json": "justhodl-dealer-gex",
+  "data/jh-internals.json": "justhodl-brief-compiler",
+  "data/audit/provider-join-lastgood.json": "justhodl-provider-catalog",
+  "data/polygon-options-flow.json": "justhodl-polygon-options-flow",
+  "data/search/provider-shards.json": "justhodl-provider-catalog",
+  "data/etf-global-desk-meta.json": "justhodl-etf-global-desk",
+  "data/etf-holdings-complete.json": "justhodl-etf-global-desk",
+  "data/provider-catalog.json": "justhodl-provider-catalog",
+  "data/ofr-funding.json": "justhodl-warm-bridge",
+  "data/audit/provider-join-debug.json": "justhodl-provider-catalog",
+  "data/etf-derived.json": "justhodl-etf-global-desk",
+  "data/etf-desk.json": "justhodl-etf-global-desk",
+  "data/etf-global.json": "justhodl-etf-global-desk",
+  "data/etf-holdings-index.json": "justhodl-etf-global-desk",
+  "data/import-health.json": "justhodl-import-sentinel",
+  "data/etf-desk-research/migration.json": "justhodl-etf-global-desk",
+  "data/theme-gdelt.json": null,
+  "data/theme-eurostat.json": null,
+  "data/provider-consumption.json": null,
+  "data/desk-rollup.json": null
+ },
+ "/deal-scanner.html": {
+  "data/deal-scanner.json": "justhodl-deal-scanner",
+  "data/deal-history.json": "justhodl-deal-scanner",
+  "sec/company-tickers.json": "justhodl-deal-scanner"
+ },
+ "/deep-value-overlap.html": {
+  "data/deep-value-overlap.json": "justhodl-deep-value-overlap"
+ },
+ "/deep-value.html": {
+  "data/deep-value.json": "justhodl-deep-value-screener"
+ },
+ "/digest-trends.html": {
+  "data/retail-sentiment.json": "justhodl-retail-sentiment",
+  "data/predictions-snapshots/latest.json": "justhodl-prediction-snapshotter",
+  "data/digest-trends-ai.json": "justhodl-digest-trends-ai",
+  "data/trade-tickets.json": "justhodl-trade-tickets",
+  "data/simulated-portfolio.json": "justhodl-pnl-tracker",
+  "data/cascade-calibration.json": "justhodl-self-improvement",
+  "data/pnl-stats.json": "justhodl-pnl-tracker",
+  "data/retail-attention-history.json": "justhodl-retail-sentiment",
+  "data/trade-monitor-snapshots.json": "justhodl-trade-ticket-monitor",
+  "data/digest-trends-history.json": "justhodl-digest-trends-ai"
+ },
+ "/directory.html": {},
+ "/divergence-v2.html": {
+  "data/divergence-v2.json": "justhodl-divergence-engine-v2"
+ },
+ "/earnings-whisper.html": {
+  "data/earnings-whisper.json": "justhodl-earnings-whisper"
+ },
+ "/earnings.html": {
+  "data/earnings.json": "justhodl-earnings",
+  "data/earnings/history.json": "justhodl-earnings"
+ },
+ "/ecb-history.html": {
+  "data/ecb-hist/real_m1_growth.json": "justhodl-ecb-history",
+  "data/ecb-hist/_manifest.json": "justhodl-ecb-history"
+ },
+ "/ecb.html": {
+  "data/ciss-sovereign.json": "justhodl-ciss-stress",
+  "data/ecb-derived.json": "justhodl-ecb-derived",
+  "data/ciss-dollar-shortage.json": "justhodl-ciss-stress",
+  "data/ciss-sovereign-world.json": "justhodl-ciss-stress",
+  "data/ecb-detail.json": "justhodl-ecb-detail",
+  "data/ciss-stress.json": "justhodl-ciss-stress",
+  "data/ecb-hist/real_m1_growth.json": "justhodl-ecb-history",
+  "data/ecb-hist/_manifest.json": "justhodl-ecb-history",
+  "data/ciss-research/sovereign/world-state.json": "justhodl-ciss-stress",
+  "data/ecb-hist/esi.json": "justhodl-ecb-derived",
+  "data/ciss-research/sovereign/dollar-state.json": "justhodl-ciss-stress",
+  "data/ciss-sovereign-history.json": "justhodl-ciss-stress",
+  "data/ecb-hist/m1_growth.json": null,
+  "data/ecb-hist/gdp_yoy.json": null,
+  "data/ecb-hist/retail_turnover.json": null,
+  "data/ecb-hist/indprod_core.json": null,
+  "data/ecb-hist/unemployment_ea.json": null
+ },
+ "/edge-discovery.html": {
+  "data/edge-discovery.json": "justhodl-edge-discovery",
+  "data/edge-discovery-graduated.json": "justhodl-edge-discovery"
+ },
+ "/edge.html": {
+  "edge-data.json": "justhodl-edge-engine"
+ },
+ "/engine-leaderboard.html": {
+  "data/engine-leaderboard.json": "justhodl-engine-leaderboard"
+ },
+ "/engines.html": {},
+ "/episode-compass.html": {
+  "data/episode-compass.json": "justhodl-episode-compass"
+ },
+ "/equity-chokepoint.html": {
+  "data/chokepoint.json": "justhodl-chokepoint",
+  "chokepoint/fundamentals-ledger.json": "justhodl-chokepoint",
+  "data/_cache/chokepoint-irreplaceability.json": "justhodl-chokepoint"
+ },
+ "/equity-confluence.html": {
+  "data/equity-confluence.json": "justhodl-equity-confluence"
+ },
+ "/equity-cyclical-bagger.html": {
+  "data/cyclical-bagger.json": "justhodl-cyclical-bagger"
+ },
+ "/estimate-revisions.html": {
+  "data/estimate-revisions.json": "justhodl-estimate-revisions",
+  "estimate-revisions/state.json": "justhodl-estimate-revisions"
+ },
+ "/eu-dump-radar.html": {
+  "data/ecb-derived.json": "justhodl-ecb-derived",
+  "data/ecb-hist/esi.json": "justhodl-ecb-derived"
+ },
+ "/euro-fragmentation.html": {
+  "data/euro-fragmentation.json": "justhodl-euro-fragmentation"
+ },
+ "/factor-regime.html": {
+  "data/factor-returns.json": "justhodl-factor-returns",
+  "data/factor-regime.json": "justhodl-factor-regime",
+  "data/history/factor-returns.json": "justhodl-factor-returns"
+ },
+ "/factor-returns.html": {
+  "data/factor-returns.json": "justhodl-factor-returns",
+  "data/history/factor-returns.json": "justhodl-factor-returns"
+ },
+ "/finviz-signals.html": {
+  "data/finviz-signals.json": "justhodl-finviz-signals",
+  "data/finviz-universe.json": "justhodl-finviz-universe",
+  "data/finviz-etf-flows.json": "justhodl-finviz-universe",
+  "data/finviz-groups.json": "justhodl-finviz-groups",
+  "data/finviz-index-membership.json": "justhodl-finviz-universe",
+  "data/finviz-short.json": "justhodl-finviz-universe",
+  "data/finviz-heatmap.json": "justhodl-finviz-universe",
+  "data/finviz-news.json": "justhodl-finviz-news",
+  "data/finviz-earnings-calendar.json": "justhodl-finviz-universe",
+  "data/finviz-earnings-surprise.json": "justhodl-finviz-universe"
+ },
+ "/floor.html": {
+  "data/floor-audit.json": "justhodl-floor-audit",
+  "data/floor-audit/config.json": "justhodl-floor-audit"
+ },
+ "/flow-confluence.html": {
+  "data/flow-confluence.json": "justhodl-flow-confluence"
+ },
+ "/flow-lookthrough.html": {
+  "data/flow-lookthrough.json": "justhodl-flow-lookthrough",
+  "data/impact/etf-holdings-index.json": "justhodl-flow-lookthrough",
+  "data/etf-holdings-research/migration.json": "justhodl-flow-lookthrough"
+ },
+ "/flows.html": {
+  "data/provider-fund-flow-research.json": "justhodl-etf-fund-flows",
+  "etf-flows/composite.json": "justhodl-etf-fund-flows",
+  "etf-flows/daily.json": "justhodl-etf-fund-flows",
+  "etf-flows/event-study.json": "justhodl-etf-fund-flows",
+  "etf-flows/measurements.json": "justhodl-etf-fund-flows",
+  "etf-flows/per-ticker-context.json": "justhodl-etf-fund-flows",
+  "etf-flows/rotation.json": "justhodl-etf-fund-flows",
+  "data/provider-flow-research/migration.json": "justhodl-etf-fund-flows"
+ },
+ "/foreign-flows.html": {
+  "data/foreign-flows.json": "justhodl-foreign-flows",
+  "data/foreign-research/migration.json": "justhodl-foreign-flows",
+  "foreign-flows/releases.json": "justhodl-foreign-flows",
+  "data/tic-flows.json": null
+ },
+ "/forensic.html": {
+  "data/forensic-screen.json": "justhodl-forensic-screen",
+  "data/pre-disaster-watchlist.json": null,
+  "data/sec-filing-diff.json": null
+ },
+ "/freight-pulse.html": {
+  "data/portwatch.json": "justhodl-portwatch",
+  "data/boom-stage.json": "justhodl-boom-stage",
+  "data/warm/portwatch/history/daily-rows.json.gz": "justhodl-portwatch",
+  "data/freight-pulse.json": "justhodl-freight-pulse",
+  "data/trade-nowcast.json": "justhodl-trade-nowcast",
+  "data/air-cargo.json": "justhodl-air-cargo",
+  "data/archive-indexes/justhodl-freight-pulse.json": "justhodl-freight-pulse",
+  "air/hkia-cargo-levels.json": "justhodl-air-cargo",
+  "boom/boom-stage-history.json": "justhodl-boom-stage",
+  "data/ops/releases/justhodl-freight-pulse.json": null,
+  "data/ops/releases/justhodl-trade-nowcast.json": null
+ },
+ "/fundamental-census.html": {
+  "data/fundamental-census-history.json": "justhodl-fundamental-census",
+  "data/fundamental-census-matrix.json": "justhodl-fundamental-census",
+  "data/fundamental-census.json": "justhodl-fundamental-census",
+  "data/config-backtest-url.json": null
+ },
+ "/funding-plumbing.html": {
+  "data/funding-plumbing.json": "justhodl-funding-plumbing",
+  "data/funding-plumbing-prev.json": "justhodl-funding-plumbing"
+ },
+ "/global-cycle.html": {
+  "data/global-business-cycle.json": null,
+  "data/ops/releases/justhodl-global-business-cycle.json": null
+ },
+ "/global-flows.html": {
+  "data/global-flows.json": "justhodl-global-flows",
+  "data/providers/mof/weekly-securities.json": "justhodl-global-flows"
+ },
+ "/global-recession.html": {
+  "data/china-liquidity.json": "justhodl-china-liquidity",
+  "data/portwatch.json": "justhodl-portwatch",
+  "data/global-business-cycle.json": "justhodl-global-business-cycle",
+  "data/global-business-cycle-history.json": "justhodl-global-business-cycle",
+  "data/global-business-cycle-composite-history.json": "justhodl-global-business-cycle",
+  "data/global-recession.json": "justhodl-global-recession",
+  "data/warm/portwatch/history/daily-rows.json.gz": "justhodl-portwatch",
+  "data/indicator-bus.json": "justhodl-indicator-bus",
+  "data/china-liquidity-history.json": "justhodl-china-liquidity",
+  "data/oecd-cli.json": "justhodl-oecd-cli",
+  "pboc/afre-flow-cache.json": "justhodl-china-liquidity",
+  "data/ops/releases/justhodl-global-recession.json": null
+ },
+ "/global-sovereign.html": {
+  "data/global-sovereign.json": "justhodl-global-sovereign",
+  "data/global-sovereign-history.json": "justhodl-global-sovereign",
+  "data/global-sovereign-longhistory.json": null,
+  "data/ops/releases/justhodl-global-sovereign.json": null
+ },
+ "/grid-queue.html": {
+  "data/grid-queue.json": "justhodl-grid-queue",
+  "data/archive-indexes/justhodl-grid-queue.json": "justhodl-grid-queue",
+  "data/grid-queue-history.json": "justhodl-grid-queue"
+ },
+ "/groups.html": {
+  "data/market-map.json": "justhodl-market-map",
+  "data/themes.json": "justhodl-market-map",
+  "data/sector-groups.json": "justhodl-market-map"
+ },
+ "/hot-money.html": {
+  "data/hot-money.json": "justhodl-hot-money",
+  "data/hot-money-research/ledger.json": "justhodl-hot-money",
+  "data/providers/tpex/insti-foreign.json": "justhodl-hot-money",
+  "data/providers/twse/bfi82u-foreign.json": "justhodl-hot-money"
+ },
+ "/import-canary.html": {
+  "data/import-canary.json": "justhodl-import-canary",
+  "data/import-canary-history.json": "justhodl-import-canary"
+ },
+ "/industry-rotation.html": {
+  "data/industry-rotation.json": "justhodl-industry-rotation",
+  "data/capex-pulse.json": "justhodl-capex-pulse",
+  "data/share-flows.json": "justhodl-share-flows",
+  "data/forward-orders.json": "justhodl-forward-orders",
+  "data/industry-boom.json": "justhodl-industry-boom",
+  "data/structural-pre-signals.json": "justhodl-structural-pre-signals",
+  "data/finviz-groups.json": "justhodl-finviz-groups",
+  "data/history/capex-pulse.json": "justhodl-capex-pulse",
+  "data/industry-boom-history.json": "justhodl-industry-boom"
+ },
+ "/inflection.html": {
+  "data/liquidity-inflection.json": "justhodl-liquidity-inflection",
+  "data/liquidity-inflection-decisive-call.json": "justhodl-liquidity-inflection",
+  "data/composite-snapshots.json": "justhodl-liquidity-inflection"
+ },
+ "/institutional-footprint.html": {
+  "data/institutional-footprint.json": "justhodl-institutional-footprint",
+  "data/positioning-analog.json": "justhodl-positioning-analog",
+  "data/history/institutional-footprint.json": "justhodl-institutional-footprint"
+ },
+ "/inventory-drawdown.html": {
+  "data/inventory-drawdown.json": "justhodl-inventory-drawdown"
+ },
+ "/lce.html": {
+  "data/china-liquidity.json": "justhodl-china-liquidity",
+  "data/liquidity-credit-engine.json": "justhodl-liquidity-credit-engine",
+  "data/trace-bond-prints.json": "justhodl-bond-trace",
+  "data/gap-metrics.json": "justhodl-gap-metrics",
+  "data/bond-trace.json": "justhodl-bond-trace",
+  "data/cftc-deep-view.json": "justhodl-cftc-deep-view",
+  "data/fed-pivot-factor-trades.json": "justhodl-fed-pivot-factor-router",
+  "data/econ-calendar.json": "justhodl-econ-calendar",
+  "data/cb-stance.json": "justhodl-cb-stance",
+  "data/cross-asset-rv.json": "justhodl-cross-asset-rv",
+  "data/fed-nlp.json": "justhodl-fed-nlp",
+  "data/cftc-all-cache.json": "cftc-futures-positioning-agent",
+  "data/revision-breadth.json": "justhodl-gap-metrics",
+  "regime/current.json": "justhodl-bond-regime-detector",
+  "data/global-m2.json": "justhodl-gap-metrics",
+  "data/miner-margin.json": "justhodl-gap-metrics",
+  "data/bill-share.json": "justhodl-gap-metrics",
+  "data/ofr-fsi.json": "justhodl-gap-metrics",
+  "data/stock-bond-corr.json": "justhodl-gap-metrics",
+  "data/baltic-dry.json": "justhodl-gap-metrics",
+  "data/em-carry.json": "justhodl-gap-metrics",
+  "data/muni-ratio.json": "justhodl-gap-metrics",
+  "data/construction-housing.json": "justhodl-construction-housing",
+  "data/china-liquidity-history.json": "justhodl-china-liquidity",
+  "data/cot-extremes.json": "justhodl-cftc-deep-view",
+  "data/implied-corr.json": "justhodl-gap-metrics",
+  "data/sloos.json": "justhodl-gap-metrics",
+  "data/finra-aggregate-history-v1.json": "justhodl-bond-trace",
+  "data/sifma-issuance.json": "justhodl-gap-metrics",
+  "regime/history.json": "justhodl-bond-regime-detector",
+  "data/cross-asset-rv-history.json": "justhodl-cross-asset-rv",
+  "pboc/afre-flow-cache.json": "justhodl-china-liquidity",
+  "data/gap-est-snapshots.json": "justhodl-gap-metrics"
+ },
+ "/liquidity-reversal.html": {
+  "data/liquidity-reversal.json": "justhodl-liquidity-reversal",
+  "data/reversal-research/migration.json": "justhodl-liquidity-reversal"
+ },
+ "/liquidity.html": {
+  "data/liquidity-flow.json": null
+ },
+ "/llm-cost.html": {
+  "data/llm-cost.json": "justhodl-llm-cost-dashboard",
+  "data/llm-cost-audit.json": null
+ },
+ "/ma-crosses.html": {
+  "data/finviz-signals.json": "justhodl-finviz-signals"
+ },
+ "/ma200-radar.html": {
+  "data/crypto-ma200.json": "justhodl-crypto-ma200",
+  "data/ma200-reclaim.json": "justhodl-ma200-reclaim",
+  "data/_ma200/closes.json": "justhodl-ma200-reclaim",
+  "data/_ma200/crypto-closes.json": "justhodl-crypto-ma200"
+ },
+ "/macro-economic-data.html": {},
+ "/macro-predict.html": {
+  "data/macro-predict.json": "justhodl-macro-predict",
+  "data/warm/blackswan/stoxx_V2TX.json": "justhodl-macro-predict"
+ },
+ "/market-extremes.html": {
+  "data/market-extremes.json": "justhodl-market-extremes",
+  "data/market-extremes-history.json": "justhodl-market-extremes"
+ },
+ "/market-leaders.html": {
+  "data/accumulation-radar.json": "justhodl-accumulation-radar"
+ },
+ "/market-machine.html": {
+  "data/market-machine-history.json": "justhodl-market-machine",
+  "data/market-machine.json": "justhodl-market-machine"
+ },
+ "/market-map.html": {
+  "data/sector-groups.json": "justhodl-market-map",
+  "data/themes.json": "justhodl-market-map",
+  "data/market-map.json": "justhodl-market-map"
+ },
+ "/master-board.html": {
+  "data/best-setups.json": "justhodl-best-setups",
+  "data/bond-vol.json": "justhodl-bond-vol",
+  "data/crypto-cycle-risk.json": "justhodl-crypto-cycle-risk",
+  "data/funding-plumbing.json": "justhodl-funding-plumbing",
+  "data/funding-plumbing-prev.json": "justhodl-funding-plumbing",
+  "data/crypto-cycle-risk-prev.json": "justhodl-crypto-cycle-risk"
+ },
+ "/metals-miners.html": {
+  "data/gap-metrics.json": "justhodl-gap-metrics",
+  "data/commodity-curves.json": "justhodl-commodity-curves",
+  "data/revision-breadth.json": "justhodl-gap-metrics",
+  "data/sloos.json": "justhodl-gap-metrics",
+  "data/global-m2.json": "justhodl-gap-metrics",
+  "data/bill-share.json": "justhodl-gap-metrics",
+  "data/ofr-fsi.json": "justhodl-gap-metrics",
+  "data/stock-bond-corr.json": "justhodl-gap-metrics",
+  "data/baltic-dry.json": "justhodl-gap-metrics",
+  "data/em-carry.json": "justhodl-gap-metrics",
+  "data/muni-ratio.json": "justhodl-gap-metrics",
+  "data/implied-corr.json": "justhodl-gap-metrics",
+  "data/miner-margin.json": "justhodl-gap-metrics",
+  "data/peru-copper.json": "justhodl-peru-copper",
+  "data/sifma-issuance.json": "justhodl-gap-metrics",
+  "screener/metals-miners.json": "justhodl-metals-miners",
+  "data/gap-est-snapshots.json": "justhodl-gap-metrics"
+ },
+ "/momentum.html": {
+  "data/finviz-signals.json": "justhodl-finviz-signals",
+  "data/momentum-scanner.json": "justhodl-momentum-scanner"
+ },
+ "/narrative.html": {
+  "data/narrative-density.json": "justhodl-narrative-density-tracker"
+ },
+ "/nobrainers.html": {
+  "data/nobrainers.json": "justhodl-asymmetric-hunter",
+  "data/nobrainers-rationale.json": "justhodl-nobrainer-rationale"
+ },
+ "/nowcast-desk.html": {
+  "data/nowcast-desk.json": "justhodl-nowcast-desk"
+ },
+ "/ofr.html": {
+  "data/settlement-fails.json": "justhodl-settlement-fails",
+  "data/gap-metrics.json": "justhodl-gap-metrics",
+  "data/revision-breadth.json": "justhodl-gap-metrics",
+  "data/sloos.json": "justhodl-gap-metrics",
+  "data/global-m2.json": "justhodl-gap-metrics",
+  "data/miner-margin.json": "justhodl-gap-metrics",
+  "data/bill-share.json": "justhodl-gap-metrics",
+  "data/stock-bond-corr.json": "justhodl-gap-metrics",
+  "data/baltic-dry.json": "justhodl-gap-metrics",
+  "data/em-carry.json": "justhodl-gap-metrics",
+  "data/muni-ratio.json": "justhodl-gap-metrics",
+  "data/implied-corr.json": "justhodl-gap-metrics",
+  "data/fails-research/migration.json": "justhodl-settlement-fails",
+  "data/sifma-issuance.json": "justhodl-gap-metrics",
+  "data/ofr-fsi.json": "justhodl-gap-metrics",
+  "data/gap-est-snapshots.json": "justhodl-gap-metrics",
+  "data/ofr-stfm.json": null,
+  "data/history/ofr-stfm-charts.json": null
+ },
+ "/options-confluence.html": {
+  "data/options-confluence.json": "justhodl-options-confluence"
+ },
+ "/orderbook.html": {
+  "data/backlog.json": "justhodl-backlog",
+  "data/momentum-scanner.json": "justhodl-momentum-scanner",
+  "data/forward-orders.json": "justhodl-forward-orders",
+  "data/backlog-mined.json": "justhodl-backlog-miner",
+  "data/backlog-coverage-cache.json": "justhodl-backlog"
+ },
+ "/pairs.html": {
+  "data/pairs-scanner.json": "justhodl-pairs-scanner"
+ },
+ "/panels.html": {
+  "data/wl-engines.json": "justhodl-wl-engines",
+  "data/wl-fusion.json": "justhodl-wl-fusion",
+  "data/playbook-rules-public.json": "justhodl-playbook-engine",
+  "data/wl-predictions.json": "justhodl-wl-engines",
+  "data/thesis-state-v2.json.gz": "justhodl-wl-engines"
+ },
+ "/phases.html": {
+  "data/phase-detector.json": "justhodl-phase-detector"
+ },
+ "/physical-economy.html": {
+  "data/physical-economy.json": "justhodl-physical-econ",
+  "data/physical-economy-history.json": "justhodl-physical-econ"
+ },
+ "/physical-trade.html": {
+  "data/global-business-cycle.json": "justhodl-global-business-cycle",
+  "data/portwatch.json": "justhodl-portwatch",
+  "data/global-business-cycle-history.json": "justhodl-global-business-cycle",
+  "data/warm/portwatch/history/daily-rows.json.gz": "justhodl-portwatch",
+  "data/global-business-cycle-composite-history.json": "justhodl-global-business-cycle"
+ },
+ "/plumbing.html": {
+  "data/plumbing-stress.json": null,
+  "data/plumbing-history.json": null
+ },
+ "/political.html": {
+  "data/lobbying-intel.json": "justhodl-lobbying-intel",
+  "data/political-stocks.json": "justhodl-political-stocks",
+  "data/congress-direct.json": "justhodl-congress-direct",
+  "data/congress-party-map.json": "justhodl-political-stocks",
+  "data/quiver-congress-cache.json": "justhodl-political-stocks",
+  "data/quiver-lobbying-cache.json": "justhodl-lobbying-intel"
+ },
+ "/portwatch.html": {
+  "data/portwatch.json": "justhodl-portwatch",
+  "data/warm/portwatch/history/daily-rows.json.gz": "justhodl-portwatch"
+ },
+ "/ppi-acceleration.html": {
+  "data/ppi-acceleration.json": "justhodl-ppi-acceleration"
+ },
+ "/primary-dealers.html": {
+  "data/nyfed-primary-dealer.json": "justhodl-nyfed-pd",
+  "data/config/nyfed-pd-spec.json": "justhodl-nyfed-pd",
+  "data/history/nyfed-pd-corp.json": "justhodl-nyfed-pd",
+  "data/dealer-research/migration.json": "justhodl-nyfed-pd",
+  "data/history/nyfed-pd.json": "justhodl-nyfed-pd"
+ },
+ "/regime-map.html": {
+  "data/regime-map.json": "justhodl-regime-map",
+  "data/regime-map-prev.json": "justhodl-regime-map"
+ },
+ "/repo.html": {
+  "data/nyfed-primary-dealer.json": "justhodl-nyfed-pd",
+  "data/repo.json": "justhodl-repo",
+  "data/repo-market.json": "justhodl-repo-market",
+  "data/warm/nyfed-markets/rp-repo-history.json.gz": "justhodl-repo",
+  "data/config/nyfed-pd-spec.json": "justhodl-nyfed-pd",
+  "data/warm/nyfed-markets/rates/bgcr.json.gz": "justhodl-repo",
+  "data/warm/nyfed-markets/rates/sofr.json.gz": "justhodl-repo",
+  "data/warm/nyfed-markets/rates/tgcr.json.gz": "justhodl-repo",
+  "data/history/nyfed-pd-corp.json": "justhodl-nyfed-pd",
+  "data/warm/fred-scoped/Dollar_TradeWeighted/DTWEXAFEGS.json": "justhodl-repo",
+  "data/warm/fred-scoped/Dollar_TradeWeighted/DTWEXBGS.json": "justhodl-repo",
+  "data/warm/fred-scoped/Dollar_TradeWeighted/DTWEXEMEGS.json": "justhodl-repo",
+  "data/warm/fred-scoped/Dollar_TradeWeighted/RTWEXBGS.json": "justhodl-repo",
+  "data/warm/fred-scoped/Dollar_TradeWeighted/TWEXAFEGSMTH.json": "justhodl-repo",
+  "data/warm/fred-scoped/Dollar_TradeWeighted/TWEXBGSMTH.json": "justhodl-repo",
+  "data/warm/fred-scoped/Dollar_TradeWeighted/TWEXEMEGSMTH.json": "justhodl-repo",
+  "data/warm/fred-scoped/Dollar_TradeWeighted/DTWEXB.json": "justhodl-repo",
+  "data/warm/fred-scoped/Dollar_TradeWeighted/DTWEXM.json": "justhodl-repo",
+  "data/warm/official-yields/de-10y-bbk.json": "justhodl-repo",
+  "data/warm/official-yields/ea-aaa-10y-ecb.json": "justhodl-repo",
+  "data/dealer-research/migration.json": "justhodl-nyfed-pd",
+  "data/repo-market-history.json": "justhodl-repo-market",
+  "data/warm/dtcc-fails/agency.json": "justhodl-repo",
+  "data/warm/dtcc-fails/treasury.json": "justhodl-repo",
+  "data/history/nyfed-pd.json": "justhodl-nyfed-pd"
+ },
+ "/resilience.html": {
+  "data/signal-scorecard.json": "justhodl-signal-scorecard",
+  "data/political-stocks.json": "justhodl-political-stocks",
+  "data/theme-momentum.json": "justhodl-theme-rotation-engine",
+  "data/sector-heatmap.json": "justhodl-sector-heatmap",
+  "data/merger-arb.json": "justhodl-merger-arb",
+  "data/pairs-arb.json": "justhodl-pairs-arb",
+  "data/spinoff-desk.json": "justhodl-spinoff-desk",
+  "data/themes-detected.json": "justhodl-theme-detector",
+  "data/theme-rotation.json": "justhodl-theme-rotation",
+  "data/supply-chain-linkage.json": "justhodl-supply-chain-linkage",
+  "data/patent-velocity.json": "justhodl-patent-velocity",
+  "data/resilience.json": "justhodl-resilience",
+  "data/ticker-trends.json": "justhodl-ticker-trends",
+  "data/engine-alpha.json": "justhodl-signal-scorecard",
+  "data/stocktwits.json": "justhodl-stocktwits",
+  "data/quiver-congress-cache.json": "justhodl-political-stocks",
+  "data/theme-rotation-state.json": "justhodl-theme-rotation-engine",
+  "data/congress-party-map.json": "justhodl-political-stocks"
+ },
+ "/risk-regime.html": {
+  "data/risk-regime.json": "justhodl-risk-regime",
+  "data/risk-regime-state.json": "justhodl-risk-regime"
+ },
+ "/sector-tilt.html": {
+  "data/sector-tilt.json": "justhodl-sector-tilt"
+ },
+ "/sectors.html": {
+  "data/sector-rotation.json": "justhodl-sector-rotation"
+ },
+ "/share-flows.html": {
+  "data/share-flows.json": "justhodl-share-flows"
+ },
+ "/signal-board.html": {
+  "data/fifx-vol-history.json": "justhodl-fifx-vol-migration",
+  "data/sizing.json": "justhodl-sizing-engine",
+  "data/fifx-vol.json": "justhodl-fifx-vol-migration",
+  "data/signal-board.json": "justhodl-signal-board"
+ },
+ "/smart-money.html": {
+  "data/smart-money-clusters.json": "justhodl-smart-money-cluster"
+ },
+ "/snb-detail.html": {
+  "data/snb-detail.json": "justhodl-snb-detail"
+ },
+ "/sovereign-stress.html": {
+  "data/sovereign-stress.json": "justhodl-sovereign-stress",
+  "data/sovereign-gssi.json": "justhodl-sovereign-stress",
+  "data/sovereign-stress-history.json": "justhodl-sovereign-stress"
+ },
+ "/strategist.html": {
+  "data/strategist.json": "justhodl-strategist"
+ },
+ "/supply-chain.html": {
+  "data/supply-chain-graph.json": "justhodl-supply-chain-graph",
+  "data/refining-stress.json": "justhodl-refining-stress",
+  "data/polygon-related-graph.json": "justhodl-supply-chain-graph"
+ },
+ "/tail-risk.html": {
+  "data/tail-risk.json": "justhodl-tail-risk",
+  "data/tail-risk-history.json": "justhodl-tail-risk"
+ },
+ "/term-premium.html": {
+  "data/term-premium.json": "justhodl-term-premium"
+ },
+ "/themes.html": {
+  "data/momentum-themes.json": "justhodl-theme-classifier",
+  "data/theme-momentum.json": "justhodl-theme-rotation-engine",
+  "data/theme-second-wave.json": "justhodl-theme-second-wave",
+  "data/market-map.json": "justhodl-market-map",
+  "data/sector-groups.json": "justhodl-market-map",
+  "data/theme-rotation-state.json": "justhodl-theme-rotation-engine",
+  "data/themes.json": "justhodl-market-map"
+ },
+ "/tradingview.html": {
+  "data/domain-barometers.json": "justhodl-domain-barometers",
+  "data/tradingview.json": "justhodl-tradingview",
+  "data/warm/archived-fred/_index.json": "justhodl-tv-notes-ingest",
+  "data/warm/tv-bars/_index.json": "justhodl-tv-notes-ingest",
+  "data/tv-watchlists.json": "justhodl-tv-notes-ingest"
+ },
+ "/treasury-noise.html": {
+  "data/gap-metrics.json": "justhodl-gap-metrics",
+  "data/revision-breadth.json": "justhodl-gap-metrics",
+  "data/sloos.json": "justhodl-gap-metrics",
+  "data/global-m2.json": "justhodl-gap-metrics",
+  "data/miner-margin.json": "justhodl-gap-metrics",
+  "data/ofr-fsi.json": "justhodl-gap-metrics",
+  "data/stock-bond-corr.json": "justhodl-gap-metrics",
+  "data/baltic-dry.json": "justhodl-gap-metrics",
+  "data/em-carry.json": "justhodl-gap-metrics",
+  "data/muni-ratio.json": "justhodl-gap-metrics",
+  "data/implied-corr.json": "justhodl-gap-metrics",
+  "data/sifma-issuance.json": "justhodl-gap-metrics",
+  "data/bill-share.json": "justhodl-gap-metrics",
+  "data/treasury-noise-history.json": "justhodl-treasury-noise",
+  "data/gap-est-snapshots.json": "justhodl-gap-metrics",
+  "data/treasury-noise.json": "justhodl-treasury-noise"
+ },
+ "/universe-heatmap.html": {},
+ "/upside-radar.html": {
+  "data/upside-radar.json": "justhodl-upside-radar"
+ },
+ "/whales.html": {
+  "data/whales.json": "justhodl-whales"
+ },
+ "/why-cross-signal.html": {
+  "data/master-ranker.json": "justhodl-master-ranker",
+  "data/insider-trades.json": "justhodl-insider-trades",
+  "data/compound-signals.json": "justhodl-compound-aggregator",
+  "data/revenue-acceleration.json": "justhodl-revenue-acceleration",
+  "data/momentum-breakout.json": "justhodl-momentum-breakout",
+  "data/microcap-float-squeeze.json": "justhodl-microcap-float-squeeze",
+  "data/eps-revision-velocity.json": "justhodl-eps-revision-velocity",
+  "flow-data.json": "justhodl-options-flow",
+  "opportunities/asymmetric-equity.json": "justhodl-asymmetric-scorer",
+  "data/asymmetric-scorer.json": "justhodl-asymmetric-scorer",
+  "data/8k-filings.json": "justhodl-sec-8k",
+  "data/pead-signals.json": "justhodl-pead-detector",
+  "data/squeeze-pretrigger.json": "justhodl-squeeze-pretrigger",
+  "data/nobrainers.json": "justhodl-asymmetric-hunter",
+  "data/theme-tiers.json": "justhodl-theme-tier-classifier",
+  "data/smart-money-clusters.json": "justhodl-smart-money-cluster",
+  "data/pre-pump-signals.json": "justhodl-pre-pump-detector",
+  "data/deep-value.json": "justhodl-deep-value-screener",
+  "data/market-map.json": "justhodl-market-map",
+  "data/prime-convergence.json": "justhodl-compound-aggregator",
+  "data/sector-groups.json": "justhodl-market-map",
+  "data/insider-trades-full.json": "justhodl-insider-trades",
+  "data/themes.json": "justhodl-market-map",
+  "data/compound-history.json": "justhodl-compound-aggregator",
+  "data/compound-signals-state.json": "justhodl-compound-aggregator",
+  "data/compound-firstseen.json": "justhodl-compound-aggregator"
+ },
+ "/why.html": {
+  "data/insider-radar.json": null,
+  "data/finra-short.json": null,
+  "data/congress-direct.json": null,
+  "data/bottom.json": null,
+  "data/estimate-revisions.json": null,
+  "data/futures-research.json": null,
+  "data/fundamental-census-matrix.json": null,
+  "data/fundgraph/config.json": null,
+  "data/master-ranker.json": null,
+  "data/news-velocity.json": null,
+  "data/industry-case.json": null,
+  "data/deal-scanner.json": null,
+  "data/signal-backtest.json": null,
+  "data/alpha-brief.json": null,
+  "data/forward-orders.json": null,
+  "data/behavior-mirror.json": null,
+  "data/forensic-screen.json": null,
+  "data/news-wire-state.json": null,
+  "data/share-flows.json": null,
+  "data/gdelt-buzz.json": null,
+  "data/capex-pulse.json": null,
+  "data/accumulation-radar.json": null,
+  "data/chokepoint.json": null,
+  "data/short-interest.json": null,
+  "data/trend-reversal.json": null,
+  "data/13f-flows-by-ticker.json": null,
+  "data/provider-fund-flow-research.json": null,
+  "data/industry-boom.json": null,
+  "data/best-setups.json": null,
+  "data/fundgraph/sector-medians.json": null,
+  "data/buzz-velocity.json": null,
+  "data/dark-pool.json": null,
+  "data/buyback-engine.json": null,
+  "data/ai-rerating-radar.json": null,
+  "data/industry-rotation.json": null,
+  "data/sec-filings-intel.json": null,
+  "data/tape-truth.json": null
+ },
+ "/yield-curve.html": {
+  "data/yield-curve.json": "justhodl-yield-curve",
+  "data/us10y-sentinel.json": "justhodl-us10y-sentinel",
+  "data/episode-reference.json": "justhodl-episode-reference"
+ }
+}

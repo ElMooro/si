@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World growth monitor: every country's GDP growth beside inflation and its stock market — JustHodl AI</title>
+<meta name="description" content="Every country's real GDP growth each quarter, the way Bloomberg's world economic monitor shows it: the quarter and its annual rate, growth on a year, its place in history, two quarters of shrinking, beside inflation, the real policy rate and the stock market, from the OECD.">
+<meta name="jh-primary-engine" content="justhodl-world-growth">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M18 78V52h12v26zM38 78V34h12v44zM58 78V44h12v34zM78 78V22h-0z' fill='%234da3ff'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}h3{font-size:13.5px;margin:14px 0 4px}section{scroll-margin-top:64px}
+a{color:var(--acc)}#wg-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#wg-read{background:var(--bg1);border:1px solid var(--line);border-left:3px solid #2fbf71;border-radius:10px;padding:12px 14px;margin:8px 0;max-width:1100px;font-size:14px;line-height:1.55}
+#wg-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:10px 0}.wg-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.wg-tile .k{font-size:11.5px;color:var(--tx3)}.wg-tile .v{font:600 18px var(--mono);margin:3px 0}.wg-tile .x{font-size:11.5px;color:var(--tx2)}
+.wg-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
+.wg-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+#wg-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--tx)}#wg-tip[hidden]{display:none}
+.wg-t{border-collapse:collapse;width:100%;font-size:12.5px;font-family:var(--mono)}.wg-t th,.wg-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.wg-t thead th{position:sticky;top:0;background:var(--bg1);color:var(--tx2);font-weight:500;z-index:1}.wg-t .l{text-align:left}.wg-t tbody th{font-weight:500}
+.wg-t tr.bench th,.wg-t tr.bench td{background:#0f1622}.wg-t tr.pick{cursor:pointer}.wg-t tr.pick:hover{background:#121621}.up{color:#2fbf71}.dn{color:#ff5c6c}.mut{color:var(--tx3)}
+.wg-svg{width:100%;height:auto;display:block;margin:6px 0}.wg-svg .ax{fill:var(--tx3);font:10.5px var(--mono)}
+.wg-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:860px){.wg-two{grid-template-columns:1fr}}
+.wg-bar{display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;font:12.5px var(--mono);padding:3px 0;cursor:pointer}.wg-bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wg-bar .bk{background:#11141a;border-radius:4px;height:12px;overflow:hidden}.wg-bar .bk i{display:block;height:100%}.buy .bk i{background:#2fbf71}.sell .bk i{background:#ff5c6c}.wg-bar .vl{text-align:right}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}h1{font-size:19px}.wg-bar{grid-template-columns:110px 1fr 80px}}
+.wg-key{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--tx2);margin:2px 0 8px}.wg-key i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
+.am{color:#d28e05}.wg-btns{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.wg-btns button{background:var(--bg1);border:1px solid var(--line);color:var(--tx2);border-radius:7px;padding:5px 10px;font-size:12.5px;cursor:pointer}.wg-btns button.on{border-color:#ff9f43;color:var(--tx)}
+.wg-heat td{padding:3px 4px;font-size:11px;text-align:center;min-width:26px}.wg-heat th{padding:3px 6px}
+.wg-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:860px){.wg-two{grid-template-columns:1fr}}
+.wg-mv{display:grid;grid-template-columns:1fr 150px 60px;gap:8px;font:12.5px var(--mono);padding:4px 0;border-bottom:1px solid var(--line);cursor:pointer}.wg-mv .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wg-mv .vl{text-align:right}.wg-mv.upm .vl{color:#ff5c6c}.wg-mv.dnm .vl{color:#2fbf71}
+
+.wg-t tr.sec th{background:#0b0e14;color:var(--tx2);text-align:left;font-family:Inter,system-ui,sans-serif;font-size:12px;padding-top:9px}
+.wg-t th.l1{padding-left:18px}.wg-t th.l2{padding-left:30px}.wg-t th.l3{padding-left:42px;color:var(--tx2)}
+.wg-pct{display:inline-block;width:46px;height:8px;background:#11141a;border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden}.wg-pct i{display:block;height:100%;background:#ff9f43}
+.wg-lg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--tx2);margin:2px 0 8px}.wg-lg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.wg-bar.pos .bk i{background:#2fbf71}.wg-bar.neg .bk i{background:#ff5c6c}
+</style></head><body>
+<div class="wrap">
+<h1>World growth monitor</h1>
+<p class="sub">Every country's real GDP growth each quarter, the way Bloomberg's world economic monitor shows it: the quarter's growth and its annual rate, growth on a year now and a year ago, its place in its own history since 1996 and two quarters of shrinking in a row, beside the country's inflation, real policy rate and stock market. The US and the world first, then the fastest growing.</p>
+<div id="wg-status">Loading…</div>
+<div id="wg-read">Loading the OECD figures…</div>
+<div id="wg-tiles"></div>
+
+<section id="s-countries" data-jh-sec="1">
+  <h2>Every country <span>real GDP, %; quarter against the quarter before and its annual rate; growth on a year; press a country for its history</span></h2>
+  <div class="wg-scroll" id="wg-co"></div>
+</section>
+
+<section id="s-one" data-jh-sec="2">
+  <h2 id="wg-one-h">United States</h2>
+  <div class="wg-lg"><span><i style="background:#2fbf71"></i>growth on a year</span><span><i style="background:#4da3ff"></i>quarter's growth at an annual rate</span></div>
+  <div id="wg-one"></div>
+</section>
+
+<section id="s-map" data-jh-sec="3">
+  <h2>Growth against inflation <span>each dot a country: across, growth on a year; up, inflation; top left is the hard place</span></h2>
+  <div id="wg-map"></div>
+</section>
+
+<section id="s-years" data-jh-sec="4">
+  <h2>The world year by year <span>bars: the middle country's growth; line: the G20; dots: share of countries that shrank two quarters in a row</span></h2>
+  <div id="wg-years"></div>
+</section>
+
+<section id="s-test" data-jh-sec="5">
+  <h2>Did faster growth come before better stock markets? <span>each quarter, once its figure is out, the fastest speeding-up third of countries against the slowest third, their stock markets over the next 6 months</span></h2>
+  <div id="wg-test"></div>
+</section>
+
+<section id="s-method" data-jh-sec="6"><h2>Method and sources</h2>
+  <p class="wg-note">Growth is real GDP, seasonally adjusted, as the OECD publishes it today (later revisions included, so the past reads cleaner than it did at the time). The quarter's growth is against the quarter before; its annual rate compounds it over four quarters. Shrinking two quarters in a row is the common shorthand for a recession, not an official call. Inflation and the real policy rate come from the world inflation book (BIS). Stock markets are each country's main index in its own currency, price only; only their percentage moves are shown. The test counts a quarter's figure as known 75 days after the quarter ends, ranks countries by how much their growth on a year changed against a year before, looks at 2006 to 2015 and judges 2016 onward. Source: OECD (2026), Quarterly National Accounts, real GDP growth (OECD Data Explorer), licensed CC BY 4.0; inflation and policy rates: Bank for International Settlements (BIS). Arranged and tested by JustHodl. See also <a href="/world-inflation.html">World inflation and real rates</a>, <a href="/unemployment.html">Unemployment worldwide</a>, <a href="/econ-forecasts.html">Economic forecasts</a> and <a href="/global-cycle.html">Global business cycle</a>.</p>
+</section>
+</div>
+<div id="wg-tip" hidden></div>
+<script src="/jh-world-growth.js?v=20261231"></script>
+<script>JHWorldGrowth.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

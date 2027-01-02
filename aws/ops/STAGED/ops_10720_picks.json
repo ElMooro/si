@@ -1,0 +1,7 @@
+{
+ "ECONOMICS:AUM3": {"kind": "route", "target": "lib:ns-rba/DMAM3S", "scale": 1000000000.0, "name": "Australia Money Supply M3", "why": "Reserve Bank of Australia M3, seasonally adjusted, A$ billions (equal to TradingView's Dec 23 value 3,525.3bn, ops 10719)"},
+ "ECONOMICS:EGM2": {"kind": "route", "target": "lib:ns-imf-money/EGY.DCORP_L_BM_XDC.M", "name": "Egypt Money Supply M2", "why": "IMF monthly money statistics, broad money (equal to TradingView's Dec 23 value, ops 10719)"},
+ "ECONOMICS:IDM2": {"kind": "route", "target": "lib:ns-imf-money/IDN.BM_MAI_XDC.M", "name": "Indonesia Money Supply M2", "why": "IMF monthly money statistics, broad money national presentation (equal to TradingView's Dec 23 value, ops 10719)"},
+ "ECONOMICS:PKM3": {"kind": "route", "target": "lib:ns-imf-money/PAK.BM_MAI_XDC.M", "name": "Pakistan Money Supply M3", "why": "IMF monthly money statistics, broad money national presentation (equal to TradingView's Dec 23 value, ops 10719)"},
+ "TVC:NDQ": {"kind": "yahoo", "symbol": "^NDX", "name": "Nasdaq-100 index", "why": "same index under its Yahoo code; TradingView's scanner gives no value for TVC:NDQ to compare (ops 10719)"}
+}

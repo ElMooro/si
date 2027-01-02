@@ -1,0 +1,5966 @@
+# ops 7496 - engine documents for the desktop app (read only)
+
+**Status:** success  
+**Duration:** 2.1s  
+**Finished:** 2026-12-11T23:36:17+00:00  
+
+## Data
+
+| documents |
+|---|
+| 16 |
+
+## Log
+## data/market-tape.json
+
+- `23:36:15` size 11836 bytes, written 1.7 h ago
+- `23:36:15` .schema_version: str  "2.0"
+- `23:36:15` .generated: str  "2026-12-11T21:51:16.841987+00:00"
+- `23:36:15` .generated_at: str  "2026-12-11T21:51:16.841987+00:00"
+- `23:36:15` .items: list[8]  
+- `23:36:15`   first: {"value": 7065.91, "chg_pct": 0.27446, "change_basis": "provider_previous_close", "observation_date": "2026-12-11", "observed_at": "2026-12-11T20:59:54+00:00", "received_at": "2026-12-11T21:51:17.175084+00:00", "provider_symbol": "^GSPC", "source": "FMP", "src": "FMP:^GSPC", "definition": "S&P 500", "evidence": {"quote": {"contract": "source-evidence.v1", "key": "data/evidence/fmp/cde4427b7a34b7ea…
+- `23:36:15` .n: int  8
+- `23:36:15` .gaps: list[2]  
+- `23:36:15`   first: {"label": "CN GDP nominal YoY", "symbol": "CNGDPYY", "reason": "current verified definition unavailable", "last_observation_date": "2023-07-01"}
+- `23:36:15` ._data_quality: str  "identified_and_dated"
+- `23:36:15` .quality: dict[2]  
+- `23:36:15`   .quality.status: str  "partial"
+- `23:36:15`   .quality.missing_count: int  2
+- `23:36:15` .bus_tape: dict[4]  
+- `23:36:15`   .bus_tape.marker: str  "macro-contract.v1"
+- `23:36:15`   .bus_tape.source_generated_at: str  "2026-12-11T14:01:22.440077+00:00"
+- `23:36:15`   .bus_tape.source_sha256: str  "d90f90a1e888230669baedff1c2b74642aaa18a27ab7fdc2d48a98855d6b84a5"
+- `23:36:15`   .bus_tape.added: list[1]  
+- `23:36:15`     first: "US CPI SA YoY"
+- `23:36:15` .sizing_eligible: bool  false
+## data/catalyst-calendar.json
+
+- `23:36:15` size 93272 bytes, written 11.6 h ago
+- `23:36:15` .schema_version: str  "1.1"
+- `23:36:15` .method: str  "catalyst_calendar_v2"
+- `23:36:15` .version: str  "2.1.0"
+- `23:36:15` .as_of: str  "2026-12-11T12:00:22+00:00"
+- `23:36:15` .window_days: int  60
+- `23:36:15` .n_events: int  181
+- `23:36:15` .n_ahead: int  142
+- `23:36:15` .n_past: int  39
+- `23:36:15` .events: list[181]  
+- `23:36:15`   first: {"date": "2026-11-06", "time": null, "type": "EARNINGS_ACTUAL", "title": "MCD reported", "subtitle": "earnings reported \u00b7 1d reaction +1.8%", "impact": "LOW", "source": "Benzinga (via Massive) \u2014 actual results", "url": null, "size_billions": null, "ticker": "MCD", "period_end": "2026-09-30", "eps_actual": 3.51, "eps_estimate": null, "eps_surprise_pct": null, "revenue_actual": 7157000000,…
+- `23:36:15` .by_type: dict[14]  
+- `23:36:15`   .by_type.EARNINGS_ACTUAL: int  26
+- `23:36:15`   .by_type.GOV_CONTRACT: int  12
+- `23:36:15`   .by_type.TAIWAN_SALES: int  2
+- `23:36:15`   .by_type.EARNINGS: int  42
+- `23:36:15`   .by_type.ECON: int  84
+- `23:36:15`   .by_type.IPO: int  2
+- `23:36:15`   .by_type.FOMC: int  2
+- `23:36:15`   .by_type.VIX_EXPIRY: int  2
+- `23:36:15`   .by_type.REBALANCE: int  1
+- `23:36:15`   .by_type.WITCHING: int  1
+- `23:36:15`   .by_type.MARKET_HOLIDAY: int  4
+- `23:36:15`   .by_type.QUARTER_END: int  1
+- `23:36:15`   .by_type.BANK_EARNINGS: int  1
+- `23:36:15`   .by_type.OPEX: int  1
+- `23:36:15` .by_type_ahead: dict[12]  
+- `23:36:15`   .by_type_ahead.BANK_EARNINGS: int  1
+- `23:36:15`   .by_type_ahead.EARNINGS: int  42
+- `23:36:15`   .by_type_ahead.ECON: int  84
+- `23:36:15`   .by_type_ahead.FOMC: int  2
+- `23:36:15`   .by_type_ahead.IPO: int  2
+- `23:36:15`   .by_type_ahead.MARKET_HOLIDAY: int  4
+- `23:36:15`   .by_type_ahead.OPEX: int  1
+- `23:36:15`   .by_type_ahead.QUARTER_END: int  1
+- `23:36:15`   .by_type_ahead.REBALANCE: int  1
+- `23:36:15`   .by_type_ahead.TAIWAN_SALES: int  1
+- `23:36:15`   .by_type_ahead.VIX_EXPIRY: int  2
+- `23:36:15`   .by_type_ahead.WITCHING: int  1
+- `23:36:15` .by_source: dict[17]  
+- `23:36:15`   .by_source.FOMC: int  2
+- `23:36:15`   .by_source.AUCTION: int  0
+- `23:36:15`   .by_source.WITCHING: int  1
+- `23:36:15`   .by_source.REBALANCE: int  1
+- `23:36:15`   .by_source.BANK_EARNINGS: int  1
+- `23:36:15`   .by_source.EARNINGS: int  42
+- `23:36:15`   .by_source.EARNINGS_ACTUAL: int  26
+- `23:36:15`   .by_source.FDA: int  0
+- `23:36:15`   .by_source.GOV_CONTRACT: int  12
+- `23:36:15`   .by_source.ECON: int  90
+- `23:36:15`   .by_source.IPO: int  2
+- `23:36:15`   .by_source.LOCKUP: int  0
+- `23:36:15`   .by_source.QUARTER_END: int  1
+- `23:36:15`   .by_source.TAIWAN_SALES: int  2
+- `23:36:15`   .by_source.MARKET_HOLIDAY: int  4
+- `23:36:15`   .by_source.OPEX: int  1
+- `23:36:15`   .by_source.VIX_EXPIRY: int  2
+- `23:36:15` .sources: list[19]  
+- `23:36:15`   first: {"source": "FOMC", "events": 2, "document": "Federal Reserve schedule (in the engine)", "hours_old": null, "note": null}
+- `23:36:15` .high_impact_next_7d: int  28
+- `23:36:15` .high_impact_next_30d: int  29
+- `23:36:15` .duration_s: float  4.0
+## data/risk-regime.json
+
+- `23:36:15` size 148096 bytes, written 1.5 h ago
+- `23:36:15` .blocks_used: list[0]  
+- `23:36:15` .call: NoneType  null
+- `23:36:15` .calls_eligible: bool  false
+- `23:36:15` .capital_inflows: dict[0]  
+- `23:36:15` .components: dict[4]  
+- `23:36:15`   .components.credit: dict[4]  
+- `23:36:15`     .components.credit.chg_5d_bp: NoneType  null
+- `23:36:15`     .components.credit.hy_oas: float  3.76
+- `23:36:15`     .components.credit.note: str  "Deprecated ambiguous summaries withheld; dated calculations are in measurements."
+- `23:36:15`     .components.credit.pctile: NoneType  null
+- `23:36:15`   .components.fx: dict[2]  
+- `23:36:15`     .components.fx.fx_roro_score: NoneType  null
+- `23:36:15`     .components.fx.regime: str  "UNQUALIFIED"
+- `23:36:15`   .components.options: dict[2]  
+- `23:36:15`     .components.options.HYG: dict[2]  
+- `23:36:15`     .components.options.SPY: dict[2]  
+- `23:36:15`   .components.vix: dict[3]  
+- `23:36:15`     .components.vix.term_structure: float  0.4
+- `23:36:15`     .components.vix.vix: float  26.23
+- `23:36:15`     .components.vix.vix_3m: float  25.83
+- `23:36:15` .context: dict[27]  
+- `23:36:15`   .context.bank-stress: dict[10]  
+- `23:36:15`     .context.bank-stress.calls_eligible: bool  false
+- `23:36:15`     .context.bank-stress.declared_quality: str  "unverified"
+- `23:36:15`     .context.bank-stress.execution_eligible: bool  false
+- `23:36:15`     .context.bank-stress.original_provider_verified: bool  false
+- `23:36:15`     .context.bank-stress.role: str  "linked_context_only"
+- `23:36:15`     .context.bank-stress.sizing_eligible: bool  false
+- `23:36:15`     .context.bank-stress.source: str  "data/bank-stress.json"
+- `23:36:15`     .context.bank-stress.source_generated_at: str  "2026-12-11T15:01:06.220253+00:00"
+- `23:36:15`     .context.bank-stress.source_packet_sha256: str  "d59b16b11b9eed9936ff85ea7d422183a69f4d9602ebcbbd3751e67233038fab"
+- `23:36:15`     .context.bank-stress.version: NoneType  null
+- `23:36:15`   .context.breadth-divergence: dict[10]  
+- `23:36:15`     .context.breadth-divergence.calls_eligible: bool  false
+- `23:36:15`     .context.breadth-divergence.declared_quality: str  "unverified"
+- `23:36:15`     .context.breadth-divergence.execution_eligible: bool  false
+- `23:36:15`     .context.breadth-divergence.original_provider_verified: bool  false
+- `23:36:15`     .context.breadth-divergence.role: str  "linked_context_only"
+- `23:36:15`     .context.breadth-divergence.sizing_eligible: bool  false
+- `23:36:15`     .context.breadth-divergence.source: str  "data/breadth-divergence.json"
+- `23:36:15`     .context.breadth-divergence.source_generated_at: NoneType  null
+- `23:36:15`     .context.breadth-divergence.source_packet_sha256: str  "902e8e3df092838d96efd075f61f84205b729890db3c729c11a15f85ffb31de3"
+- `23:36:15`     .context.breadth-divergence.version: str  "1.0.0"
+- `23:36:15`   .context.capital-inflows: dict[10]  
+- `23:36:15`     .context.capital-inflows.calls_eligible: bool  false
+- `23:36:15`     .context.capital-inflows.declared_quality: str  "fresh"
+- `23:36:15`     .context.capital-inflows.execution_eligible: bool  false
+- `23:36:15`     .context.capital-inflows.original_provider_verified: bool  false
+- `23:36:15`     .context.capital-inflows.role: str  "linked_context_only"
+- `23:36:15`     .context.capital-inflows.sizing_eligible: bool  false
+- `23:36:15`     .context.capital-inflows.source: str  "data/capital-inflows.json"
+- `23:36:15`     .context.capital-inflows.source_generated_at: str  "2026-12-10T23:21:11.538349+00:00"
+- `23:36:15`     .context.capital-inflows.source_packet_sha256: str  "c6158dba4864c74b381d7b06251bdeebb811b93ac9bc252dfd5bc53be0369e5d"
+- `23:36:15`     .context.capital-inflows.version: str  "2.0.0"
+- `23:36:15`   .context.cb-injection: dict[10]  
+- `23:36:15`     .context.cb-injection.calls_eligible: bool  false
+- `23:36:15`     .context.cb-injection.declared_quality: str  "partial"
+- `23:36:15`     .context.cb-injection.execution_eligible: bool  false
+- `23:36:15`     .context.cb-injection.original_provider_verified: bool  false
+- `23:36:15`     .context.cb-injection.role: str  "linked_context_only"
+- `23:36:15`     .context.cb-injection.sizing_eligible: bool  false
+- `23:36:15`     .context.cb-injection.source: str  "data/cb-injection.json"
+- `23:36:15`     .context.cb-injection.source_generated_at: str  "2026-12-11T13:00:48.753927+00:00"
+- `23:36:15`     .context.cb-injection.source_packet_sha256: str  "10707bf3faf36959b2b14eedfbed6ffaa78d91f5bcd37187aaa5d89d1f36092c"
+- `23:36:15`     .context.cb-injection.version: str  "3.0.0"
+- `23:36:15`   .context.cds-monitor: dict[10]  
+- `23:36:15`     .context.cds-monitor.calls_eligible: bool  false
+- `23:36:15`     .context.cds-monitor.declared_quality: str  "unverified"
+- `23:36:15`     .context.cds-monitor.execution_eligible: bool  false
+- `23:36:15`     .context.cds-monitor.original_provider_verified: bool  false
+- `23:36:15`     .context.cds-monitor.role: str  "linked_context_only"
+- `23:36:15`     .context.cds-monitor.sizing_eligible: bool  false
+- `23:36:15`     .context.cds-monitor.source: str  "data/cds-monitor.json"
+- `23:36:15`     .context.cds-monitor.source_generated_at: str  "2026-12-11T13:00:31.957006+00:00"
+- `23:36:15`     .context.cds-monitor.source_packet_sha256: str  "3e09ed5f2b0fdddaa0afd4a8b65a9ae7fe8695069fb995ceac8173a53c863b4d"
+- `23:36:15`     .context.cds-monitor.version: NoneType  null
+- `23:36:15`   .context.china-liquidity: dict[10]  
+- `23:36:15`     .context.china-liquidity.calls_eligible: bool  false
+- `23:36:15`     .context.china-liquidity.declared_quality: str  "unverified"
+- `23:36:15`     .context.china-liquidity.execution_eligible: bool  false
+- `23:36:15`     .context.china-liquidity.original_provider_verified: bool  false
+- `23:36:15`     .context.china-liquidity.role: str  "linked_context_only"
+- `23:36:15`     .context.china-liquidity.sizing_eligible: bool  false
+- `23:36:15`     .context.china-liquidity.source: str  "data/china-liquidity.json"
+- `23:36:15`     .context.china-liquidity.source_generated_at: str  "2026-12-11T14:30:03.313775+00:00"
+- `23:36:15`     .context.china-liquidity.source_packet_sha256: str  "ccdc8452b1a517f7f32692948594b70095765a728615a0d397e3151534b1a4cb"
+- `23:36:15`     .context.china-liquidity.version: str  "2.1.0"
+- `23:36:15`   .context.correlation-breaks: dict[10]  
+- `23:36:15`     .context.correlation-breaks.calls_eligible: bool  false
+- `23:36:15`     .context.correlation-breaks.declared_quality: str  "unverified"
+- `23:36:15`     .context.correlation-breaks.execution_eligible: bool  false
+- `23:36:15`     .context.correlation-breaks.original_provider_verified: bool  false
+- `23:36:15`     .context.correlation-breaks.role: str  "linked_context_only"
+- `23:36:15`     .context.correlation-breaks.sizing_eligible: bool  false
+- `23:36:15`     .context.correlation-breaks.source: str  "data/correlation-breaks.json"
+- `23:36:15`     .context.correlation-breaks.source_generated_at: str  "2026-12-11T22:00:40.643158+00:00"
+- `23:36:15`     .context.correlation-breaks.source_packet_sha256: str  "e55c6d905e57d870c8460435bcc18f0b808259969f5363e4ba7511a4d286c36c"
+- `23:36:15`     .context.correlation-breaks.version: NoneType  null
+- `23:36:15`   .context.credit-equity-divergence: dict[10]  
+- `23:36:15`     .context.credit-equity-divergence.calls_eligible: bool  false
+- `23:36:15`     .context.credit-equity-divergence.declared_quality: str  "unverified"
+- `23:36:15`     .context.credit-equity-divergence.execution_eligible: bool  false
+- `23:36:15`     .context.credit-equity-divergence.original_provider_verified: bool  false
+- `23:36:15`     .context.credit-equity-divergence.role: str  "linked_context_only"
+- `23:36:15`     .context.credit-equity-divergence.sizing_eligible: bool  false
+- `23:36:15`     .context.credit-equity-divergence.source: str  "data/credit-equity-divergence.json"
+- `23:36:15`     .context.credit-equity-divergence.source_generated_at: NoneType  null
+- `23:36:15`     .context.credit-equity-divergence.source_packet_sha256: str  "3e181d305ad4fe9faa9f476be46f6bb8a0b32163a40414cb8d13d9d4bd1269e4"
+- `23:36:15`     .context.credit-equity-divergence.version: str  "1.0.0"
+- `23:36:15`   .context.crisis-canaries: dict[10]  
+- `23:36:15`     .context.crisis-canaries.calls_eligible: bool  false
+- `23:36:15`     .context.crisis-canaries.declared_quality: str  "unverified"
+- `23:36:15`     .context.crisis-canaries.execution_eligible: bool  false
+- `23:36:15`     .context.crisis-canaries.original_provider_verified: bool  false
+- `23:36:15`     .context.crisis-canaries.role: str  "linked_context_only"
+- `23:36:15`     .context.crisis-canaries.sizing_eligible: bool  false
+- `23:36:15`     .context.crisis-canaries.source: str  "data/crisis-canaries.json"
+- `23:36:15`     .context.crisis-canaries.source_generated_at: str  "2026-12-11T13:32:31.145200+00:00"
+- `23:36:15`     .context.crisis-canaries.source_packet_sha256: str  "dbad533f44da472dea58fe5a58048211bf566bfbafcb8c2db359f5fdc6fb56b7"
+- `23:36:15`     .context.crisis-canaries.version: str  "3.0.0"
+- `23:36:15`   .context.cross-asset-confirm: dict[10]  
+- `23:36:15`     .context.cross-asset-confirm.calls_eligible: bool  false
+- `23:36:15`     .context.cross-asset-confirm.declared_quality: str  "unverified"
+- `23:36:15`     .context.cross-asset-confirm.execution_eligible: bool  false
+- `23:36:15`     .context.cross-asset-confirm.original_provider_verified: bool  false
+- `23:36:15`     .context.cross-asset-confirm.role: str  "linked_context_only"
+- `23:36:15`     .context.cross-asset-confirm.sizing_eligible: bool  false
+- `23:36:15`     .context.cross-asset-confirm.source: str  "data/cross-asset-confirm.json"
+- `23:36:15`     .context.cross-asset-confirm.source_generated_at: str  "2026-12-11T13:32:39.002040+00:00"
+- `23:36:15`     .context.cross-asset-confirm.source_packet_sha256: str  "78707f05b51c192f33982e0dc3c3c319c6ce8be029c2047cdb5c6d8888f6616c"
+- `23:36:15`     .context.cross-asset-confirm.version: str  "1.0.0"
+- `23:36:15`   .context.crypto-liquidity: dict[10]  
+- `23:36:15`     .context.crypto-liquidity.calls_eligible: bool  false
+- `23:36:15`     .context.crypto-liquidity.declared_quality: str  "unverified"
+- `23:36:15`     .context.crypto-liquidity.execution_eligible: bool  false
+- `23:36:15`     .context.crypto-liquidity.original_provider_verified: bool  false
+- `23:36:15`     .context.crypto-liquidity.role: str  "linked_context_only"
+- `23:36:15`     .context.crypto-liquidity.sizing_eligible: bool  false
+- `23:36:15`     .context.crypto-liquidity.source: str  "data/crypto-liquidity.json"
+- `23:36:15`     .context.crypto-liquidity.source_generated_at: str  "2026-12-11T22:01:01.067982+00:00"
+- `23:36:15`     .context.crypto-liquidity.source_packet_sha256: str  "a8d33782431d263c242c023a3ea9b2720afd53d590a418b24430301ff85f2197"
+- `23:36:15`     .context.crypto-liquidity.version: str  "1.0"
+- `23:36:15`   .context.dollar-radar: dict[10]  
+- `23:36:15`     .context.dollar-radar.calls_eligible: bool  false
+- `23:36:15`     .context.dollar-radar.declared_quality: str  "unverified"
+- `23:36:15`     .context.dollar-radar.execution_eligible: bool  false
+- `23:36:15`     .context.dollar-radar.original_provider_verified: bool  false
+- `23:36:15`     .context.dollar-radar.role: str  "linked_context_only"
+- `23:36:15`     .context.dollar-radar.sizing_eligible: bool  false
+- `23:36:15`     .context.dollar-radar.source: str  "data/dollar-radar.json"
+- `23:36:15`     .context.dollar-radar.source_generated_at: str  "2026-12-11T19:15:38.460873+00:00"
+- `23:36:15`     .context.dollar-radar.source_packet_sha256: str  "5c190975cd8465e68cd397108d61098cf0a779c376279bdf0ed4959c8ac9b6ae"
+- `23:36:15`     .context.dollar-radar.version: str  "4.0.0"
+- `23:36:15`   .context.global-liquidity: dict[10]  
+- `23:36:15`     .context.global-liquidity.calls_eligible: bool  false
+- `23:36:15`     .context.global-liquidity.declared_quality: str  "fresh"
+- `23:36:15`     .context.global-liquidity.execution_eligible: bool  false
+- `23:36:15`     .context.global-liquidity.original_provider_verified: bool  false
+- `23:36:15`     .context.global-liquidity.role: str  "linked_context_only"
+- `23:36:15`     .context.global-liquidity.sizing_eligible: bool  false
+- `23:36:15`     .context.global-liquidity.source: str  "data/global-liquidity.json"
+- `23:36:15`     .context.global-liquidity.source_generated_at: str  "2026-12-11T14:00:28.508820+00:00"
+- `23:36:15`     .context.global-liquidity.source_packet_sha256: str  "8c90cf8e88aa76bb844117387ae65a644cf8cf17da140d45a510ef7dfe68ad19"
+- `23:36:15`     .context.global-liquidity.version: str  "2.0.0"
+- `23:36:15`   .context.global-sovereign: dict[10]  
+- `23:36:15`     .context.global-sovereign.calls_eligible: bool  false
+- `23:36:15`     .context.global-sovereign.declared_quality: str  "unverified"
+- `23:36:15`     .context.global-sovereign.execution_eligible: bool  false
+- `23:36:15`     .context.global-sovereign.original_provider_verified: bool  false
+- `23:36:15`     .context.global-sovereign.role: str  "linked_context_only"
+- `23:36:15`     .context.global-sovereign.sizing_eligible: bool  false
+- `23:36:15`     .context.global-sovereign.source: str  "data/global-sovereign.json"
+- `23:36:15`     .context.global-sovereign.source_generated_at: str  "2026-12-11T18:16:37.667383+00:00"
+- `23:36:15`     .context.global-sovereign.source_packet_sha256: str  "014a9db7a0df1df2cf0bf72a1d1cb963d4d8e4812d45b8583f5f20d8cdfa2d8d"
+- `23:36:15`     .context.global-sovereign.version: str  "1.4.2"
+- `23:36:15`   .context.hot-money: dict[10]  
+- `23:36:15`     .context.hot-money.calls_eligible: bool  false
+- `23:36:15`     .context.hot-money.declared_quality: str  "degraded"
+- `23:36:15`     .context.hot-money.execution_eligible: bool  false
+- `23:36:15`     .context.hot-money.original_provider_verified: bool  false
+- `23:36:15`     .context.hot-money.role: str  "linked_context_only"
+- `23:36:15`     .context.hot-money.sizing_eligible: bool  false
+- `23:36:15`     .context.hot-money.source: str  "data/hot-money.json"
+- `23:36:15`     .context.hot-money.source_generated_at: str  "2026-12-11T09:51:42.710863+00:00"
+- `23:36:15`     .context.hot-money.source_packet_sha256: str  "8115e4885ecb380d3a10b1e0f22c8618818ef88e1aae600f643300cca67149b8"
+- `23:36:15`     .context.hot-money.version: NoneType  null
+- `23:36:15`   .context.liquidity-inflection: dict[10]  
+- `23:36:15`     .context.liquidity-inflection.calls_eligible: bool  false
+- `23:36:15`     .context.liquidity-inflection.declared_quality: str  "degraded"
+- `23:36:15`     .context.liquidity-inflection.execution_eligible: bool  false
+- `23:36:15`     .context.liquidity-inflection.original_provider_verified: bool  false
+- `23:36:15`     .context.liquidity-inflection.role: str  "linked_context_only"
+- `23:36:15`     .context.liquidity-inflection.sizing_eligible: bool  false
+- `23:36:15`     .context.liquidity-inflection.source: str  "data/liquidity-inflection.json"
+- `23:36:15`     .context.liquidity-inflection.source_generated_at: str  "2026-12-11T12:08:34.971014+00:00"
+- `23:36:15`     .context.liquidity-inflection.source_packet_sha256: str  "64995fdaf7bb11302157acc59bf6f6a297b6e5dba1ff6c8fa3263d8017fd44c3"
+- `23:36:15`     .context.liquidity-inflection.version: str  "3.0.0"
+- `23:36:15`   .context.market-internals: dict[10]  
+- `23:36:15`     .context.market-internals.calls_eligible: bool  false
+- `23:36:15`     .context.market-internals.declared_quality: str  "fresh"
+- `23:36:15`     .context.market-internals.execution_eligible: bool  false
+- `23:36:15`     .context.market-internals.original_provider_verified: bool  false
+- `23:36:15`     .context.market-internals.role: str  "linked_context_only"
+- `23:36:15`     .context.market-internals.sizing_eligible: bool  false
+- `23:36:15`     .context.market-internals.source: str  "data/market-internals.json"
+- `23:36:15`     .context.market-internals.source_generated_at: str  "2026-12-11T12:41:10.892454+00:00"
+- `23:36:15`     .context.market-internals.source_packet_sha256: str  "74249a45280b8bd4b598749d5c90aac599c72d58ba2fc924329edc9aa9914243"
+- `23:36:15`     .context.market-internals.version: NoneType  null
+- `23:36:15`   .context.plumbing-stress: dict[10]  
+- `23:36:15`     .context.plumbing-stress.calls_eligible: bool  false
+- `23:36:15`     .context.plumbing-stress.declared_quality: str  "unverified"
+- `23:36:15`     .context.plumbing-stress.execution_eligible: bool  false
+- `23:36:15`     .context.plumbing-stress.original_provider_verified: bool  false
+- `23:36:15`     .context.plumbing-stress.role: str  "linked_context_only"
+- `23:36:15`     .context.plumbing-stress.sizing_eligible: bool  false
+- `23:36:15`     .context.plumbing-stress.source: str  "data/plumbing-stress.json"
+- `23:36:15`     .context.plumbing-stress.source_generated_at: NoneType  null
+- `23:36:15`     .context.plumbing-stress.source_packet_sha256: str  "24637736fa9d5ce3ee3e69eb36bc1ba7f7df85755fbd40f0ae6ac4c6e63edd98"
+- `23:36:15`     .context.plumbing-stress.version: NoneType  null
+- `23:36:15`   .context.polygon-fx-regime: dict[10]  
+- `23:36:15`     .context.polygon-fx-regime.calls_eligible: bool  false
+- `23:36:15`     .context.polygon-fx-regime.declared_quality: str  "unverified"
+- `23:36:15`     .context.polygon-fx-regime.execution_eligible: bool  false
+- `23:36:15`     .context.polygon-fx-regime.original_provider_verified: bool  false
+- `23:36:15`     .context.polygon-fx-regime.role: str  "linked_context_only"
+- `23:36:15`     .context.polygon-fx-regime.sizing_eligible: bool  false
+- `23:36:15`     .context.polygon-fx-regime.source: str  "data/polygon-fx-regime.json"
+- `23:36:15`     .context.polygon-fx-regime.source_generated_at: str  "2026-12-11T21:55:35.737171+00:00"
+- `23:36:15`     .context.polygon-fx-regime.source_packet_sha256: str  "03bda1606f68bd4ed54f93be7ea4002877caa6ad8e6791698ed63c22209f9b63"
+- `23:36:15`     .context.polygon-fx-regime.version: NoneType  null
+- `23:36:15`   .context.repo-lending: dict[10]  
+- `23:36:15`     .context.repo-lending.calls_eligible: bool  false
+- `23:36:15`     .context.repo-lending.declared_quality: str  "unverified"
+- `23:36:15`     .context.repo-lending.execution_eligible: bool  false
+- `23:36:15`     .context.repo-lending.original_provider_verified: bool  false
+- `23:36:15`     .context.repo-lending.role: str  "linked_context_only"
+- `23:36:15`     .context.repo-lending.sizing_eligible: bool  false
+- `23:36:15`     .context.repo-lending.source: str  "data/repo-lending.json"
+- `23:36:15`     .context.repo-lending.source_generated_at: str  "2026-12-11T16:00:40.396581+00:00"
+- `23:36:15`     .context.repo-lending.source_packet_sha256: str  "abe23bb00ec58f33e86aee6776dc339ba928ff28b133092f9bd54f4abe648a64"
+- `23:36:15`     .context.repo-lending.version: NoneType  null
+- `23:36:15`   .context.repo-market: dict[10]  
+- `23:36:15`     .context.repo-market.calls_eligible: bool  false
+- `23:36:15`     .context.repo-market.declared_quality: str  "unverified"
+- `23:36:15`     .context.repo-market.execution_eligible: bool  false
+- `23:36:15`     .context.repo-market.original_provider_verified: bool  false
+- `23:36:15`     .context.repo-market.role: str  "linked_context_only"
+- `23:36:15`     .context.repo-market.sizing_eligible: bool  false
+- `23:36:15`     .context.repo-market.source: str  "data/repo-market.json"
+- `23:36:15`     .context.repo-market.source_generated_at: str  "2026-12-11T21:52:10.908025+00:00"
+- `23:36:15`     .context.repo-market.source_packet_sha256: str  "01ae12fc7c4a9d1da78392c68ccea24cd84a6ffe47f646151da3a9f23d1c7ec5"
+- `23:36:15`     .context.repo-market.version: NoneType  null
+- `23:36:15`   .context.systemic-stress: dict[10]  
+- `23:36:15`     .context.systemic-stress.calls_eligible: bool  false
+- `23:36:15`     .context.systemic-stress.declared_quality: str  "unverified"
+- `23:36:15`     .context.systemic-stress.execution_eligible: bool  false
+- `23:36:15`     .context.systemic-stress.original_provider_verified: bool  false
+- `23:36:15`     .context.systemic-stress.role: str  "linked_context_only"
+- `23:36:15`     .context.systemic-stress.sizing_eligible: bool  false
+- `23:36:15`     .context.systemic-stress.source: str  "data/systemic-stress.json"
+- `23:36:15`     .context.systemic-stress.source_generated_at: str  "2026-12-11T12:08:05.383147+00:00"
+- `23:36:15`     .context.systemic-stress.source_packet_sha256: str  "58e192f6fcc9976d9b349bcfcac352e24398887e654093bba252f26e0371f061"
+- `23:36:15`     .context.systemic-stress.version: NoneType  null
+- `23:36:15`   .context.tail-risk: dict[10]  
+- `23:36:15`     .context.tail-risk.calls_eligible: bool  false
+- `23:36:15`     .context.tail-risk.declared_quality: str  "partial"
+- `23:36:15`     .context.tail-risk.execution_eligible: bool  false
+- `23:36:15`     .context.tail-risk.original_provider_verified: bool  false
+- `23:36:15`     .context.tail-risk.role: str  "linked_context_only"
+- `23:36:15`     .context.tail-risk.sizing_eligible: bool  false
+- `23:36:15`     .context.tail-risk.source: str  "data/tail-risk.json"
+- `23:36:15`     .context.tail-risk.source_generated_at: str  "2026-12-11T21:55:30.217776+00:00"
+- `23:36:15`     .context.tail-risk.source_packet_sha256: str  "ae86854b0931f2589d64dec55bbc6582253c2a3cd8817fd85329dde6a34cb0c2"
+- `23:36:15`     .context.tail-risk.version: str  "2.0.0"
+- `23:36:15`   .context.vix-backwardation-trigger: dict[10]  
+- `23:36:15`     .context.vix-backwardation-trigger.calls_eligible: bool  false
+- `23:36:15`     .context.vix-backwardation-trigger.declared_quality: str  "unverified"
+- `23:36:15`     .context.vix-backwardation-trigger.execution_eligible: bool  false
+- `23:36:15`     .context.vix-backwardation-trigger.original_provider_verified: bool  false
+- `23:36:15`     .context.vix-backwardation-trigger.role: str  "linked_context_only"
+- `23:36:15`     .context.vix-backwardation-trigger.sizing_eligible: bool  false
+- `23:36:15`     .context.vix-backwardation-trigger.source: str  "data/vix-backwardation-trigger.json"
+- `23:36:15`     .context.vix-backwardation-trigger.source_generated_at: NoneType  null
+- `23:36:15`     .context.vix-backwardation-trigger.source_packet_sha256: str  "a5ae30004b853e551395a55d44ec2330688215bf1d7977991992e14fcc9e5bfe"
+- `23:36:15`     .context.vix-backwardation-trigger.version: str  "1.0"
+- `23:36:15`   .context.vix9d-vix-inversion: dict[10]  
+- `23:36:15`     .context.vix9d-vix-inversion.calls_eligible: bool  false
+- `23:36:15`     .context.vix9d-vix-inversion.declared_quality: str  "unverified"
+- `23:36:15`     .context.vix9d-vix-inversion.execution_eligible: bool  false
+- `23:36:15`     .context.vix9d-vix-inversion.original_provider_verified: bool  false
+- `23:36:15`     .context.vix9d-vix-inversion.role: str  "linked_context_only"
+- `23:36:15`     .context.vix9d-vix-inversion.sizing_eligible: bool  false
+- `23:36:15`     .context.vix9d-vix-inversion.source: str  "data/vix9d-vix-inversion.json"
+- `23:36:15`     .context.vix9d-vix-inversion.source_generated_at: NoneType  null
+- `23:36:15`     .context.vix9d-vix-inversion.source_packet_sha256: str  "3d9d484e289c1ebb41c7728076f9f9a6f30906553b5561f6315a817bce212c63"
+- `23:36:15`     .context.vix9d-vix-inversion.version: str  "1.0.0"
+- `23:36:15`   .context.vol-target-unwind: dict[10]  
+- `23:36:15`     .context.vol-target-unwind.calls_eligible: bool  false
+- `23:36:15`     .context.vol-target-unwind.declared_quality: str  "unverified"
+- `23:36:15`     .context.vol-target-unwind.execution_eligible: bool  false
+- `23:36:15`     .context.vol-target-unwind.original_provider_verified: bool  false
+- `23:36:15`     .context.vol-target-unwind.role: str  "linked_context_only"
+- `23:36:15`     .context.vol-target-unwind.sizing_eligible: bool  false
+- `23:36:15`     .context.vol-target-unwind.source: str  "data/vol-target-unwind.json"
+- `23:36:15`     .context.vol-target-unwind.source_generated_at: NoneType  null
+- `23:36:15`     .context.vol-target-unwind.source_packet_sha256: str  "b38547ae684e99072da7d59e3b883f68bcd6bd4cfd5f419fc906fbcb7753ae3c"
+- `23:36:15`     .context.vol-target-unwind.version: str  "1.0"
+- `23:36:15`   .context.vvix-vov-regime: dict[10]  
+- `23:36:15`     .context.vvix-vov-regime.calls_eligible: bool  false
+- `23:36:15`     .context.vvix-vov-regime.declared_quality: str  "unverified"
+- `23:36:15`     .context.vvix-vov-regime.execution_eligible: bool  false
+- `23:36:15`     .context.vvix-vov-regime.original_provider_verified: bool  false
+- `23:36:15`     .context.vvix-vov-regime.role: str  "linked_context_only"
+- `23:36:15`     .context.vvix-vov-regime.sizing_eligible: bool  false
+- `23:36:15`     .context.vvix-vov-regime.source: str  "data/vvix-vov-regime.json"
+- `23:36:15`     .context.vvix-vov-regime.source_generated_at: NoneType  null
+- `23:36:15`     .context.vvix-vov-regime.source_packet_sha256: str  "e052b7b0abfd8ea5313b953b7cab8de86fc602c7801643da999d4e73e2e3091c"
+- `23:36:15`     .context.vvix-vov-regime.version: str  "1.0.0"
+- `23:36:15` .contract: str  "risk-regime-research.v1"
+- `23:36:15` .cross_border: dict[0]  
+- `23:36:15` .decision: dict[3]  
+- `23:36:15`   .decision.meaning: str  "abstain"
+- `23:36:15`   .decision.reason: str  "No validated out-of-sample decision model or portfolio-specific risk budget."
+- `23:36:15`   .decision.verb: str  "WAIT"
+- `23:36:15` .dependency_roots: dict[4]  
+- `23:36:15`   .dependency_roots.credit: list[1]  
+- `23:36:15`     first: "fred:BAMLH0A0HYM2"
+- `23:36:15`   .dependency_roots.fx: list[1]  
+- `23:36:15`     first: "massive:C:AUDJPY"
+- `23:36:15`   .dependency_roots.options: list[2]  
+- `23:36:15`     first: "massive:options:SPY"
+- `23:36:15`   .dependency_roots.volatility: list[2]  
+- `23:36:15`     first: "fred:VIXCLS"
+- `23:36:15` .dollar_context: dict[0]  
+- `23:36:15` .engine: str  "risk-regime"
+- `23:36:15` .evaluation_date: str  "2026-12-11"
+- `23:36:15` .execution_eligible: bool  false
+- `23:36:15` .fx_measurement: dict[15]  
+- `23:36:15`   .fx_measurement.acquired_at: str  "2026-12-11T22:08:48.581600+00:00"
+- `23:36:15`   .fx_measurement.baseline_date: str  "2026-12-03"
+- `23:36:15`   .fx_measurement.calls_eligible: bool  false
+- `23:36:15`   .fx_measurement.change_7_calendar_days_pct: float  -1.5457821826782294
+- `23:36:15`   .fx_measurement.execution_eligible: bool  false
+- `23:36:15`   .fx_measurement.history: list[56]  
+- `23:36:15`     first: {"bar_timestamp_ms": 1791331200000.0, "date": "2026-10-07", "decimal": "110.014", "row_index": 0, "value": 110.014}
+- `23:36:15`   .fx_measurement.note: str  "Provider UTC daily aggregate close; missing exact weekly baseline stays null. One FX pair, not an FX regime."
+- `23:36:15`   .fx_measurement.observation_date: str  "2026-12-10"
+- `23:36:15`   .fx_measurement.original: dict[8]  
+- `23:36:15`     .fx_measurement.original.acquired_at: str  "2026-12-11T22:08:48.581600+00:00"
+- `23:36:15`     .fx_measurement.original.bytes: int  4747
+- `23:36:15`     .fx_measurement.original.key: str  "data/risk-regime-research/sources/0288cd4807d667a0b6d99b9cf35353f9d40b36966a24c873f42a1a50725173e5/e422bfce57c51794ef2c0a335e169d86bd35f4d35d6fd2ded3ae623ec331…
+- `23:36:15`     .fx_measurement.original.provider: str  "massive"
+- `23:36:15`     .fx_measurement.original.request_sha256: str  "0288cd4807d667a0b6d99b9cf35353f9d40b36966a24c873f42a1a50725173e5"
+- `23:36:15`     .fx_measurement.original.request_url: str  "https://api.massive.com/v2/aggs/ticker/C:AUDJPY/range/1/day/2026-10-07/2026-12-10?adjusted=true&sort=asc&limit=50000"
+- `23:36:15`     .fx_measurement.original.sha256: str  "e422bfce57c51794ef2c0a335e169d86bd35f4d35d6fd2ded3ae623ec3318256"
+- `23:36:15`     .fx_measurement.original.status: str  "captured"
+- `23:36:15`   .fx_measurement.pair: str  "AUDJPY"
+- `23:36:15`   .fx_measurement.quality: dict[3]  
+- `23:36:15`     .fx_measurement.quality.age_days: int  1
+- `23:36:15`     .fx_measurement.quality.max_age_days: int  7
+- `23:36:15`     .fx_measurement.quality.status: str  "fresh"
+- `23:36:15`   .fx_measurement.sizing_eligible: bool  false
+- `23:36:15`   .fx_measurement.target_date: str  "2026-12-03"
+- `23:36:15`   .fx_measurement.unit: str  "JPY_per_AUD"
+- `23:36:15`   .fx_measurement.value: float  104.901
+- `23:36:15` .generated_at: str  "2026-12-11T22:08:51.199267+00:00"
+- `23:36:15` .independent_vote_count: int  0
+- `23:36:15` .liquidity: dict[0]  
+- `23:36:15` .measurements: dict[3]  
+- `23:36:15`   .measurements.BAMLH0A0HYM2: dict[21]  
+- `23:36:15`     .measurements.BAMLH0A0HYM2.acquired_at: str  "2026-12-11T22:08:46.847504+00:00"
+- `23:36:15`     .measurements.BAMLH0A0HYM2.calls_eligible: bool  false
+- `23:36:15`     .measurements.BAMLH0A0HYM2.change_5_provider_rows: dict[8]  
+- `23:36:15`     .measurements.BAMLH0A0HYM2.current_vintage_date: str  "2026-12-11"
+- `23:36:15`     .measurements.BAMLH0A0HYM2.execution_eligible: bool  false
+- `23:36:15`     .measurements.BAMLH0A0HYM2.first_publication_at: NoneType  null
+- `23:36:15`     .measurements.BAMLH0A0HYM2.frequency: str  "daily"
+- `23:36:15`     .measurements.BAMLH0A0HYM2.history: list[579]  
+- `23:36:15`       first: {"date": "2024-10-02", "decimal": "3.06", "row_index": 0, "value": 3.06}
+- `23:36:15`     .measurements.BAMLH0A0HYM2.observation_date: str  "2026-12-10"
+- `23:36:15`     .measurements.BAMLH0A0HYM2.originals: dict[2]  
+- `23:36:15`     .measurements.BAMLH0A0HYM2.percentile_2y: dict[10]  
+- `23:36:15`     .measurements.BAMLH0A0HYM2.provider_updated_at: str  "2026-12-11 08:09:34-06"
+- `23:36:15`     .measurements.BAMLH0A0HYM2.quality: dict[5]  
+- `23:36:15`     .measurements.BAMLH0A0HYM2.row_index: int  578
+- `23:36:15`     .measurements.BAMLH0A0HYM2.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:15`     .measurements.BAMLH0A0HYM2.series_id: str  "BAMLH0A0HYM2"
+- `23:36:15`     .measurements.BAMLH0A0HYM2.sizing_eligible: bool  false
+- `23:36:15`     .measurements.BAMLH0A0HYM2.title: str  "ICE BofA US High Yield Index Option-Adjusted Spread"
+- `23:36:15`     .measurements.BAMLH0A0HYM2.unit: str  "Percent"
+- `23:36:15`     .measurements.BAMLH0A0HYM2.value: float  3.76
+- `23:36:15`     .measurements.BAMLH0A0HYM2.value_decimal: str  "3.76"
+- `23:36:15`   .measurements.VIXCLS: dict[21]  
+- `23:36:15`     .measurements.VIXCLS.acquired_at: str  "2026-12-11T22:08:45.036752+00:00"
+- `23:36:15`     .measurements.VIXCLS.calls_eligible: bool  false
+- `23:36:15`     .measurements.VIXCLS.change_5_provider_rows: dict[8]  
+- `23:36:15`     .measurements.VIXCLS.current_vintage_date: str  "2026-12-11"
+- `23:36:15`     .measurements.VIXCLS.execution_eligible: bool  false
+- `23:36:15`     .measurements.VIXCLS.first_publication_at: NoneType  null
+- `23:36:15`     .measurements.VIXCLS.frequency: str  "daily"
+- `23:36:15`     .measurements.VIXCLS.history: list[572]  
+- `23:36:15`       first: {"date": "2024-10-02", "decimal": "18.9", "row_index": 0, "value": 18.9}
+- `23:36:15`     .measurements.VIXCLS.observation_date: str  "2026-12-10"
+- `23:36:15`     .measurements.VIXCLS.originals: dict[2]  
+- `23:36:15`     .measurements.VIXCLS.percentile_2y: dict[10]  
+- `23:36:15`     .measurements.VIXCLS.provider_updated_at: str  "2026-12-11 08:37:31-06"
+- `23:36:15`     .measurements.VIXCLS.quality: dict[5]  
+- `23:36:15`     .measurements.VIXCLS.row_index: int  571
+- `23:36:15`     .measurements.VIXCLS.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:15`     .measurements.VIXCLS.series_id: str  "VIXCLS"
+- `23:36:15`     .measurements.VIXCLS.sizing_eligible: bool  false
+- `23:36:15`     .measurements.VIXCLS.title: str  "CBOE Volatility Index: VIX"
+- `23:36:15`     .measurements.VIXCLS.unit: str  "Index"
+- `23:36:15`     .measurements.VIXCLS.value: float  26.23
+- `23:36:15`     .measurements.VIXCLS.value_decimal: str  "26.23"
+- `23:36:15`   .measurements.VXVCLS: dict[21]  
+- `23:36:15`     .measurements.VXVCLS.acquired_at: str  "2026-12-11T22:08:45.949154+00:00"
+- `23:36:15`     .measurements.VXVCLS.calls_eligible: bool  false
+- `23:36:15`     .measurements.VXVCLS.change_5_provider_rows: dict[8]  
+- `23:36:15`     .measurements.VXVCLS.current_vintage_date: str  "2026-12-11"
+- `23:36:15`     .measurements.VXVCLS.execution_eligible: bool  false
+- `23:36:15`     .measurements.VXVCLS.first_publication_at: NoneType  null
+- `23:36:15`     .measurements.VXVCLS.frequency: str  "daily"
+- `23:36:15`     .measurements.VXVCLS.history: list[571]  
+- `23:36:15`       first: {"date": "2024-10-02", "decimal": "20.59", "row_index": 0, "value": 20.59}
+- `23:36:15`     .measurements.VXVCLS.observation_date: str  "2026-12-10"
+- `23:36:15`     .measurements.VXVCLS.originals: dict[2]  
+- `23:36:15`     .measurements.VXVCLS.percentile_2y: dict[10]  
+- `23:36:15`     .measurements.VXVCLS.provider_updated_at: str  "2026-12-11 08:37:34-06"
+- `23:36:15`     .measurements.VXVCLS.quality: dict[5]  
+- `23:36:15`     .measurements.VXVCLS.row_index: int  570
+- `23:36:15`     .measurements.VXVCLS.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:15`     .measurements.VXVCLS.series_id: str  "VXVCLS"
+- `23:36:15`     .measurements.VXVCLS.sizing_eligible: bool  false
+- `23:36:15`     .measurements.VXVCLS.title: str  "CBOE S&P 500 3-Month Volatility Index"
+- `23:36:15`     .measurements.VXVCLS.unit: str  "Index"
+- `23:36:15`     .measurements.VXVCLS.value: float  25.83
+- `23:36:15`     .measurements.VXVCLS.value_decimal: str  "25.83"
+- `23:36:15` .methodology: dict[6]  
+- `23:36:15`   .methodology.context_original_provider_verified: bool  false
+- `23:36:15`   .methodology.history: str  "FRED current-vintage history; unsuitable for point-in-time backtests without historical vintages."
+- `23:36:15`   .methodology.options: str  "Complete bounded universe required. Volume and open interest never blended; IV skew grouped by expiry."
+- `23:36:15`   .methodology.original_provider_verified: bool  false
+- `23:36:15`   .methodology.portfolio_consequence: str  "No size, hedge budget or execution change is authorized by these measurements."
+- `23:36:15`   .methodology.risk_score: str  "No arbitrary weighted score or recommendation."
+- `23:36:15` .option_cohorts: dict[2]  
+- `23:36:15`   .option_cohorts.HYG: dict[7]  
+- `23:36:15`     .option_cohorts.HYG.calls_eligible: bool  false
+- `23:36:15`     .option_cohorts.HYG.execution_eligible: bool  false
+- `23:36:15`     .option_cohorts.HYG.expiries: list[0]  
+- `23:36:15`     .option_cohorts.HYG.pagination_complete: bool  false
+- `23:36:15`     .option_cohorts.HYG.quality: dict[1]  
+- `23:36:15`     .option_cohorts.HYG.sizing_eligible: bool  false
+- `23:36:15`     .option_cohorts.HYG.symbol: str  "HYG"
+- `23:36:15`   .option_cohorts.SPY: dict[7]  
+- `23:36:15`     .option_cohorts.SPY.calls_eligible: bool  false
+- `23:36:15`     .option_cohorts.SPY.execution_eligible: bool  false
+- `23:36:15`     .option_cohorts.SPY.expiries: list[0]  
+- `23:36:15`     .option_cohorts.SPY.pagination_complete: bool  false
+- `23:36:15`     .option_cohorts.SPY.quality: dict[1]  
+- `23:36:15`     .option_cohorts.SPY.sizing_eligible: bool  false
+- `23:36:15`     .option_cohorts.SPY.symbol: str  "SPY"
+- `23:36:15` .participation: dict[0]  
+- `23:36:15` .pd_settlement_fails: dict[15]  
+- `23:36:15`   .pd_settlement_fails.as_of: str  "2026-12-02"
+- `23:36:15`   .pd_settlement_fails.calls_eligible: bool  false
+- `23:36:15`   .pd_settlement_fails.combined_bn: float  230.086
+- `23:36:15`   .pd_settlement_fails.ftd_bn: float  98.932
+- `23:36:15`   .pd_settlement_fails.ftr_bn: float  131.154
+- `23:36:15`   .pd_settlement_fails.label: str  "U.S. Treasury including TIPS \u2014 two-sided gross"
+- `23:36:15`   .pd_settlement_fails.note: str  "FTD + FTR is two-sided gross reported fails, not unique securities, defaults, capital flows or central-bank injection. The same failed settlement can appear on…
+- `23:36:15`   .pd_settlement_fails.quality: dict[8]  
+- `23:36:15`     .pd_settlement_fails.quality.age_days: int  9
+- `23:36:15`     .pd_settlement_fails.quality.frequency: str  "weekly"
+- `23:36:15`     .pd_settlement_fails.quality.freshness_basis: str  "weekly_observation"
+- `23:36:15`     .pd_settlement_fails.quality.max_age_days: int  14
+- `23:36:15`     .pd_settlement_fails.quality.missing: list[0]  
+- `23:36:15`     .pd_settlement_fails.quality.observation_date: str  "2026-12-02"
+- `23:36:15`     .pd_settlement_fails.quality.publication_date: NoneType  null
+- `23:36:15`     .pd_settlement_fails.quality.status: str  "fresh"
+- `23:36:15`   .pd_settlement_fails.role: str  "context_only"
+- `23:36:15`   .pd_settlement_fails.scope_id: str  "treasury_incl_tips"
+- `23:36:15`   .pd_settlement_fails.scope_note: str  "Top-level values use Treasury including TIPS only. ust_ex_tips is a separate scope; do not add the scopes together."
+- `23:36:15`   .pd_settlement_fails.source: str  "data/settlement-fails.json"
+- `23:36:15`   .pd_settlement_fails.source_generated_at: str  "2026-12-11T21:30:39.707939+00:00"
+- `23:36:15`   .pd_settlement_fails.unit: str  "usd_bn"
+- `23:36:15`   .pd_settlement_fails.ust_ex_tips: dict[8]  
+- `23:36:15`     .pd_settlement_fails.ust_ex_tips.as_of: str  "2026-12-02"
+- `23:36:15`     .pd_settlement_fails.ust_ex_tips.combined_bn: float  208.016
+- `23:36:15`     .pd_settlement_fails.ust_ex_tips.ftd_bn: float  88.533
+- `23:36:15`     .pd_settlement_fails.ust_ex_tips.ftr_bn: float  119.483
+- `23:36:15`     .pd_settlement_fails.ust_ex_tips.label: str  "U.S. Treasury excluding TIPS \u2014 headline scope"
+- `23:36:15`     .pd_settlement_fails.ust_ex_tips.quality: dict[8]  
+- `23:36:15`     .pd_settlement_fails.ust_ex_tips.scope_id: str  "ust_ex_tips"
+- `23:36:15`     .pd_settlement_fails.ust_ex_tips.unit: str  "usd_bn"
+- `23:36:15` .posture: dict[4]  
+- `23:36:15`   .posture.beta_tilt: NoneType  null
+- `23:36:15`   .posture.hedge: NoneType  null
+- `23:36:15`   .posture.reason: str  "position authority not qualified"
+- `23:36:15`   .posture.size_mult: NoneType  null
+- `23:36:15` .quality: dict[5]  
+- `23:36:15`   .quality.basis: str  "per-observation dates, complete queries and separately timed option fields"
+- `23:36:15`   .quality.fresh_native_series: int  4
+- `23:36:15`   .quality.native_series_expected: int  4
+- `23:36:15`   .quality.note: str  "Fresh source coverage is not predictive validation. Options IV and OI timestamps are not supplied."
+- `23:36:15`   .quality.status: str  "degraded"
+- `23:36:15` .replay: dict[2]  
+- `23:36:15`   .replay.manifest_key: str  "data/risk-regime-research/runs/f9b98f36e5cb1e817e54d0c93d1610d2c20a3aa6f542ce57385dab0abd9b9056.json"
+- `23:36:15`   .replay.output_sha256: str  "4688de3afc0d4554f761203e1f4249493e927b0ce4f78b3d48196216e7ebf503"
+- `23:36:15` .risk_regime: str  "UNQUALIFIED"
+- `23:36:15` .risk_regime_score: NoneType  null
+- `23:36:15` .scale: NoneType  null
+- `23:36:15` .secondary_risk: dict[0]  
+- `23:36:15` .sizing_eligible: bool  false
+- `23:36:15` .source_failures: dict[2]  
+- `23:36:15`   .source_failures.options:HYG: str  "no bounded options chain"
+- `23:36:15`   .source_failures.options:SPY: str  "no bounded options chain"
+- `23:36:15` .systemic_stress: dict[0]  
+- `23:36:15` .tells: list[0]  
+- `23:36:15` .term_structure: dict[9]  
+- `23:36:15`   .term_structure.calls_eligible: bool  false
+- `23:36:15`   .term_structure.execution_eligible: bool  false
+- `23:36:15`   .term_structure.formula: str  "VIXCLS - VXVCLS at the same observation date"
+- `23:36:15`   .term_structure.interpretation: str  "30-day minus 3-month implied-volatility index; not a VIX futures curve"
+- `23:36:15`   .term_structure.observation_date: str  "2026-12-10"
+- `23:36:15`   .term_structure.reason: NoneType  null
+- `23:36:15`   .term_structure.sizing_eligible: bool  false
+- `23:36:15`   .term_structure.unit: str  "index_points"
+- `23:36:15`   .term_structure.value: float  0.4
+- `23:36:15` .version: str  "2.0.0"
+- `23:36:15` .wl_research: dict[0]  
+## data/canary-warroom.json
+
+- `23:36:16` size 185298 bytes, written 2.8 h ago
+- `23:36:16` .engine: str  "justhodl-canary-warroom"
+- `23:36:16` .version: str  "2.0.0"
+- `23:36:16` .generated_at: str  "2026-12-11T20:50:11.878463+00:00"
+- `23:36:16` .calibrated: dict[11]  
+- `23:36:16`   .calibrated.level: dict[5]  
+- `23:36:16`     .calibrated.level.score: float  50.3
+- `23:36:16`     .calibrated.level.percentile: float  42.7
+- `23:36:16`     .calibrated.level.band: str  "GUARDED"
+- `23:36:16`     .calibrated.level.after: dict[13]  
+- `23:36:16`     .calibrated.level.by_mechanism: dict[3]  
+- `23:36:16`   .calibrated.turn: dict[9]  
+- `23:36:16`     .calibrated.turn.change: float  8.2
+- `23:36:16`     .calibrated.turn.against_day: int  20260831
+- `23:36:16`     .calibrated.turn.against_from: str  "the record's own month-end rebuild"
+- `23:36:16`     .calibrated.turn.days_back: int  102
+- `23:36:16`     .calibrated.turn.by_mechanism: dict[3]  
+- `23:36:16`     .calibrated.turn.weights: dict[3]  
+- `23:36:16`     .calibrated.turn.percentile: float  96.9
+- `23:36:16`     .calibrated.turn.band: str  "RISING FAST"
+- `23:36:16`     .calibrated.turn.after: dict[13]  
+- `23:36:16`   .calibrated.cell: dict[8]  
+- `23:36:16`     .calibrated.cell.level: str  "middle"
+- `23:36:16`     .calibrated.cell.turn: str  "rising"
+- `23:36:16`     .calibrated.cell.months: int  31
+- `23:36:16`     .calibrated.cell.fell: int  16
+- `23:36:16`     .calibrated.cell.fall_share: float  0.5161
+- `23:36:16`     .calibrated.cell.early_months: int  8
+- `23:36:16`     .calibrated.cell.early_fell: int  4
+- `23:36:16`     .calibrated.cell.early_fall_share: float  0.5
+- `23:36:16`   .calibrated.per_canary: dict[5]  
+- `23:36:16`     .calibrated.per_canary.score: float  48.3
+- `23:36:16`     .calibrated.per_canary.percentile: float  42.6
+- `23:36:16`     .calibrated.per_canary.band: str  "GUARDED"
+- `23:36:16`     .calibrated.per_canary.after: dict[13]  
+- `23:36:16`     .calibrated.per_canary.by_mechanism: dict[3]  
+- `23:36:16`   .calibrated.earned: dict[5]  
+- `23:36:16`     .calibrated.earned.score: float  50.4
+- `23:36:16`     .calibrated.earned.percentile: float  42.5
+- `23:36:16`     .calibrated.earned.band: str  "GUARDED"
+- `23:36:16`     .calibrated.earned.after: dict[13]  
+- `23:36:16`     .calibrated.earned.by_mechanism: dict[3]  
+- `23:36:16`   .calibrated.canaries: int  108
+- `23:36:16`   .calibrated.of_tested: int  164
+- `23:36:16`   .calibrated.day: int  20261211
+- `23:36:16`   .calibrated.what_is_counted: dict[8]  
+- `23:36:16`     .calibrated.what_is_counted.fall: str  "a close 10% or more under the month-end's close inside 126 sessions"
+- `23:36:16`     .calibrated.what_is_counted.months: int  647
+- `23:36:16`     .calibrated.what_is_counted.fell: int  138
+- `23:36:16`     .calibrated.what_is_counted.fall_share: float  0.2133
+- `23:36:16`     .calibrated.what_is_counted.early_months: int  398
+- `23:36:16`     .calibrated.what_is_counted.early_fell: int  58
+- `23:36:16`     .calibrated.what_is_counted.early_fall_share: float  0.1457
+- `23:36:16`     .calibrated.what_is_counted.index_from_high_at_cut: float  -0.0605
+- `23:36:16`   .calibrated.record: dict[17]  
+- `23:36:16`     .calibrated.record.key: str  "data/canary-record.json"
+- `23:36:16`     .calibrated.record.generated_at: str  "2026-12-01T07:13:16.645538+00:00"
+- `23:36:16`     .calibrated.record.cut_day: int  20261130
+- `23:36:16`     .calibrated.record.version: str  "1.0.0"
+- `23:36:16`     .calibrated.record.tested: int  164
+- `23:36:16`     .calibrated.record.defined: int  192
+- `23:36:16`     .calibrated.record.verdicts: dict[6]  
+- `23:36:16`     .calibrated.record.level_score_early: float  0.5132
+- `23:36:16`     .calibrated.record.level_score_early_error: float  0.0647
+- `23:36:16`     .calibrated.record.level_score_all: float  0.5979
+- `23:36:16`     .calibrated.record.turn_score_early: float  0.599
+- `23:36:16`     .calibrated.record.turn_score_early_error: float  0.0674
+- `23:36:16`     .calibrated.record.turn_score_all: float  0.6395
+- `23:36:16`     .calibrated.record.turn_months: int  509
+- `23:36:16`     .calibrated.record.turn_weights: dict[3]  
+- `23:36:16`     .calibrated.record.level_from: int  19770729
+- `23:36:16`     .calibrated.record.turn_from: int  19840131
+- `23:36:16`   .calibrated.note: str  "The level says how stressed the tested canaries are against their own history: it has confirmed falls, not warned of them. The turn - the change over about thr…
+- `23:36:16` .top_picks: list[0]  
+- `23:36:16` .barometer: dict[9]  
+- `23:36:16`   .barometer.score: float  45.1
+- `23:36:16`   .barometer.band: str  "ELEVATED"
+- `23:36:16`   .barometer.n_votes: int  261
+- `23:36:16`   .barometer.velocity: dict[6]  
+- `23:36:16`     .barometer.velocity.per_canary_21d: float  1.6
+- `23:36:16`     .barometer.velocity.per_mechanism_21d: float  0.2
+- `23:36:16`     .barometer.velocity.earned_21d: float  0.3
+- `23:36:16`     .barometer.velocity.by_mechanism: dict[9]  
+- `23:36:16`     .barometer.velocity.history_days: int  150
+- `23:36:16`     .barometer.velocity.note: str  "21d change; null until 21 days of history accrue (started 2026-07-09)."
+- `23:36:16`   .barometer.breadth_intensity: dict[7]  
+- `23:36:16`     .barometer.breadth_intensity.firing_total: int  126
+- `23:36:16`     .barometer.breadth_intensity.n_canaries: int  261
+- `23:36:16`     .barometer.breadth_intensity.firing_pct: float  48.3
+- `23:36:16`     .barometer.breadth_intensity.mean_firing_stress: float  64.3
+- `23:36:16`     .barometer.breadth_intensity.mean_mech_firing_pct: float  45.0
+- `23:36:16`     .barometer.breadth_intensity.divergence: str  "BREADTH_WITHOUT_INTENSITY"
+- `23:36:16`     .barometer.breadth_intensity.note: str  "Breadth = how MANY canaries are flashing; intensity = how HOT the flashing ones run. Broad-but-cool tapes differ from narrow-but-burning ones."
+- `23:36:16`   .barometer.conviction_leads: dict[3]  
+- `23:36:16`     .barometer.conviction_leads.criterion: str  ">=75% crisis hit-rate and <=20% false alarms, from the live event-study (8 windows, 1997-2023)"
+- `23:36:16`     .barometer.conviction_leads.n_qualifying: int  3
+- `23:36:16`     .barometer.conviction_leads.leads: list[3]  
+- `23:36:16`       first: {"key": "vol", "label": "Volatility Turning Points", "score": 25.0, "band5": "GUARDED", "hit_rate": 0.875, "hits": 7, "n_crises": 8, "mean_lead_months": 9.9, "false_alarm_rate": 0.153, "weight": 1.192}
+- `23:36:16`   .barometer.views: dict[3]  
+- `23:36:16`     .barometer.views.per_canary: dict[4]  
+- `23:36:16`     .barometer.views.per_mechanism: dict[5]  
+- `23:36:16`     .barometer.views.earned: dict[7]  
+- `23:36:16`   .barometer.method: str  "equal_weight_per_canary"
+- `23:36:16`   .barometer.note: str  "Every watched canary = one equal vote of its 0-100 stress \u2014 including every individual funding-plumbing member and every live sentinel state (operator ins…
+- `23:36:16` .master: dict[8]  
+- `23:36:16`   .master.early_warning_0_100: float  20.3
+- `23:36:16`   .master.band: str  "WATCH"
+- `23:36:16`   .master.n_firing: int  126
+- `23:36:16`   .master.n_canaries: int  261
+- `23:36:16`   .master.n_divergences: int  1
+- `23:36:16`   .master.n_mechanisms_voting: int  9
+- `23:36:16`   .master.n_mechanisms_watched: int  12
+- `23:36:16`   .master.headline: str  "126 of 261 canaries firing across 9 voting mechanisms (12 watched); early-warning 20.3 (WATCH). 1 cross-mechanism divergence."
+- `23:36:16` .mechanisms: list[12]  
+- `23:36:16`   first: {"key": "macro_grid", "label": "Macro Hard-Data Leads", "score": 42.7, "band": "ELEVATED", "headline": "Early-warning signals are mixed and somewhat elevated \u2014 worth close monitoring.", "n_total": 60, "n_firing": 23, "sub_grids": {"trade_shipping": {"label": "Trade & Shipping", "score": 15.3, "band": "CALM", "n_signals": 5, "lead_months": 2.9}, "commodity_cycle": {"label": "Commodity Cycle", …
+- `23:36:16` .firing: list[40]  
+- `23:36:16`   first: {"mechanism": "plumbing", "mech_label": "Plumbing & Stress", "key": "SBCACBW027SBOG", "id": "plumbing:SBCACBW027SBOG", "name": "Securities in bank credit", "stress": 100.0, "band": "CRITICAL", "lead_months": 0.5, "value": 5907.2527, "unit": "pctile 100.0", "detail": "[L2] Banks shifting to bonds vs loans = defensive", "firing": true, "record": {"verdict": "stuck", "months": 634, "from": 19730831, …
+- `23:36:16` .all_canaries: list[261]  
+- `23:36:16`   first: {"mechanism": "macro_grid", "mech_label": "Macro Leads", "key": "singapore_nodx", "id": "macro_grid:singapore_nodx", "name": "Singapore NODX (trade + chip hub)", "stress": 0.0, "band": "CALM", "lead_months": 2, "sub": "trade_shipping", "value": 79.78, "unit": "%YoY", "detail": "Singapore's NODX is growing \u2014 global trade and the electronics cycle look firm.", "firing": false, "record": {"verdi…
+- `23:36:16` .divergences: list[1]  
+- `23:36:16`   first: {"title": "Trade boom vs financial tightening", "read": "Real-time trade is calm (Trade sub-grid 15) while the slower Rates & Credit leads are elevated (49) \u2014 a hot trade surface sitting over early financial/credit deterioration.", "severity": "WATCH"}
+- `23:36:16` .brain_playbook: list[8]  
+- `23:36:16`   first: {"note_id": "nmtvta7aergmb", "cat": "rule", "pinned": false, "text_private": true}
+- `23:36:16` .note: str  "Unified early-warning across every canary mechanism the platform runs, plus the operator's own brain playbook. Real aggregated data \u2014 not advice."
+- `23:36:16` .bus_canaries: dict[6]  
+- `23:36:16`   .bus_canaries.marker: str  "ops4219"
+- `23:36:16`   .bus_canaries.ip_contracting_pct: float  40.2
+- `23:36:16`   .bus_canaries.gdp_contracting_pct: float  8.0
+- `23:36:16`   .bus_canaries.inflation_hot_n: int  41
+- `23:36:16`   .bus_canaries.inflation_hot_sample: list[8]  
+- `23:36:16`     first: "AOIRYY"
+- `23:36:16`   .bus_canaries.note: str  "global breadth canaries from the bus"
+## data/jsi.json
+
+- `23:36:16` size 3495760 bytes, written 8.5 h ago
+- `23:36:16` .calls_eligible: bool  false
+- `23:36:16` .context: dict[18]  
+- `23:36:16`   .context.bank-stress: dict[9]  
+- `23:36:16`     .context.bank-stress.calls_eligible: bool  false
+- `23:36:16`     .context.bank-stress.declared_quality: str  "unverified"
+- `23:36:16`     .context.bank-stress.execution_eligible: bool  false
+- `23:36:16`     .context.bank-stress.original_provider_verified: bool  false
+- `23:36:16`     .context.bank-stress.role: str  "linked_context_only"
+- `23:36:16`     .context.bank-stress.sizing_eligible: bool  false
+- `23:36:16`     .context.bank-stress.source: str  "data/bank-stress.json"
+- `23:36:16`     .context.bank-stress.source_generated_at: str  "2026-12-11T15:01:06.220253+00:00"
+- `23:36:16`     .context.bank-stress.source_packet_sha256: str  "d59b16b11b9eed9936ff85ea7d422183a69f4d9602ebcbbd3751e67233038fab"
+- `23:36:16`   .context.carry-surface: dict[9]  
+- `23:36:16`     .context.carry-surface.calls_eligible: bool  false
+- `23:36:16`     .context.carry-surface.declared_quality: str  "partial"
+- `23:36:16`     .context.carry-surface.execution_eligible: bool  false
+- `23:36:16`     .context.carry-surface.original_provider_verified: bool  false
+- `23:36:16`     .context.carry-surface.role: str  "linked_context_only"
+- `23:36:16`     .context.carry-surface.sizing_eligible: bool  false
+- `23:36:16`     .context.carry-surface.source: str  "data/carry-surface.json"
+- `23:36:16`     .context.carry-surface.source_generated_at: str  "2026-12-11T13:19:27.482894+00:00"
+- `23:36:16`     .context.carry-surface.source_packet_sha256: str  "d9910a7ee919bf072a0d3f44bcc7c904e681faf965504011d0d99947ddb8996e"
+- `23:36:16`   .context.ciss-stress: dict[9]  
+- `23:36:16`     .context.ciss-stress.calls_eligible: bool  false
+- `23:36:16`     .context.ciss-stress.declared_quality: str  "fresh"
+- `23:36:16`     .context.ciss-stress.execution_eligible: bool  false
+- `23:36:16`     .context.ciss-stress.original_provider_verified: bool  false
+- `23:36:16`     .context.ciss-stress.role: str  "linked_context_only"
+- `23:36:16`     .context.ciss-stress.sizing_eligible: bool  false
+- `23:36:16`     .context.ciss-stress.source: str  "data/ciss-stress.json"
+- `23:36:16`     .context.ciss-stress.source_generated_at: str  "2026-12-11T07:12:48.985249+00:00"
+- `23:36:16`     .context.ciss-stress.source_packet_sha256: str  "c94bad7486aca9801f311f79210dbc3b95655758c2957d94599eb1818df0543a"
+- `23:36:16`   .context.crisis-canaries: dict[9]  
+- `23:36:16`     .context.crisis-canaries.calls_eligible: bool  false
+- `23:36:16`     .context.crisis-canaries.declared_quality: str  "unverified"
+- `23:36:16`     .context.crisis-canaries.execution_eligible: bool  false
+- `23:36:16`     .context.crisis-canaries.original_provider_verified: bool  false
+- `23:36:16`     .context.crisis-canaries.role: str  "linked_context_only"
+- `23:36:16`     .context.crisis-canaries.sizing_eligible: bool  false
+- `23:36:16`     .context.crisis-canaries.source: str  "data/crisis-canaries.json"
+- `23:36:16`     .context.crisis-canaries.source_generated_at: str  "2026-12-11T13:32:31.145200+00:00"
+- `23:36:16`     .context.crisis-canaries.source_packet_sha256: str  "dbad533f44da472dea58fe5a58048211bf566bfbafcb8c2db359f5fdc6fb56b7"
+- `23:36:16`   .context.crisis-composite: dict[9]  
+- `23:36:16`     .context.crisis-composite.calls_eligible: bool  false
+- `23:36:16`     .context.crisis-composite.declared_quality: str  "degraded"
+- `23:36:16`     .context.crisis-composite.execution_eligible: bool  false
+- `23:36:16`     .context.crisis-composite.original_provider_verified: bool  false
+- `23:36:16`     .context.crisis-composite.role: str  "linked_context_only"
+- `23:36:16`     .context.crisis-composite.sizing_eligible: bool  false
+- `23:36:16`     .context.crisis-composite.source: str  "data/crisis-composite.json"
+- `23:36:16`     .context.crisis-composite.source_generated_at: str  "2026-12-10T15:47:06.215773+00:00"
+- `23:36:16`     .context.crisis-composite.source_packet_sha256: str  "4b9325071b0231c6c99313dce06b495bc25d34694ffbc8870f6a4ba256e8f0c5"
+- `23:36:16`   .context.euro-fragmentation: dict[9]  
+- `23:36:16`     .context.euro-fragmentation.calls_eligible: bool  false
+- `23:36:16`     .context.euro-fragmentation.declared_quality: str  "fresh"
+- `23:36:16`     .context.euro-fragmentation.execution_eligible: bool  false
+- `23:36:16`     .context.euro-fragmentation.original_provider_verified: bool  false
+- `23:36:16`     .context.euro-fragmentation.role: str  "linked_context_only"
+- `23:36:16`     .context.euro-fragmentation.sizing_eligible: bool  false
+- `23:36:16`     .context.euro-fragmentation.source: str  "data/euro-fragmentation.json"
+- `23:36:16`     .context.euro-fragmentation.source_generated_at: str  "2026-12-11T13:05:10.040551+00:00"
+- `23:36:16`     .context.euro-fragmentation.source_packet_sha256: str  "07c36d70143daec6c29eada5cc6b7f9a6c52bfdcdd314b02dd7337fe4aacfd9c"
+- `23:36:16`   .context.eurodollar-plumbing: dict[9]  
+- `23:36:16`     .context.eurodollar-plumbing.calls_eligible: bool  false
+- `23:36:16`     .context.eurodollar-plumbing.declared_quality: str  "degraded"
+- `23:36:16`     .context.eurodollar-plumbing.execution_eligible: bool  false
+- `23:36:16`     .context.eurodollar-plumbing.original_provider_verified: bool  false
+- `23:36:16`     .context.eurodollar-plumbing.role: str  "linked_context_only"
+- `23:36:16`     .context.eurodollar-plumbing.sizing_eligible: bool  false
+- `23:36:16`     .context.eurodollar-plumbing.source: str  "data/eurodollar-plumbing.json"
+- `23:36:16`     .context.eurodollar-plumbing.source_generated_at: str  "2026-12-11T12:02:39.887759+00:00"
+- `23:36:16`     .context.eurodollar-plumbing.source_packet_sha256: str  "5a1d186b49d46345701b7fa304a4de96270bf172745502fae3e8eaa9996620b6"
+- `23:36:16`   .context.eurodollar-stress: dict[9]  
+- `23:36:16`     .context.eurodollar-stress.calls_eligible: bool  false
+- `23:36:16`     .context.eurodollar-stress.declared_quality: str  "fresh"
+- `23:36:16`     .context.eurodollar-stress.execution_eligible: bool  false
+- `23:36:16`     .context.eurodollar-stress.original_provider_verified: bool  false
+- `23:36:16`     .context.eurodollar-stress.role: str  "linked_context_only"
+- `23:36:16`     .context.eurodollar-stress.sizing_eligible: bool  false
+- `23:36:16`     .context.eurodollar-stress.source: str  "data/eurodollar-stress.json"
+- `23:36:16`     .context.eurodollar-stress.source_generated_at: str  "2026-12-10T21:48:24.481218+00:00"
+- `23:36:16`     .context.eurodollar-stress.source_packet_sha256: str  "0feae9e3eb5dae3609c74a03a55e18072449230288f4adc4ab40091e7bafe49c"
+- `23:36:16`   .context.global-sovereign: dict[9]  
+- `23:36:16`     .context.global-sovereign.calls_eligible: bool  false
+- `23:36:16`     .context.global-sovereign.declared_quality: str  "unverified"
+- `23:36:16`     .context.global-sovereign.execution_eligible: bool  false
+- `23:36:16`     .context.global-sovereign.original_provider_verified: bool  false
+- `23:36:16`     .context.global-sovereign.role: str  "linked_context_only"
+- `23:36:16`     .context.global-sovereign.sizing_eligible: bool  false
+- `23:36:16`     .context.global-sovereign.source: str  "data/global-sovereign.json"
+- `23:36:16`     .context.global-sovereign.source_generated_at: str  "2026-12-10T18:16:36.552403+00:00"
+- `23:36:16`     .context.global-sovereign.source_packet_sha256: str  "282c51cf3076f6b003ee6f2bbdd94ccae3f520d9fbbc16217fd5f54ffdef6e86"
+- `23:36:16`   .context.global-stress: dict[9]  
+- `23:36:16`     .context.global-stress.calls_eligible: bool  false
+- `23:36:16`     .context.global-stress.declared_quality: str  "research_only"
+- `23:36:16`     .context.global-stress.execution_eligible: bool  false
+- `23:36:16`     .context.global-stress.original_provider_verified: bool  false
+- `23:36:16`     .context.global-stress.role: str  "linked_context_only"
+- `23:36:16`     .context.global-stress.sizing_eligible: bool  false
+- `23:36:16`     .context.global-stress.source: str  "data/global-stress.json"
+- `23:36:16`     .context.global-stress.source_generated_at: str  "2026-12-10T19:35:24.623770+00:00"
+- `23:36:16`     .context.global-stress.source_packet_sha256: str  "9dbbb7848665a8e62bd6db91fed685d2267a8c07419eb024794c0faf4d4af165"
+- `23:36:16`   .context.global-tide: dict[9]  
+- `23:36:16`     .context.global-tide.calls_eligible: bool  false
+- `23:36:16`     .context.global-tide.declared_quality: str  "unverified"
+- `23:36:16`     .context.global-tide.execution_eligible: bool  false
+- `23:36:16`     .context.global-tide.original_provider_verified: bool  false
+- `23:36:16`     .context.global-tide.role: str  "linked_context_only"
+- `23:36:16`     .context.global-tide.sizing_eligible: bool  false
+- `23:36:16`     .context.global-tide.source: str  "data/global-tide.json"
+- `23:36:16`     .context.global-tide.source_generated_at: str  "2026-12-11T11:30:10.177271+00:00"
+- `23:36:16`     .context.global-tide.source_packet_sha256: str  "6d522584dd25adbcf26345256226d0730f2d76066e88c8d042b30a58d13e6922"
+- `23:36:16`   .context.polygon-fx-regime: dict[9]  
+- `23:36:16`     .context.polygon-fx-regime.calls_eligible: bool  false
+- `23:36:16`     .context.polygon-fx-regime.declared_quality: str  "unverified"
+- `23:36:16`     .context.polygon-fx-regime.execution_eligible: bool  false
+- `23:36:16`     .context.polygon-fx-regime.original_provider_verified: bool  false
+- `23:36:16`     .context.polygon-fx-regime.role: str  "linked_context_only"
+- `23:36:16`     .context.polygon-fx-regime.sizing_eligible: bool  false
+- `23:36:16`     .context.polygon-fx-regime.source: str  "data/polygon-fx-regime.json"
+- `23:36:16`     .context.polygon-fx-regime.source_generated_at: str  "2026-12-11T15:05:35.910659+00:00"
+- `23:36:16`     .context.polygon-fx-regime.source_packet_sha256: str  "dc2244e982fe0cdc63e276fb6e7f51b06ba9be0fbbef17c4249bff8ec7ece5ad"
+- `23:36:16`   .context.risk-ratios: dict[9]  
+- `23:36:16`     .context.risk-ratios.calls_eligible: bool  false
+- `23:36:16`     .context.risk-ratios.declared_quality: str  "unverified"
+- `23:36:16`     .context.risk-ratios.execution_eligible: bool  false
+- `23:36:16`     .context.risk-ratios.original_provider_verified: bool  false
+- `23:36:16`     .context.risk-ratios.role: str  "linked_context_only"
+- `23:36:16`     .context.risk-ratios.sizing_eligible: bool  false
+- `23:36:16`     .context.risk-ratios.source: str  "data/risk-ratios.json"
+- `23:36:16`     .context.risk-ratios.source_generated_at: str  "2026-12-10T21:53:29.149653+00:00"
+- `23:36:16`     .context.risk-ratios.source_packet_sha256: str  "b6f385b03d42bb68888246af08290e03d401586ac76b73881d5dc096444e45fa"
+- `23:36:16`   .context.risk-regime: dict[9]  
+- `23:36:16`     .context.risk-regime.calls_eligible: bool  false
+- `23:36:16`     .context.risk-regime.declared_quality: str  "degraded"
+- `23:36:16`     .context.risk-regime.execution_eligible: bool  false
+- `23:36:16`     .context.risk-regime.original_provider_verified: bool  false
+- `23:36:16`     .context.risk-regime.role: str  "linked_context_only"
+- `23:36:16`     .context.risk-regime.sizing_eligible: bool  false
+- `23:36:16`     .context.risk-regime.source: str  "data/risk-regime.json"
+- `23:36:16`     .context.risk-regime.source_generated_at: str  "2026-12-11T15:05:35.647877+00:00"
+- `23:36:16`     .context.risk-regime.source_packet_sha256: str  "87886754a65d2e2824ae44f54cf8b4c4c5c2397f20bdf09506ee3ed5dfd24e5e"
+- `23:36:16`   .context.sovereign-stress: dict[9]  
+- `23:36:16`     .context.sovereign-stress.calls_eligible: bool  false
+- `23:36:16`     .context.sovereign-stress.declared_quality: str  "fresh"
+- `23:36:16`     .context.sovereign-stress.execution_eligible: bool  false
+- `23:36:16`     .context.sovereign-stress.original_provider_verified: bool  false
+- `23:36:16`     .context.sovereign-stress.role: str  "linked_context_only"
+- `23:36:16`     .context.sovereign-stress.sizing_eligible: bool  false
+- `23:36:16`     .context.sovereign-stress.source: str  "data/sovereign-stress.json"
+- `23:36:16`     .context.sovereign-stress.source_generated_at: str  "2026-12-11T12:08:01.950357+00:00"
+- `23:36:16`     .context.sovereign-stress.source_packet_sha256: str  "b84b36e096803d5e525464adbe7f41b50369c5349334a8b03b6a61d771245e47"
+- `23:36:16`   .context.tail-hedge: dict[9]  
+- `23:36:16`     .context.tail-hedge.calls_eligible: bool  false
+- `23:36:16`     .context.tail-hedge.declared_quality: str  "unverified"
+- `23:36:16`     .context.tail-hedge.execution_eligible: bool  false
+- `23:36:16`     .context.tail-hedge.original_provider_verified: bool  false
+- `23:36:16`     .context.tail-hedge.role: str  "linked_context_only"
+- `23:36:16`     .context.tail-hedge.sizing_eligible: bool  false
+- `23:36:16`     .context.tail-hedge.source: str  "data/tail-hedge.json"
+- `23:36:16`     .context.tail-hedge.source_generated_at: str  "2026-12-11T04:30:11.919487+00:00"
+- `23:36:16`     .context.tail-hedge.source_packet_sha256: str  "ad1ed317e2b7e148e871281495042be41a2c4491f049baf5c55772362f4c2046"
+- `23:36:16`   .context.tail-risk: dict[9]  
+- `23:36:16`     .context.tail-risk.calls_eligible: bool  false
+- `23:36:16`     .context.tail-risk.declared_quality: str  "partial"
+- `23:36:16`     .context.tail-risk.execution_eligible: bool  false
+- `23:36:16`     .context.tail-risk.original_provider_verified: bool  false
+- `23:36:16`     .context.tail-risk.role: str  "linked_context_only"
+- `23:36:16`     .context.tail-risk.sizing_eligible: bool  false
+- `23:36:16`     .context.tail-risk.source: str  "data/tail-risk.json"
+- `23:36:16`     .context.tail-risk.source_generated_at: str  "2026-12-11T15:05:30.007981+00:00"
+- `23:36:16`     .context.tail-risk.source_packet_sha256: str  "f76a7fa30134136883d303b4d0957ffbcfaf5b62bd806f94d5a97001ec79d890"
+- `23:36:16`   .context.vvix-vov-regime: dict[9]  
+- `23:36:16`     .context.vvix-vov-regime.calls_eligible: bool  false
+- `23:36:16`     .context.vvix-vov-regime.declared_quality: str  "unverified"
+- `23:36:16`     .context.vvix-vov-regime.execution_eligible: bool  false
+- `23:36:16`     .context.vvix-vov-regime.original_provider_verified: bool  false
+- `23:36:16`     .context.vvix-vov-regime.role: str  "linked_context_only"
+- `23:36:16`     .context.vvix-vov-regime.sizing_eligible: bool  false
+- `23:36:16`     .context.vvix-vov-regime.source: str  "data/vvix-vov-regime.json"
+- `23:36:16`     .context.vvix-vov-regime.source_generated_at: NoneType  null
+- `23:36:16`     .context.vvix-vov-regime.source_packet_sha256: str  "27e4f858a5355bc8bc22971fd4a841e401c681ffd5483fccd61f189d7bcf0b72"
+- `23:36:16` .contract: str  "stress-research.v1"
+- `23:36:16` .crisis_markers: list[0]  
+- `23:36:16` .decision: dict[3]  
+- `23:36:16`   .decision.meaning: str  "abstain"
+- `23:36:16`   .decision.reason: str  "No independently qualified JSI forecasting or sizing model."
+- `23:36:16`   .decision.verb: str  "WAIT"
+- `23:36:16` .decision_qualification: dict[3]  
+- `23:36:16`   .decision_qualification.model_id: NoneType  null
+- `23:36:16`   .decision_qualification.scorecard_manifest_key: NoneType  null
+- `23:36:16`   .decision_qualification.status: str  "research_only"
+- `23:36:16` .dependency_note: str  "NFCI, KCFSI, STLFSI4 and market measures share financial inputs. No independence count, composite vote or forecast weight is assigned."
+- `23:36:16` .execution_eligible: bool  false
+- `23:36:16` .generated_at: str  "2026-12-11T15:05:49.697814+00:00"
+- `23:36:16` .historical_extremes: NoneType  null
+- `23:36:16` .history_span: NoneType  null
+- `23:36:16` .jsi: NoneType  null
+- `23:36:16` .jsi_spine: NoneType  null
+- `23:36:16` .measurements: dict[13]  
+- `23:36:16`   .measurements.BAMLC0A0CM: dict[28]  
+- `23:36:16`     .measurements.BAMLC0A0CM.acquired_at: str  "2026-12-11T15:05:38.600839+00:00"
+- `23:36:16`     .measurements.BAMLC0A0CM.calls_eligible: bool  false
+- `23:36:16`     .measurements.BAMLC0A0CM.change: dict[11]  
+- `23:36:16`     .measurements.BAMLC0A0CM.current_vintage_date: str  "2026-12-11"
+- `23:36:16`     .measurements.BAMLC0A0CM.date_semantics: str  "Native provider observation date; not publication date"
+- `23:36:16`     .measurements.BAMLC0A0CM.execution_eligible: bool  false
+- `23:36:16`     .measurements.BAMLC0A0CM.first_publication_at: NoneType  null
+- `23:36:16`     .measurements.BAMLC0A0CM.frequency: str  "Daily, Close"
+- `23:36:16`     .measurements.BAMLC0A0CM.frequency_short: str  "D"
+- `23:36:16`     .measurements.BAMLC0A0CM.group: str  "Market prices and spreads"
+- `23:36:16`     .measurements.BAMLC0A0CM.history: list[794]  
+- `23:36:16`       first: {"date": "2023-12-12", "decimal": "1.09", "row_index": 0, "value": 1.09}
+- `23:36:16`     .measurements.BAMLC0A0CM.history_span: dict[6]  
+- `23:36:16`     .measurements.BAMLC0A0CM.interpretation: str  "Descriptive native provider measurement; no calibrated probability or trading threshold."
+- `23:36:16`     .measurements.BAMLC0A0CM.method_url: str  "https://fred.stlouisfed.org/series/BAMLC0A0CM"
+- `23:36:16`     .measurements.BAMLC0A0CM.observation_date: str  "2026-12-10"
+- `23:36:16`     .measurements.BAMLC0A0CM.observation_period: str  "2026-12-10"
+- `23:36:16`     .measurements.BAMLC0A0CM.originals: dict[2]  
+- `23:36:16`     .measurements.BAMLC0A0CM.percentiles: dict[3]  
+- `23:36:16`     .measurements.BAMLC0A0CM.provider_updated_at: str  "2026-12-11 08:05:24-06"
+- `23:36:16`     .measurements.BAMLC0A0CM.quality: dict[5]  
+- `23:36:16`     .measurements.BAMLC0A0CM.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:16`     .measurements.BAMLC0A0CM.series_id: str  "BAMLC0A0CM"
+- `23:36:16`     .measurements.BAMLC0A0CM.sizing_eligible: bool  false
+- `23:36:16`     .measurements.BAMLC0A0CM.source_row_index: int  793
+- `23:36:16`     .measurements.BAMLC0A0CM.title: str  "ICE BofA US Corporate Index Option-Adjusted Spread"
+- `23:36:16`     .measurements.BAMLC0A0CM.unit: str  "Percent"
+- `23:36:16`     .measurements.BAMLC0A0CM.value: float  0.97
+- `23:36:16`     .measurements.BAMLC0A0CM.value_decimal: str  "0.97"
+- `23:36:16`   .measurements.BAMLH0A0HYM2: dict[28]  
+- `23:36:16`     .measurements.BAMLH0A0HYM2.acquired_at: str  "2026-12-11T15:05:36.804961+00:00"
+- `23:36:16`     .measurements.BAMLH0A0HYM2.calls_eligible: bool  false
+- `23:36:16`     .measurements.BAMLH0A0HYM2.change: dict[11]  
+- `23:36:16`     .measurements.BAMLH0A0HYM2.current_vintage_date: str  "2026-12-11"
+- `23:36:16`     .measurements.BAMLH0A0HYM2.date_semantics: str  "Native provider observation date; not publication date"
+- `23:36:16`     .measurements.BAMLH0A0HYM2.execution_eligible: bool  false
+- `23:36:16`     .measurements.BAMLH0A0HYM2.first_publication_at: NoneType  null
+- `23:36:16`     .measurements.BAMLH0A0HYM2.frequency: str  "Daily, Close"
+- `23:36:16`     .measurements.BAMLH0A0HYM2.frequency_short: str  "D"
+- `23:36:16`     .measurements.BAMLH0A0HYM2.group: str  "Market prices and spreads"
+- `23:36:16`     .measurements.BAMLH0A0HYM2.history: list[794]  
+- `23:36:16`       first: {"date": "2023-12-12", "decimal": "3.76", "row_index": 0, "value": 3.76}
+- `23:36:16`     .measurements.BAMLH0A0HYM2.history_span: dict[6]  
+- `23:36:16`     .measurements.BAMLH0A0HYM2.interpretation: str  "Descriptive native provider measurement; no calibrated probability or trading threshold."
+- `23:36:16`     .measurements.BAMLH0A0HYM2.method_url: str  "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
+- `23:36:16`     .measurements.BAMLH0A0HYM2.observation_date: str  "2026-12-10"
+- `23:36:16`     .measurements.BAMLH0A0HYM2.observation_period: str  "2026-12-10"
+- `23:36:16`     .measurements.BAMLH0A0HYM2.originals: dict[2]  
+- `23:36:16`     .measurements.BAMLH0A0HYM2.percentiles: dict[3]  
+- `23:36:16`     .measurements.BAMLH0A0HYM2.provider_updated_at: str  "2026-12-11 08:09:34-06"
+- `23:36:16`     .measurements.BAMLH0A0HYM2.quality: dict[5]  
+- `23:36:16`     .measurements.BAMLH0A0HYM2.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:16`     .measurements.BAMLH0A0HYM2.series_id: str  "BAMLH0A0HYM2"
+- `23:36:16`     .measurements.BAMLH0A0HYM2.sizing_eligible: bool  false
+- `23:36:16`     .measurements.BAMLH0A0HYM2.source_row_index: int  793
+- `23:36:16`     .measurements.BAMLH0A0HYM2.title: str  "ICE BofA US High Yield Index Option-Adjusted Spread"
+- `23:36:16`     .measurements.BAMLH0A0HYM2.unit: str  "Percent"
+- `23:36:16`     .measurements.BAMLH0A0HYM2.value: float  3.76
+- `23:36:16`     .measurements.BAMLH0A0HYM2.value_decimal: str  "3.76"
+- `23:36:16`   .measurements.IORB: dict[28]  
+- `23:36:16`     .measurements.IORB.acquired_at: str  "2026-12-11T15:05:45.462748+00:00"
+- `23:36:16`     .measurements.IORB.calls_eligible: bool  false
+- `23:36:16`     .measurements.IORB.change: dict[11]  
+- `23:36:16`     .measurements.IORB.current_vintage_date: str  "2026-12-11"
+- `23:36:16`     .measurements.IORB.date_semantics: str  "Native provider observation date; not publication date"
+- `23:36:16`     .measurements.IORB.execution_eligible: bool  false
+- `23:36:16`     .measurements.IORB.first_publication_at: NoneType  null
+- `23:36:16`     .measurements.IORB.frequency: str  "Daily, 7-Day"
+- `23:36:16`     .measurements.IORB.frequency_short: str  "D"
+- `23:36:16`     .measurements.IORB.group: str  "Central-bank balance sheet and funding"
+- `23:36:16`     .measurements.IORB.history: list[1962]  
+- `23:36:16`       first: {"date": "2021-07-29", "decimal": "0.15", "row_index": 0, "value": 0.15}
+- `23:36:16`     .measurements.IORB.history_span: dict[6]  
+- `23:36:16`     .measurements.IORB.interpretation: str  "Descriptive native provider measurement; no calibrated probability or trading threshold."
+- `23:36:16`     .measurements.IORB.method_url: str  "https://fred.stlouisfed.org/series/IORB"
+- `23:36:16`     .measurements.IORB.observation_date: str  "2026-12-11"
+- `23:36:16`     .measurements.IORB.observation_period: str  "2026-12-11"
+- `23:36:16`     .measurements.IORB.originals: dict[2]  
+- `23:36:16`     .measurements.IORB.percentiles: dict[3]  
+- `23:36:16`     .measurements.IORB.provider_updated_at: str  "2026-12-10 15:31:34-06"
+- `23:36:16`     .measurements.IORB.quality: dict[5]  
+- `23:36:16`     .measurements.IORB.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:16`     .measurements.IORB.series_id: str  "IORB"
+- `23:36:16`     .measurements.IORB.sizing_eligible: bool  false
+- `23:36:16`     .measurements.IORB.source_row_index: int  1961
+- `23:36:16`     .measurements.IORB.title: str  "Interest Rate on Reserve Balances (IORB Rate)"
+- `23:36:16`     .measurements.IORB.unit: str  "Percent"
+- `23:36:16`     .measurements.IORB.value: float  4.15
+- `23:36:16`     .measurements.IORB.value_decimal: str  "4.15"
+- `23:36:16`   .measurements.KCFSI: dict[28]  
+- `23:36:16`     .measurements.KCFSI.acquired_at: str  "2026-12-11T15:05:34.589516+00:00"
+- `23:36:16`     .measurements.KCFSI.calls_eligible: bool  false
+- `23:36:16`     .measurements.KCFSI.change: dict[11]  
+- `23:36:16`     .measurements.KCFSI.current_vintage_date: str  "2026-12-11"
+- `23:36:16`     .measurements.KCFSI.date_semantics: str  "Monthly reference period represented by first day; not publication date"
+- `23:36:16`     .measurements.KCFSI.execution_eligible: bool  false
+- `23:36:16`     .measurements.KCFSI.first_publication_at: NoneType  null
+- `23:36:16`     .measurements.KCFSI.frequency: str  "Monthly"
+- `23:36:16`     .measurements.KCFSI.frequency_short: str  "M"
+- `23:36:16`     .measurements.KCFSI.group: str  "Published financial-condition indices"
+- `23:36:16`     .measurements.KCFSI.history: list[442]  
+- `23:36:16`       first: {"date": "1990-02-01", "decimal": "0.3827341709", "row_index": 0, "value": 0.3827341709}
+- `23:36:16`     .measurements.KCFSI.history_span: dict[6]  
+- `23:36:16`     .measurements.KCFSI.interpretation: str  "Monthly reference period, not a daily signal. Positive means stress above its long-run average; negative means below."
+- `23:36:16`     .measurements.KCFSI.method_url: str  "https://www.kansascityfed.org/data-and-trends/kansas-city-financial-stress-index/"
+- `23:36:16`     .measurements.KCFSI.observation_date: str  "2026-11-01"
+- `23:36:16`     .measurements.KCFSI.observation_period: str  "2026-11"
+- `23:36:16`     .measurements.KCFSI.originals: dict[2]  
+- `23:36:16`     .measurements.KCFSI.percentiles: dict[3]  
+- `23:36:16`     .measurements.KCFSI.provider_updated_at: str  "2026-12-05 14:17:29-06"
+- `23:36:16`     .measurements.KCFSI.quality: dict[5]  
+- `23:36:16`     .measurements.KCFSI.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:16`     .measurements.KCFSI.series_id: str  "KCFSI"
+- `23:36:16`     .measurements.KCFSI.sizing_eligible: bool  false
+- `23:36:16`     .measurements.KCFSI.source_row_index: int  441
+- `23:36:16`     .measurements.KCFSI.title: str  "Kansas City Financial Stress Index"
+- `23:36:16`     .measurements.KCFSI.unit: str  "Index"
+- `23:36:16`     .measurements.KCFSI.value: float  -0.6238993799
+- `23:36:16`     .measurements.KCFSI.value_decimal: str  "-0.6238993799"
+- `23:36:16`   .measurements.NASDAQCOM: dict[28]  
+- `23:36:16`     .measurements.NASDAQCOM.acquired_at: str  "2026-12-11T15:05:46.561019+00:00"
+- `23:36:16`     .measurements.NASDAQCOM.calls_eligible: bool  false
+- `23:36:16`     .measurements.NASDAQCOM.change: dict[11]  
+- `23:36:16`     .measurements.NASDAQCOM.current_vintage_date: str  "2026-12-11"
+- `23:36:16`     .measurements.NASDAQCOM.date_semantics: str  "Native provider observation date; not publication date"
+- `23:36:16`     .measurements.NASDAQCOM.execution_eligible: bool  false
+- `23:36:16`     .measurements.NASDAQCOM.first_publication_at: NoneType  null
+- `23:36:16`     .measurements.NASDAQCOM.frequency: str  "Daily, Close"
+- `23:36:16`     .measurements.NASDAQCOM.frequency_short: str  "D"
+- `23:36:16`     .measurements.NASDAQCOM.group: str  "Market benchmark"
+- `23:36:16`     .measurements.NASDAQCOM.history: list[9637]  
+- `23:36:16`       first: {"date": "1990-01-01", "decimal": null, "row_index": 0, "value": null}
+- `23:36:16`     .measurements.NASDAQCOM.history_span: dict[6]  
+- `23:36:16`     .measurements.NASDAQCOM.interpretation: str  "Price index only; not QQQ total return, investable execution prices, or evidence of strategy performance."
+- `23:36:16`     .measurements.NASDAQCOM.method_url: str  "https://fred.stlouisfed.org/series/NASDAQCOM"
+- `23:36:16`     .measurements.NASDAQCOM.observation_date: str  "2026-12-10"
+- `23:36:16`     .measurements.NASDAQCOM.observation_period: str  "2026-12-10"
+- `23:36:16`     .measurements.NASDAQCOM.originals: dict[2]  
+- `23:36:16`     .measurements.NASDAQCOM.percentiles: dict[3]  
+- `23:36:16`     .measurements.NASDAQCOM.provider_updated_at: str  "2026-12-10 22:39:10-06"
+- `23:36:16`     .measurements.NASDAQCOM.quality: dict[5]  
+- `23:36:16`     .measurements.NASDAQCOM.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:16`     .measurements.NASDAQCOM.series_id: str  "NASDAQCOM"
+- `23:36:16`     .measurements.NASDAQCOM.sizing_eligible: bool  false
+- `23:36:16`     .measurements.NASDAQCOM.source_row_index: int  9636
+- `23:36:16`     .measurements.NASDAQCOM.title: str  "NASDAQ Composite"
+- `23:36:16`     .measurements.NASDAQCOM.unit: str  "Index Feb 5, 1971=100"
+- `23:36:16`     .measurements.NASDAQCOM.value: float  23334.34
+- `23:36:16`     .measurements.NASDAQCOM.value_decimal: str  "23334.34"
+- `23:36:16`   .measurements.NFCI: dict[28]  
+- `23:36:16`     .measurements.NFCI.acquired_at: str  "2026-12-11T15:05:33.745475+00:00"
+- `23:36:16`     .measurements.NFCI.calls_eligible: bool  false
+- `23:36:16`     .measurements.NFCI.change: dict[11]  
+- `23:36:16`     .measurements.NFCI.current_vintage_date: str  "2026-12-11"
+- `23:36:16`     .measurements.NFCI.date_semantics: str  "Native provider observation date; not publication date"
+- `23:36:16`     .measurements.NFCI.execution_eligible: bool  false
+- `23:36:16`     .measurements.NFCI.first_publication_at: NoneType  null
+- `23:36:16`     .measurements.NFCI.frequency: str  "Weekly, Ending Friday"
+- `23:36:16`     .measurements.NFCI.frequency_short: str  "W"
+- `23:36:16`     .measurements.NFCI.group: str  "Published financial-condition indices"
+- `23:36:16`     .measurements.NFCI.history: list[1927]  
+- `23:36:16`       first: {"date": "1990-01-05", "decimal": "0.038", "row_index": 0, "value": 0.038}
+- `23:36:16`     .measurements.NFCI.history_span: dict[6]  
+- `23:36:16`     .measurements.NFCI.interpretation: str  "Positive means tighter than its historical average; negative means looser. History is revised. Underlying market inputs overlap other indices."
+- `23:36:16`     .measurements.NFCI.method_url: str  "https://www.chicagofed.org/research/data/nfci/current-data"
+- `23:36:16`     .measurements.NFCI.observation_date: str  "2026-12-04"
+- `23:36:16`     .measurements.NFCI.observation_period: str  "2026-12-04"
+- `23:36:16`     .measurements.NFCI.originals: dict[2]  
+- `23:36:16`     .measurements.NFCI.percentiles: dict[3]  
+- `23:36:16`     .measurements.NFCI.provider_updated_at: str  "2026-12-09 09:58:28-06"
+- `23:36:16`     .measurements.NFCI.quality: dict[5]  
+- `23:36:16`     .measurements.NFCI.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:16`     .measurements.NFCI.series_id: str  "NFCI"
+- `23:36:16`     .measurements.NFCI.sizing_eligible: bool  false
+- `23:36:16`     .measurements.NFCI.source_row_index: int  1926
+- `23:36:16`     .measurements.NFCI.title: str  "Chicago Fed National Financial Conditions Index"
+- `23:36:16`     .measurements.NFCI.unit: str  "Index"
+- `23:36:16`     .measurements.NFCI.value: float  -0.422
+- `23:36:16`     .measurements.NFCI.value_decimal: str  "-0.422"
+- `23:36:16`   .measurements.RRPONTSYD: dict[28]  
+- `23:36:16`     .measurements.RRPONTSYD.acquired_at: str  "2026-12-11T15:05:43.224104+00:00"
+- `23:36:16`     .measurements.RRPONTSYD.calls_eligible: bool  false
+- `23:36:16`     .measurements.RRPONTSYD.change: dict[11]  
+- `23:36:16`     .measurements.RRPONTSYD.current_vintage_date: str  "2026-12-11"
+- `23:36:16`     .measurements.RRPONTSYD.date_semantics: str  "Native provider observation date; not publication date"
+- `23:36:16`     .measurements.RRPONTSYD.execution_eligible: bool  false
+- `23:36:16`     .measurements.RRPONTSYD.first_publication_at: NoneType  null
+- `23:36:16`     .measurements.RRPONTSYD.frequency: str  "Daily"
+- `23:36:16`     .measurements.RRPONTSYD.frequency_short: str  "D"
+- `23:36:16`     .measurements.RRPONTSYD.group: str  "Central-bank balance sheet and funding"
+- `23:36:16`     .measurements.RRPONTSYD.history: list[6220]  
+- `23:36:16`       first: {"date": "2003-02-07", "decimal": "2.5", "row_index": 0, "value": 2.5}
+- `23:36:16`     .measurements.RRPONTSYD.history_span: dict[6]  
+- `23:36:16`     .measurements.RRPONTSYD.interpretation: str  "Daily reverse-repo stock in USD billions. Its change alone does not establish market liquidity or a funding crisis."
+- `23:36:16`     .measurements.RRPONTSYD.method_url: str  "https://fred.stlouisfed.org/series/RRPONTSYD"
+- `23:36:16`     .measurements.RRPONTSYD.observation_date: str  "2026-12-10"
+- `23:36:16`     .measurements.RRPONTSYD.observation_period: str  "2026-12-10"
+- `23:36:16`     .measurements.RRPONTSYD.originals: dict[2]  
+- `23:36:16`     .measurements.RRPONTSYD.percentiles: dict[3]  
+- `23:36:16`     .measurements.RRPONTSYD.provider_updated_at: str  "2026-12-10 13:02:35-06"
+- `23:36:16`     .measurements.RRPONTSYD.quality: dict[5]  
+- `23:36:16`     .measurements.RRPONTSYD.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:16`     .measurements.RRPONTSYD.series_id: str  "RRPONTSYD"
+- `23:36:16`     .measurements.RRPONTSYD.sizing_eligible: bool  false
+- `23:36:16`     .measurements.RRPONTSYD.source_row_index: int  6219
+- `23:36:16`     .measurements.RRPONTSYD.title: str  "Overnight Reverse Repurchase Agreements: Treasury Securities Sold by the Federal Reserve in the Temporary Open Market Operations"
+- `23:36:16`     .measurements.RRPONTSYD.unit: str  "Billions of US Dollars"
+- `23:36:16`     .measurements.RRPONTSYD.value: float  2.645
+- `23:36:16`     .measurements.RRPONTSYD.value_decimal: str  "2.645"
+- `23:36:16`   .measurements.SOFR: dict[28]  
+- `23:36:16`     .measurements.SOFR.acquired_at: str  "2026-12-11T15:05:44.525536+00:00"
+- `23:36:16`     .measurements.SOFR.calls_eligible: bool  false
+- `23:36:16`     .measurements.SOFR.change: dict[11]  
+- `23:36:16`     .measurements.SOFR.current_vintage_date: str  "2026-12-11"
+- `23:36:16`     .measurements.SOFR.date_semantics: str  "Native provider observation date; not publication date"
+- `23:36:16`     .measurements.SOFR.execution_eligible: bool  false
+- `23:36:16`     .measurements.SOFR.first_publication_at: NoneType  null
+- `23:36:16`     .measurements.SOFR.frequency: str  "Daily"
+- `23:36:16`     .measurements.SOFR.frequency_short: str  "D"
+- `23:36:16`     .measurements.SOFR.group: str  "Central-bank balance sheet and funding"
+- `23:36:16`     .measurements.SOFR.history: list[2268]  
+- `23:36:16`       first: {"date": "2018-04-03", "decimal": "1.83", "row_index": 0, "value": 1.83}
+- `23:36:16`     .measurements.SOFR.history_span: dict[6]  
+- `23:36:16`     .measurements.SOFR.interpretation: str  "Descriptive native provider measurement; no calibrated probability or trading threshold."
+- `23:36:16`     .measurements.SOFR.method_url: str  "https://fred.stlouisfed.org/series/SOFR"
+- `23:36:16`     .measurements.SOFR.observation_date: str  "2026-12-10"
+- `23:36:16`     .measurements.SOFR.observation_period: str  "2026-12-10"
+- `23:36:16`     .measurements.SOFR.originals: dict[2]  
+- `23:36:16`     .measurements.SOFR.percentiles: dict[3]  
+- `23:36:16`     .measurements.SOFR.provider_updated_at: str  "2026-12-11 07:02:24-06"
+- `23:36:16`     .measurements.SOFR.quality: dict[5]  
+- `23:36:16`     .measurements.SOFR.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:16`     .measurements.SOFR.series_id: str  "SOFR"
+- `23:36:16`     .measurements.SOFR.sizing_eligible: bool  false
+- `23:36:16`     .measurements.SOFR.source_row_index: int  2267
+- `23:36:16`     .measurements.SOFR.title: str  "Secured Overnight Financing Rate"
+- `23:36:16`     .measurements.SOFR.unit: str  "Percent"
+- `23:36:16`     .measurements.SOFR.value: float  4.15
+- `23:36:16`     .measurements.SOFR.value_decimal: str  "4.15"
+- `23:36:16`   .measurements.STLFSI4: dict[28]  
+- `23:36:16`     .measurements.STLFSI4.acquired_at: str  "2026-12-11T15:05:36.211838+00:00"
+- `23:36:16`     .measurements.STLFSI4.calls_eligible: bool  false
+- `23:36:16`     .measurements.STLFSI4.change: dict[11]  
+- `23:36:16`     .measurements.STLFSI4.current_vintage_date: str  "2026-12-11"
+- `23:36:16`     .measurements.STLFSI4.date_semantics: str  "Native provider observation date; not publication date"
+- `23:36:16`     .measurements.STLFSI4.execution_eligible: bool  false
+- `23:36:16`     .measurements.STLFSI4.first_publication_at: NoneType  null
+- `23:36:16`     .measurements.STLFSI4.frequency: str  "Weekly, Ending Friday"
+- `23:36:16`     .measurements.STLFSI4.frequency_short: str  "W"
+- `23:36:16`     .measurements.STLFSI4.group: str  "Published financial-condition indices"
+- `23:36:16`     .measurements.STLFSI4.history: list[1719]  
+- `23:36:16`       first: {"date": "1993-12-31", "decimal": "-0.287", "row_index": 0, "value": -0.287}
+- `23:36:16`     .measurements.STLFSI4.history_span: dict[6]  
+- `23:36:16`     .measurements.STLFSI4.interpretation: str  "Published version 4 stress index. Positive means above-average stress. Historical values may be revised."
+- `23:36:16`     .measurements.STLFSI4.method_url: str  "https://fredblog.stlouisfed.org/2022/11/the-st-louis-feds-financial-stress-index-version-4/"
+- `23:36:16`     .measurements.STLFSI4.observation_date: str  "2026-12-04"
+- `23:36:16`     .measurements.STLFSI4.observation_period: str  "2026-12-04"
+- `23:36:16`     .measurements.STLFSI4.originals: dict[2]  
+- `23:36:16`     .measurements.STLFSI4.percentiles: dict[3]  
+- `23:36:16`     .measurements.STLFSI4.provider_updated_at: str  "2026-12-09 11:42:26-06"
+- `23:36:16`     .measurements.STLFSI4.quality: dict[5]  
+- `23:36:16`     .measurements.STLFSI4.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:16`     .measurements.STLFSI4.series_id: str  "STLFSI4"
+- `23:36:16`     .measurements.STLFSI4.sizing_eligible: bool  false
+- `23:36:16`     .measurements.STLFSI4.source_row_index: int  1718
+- `23:36:16`     .measurements.STLFSI4.title: str  "St. Louis Fed Financial Stress Index"
+- `23:36:16`     .measurements.STLFSI4.unit: str  "Index"
+- `23:36:16`     .measurements.STLFSI4.value: float  -0.4519
+- `23:36:16`     .measurements.STLFSI4.value_decimal: str  "-0.4519"
+- `23:36:16`   .measurements.T10Y2Y: dict[28]  
+- `23:36:16`     .measurements.T10Y2Y.acquired_at: str  "2026-12-11T15:05:37.922937+00:00"
+- `23:36:16`     .measurements.T10Y2Y.calls_eligible: bool  false
+- `23:36:16`     .measurements.T10Y2Y.change: dict[11]  
+- `23:36:16`     .measurements.T10Y2Y.current_vintage_date: str  "2026-12-11"
+- `23:36:16`     .measurements.T10Y2Y.date_semantics: str  "Native provider observation date; not publication date"
+- `23:36:16`     .measurements.T10Y2Y.execution_eligible: bool  false
+- `23:36:16`     .measurements.T10Y2Y.first_publication_at: NoneType  null
+- `23:36:16`     .measurements.T10Y2Y.frequency: str  "Daily"
+- `23:36:16`     .measurements.T10Y2Y.frequency_short: str  "D"
+- `23:36:16`     .measurements.T10Y2Y.group: str  "Market prices and spreads"
+- `23:36:16`     .measurements.T10Y2Y.history: list[9639]  
+- `23:36:16`       first: {"date": "1990-01-01", "decimal": null, "row_index": 0, "value": null}
+- `23:36:16`     .measurements.T10Y2Y.history_span: dict[6]  
+- `23:36:16`     .measurements.T10Y2Y.interpretation: str  "10-year minus 2-year Treasury yield spread. Inversion is not itself a calibrated short-horizon stress or trade probability."
+- `23:36:16`     .measurements.T10Y2Y.method_url: str  "https://fred.stlouisfed.org/series/T10Y2Y"
+- `23:36:16`     .measurements.T10Y2Y.observation_date: str  "2026-12-10"
+- `23:36:16`     .measurements.T10Y2Y.observation_period: str  "2026-12-10"
+- `23:36:16`     .measurements.T10Y2Y.originals: dict[2]  
+- `23:36:16`     .measurements.T10Y2Y.percentiles: dict[3]  
+- `23:36:16`     .measurements.T10Y2Y.provider_updated_at: str  "2026-12-10 16:02:39-06"
+- `23:36:16`     .measurements.T10Y2Y.quality: dict[5]  
+- `23:36:16`     .measurements.T10Y2Y.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:16`     .measurements.T10Y2Y.series_id: str  "T10Y2Y"
+- `23:36:16`     .measurements.T10Y2Y.sizing_eligible: bool  false
+- `23:36:16`     .measurements.T10Y2Y.source_row_index: int  9638
+- `23:36:16`     .measurements.T10Y2Y.title: str  "10-Year Treasury Constant Maturity Minus 2-Year Treasury Constant Maturity"
+- `23:36:16`     .measurements.T10Y2Y.unit: str  "Percent"
+- `23:36:16`     .measurements.T10Y2Y.value: float  0.15
+- `23:36:16`     .measurements.T10Y2Y.value_decimal: str  "0.15"
+- `23:36:16`   .measurements.VIXCLS: dict[28]  
+- `23:36:16`     .measurements.VIXCLS.acquired_at: str  "2026-12-11T15:05:32.803547+00:00"
+- `23:36:16`     .measurements.VIXCLS.calls_eligible: bool  false
+- `23:36:16`     .measurements.VIXCLS.change: dict[11]  
+- `23:36:16`     .measurements.VIXCLS.current_vintage_date: str  "2026-12-11"
+- `23:36:16`     .measurements.VIXCLS.date_semantics: str  "Native provider observation date; not publication date"
+- `23:36:16`     .measurements.VIXCLS.execution_eligible: bool  false
+- `23:36:16`     .measurements.VIXCLS.first_publication_at: NoneType  null
+- `23:36:16`     .measurements.VIXCLS.frequency: str  "Daily, Close"
+- `23:36:16`     .measurements.VIXCLS.frequency_short: str  "D"
+- `23:36:16`     .measurements.VIXCLS.group: str  "Market prices and spreads"
+- `23:36:16`     .measurements.VIXCLS.history: list[9638]  
+- `23:36:16`       first: {"date": "1990-01-02", "decimal": "17.24", "row_index": 0, "value": 17.24}
+- `23:36:16`     .measurements.VIXCLS.history_span: dict[6]  
+- `23:36:16`     .measurements.VIXCLS.interpretation: str  "Descriptive native provider measurement; no calibrated probability or trading threshold."
+- `23:36:16`     .measurements.VIXCLS.method_url: str  "https://fred.stlouisfed.org/series/VIXCLS"
+- `23:36:16`     .measurements.VIXCLS.observation_date: str  "2026-12-10"
+- `23:36:16`     .measurements.VIXCLS.observation_period: str  "2026-12-10"
+- `23:36:16`     .measurements.VIXCLS.originals: dict[2]  
+- `23:36:16`     .measurements.VIXCLS.percentiles: dict[3]  
+- `23:36:16`     .measurements.VIXCLS.provider_updated_at: str  "2026-12-11 08:37:31-06"
+- `23:36:16`     .measurements.VIXCLS.quality: dict[5]  
+- `23:36:16`     .measurements.VIXCLS.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:16`     .measurements.VIXCLS.series_id: str  "VIXCLS"
+- `23:36:16`     .measurements.VIXCLS.sizing_eligible: bool  false
+- `23:36:16`     .measurements.VIXCLS.source_row_index: int  9637
+- `23:36:16`     .measurements.VIXCLS.title: str  "CBOE Volatility Index: VIX"
+- `23:36:16`     .measurements.VIXCLS.unit: str  "Index"
+- `23:36:16`     .measurements.VIXCLS.value: float  26.23
+- `23:36:16`     .measurements.VIXCLS.value_decimal: str  "26.23"
+- `23:36:16`   .measurements.WALCL: dict[28]  
+- `23:36:16`     .measurements.WALCL.acquired_at: str  "2026-12-11T15:05:40.444449+00:00"
+- `23:36:16`     .measurements.WALCL.calls_eligible: bool  false
+- `23:36:16`     .measurements.WALCL.change: dict[11]  
+- `23:36:16`     .measurements.WALCL.current_vintage_date: str  "2026-12-11"
+- `23:36:16`     .measurements.WALCL.date_semantics: str  "Native provider observation date; not publication date"
+- `23:36:16`     .measurements.WALCL.execution_eligible: bool  false
+- `23:36:16`     .measurements.WALCL.first_publication_at: NoneType  null
+- `23:36:16`     .measurements.WALCL.frequency: str  "Weekly, As of Wednesday"
+- `23:36:16`     .measurements.WALCL.frequency_short: str  "W"
+- `23:36:16`     .measurements.WALCL.group: str  "Central-bank balance sheet and funding"
+- `23:36:16`     .measurements.WALCL.history: list[1252]  
+- `23:36:16`       first: {"date": "2002-12-18", "decimal": "719542", "row_index": 0, "value": 719542.0}
+- `23:36:16`     .measurements.WALCL.history_span: dict[6]  
+- `23:36:16`     .measurements.WALCL.interpretation: str  "Wednesday balance-sheet level. A change is not automatically easing or risk-asset inflow."
+- `23:36:16`     .measurements.WALCL.method_url: str  "https://fred.stlouisfed.org/series/WALCL"
+- `23:36:16`     .measurements.WALCL.observation_date: str  "2026-12-09"
+- `23:36:16`     .measurements.WALCL.observation_period: str  "2026-12-09"
+- `23:36:16`     .measurements.WALCL.originals: dict[2]  
+- `23:36:16`     .measurements.WALCL.percentiles: dict[3]  
+- `23:36:16`     .measurements.WALCL.provider_updated_at: str  "2026-12-10 15:33:06-06"
+- `23:36:16`     .measurements.WALCL.quality: dict[5]  
+- `23:36:16`     .measurements.WALCL.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:16`     .measurements.WALCL.series_id: str  "WALCL"
+- `23:36:16`     .measurements.WALCL.sizing_eligible: bool  false
+- `23:36:16`     .measurements.WALCL.source_row_index: int  1251
+- `23:36:16`     .measurements.WALCL.title: str  "Assets: Total Assets: Total Assets (Less Eliminations from Consolidation): Wednesday Level"
+- `23:36:16`     .measurements.WALCL.unit: str  "Millions of U.S. Dollars"
+- `23:36:16`     .measurements.WALCL.value: float  6743107.0
+- `23:36:16`     .measurements.WALCL.value_decimal: str  "6743107"
+- `23:36:16`   .measurements.WRESBAL: dict[28]  
+- `23:36:16`     .measurements.WRESBAL.acquired_at: str  "2026-12-11T15:05:39.399758+00:00"
+- `23:36:16`     .measurements.WRESBAL.calls_eligible: bool  false
+- `23:36:16`     .measurements.WRESBAL.change: dict[11]  
+- `23:36:16`     .measurements.WRESBAL.current_vintage_date: str  "2026-12-11"
+- `23:36:16`     .measurements.WRESBAL.date_semantics: str  "Native provider observation date; not publication date"
+- `23:36:16`     .measurements.WRESBAL.execution_eligible: bool  false
+- `23:36:16`     .measurements.WRESBAL.first_publication_at: NoneType  null
+- `23:36:16`     .measurements.WRESBAL.frequency: str  "Weekly, Ending Wednesday"
+- `23:36:16`     .measurements.WRESBAL.frequency_short: str  "W"
+- `23:36:16`     .measurements.WRESBAL.group: str  "Central-bank balance sheet and funding"
+- `23:36:16`     .measurements.WRESBAL.history: list[1928]  
+- `23:36:16`       first: {"date": "1990-01-03", "decimal": null, "row_index": 0, "value": null}
+- `23:36:16`     .measurements.WRESBAL.history_span: dict[6]  
+- `23:36:16`     .measurements.WRESBAL.interpretation: str  "Week-average reserve balances. This is a stock in USD millions, not a daily cash flow or a forecast."
+- `23:36:16`     .measurements.WRESBAL.method_url: str  "https://fred.stlouisfed.org/series/WRESBAL"
+- `23:36:16`     .measurements.WRESBAL.observation_date: str  "2026-12-09"
+- `23:36:16`     .measurements.WRESBAL.observation_period: str  "2026-12-09"
+- `23:36:16`     .measurements.WRESBAL.originals: dict[2]  
+- `23:36:16`     .measurements.WRESBAL.percentiles: dict[3]  
+- `23:36:16`     .measurements.WRESBAL.provider_updated_at: str  "2026-12-10 15:32:29-06"
+- `23:36:16`     .measurements.WRESBAL.quality: dict[5]  
+- `23:36:16`     .measurements.WRESBAL.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:16`     .measurements.WRESBAL.series_id: str  "WRESBAL"
+- `23:36:16`     .measurements.WRESBAL.sizing_eligible: bool  false
+- `23:36:16`     .measurements.WRESBAL.source_row_index: int  1927
+- `23:36:16`     .measurements.WRESBAL.title: str  "Liabilities and Capital: Other Factors Draining Reserve Balances: Reserve Balances with Federal Reserve Banks: Week Average"
+- `23:36:16`     .measurements.WRESBAL.unit: str  "Millions of U.S. Dollars"
+- `23:36:16`     .measurements.WRESBAL.value: float  2992295.0
+- `23:36:16`     .measurements.WRESBAL.value_decimal: str  "2992295"
+- `23:36:16` .methodology: dict[3]  
+- `23:36:16`   .methodology.history: str  "Requested from 1990; actual finite span is per series. Limited history cannot earn a longer-window percentile."
+- `23:36:16`   .methodology.native_frequency: str  "No forward-filled synthetic daily grid. Each observation keeps its own date and unit."
+- `23:36:16`   .methodology.portfolio: str  "No learned weights, automatic signals or position scaling. Explicit portfolio scenarios remain separate."
+- `23:36:16` .n_overlay_live: int  0
+- `23:36:16` .ok: bool  true
+- `23:36:16` .overlay_components: list[0]  
+- `23:36:16` .overlay_score: NoneType  null
+- `23:36:16` .percentile_since_1990: NoneType  null
+- `23:36:16` .quality: dict[4]  
+- `23:36:16`   .quality.fresh_native_series: int  13
+- `23:36:16`   .quality.history_basis: str  "current-vintage descriptive observations, not as-known-then data"
+- `23:36:16`   .quality.native_series_expected: int  13
+- `23:36:16`   .quality.status: str  "research_only"
+- `23:36:16` .regime: NoneType  null
+- `23:36:16` .replay: dict[2]  
+- `23:36:16`   .replay.manifest_key: str  "data/stress-research/runs/89afae1ba8e4c4d923a85824873da6a09155c41affadfe682658f0d63a060392.json"
+- `23:36:16`   .replay.output_sha256: str  "b73f65150416b3a9725049d6e8c109e317e37e2776b46f3e4f071bd6b9803dd1"
+- `23:36:16` .series_weekly: list[0]  
+- `23:36:16` .sizing_eligible: bool  false
+- `23:36:16` .source_failures: dict[0]  
+- `23:36:16` .spine_components: dict[0]  
+- `23:36:16` .spine_meta: list[0]  
+- `23:36:16` .spine_sparks: dict[0]  
+- `23:36:16` .spine_weight_mode: str  "unqualified"
+- `23:36:16` .spreads: dict[2]  
+- `23:36:16`   .spreads.hy_ig: dict[15]  
+- `23:36:16`     .spreads.hy_ig.calls_eligible: bool  false
+- `23:36:16`     .spreads.hy_ig.execution_eligible: bool  false
+- `23:36:16`     .spreads.hy_ig.formula: str  "(BAMLH0A0HYM2 - BAMLC0A0CM) * 100 at the latest BAMLH0A0HYM2 observation date; both native units Percent"
+- `23:36:16`     .spreads.hy_ig.label: str  "High-yield minus investment-grade OAS"
+- `23:36:16`     .spreads.hy_ig.left: str  "BAMLH0A0HYM2"
+- `23:36:16`     .spreads.hy_ig.left_row_index: int  793
+- `23:36:16`     .spreads.hy_ig.observation_date: str  "2026-12-10"
+- `23:36:16`     .spreads.hy_ig.quality: dict[5]  
+- `23:36:16`     .spreads.hy_ig.reason: NoneType  null
+- `23:36:16`     .spreads.hy_ig.right: str  "BAMLC0A0CM"
+- `23:36:16`     .spreads.hy_ig.right_latest_date: str  "2026-12-10"
+- `23:36:16`     .spreads.hy_ig.right_row_index: int  793
+- `23:36:16`     .spreads.hy_ig.sizing_eligible: bool  false
+- `23:36:16`     .spreads.hy_ig.unit: str  "basis_points"
+- `23:36:16`     .spreads.hy_ig.value: float  279.0
+- `23:36:16`   .spreads.sofr_iorb: dict[15]  
+- `23:36:16`     .spreads.sofr_iorb.calls_eligible: bool  false
+- `23:36:16`     .spreads.sofr_iorb.execution_eligible: bool  false
+- `23:36:16`     .spreads.sofr_iorb.formula: str  "(SOFR - IORB) * 100 at the latest SOFR observation date; both native units Percent"
+- `23:36:16`     .spreads.sofr_iorb.label: str  "Secured funding minus reserve remuneration"
+- `23:36:16`     .spreads.sofr_iorb.left: str  "SOFR"
+- `23:36:16`     .spreads.sofr_iorb.left_row_index: int  2267
+- `23:36:16`     .spreads.sofr_iorb.observation_date: str  "2026-12-10"
+- `23:36:16`     .spreads.sofr_iorb.quality: dict[5]  
+- `23:36:16`     .spreads.sofr_iorb.reason: NoneType  null
+- `23:36:16`     .spreads.sofr_iorb.right: str  "IORB"
+- `23:36:16`     .spreads.sofr_iorb.right_latest_date: str  "2026-12-11"
+- `23:36:16`     .spreads.sofr_iorb.right_row_index: int  1960
+- `23:36:16`     .spreads.sofr_iorb.sizing_eligible: bool  false
+- `23:36:16`     .spreads.sofr_iorb.unit: str  "basis_points"
+- `23:36:16`     .spreads.sofr_iorb.value: float  0.0
+- `23:36:16` .v2: NoneType  null
+- `23:36:16` .v2_error: str  "Legacy full-sample return atlas and fixed-confidence signals are unqualified."
+- `23:36:16` .version: str  "2.0.0"
+## data/regime-map.json
+
+- `23:36:16` size 227212 bytes, written 2.6 h ago
+- `23:36:16` .engine: str  "justhodl-regime-map"
+- `23:36:16` .version: str  "2.0.0"
+- `23:36:16` .contract: str  "risk-map.v2"
+- `23:36:16` .ok: bool  true
+- `23:36:16` .generated_at: str  "2026-12-11T21:00:48.395424+00:00"
+- `23:36:16` .thesis: str  "Cross-asset dispersion map \u2014 what's booming (risk-on) vs getting destroyed (risk-off), with a regime classifier that tells broad from narrow from bifurcat…
+- `23:36:16` .regime: dict[9]  
+- `23:36:16`   .regime.label: str  "BROAD RISK-OFF"
+- `23:36:16`   .regime.summary: str  "Broad equity weakness (avg -15.5, breadth 32%). Risk-off across the board."
+- `23:36:16`   .regime.concentration_spread_3m: float  -6.8
+- `23:36:16`   .regime.equity_breadth_pct: int  32
+- `23:36:16`   .regime.equity_avg: float  -15.5
+- `23:36:16`   .regime.crypto_avg: float  -89.3
+- `23:36:16`   .regime.rates_avg: float  -18.6
+- `23:36:16`   .regime.commodities_avg: float  -25.0
+- `23:36:16`   .regime.intl_avg: float  -48.0
+- `23:36:16` .regime_changed: bool  true
+- `23:36:16` .prev_regime: str  "MIXED / ROTATIONAL"
+- `23:36:16` .transitions: list[14]  
+- `23:36:16`   first: {"name": "Cons. Discretionary", "sleeve": "Equity \u00b7 Sectors", "ticker": "XLY", "from": "RISK-ON", "to": "NEUTRAL", "delta": -40, "kind": "ROLLING OVER"}
+- `23:36:16` .n_transitions: int  15
+- `23:36:16` .turns_since: str  "2026-12-10T21:00:48.365357+00:00"
+- `23:36:16` .booming: list[0]  
+- `23:36:16` .destroyed: list[6]  
+- `23:36:16`   first: {"ticker": "BTC", "name": "Bitcoin", "sleeve": "Crypto", "risk_on": -99, "state": "DESTROYED", "r1m": -36.4, "r3m": -38.7, "r6m": -23.7, "as_of": "2026-12-10"}
+- `23:36:16` .strongest: list[6]  
+- `23:36:16`   first: {"ticker": "UUP", "name": "US Dollar", "sleeve": "Commodities & Havens", "risk_on": 40, "state": "RISK-ON", "r1m": 3.1, "r3m": 7.8, "r6m": 8.3, "as_of": "2026-12-11"}
+- `23:36:16` .weakest: list[6]  
+- `23:36:16`   first: {"ticker": "BTC", "name": "Bitcoin", "sleeve": "Crypto", "risk_on": -99, "state": "DESTROYED", "r1m": -36.4, "r3m": -38.7, "r6m": -23.7, "as_of": "2026-12-10"}
+- `23:36:16` .sleeves: dict[7]  
+- `23:36:16`   .sleeves.Equity · Breadth & Size: list[7]  
+- `23:36:16`     first: {"ticker": "IWD", "name": "Large Value", "sleeve": "Equity \u00b7 Breadth & Size", "risk_on": 6, "state": "NEUTRAL", "r1m": -5.3, "r3m": -2.2, "r6m": 4.2, "as_of": "2026-12-11"}
+- `23:36:16`   .sleeves.Equity · Sectors: list[11]  
+- `23:36:16`     first: {"ticker": "XLP", "name": "Cons. Staples", "sleeve": "Equity \u00b7 Sectors", "risk_on": 35, "state": "RISK-ON", "r1m": -1.7, "r3m": 7.8, "r6m": 5.4, "as_of": "2026-12-11"}
+- `23:36:16`   .sleeves.Equity · Factors: list[4]  
+- `23:36:16`     first: {"ticker": "USMV", "name": "Low Volatility", "sleeve": "Equity \u00b7 Factors", "risk_on": 11, "state": "NEUTRAL", "r1m": -3.5, "r3m": 1.0, "r6m": 5.2, "as_of": "2026-12-11"}
+- `23:36:16`   .sleeves.Crypto: list[3]  
+- `23:36:16`     first: {"ticker": "SOL", "name": "Solana", "sleeve": "Crypto", "risk_on": -81, "state": "DESTROYED", "r1m": -28.1, "r3m": -38.6, "r6m": -4.0, "as_of": "2026-12-09"}
+- `23:36:16`   .sleeves.Rates & Credit: list[5]  
+- `23:36:16`     first: {"ticker": "IEF", "name": "Treasuries 7-10y", "sleeve": "Rates & Credit", "risk_on": -9, "state": "NEUTRAL", "r1m": 0.6, "r3m": 0.6, "r6m": -3.0, "as_of": "2026-12-11"}
+- `23:36:16`   .sleeves.Commodities & Havens: list[5]  
+- `23:36:16`     first: {"ticker": "UUP", "name": "US Dollar", "sleeve": "Commodities & Havens", "risk_on": 40, "state": "RISK-ON", "r1m": 3.1, "r3m": 7.8, "r6m": 8.3, "as_of": "2026-12-11"}
+- `23:36:16`   .sleeves.International: list[3]  
+- `23:36:16`     first: {"ticker": "EFA", "name": "Developed ex-US", "sleeve": "International", "risk_on": -40, "state": "RISK-OFF", "r1m": -5.9, "r3m": -7.7, "r6m": -6.0, "as_of": "2026-12-11"}
+- `23:36:16` .ranked: list[38]  
+- `23:36:16`   first: {"ticker": "UUP", "name": "US Dollar", "sleeve": "Commodities & Havens", "risk_on": 40, "state": "RISK-ON", "r1m": 3.1, "r3m": 7.8, "r6m": 8.3, "as_of": "2026-12-11"}
+- `23:36:16` .n_instruments: int  38
+- `23:36:16` .windows: str  "risk_on = multi-window momentum (1m/3m/6m, by the calendar) + trend (vs 50/200d MA), \u2212100..+100"
+- `23:36:16` .as_of: dict[9]  
+- `23:36:16`   .as_of.fund: str  "2026-12-11"
+- `23:36:16`   .as_of.coin: str  "2026-12-10"
+- `23:36:16`   .as_of.fx: str  "2026-12-10"
+- `23:36:16`   .as_of.fut: str  "2026-12-10"
+- `23:36:16`   .as_of.idx: str  "2026-12-10"
+- `23:36:16`   .as_of.funds_forming: int  0
+- `23:36:16`   .as_of.funds_forming_as_of: NoneType  null
+- `23:36:16`   .as_of.bank_last_session: str  "2026-12-11"
+- `23:36:16`   .as_of.coin_listing_day: str  "2026-12-10"
+- `23:36:16` .cross_asset: dict[11]  
+- `23:36:16`   .cross_asset.risk: float  -35.8
+- `23:36:16`   .cross_asset.safe: float  -32.1
+- `23:36:16`   .cross_asset.treasuries: float  -18.4
+- `23:36:16`   .cross_asset.gold: int  -52
+- `23:36:16`   .cross_asset.yen_franc: float  -26.0
+- `23:36:16`   .cross_asset.dollar: int  35
+- `23:36:16`   .cross_asset.vix: int  100
+- `23:36:16`   .cross_asset.risk_groups: int  17
+- `23:36:16`   .cross_asset.rule: str  "Risk assets = the average, over every group of instruments that rise when investors take risk, of the group's average score. Stores of value = the average of t…
+- `23:36:16`   .cross_asset.label: str  "LIQUIDATION"
+- `23:36:16`   .cross_asset.summary: str  "Risk assets are falling and the usual stores of value are not rising with them; the dollar is. Cash is the haven. Risk assets -35.8, stores of value -32.1 (Tre…
+- `23:36:16` .map: dict[13]  
+- `23:36:16`   .map.classes: list[9]  
+- `23:36:16`     first: {"id": "us", "name": "US stocks", "groups": [{"id": "us_size", "name": "Indexes and size", "role": "risk"}, {"id": "us_style", "name": "Style and factors", "role": "risk"}, {"id": "us_sector", "name": "Sectors", "role": "risk"}, {"id": "us_industry", "name": "Industries", "role": "risk"}, {"id": "us_theme", "name": "Themes", "role": "risk"}]}
+- `23:36:16`   .map.tiles: list[293]  
+- `23:36:16`     first: {"t": "SPY", "n": "S&P 500", "k": "fund", "cls": "us", "grp": "us_size", "role": "risk", "sym": "SPY", "score": -23, "state": "RISK-OFF", "c": 703.5, "d": "2026-12-11", "p": 724.75, "pd": "2026-12-10", "r": {"d": -2.93, "w": -3.38, "m": -7.41, "q": -7.95, "h": -4.64, "ytd": 3.16, "y": 2.08}, "a": {"d": ["2026-12-10", 724.75, 1], "w": ["2026-12-04", 728.08, 4], "m": ["2026-11-11", 759.81, 20], "q":…
+- `23:36:16`   .map.stats: dict[2]  
+- `23:36:16`     .map.stats.classes: dict[9]  
+- `23:36:16`     .map.stats.groups: dict[25]  
+- `23:36:16`   .map.booming: list[9]  
+- `23:36:16`     first: "VIX"
+- `23:36:16`   .map.destroyed: list[110]  
+- `23:36:16`     first: "WGMI"
+- `23:36:16`   .map.strongest: list[12]  
+- `23:36:16`     first: "VIX"
+- `23:36:16`   .map.weakest: list[12]  
+- `23:36:16`     first: "ATOM"
+- `23:36:16`   .map.transitions: list[40]  
+- `23:36:16`     first: {"name": "Home construction", "cls": "us", "grp": "us_industry", "ticker": "ITB", "from": "RISK-ON", "to": "RISK-OFF", "delta": -46, "kind": "ROLLING OVER"}
+- `23:36:16`   .map.n_transitions: int  97
+- `23:36:16`   .map.left_out: list[0]  
+- `23:36:16`   .map.n: int  293
+- `23:36:16`   .map.n_universe: int  293
+- `23:36:16`   .map.counts: dict[5]  
+- `23:36:16`     .map.counts.fund: int  216
+- `23:36:16`     .map.counts.coin: int  40
+- `23:36:16`     .map.counts.fx: int  23
+- `23:36:16`     .map.counts.fut: int  10
+- `23:36:16`     .map.counts.idx: int  4
+- `23:36:16` .rules: dict[6]  
+- `23:36:16`   .rules.windows: str  "Every change is measured by the calendar from the last close on or before the same day one week, one, three, six or twelve months earlier (or the last close of…
+- `23:36:16`   .rules.score: str  "score = 220 x (0.45 x three months + 0.30 x six months + 0.25 x one month, as decimals) + 25 x trend, held to -100..+100; trend runs from -1 to +1 on three tes…
+- `23:36:16`   .rules.state: str  "BOOMING at +45 or more, RISK-ON at +15, NEUTRAL above -15, RISK-OFF above -45, DESTROYED below. BOOMING also needs one month and three months both up, one of t…
+- `23:36:16`   .rules.unusual: str  "How many of its own usual moves a change is: the log change divided by (the standard deviation of its last 252 daily log changes x the square root of the bars …
+- `23:36:16`   .rules.currencies: str  "A currency tile is the currency against the dollar: green means the currency rose."
+- `23:36:16`   .rules.left_out: str  "A fund trading under $250,000 a day, an instrument with under 130 daily bars or no bar for a week, and any row that fails its own arithmetic are left out and n…
+- `23:36:16` .sources: list[5]  
+- `23:36:16`   first: {"what": "funds", "key": "data/warm/polygon-full/eod/<TICKER>.json.gz", "engine": "justhodl-polygon-eod", "note": "daily bars of every US-listed fund; splits rebased from data/warm/polygon-bank/splits/"}
+- `23:36:16` .notes: list[0]  
+- `23:36:16` .split_files_read: int  23
+- `23:36:16` .elapsed_s: float  11.1
+## data/smart-money-footprints.json
+
+- `23:36:16` size 148369 bytes, written 0.8 h ago
+- `23:36:16` .engine: str  "justhodl-smart-money-footprints"
+- `23:36:16` .version: str  "1.1.0"
+- `23:36:16` .contract: str  "smart-money-footprints.v1"
+- `23:36:16` .generated_at: str  "2026-12-11T22:50:12+00:00"
+- `23:36:16` .as_of: str  "2026-12-10"
+- `23:36:16` .weights: dict[9]  
+- `23:36:16`   .weights.tape: float  0.22
+- `23:36:16`   .weights.inst13f: float  0.18
+- `23:36:16`   .weights.insiders: float  0.12
+- `23:36:16`   .weights.funds: float  0.1
+- `23:36:16`   .weights.stakes: float  0.1
+- `23:36:16`   .weights.marks: float  0.1
+- `23:36:16`   .weights.etf: float  0.06
+- `23:36:16`   .weights.short: float  0.06
+- `23:36:16`   .weights.buyback: float  0.06
+- `23:36:16` .leg_labels: dict[9]  
+- `23:36:16`   .leg_labels.tape: str  "Tape accumulation"
+- `23:36:16`   .leg_labels.inst13f: str  "13F managers"
+- `23:36:16`   .leg_labels.insiders: str  "Insiders (Form 4)"
+- `23:36:16`   .leg_labels.funds: str  "Mutual funds (N-PORT)"
+- `23:36:16`   .leg_labels.stakes: str  "5% holders (13D/13G)"
+- `23:36:16`   .leg_labels.marks: str  "Campaign marks"
+- `23:36:16`   .leg_labels.etf: str  "ETF creations"
+- `23:36:16`   .leg_labels.short: str  "Short interest"
+- `23:36:16`   .leg_labels.buyback: str  "Company buyback"
+- `23:36:16` .definitions: dict[9]  
+- `23:36:16`   .definitions.score: str  "The footprint: 100 x the weighted mean of the legs a stock has, -100..+100. At least 3 legs."
+- `23:36:16`   .definitions.verdict: str  "STRONG BUYING at +40 and over, BUYING +15 to +40, MIXED between -15 and +15, SELLING -15 to -40, STRONG SELLING under -40."
+- `23:36:16`   .definitions.weights: str  "Leg weights: Tape accumulation 22%, 13F managers 18%, Insiders (Form 4) 12%, Mutual funds (N-PORT) 10%, 5% holders (13D/13G) 10%, Campaign marks 10%, ETF creat…
+- `23:36:16`   .definitions.legs: str  "Each leg is -1..+1. Tape: the tape read / 100. 13F and funds: 60% net dollars bought as a share of the stake (full at 5%), 40% the change in holders (full at 8…
+- `23:36:16`   .definitions.shown_not_scored: str  "Dark-pool share of volume, fails to deliver, the borrow fee, days to cover and Congress trades are shown beside a stock and never scored: none of them says who…
+- `23:36:16`   .definitions.etf_score: str  "Every ETF: Tape accumulation 30%, Creations and redemptions 35%, 13F managers 15%, Mutual funds (N-PORT) 5%, Short interest 15%. At least 2 legs. Creations and…
+- `23:36:16`   .definitions.market_score: str  "Every asset market (gold, silver, oil, Treasuries, the dollar, bitcoin...): Futures positioning (CFTC) 35%, ETF inflows and outflows 30%, Tape accumulation of …
+- `23:36:16`   .definitions.leveraged: str  "Leveraged and inverse ETFs are shown as leveraged bets, bull against bear, and kept out of every market's flows and tape."
+- `23:36:16`   .definitions.dates: str  "Each leg has its own clock: the tape and the ETF flows are daily, insiders and 13D/G are 45 days, 13F and N-PORT are the last reported quarter, short interest …
+- `23:36:16` .limitations: list[7]  
+- `23:36:16`   first: "13F and N-PORT positions are reported 45 to 60 days after the quarter they describe; the 13F leg is the most complete footprint and the oldest."
+- `23:36:16` .sources: list[24]  
+- `23:36:16`   first: {"name": "tape", "key": "data/campaign-scan/tape.json", "what": "Tape accumulation read of every scanned stock", "engine": "justhodl-campaign-scan", "made": "2026-12-11T19:32:46+00:00", "age_days": 0.14, "max_age_days": 4, "used": true, "why_not": null}
+- `23:36:16` .market: dict[10]  
+- `23:36:16`   .market.footprints: dict[6]  
+- `23:36:16`     .market.footprints.stocks: int  4097
+- `23:36:16`     .market.footprints.over_1b: int  2371
+- `23:36:16`     .market.footprints.by_verdict: dict[5]  
+- `23:36:16`     .market.footprints.buying_share_pct: float  28.0
+- `23:36:16`     .market.footprints.selling_share_pct: float  21.9
+- `23:36:16`     .market.footprints.mean_score: float  2.2
+- `23:36:16`   .market.tape: dict[7]  
+- `23:36:16`     .market.tape.key: str  "data/campaign-scan/tape.json"
+- `23:36:16`     .market.tape.as_of: str  "2026-12-10"
+- `23:36:16`     .market.tape.stocks: int  3947
+- `23:36:16`     .market.tape.bands: dict[5]  
+- `23:36:16`     .market.tape.accumulation_share_pct: float  20.6
+- `23:36:16`     .market.tape.distribution_share_pct: float  53.6
+- `23:36:16`     .market.tape.rule: str  "The leaders engine's tape read (leaders_tape.ad_read): Chaikin money flow over 21 and 63 sessions, up / down volume over 50, on-balance volume over 63 and accu…
+- `23:36:16`   .market.campaign: dict[2]  
+- `23:36:16`     .market.campaign.as_of: str  "2026-12-10"
+- `23:36:16`     .market.campaign.counts: dict[3]  
+- `23:36:16`   .market.institutions_13f: dict[8]  
+- `23:36:16`     .market.institutions_13f.period: str  "2026-09-30"
+- `23:36:16`     .market.institutions_13f.prior: str  "2026-06-30"
+- `23:36:16`     .market.institutions_13f.managers: int  8903
+- `23:36:16`     .market.institutions_13f.bought_usd: int  5180807946834
+- `23:36:16`     .market.institutions_13f.sold_usd: int  4777773183190
+- `23:36:16`     .market.institutions_13f.net_usd: int  403034763629
+- `23:36:16`     .market.institutions_13f.value_usd: int  74021195492477
+- `23:36:16`     .market.institutions_13f.sectors: list[11]  
+- `23:36:16`       first: {"name": "Technology", "net": 112695249893, "buy": 1356162755806, "sell": 1243467505928}
+- `23:36:16`   .market.funds_nport: dict[6]  
+- `23:36:16`     .market.funds_nport.period: dict[4]  
+- `23:36:16`     .market.funds_nport.funds: int  13900
+- `23:36:16`     .market.funds_nport.flow: int  304432696151
+- `23:36:16`     .market.funds_nport.bought: int  1882178945416
+- `23:36:16`     .market.funds_nport.sold: int  1784646047622
+- `23:36:16`     .market.funds_nport.net: float  97532897794.0
+- `23:36:16`   .market.etf_flows: dict[7]  
+- `23:36:16`     .market.etf_flows.as_of: str  "2026-12-10"
+- `23:36:16`     .market.etf_flows.w1: int  12792962256
+- `23:36:16`     .market.etf_flows.w5: int  42599082819
+- `23:36:16`     .market.etf_flows.w20: int  170412717963
+- `23:36:16`     .market.etf_flows.in5: int  1867
+- `23:36:16`     .market.etf_flows.out5: int  1153
+- `23:36:16`     .market.etf_flows.aum: int  15735241944149
+- `23:36:16`   .market.insiders: dict[9]  
+- `23:36:16`     .market.insiders.as_of: str  "2026-12-04"
+- `23:36:16`     .market.insiders.window_days: int  45
+- `23:36:16`     .market.insiders.buys: float  713.0
+- `23:36:16`     .market.insiders.sells: float  3070.0
+- `23:36:16`     .market.insiders.bought: int  1127254408
+- `23:36:16`     .market.insiders.sold: int  8631201834
+- `23:36:16`     .market.insiders.buy_share_pct: float  18.8
+- `23:36:16`     .market.insiders.stake_filings: int  5676
+- `23:36:16`     .market.insiders.stakes_by_what: dict[7]  
+- `23:36:16`   .market.dark_pool: dict[9]  
+- `23:36:16`     .market.dark_pool.week: str  "2026-11-02"
+- `23:36:16`     .market.dark_pool.ats_usd: int  1330944389830
+- `23:36:16`     .market.dark_pool.otc_usd: int  1627783556581
+- `23:36:16`     .market.dark_pool.ats_shares: int  17381587672
+- `23:36:16`     .market.dark_pool.otc_shares: int  35478900596
+- `23:36:16`     .market.dark_pool.all_usd: int  6456038753860
+- `23:36:16`     .market.dark_pool.ats_pct_of_volume: float  20.62
+- `23:36:16`     .market.dark_pool.off_exchange_pct_of_volume: float  45.83
+- `23:36:16`     .market.dark_pool.as_of: dict[3]  
+- `23:36:16`   .market.fails_to_deliver: dict[4]  
+- `23:36:16`     .market.fails_to_deliver.usd: float  7171339848.31
+- `23:36:16`     .market.fails_to_deliver.usd_change_pct: float  -58.75
+- `23:36:16`     .market.fails_to_deliver.usd_vs_avg_20_pct: float  26.09
+- `23:36:16`     .market.fails_to_deliver.securities: int  7583
+- `23:36:16`   .market.cot: list[4]  
+- `23:36:16`     first: {"t": "ES", "name": "S&P 500", "date": "2026-12-08", "am": {"label": "Asset managers", "net": 929881, "d1": -1475, "d4": 15751, "pct": 43.12, "p": {"1y": 11.5, "3y": 28.8, "5y": 57.3, "10y": 78.7, "all": 89.4}, "usd": 337411040374}, "lf": {"label": "Hedge funds", "net": -228878, "d1": 19482, "d4": 74182, "pct": -10.61, "p": {"1y": 100.0, "3y": 94.2, "5y": 85.8, "10y": 46.0, "all": 55.5}, "usd": -8…
+- `23:36:16` .sectors: list[11]  
+- `23:36:16`   first: {"sector": "Utilities", "n": 82, "buying": 37, "selling": 8, "mean": 10.0, "weighted": 10.4}
+- `23:36:16` .boards: dict[10]  
+- `23:36:16`   .boards.buying: list[60]  
+- `23:36:16`     first: {"t": "TRAX", "n": "First Tracks Biotherapeutics Inc", "sec": "Healthcare", "mcap": 2007615310.0, "score": 85.8, "verdict": "STRONG BUYING", "n_legs": 4, "n_buy": 3, "n_sell": 0, "tape": null, "d21": null, "inst_net": 78101254, "ins_b": 0, "ins_s": 0, "marks": null, "prev_score": 85.8}
+- `23:36:16`   .boards.selling: list[60]  
+- `23:36:16`     first: {"t": "BIDU", "n": "Baidu, Inc.", "sec": "Communication Services", "mcap": 20931010817.0, "score": -66.1, "verdict": "STRONG SELLING", "n_legs": 5, "n_buy": 0, "n_sell": 3, "tape": -96.5, "d21": -45.5, "inst_net": -563790904, "ins_b": null, "ins_s": null, "marks": "BOTTOM:BROKEN", "prev_score": -66.1}
+- `23:36:16`   .boards.confluence_buying: list[60]  
+- `23:36:16`     first: {"t": "JBS", "n": "Jbs N.V.", "sec": "Consumer Defensive", "mcap": 13596554260.0, "score": 67.6, "verdict": "STRONG BUYING", "n_legs": 7, "n_buy": 6, "n_sell": 0, "tape": 37.8, "d21": 72.1, "inst_net": 500587942, "ins_b": 1, "ins_s": 0, "marks": "ACCUM:BASE,CLIMAX:HELD", "prev_score": 67.6}
+- `23:36:16`   .boards.confluence_selling: list[52]  
+- `23:36:16`     first: {"t": "NXT", "n": "Nextpower Inc.", "sec": "Energy", "mcap": 10276780264.0, "score": -47.9, "verdict": "STRONG SELLING", "n_legs": 8, "n_buy": 0, "n_sell": 6, "tape": -70.2, "d21": -61.9, "inst_net": -75223541, "ins_b": 0, "ins_s": 2, "marks": "BOTTOM:BROKEN", "prev_score": -47.9}
+- `23:36:16`   .boards.turned_buying: list[2]  
+- `23:36:16`     first: {"t": "CWT", "n": "Watermark Utilities", "sec": "Utilities", "mcap": 3173399919.0, "score": 20.2, "verdict": "BUYING", "n_legs": 6, "n_buy": 2, "n_sell": 1, "tape": 56.7, "d21": -10.0, "inst_net": 34592886, "ins_b": 0, "ins_s": 1, "marks": null, "prev_score": 11.8}
+- `23:36:16`   .boards.turned_selling: list[0]  
+- `23:36:16`   .boards.small_buying: list[60]  
+- `23:36:16`     first: {"t": "SVIA", "n": "Silvia, Inc.", "sec": "Financial Services", "mcap": 144011903.0, "score": 86.5, "verdict": "STRONG BUYING", "n_legs": 4, "n_buy": 3, "n_sell": 0, "tape": null, "d21": null, "inst_net": 13873217, "ins_b": 0, "ins_s": 0, "marks": null, "prev_score": 86.5}
+- `23:36:16`   .boards.insider_buying: list[50]  
+- `23:36:16`     first: {"t": "GPRE", "n": "Green Plains Inc.", "sec": "Basic Materials", "mcap": 866501118.0, "score": -4.6, "verdict": "MIXED", "n_legs": 8, "n_buy": 2, "n_sell": 2, "tape": -53.2, "d21": -32.0, "inst_net": -7478133, "ins_b": 4, "ins_s": 0, "marks": "CLIMAX:BROKEN", "prev_score": -4.6}
+- `23:36:16`   .boards.tape_accumulation: list[60]  
+- `23:36:16`     first: {"t": "XERS", "n": "Xeris Biopharma Holdings, Inc.", "sec": "Healthcare", "mcap": 3385431000.0, "score": 44.6, "verdict": "STRONG BUYING", "n_legs": 7, "n_buy": 3, "n_sell": 2, "tape": 100.0, "d21": 23.2, "inst_net": 52975574, "ins_b": 0, "ins_s": 0, "marks": "DIST:RECLAIMED", "prev_score": 44.6}
+- `23:36:16`   .boards.tape_distribution: list[60]  
+- `23:36:16`     first: {"t": "BAC", "n": "Bank of America Corporation", "sec": "Financial Services", "mcap": 312717517200.0, "score": -39.0, "verdict": "SELLING", "n_legs": 6, "n_buy": 1, "n_sell": 2, "tape": -100.0, "d21": -33.9, "inst_net": -2783865241, "ins_b": null, "ins_s": null, "marks": "ACCUM:LOST,BOTTOM:BROKEN,DIST:BELOW", "prev_score": -39.0}
+- `23:36:16` .files: dict[5]  
+- `23:36:16`   .files.stocks: str  "data/smart-money-footprints/stocks.json"
+- `23:36:16`   .files.stock: str  "data/smart-money-footprints/t/<TICKER>.json"
+- `23:36:16`   .files.history: str  "data/smart-money-footprints/history.json"
+- `23:36:16`   .files.assets: str  "data/smart-money-footprints/assets.json"
+- `23:36:16`   .files.etfs: str  "data/smart-money-footprints/etfs.json"
+- `23:36:16` .assets: dict[4]  
+- `23:36:16`   .assets.classes: list[10]  
+- `23:36:16`     first: {"id": "metals", "label": "Gold, silver and metals", "markets": 9, "scored": 9, "mean": -44.0, "buying": 0, "selling": 7, "top": "Gold miners", "bottom": "Copper"}
+- `23:36:16`   .assets.etf_summary: dict[9]  
+- `23:36:16`     .assets.etf_summary.etfs: int  4228
+- `23:36:16`     .assets.etf_summary.over_250m: int  1811
+- `23:36:16`     .assets.etf_summary.by_verdict: dict[5]  
+- `23:36:16`     .assets.etf_summary.buying_share_pct: float  40.6
+- `23:36:16`     .assets.etf_summary.selling_share_pct: float  27.1
+- `23:36:16`     .assets.etf_summary.w5: float  40656524406.0
+- `23:36:16`     .assets.etf_summary.w20: float  163680054096.0
+- `23:36:16`     .assets.etf_summary.aum: float  15818665732070.0
+- `23:36:16`     .assets.etf_summary.flows_as_of: str  "2026-12-11"
+- `23:36:16`   .assets.leverage_cycle: dict[5]  
+- `23:36:16`     .assets.leverage_cycle.score: float  53.4
+- `23:36:16`     .assets.leverage_cycle.phase: str  "COOLING"
+- `23:36:16`     .assets.leverage_cycle.change: float  -4.4
+- `23:36:16`     .assets.leverage_cycle.layers_live: int  3
+- `23:36:16`     .assets.leverage_cycle.method: str  "Composite of clamped z-scores, weights renormalized over live layers (retail .30 / NFCI .25 / HF .15 / lev-ETF .15 / crypto .15); phase = level x momentum quad…
+- `23:36:16`   .assets.markets: list[57]  
+- `23:36:16`     first: {"id": "gold", "name": "Gold", "cls": "metals", "score": -5.1, "verdict": "MIXED", "n_legs": 4, "buying": ["inst13f"], "selling": ["tape"]}
+- `23:36:16` .run_seconds: float  4.6
+- `23:36:16` .trigger: dict[1]  
+- `23:36:16`   .trigger.kind: str  "scheduled"
+- `23:36:16` .signals: dict[6]  
+- `23:36:16`   .signals.type: str  "smart_money_footprint"
+- `23:36:16`   .signals.logged: int  0
+- `23:36:16`   .signals.picked: int  30
+- `23:36:16`   .signals.windows: list[3]  
+- `23:36:16`     first: 5
+- `23:36:16`   .signals.rule: str  "Companies worth $1B or more with at least 4 footprints, scoring +-40 or beyond with no footprint against, the 15 strongest each side a day, at the bank close."
+- `23:36:16`   .signals.assets: dict[4]  
+- `23:36:16`     .signals.assets.type: str  "smart_money_asset"
+- `23:36:16`     .signals.assets.logged: int  0
+- `23:36:16`     .signals.assets.picked: int  12
+- `23:36:16`     .signals.assets.rule: str  "Asset markets with at least 3 footprints scoring +-40 or beyond with none against, logged on their largest unleveraged ETF."
+## data/signal-fabric.json
+
+- `23:36:16` size 9082344 bytes, written 23.4 h ago
+- `23:36:16` .architecture: str  "Typed descriptive adapter research; no calibrated confidence, independent roots, current votes or portfolio authority."
+- `23:36:16` .by_ticker: dict[680]  
+- `23:36:16`   .by_ticker.A: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.25, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "DOWN", "engine": "trend-reversal", "evidence_id": "sf2:1ba111f8ebcdc2a6f3fd0433", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.25, "independence_eligibl…
+- `23:36:16`   .by_ticker.AAOI: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.64, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "ai-rerating", "evidence_id": "sf2:9dc8efd0664f56d965e26ebc", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.637, "independence_eligible": …
+- `23:36:16`   .by_ticker.AAPL: list[2]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.6, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "opportunities", "evidence_id": "sf2:eca3deab6a871d1bcfc7726e", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.603, "independence_eligible":…
+- `23:36:16`   .by_ticker.ABCL: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.4, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "insider-clusters", "evidence_id": "sf2:c7eb7682db0c70512d9b0270", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.4, "independence_eligible"…
+- `23:36:16`   .by_ticker.ABNB: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.46, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "DOWN", "engine": "trend-reversal", "evidence_id": "sf2:2f42df37c40ae663ff5e00ae", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.4583333333333333, "indepe…
+- `23:36:16`   .by_ticker.ABT: list[2]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.62, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "opportunities", "evidence_id": "sf2:27c3c06511865625b296b2a7", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.623, "independence_eligible"…
+- `23:36:16`   .by_ticker.ABTC: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.4, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "insider-clusters", "evidence_id": "sf2:fffbe8afbbaecdf9215ccf40", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.4, "independence_eligible"…
+- `23:36:16`   .by_ticker.ACGL: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.69, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "DOWN", "engine": "trend-reversal", "evidence_id": "sf2:986221a901aba2386c5ace9b", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.6866666666666668, "indepe…
+- `23:36:16`   .by_ticker.ACN: list[2]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.65, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "opportunities", "evidence_id": "sf2:68e6a8d8e7205453e8ad41ae", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.6459999999999999, "independe…
+- `23:36:16`   .by_ticker.ACON: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.6, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "insider-clusters", "evidence_id": "sf2:bb4d9d91a08313e656ebb508", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.6, "independence_eligible"…
+- `23:36:16`   .by_ticker.ADBE: list[2]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.78, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "opportunities", "evidence_id": "sf2:f92c4dd36200c057fa19f997", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.7829999999999999, "independe…
+- `23:36:16`   .by_ticker.ADEA: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.4, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "insider-clusters", "evidence_id": "sf2:c6b950e861e5f2d1630cf058", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.4, "independence_eligible"…
+- `23:36:16`   .by_ticker.ADI: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.62, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "opportunities", "evidence_id": "sf2:dfbb048829ec2918906dd4a6", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.624, "independence_eligible"…
+- `23:36:16`   .by_ticker.ADIG: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 1, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "insider-clusters", "evidence_id": "sf2:9eb5bf473960364af38fdb5b", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 1, "independence_eligible": fa…
+- `23:36:16`   .by_ticker.ADM: list[2]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.61, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "opportunities", "evidence_id": "sf2:71fb92c0ffa904bae6cadac7", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.606, "independence_eligible"…
+- `23:36:16`   .by_ticker.ADSK: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.62, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "opportunities", "evidence_id": "sf2:f3a2c75f741674d86af5ce9d", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.616, "independence_eligible"…
+- `23:36:16`   .by_ticker.ADTN: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.55, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "ai-rerating", "evidence_id": "sf2:a678395884e2661d9ff70983", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.55, "independence_eligible": f…
+- `23:36:16`   .by_ticker.AEBI: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.4, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "insider-clusters", "evidence_id": "sf2:39c3933718b0eab2979017c3", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.4, "independence_eligible"…
+- `23:36:16`   .by_ticker.AEON: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.6, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "insider-clusters", "evidence_id": "sf2:4dfa2e256da177b611de958f", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.6, "independence_eligible"…
+- `23:36:16`   .by_ticker.AEP: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.29, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "trend-reversal", "evidence_id": "sf2:fa332deab15441c81700e612", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.2916666666666667, "independ…
+- `23:36:16`   .by_ticker.AES: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.32, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "DOWN", "engine": "trend-reversal", "evidence_id": "sf2:4523ab7c4170774f8656ed7f", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.31666666666666665, "indep…
+- `23:36:16`   .by_ticker.AFCG: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.4, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "insider-clusters", "evidence_id": "sf2:4e9417398eb8f8d0222e8ed3", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.4, "independence_eligible"…
+- `23:36:16`   .by_ticker.AFL: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.6, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "DOWN", "engine": "trend-reversal", "evidence_id": "sf2:d3944c38a0aa773df5c33ec8", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.6033333333333334, "indepen…
+- `23:36:16`   .by_ticker.AGG: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.77, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "trend-reversal", "evidence_id": "sf2:4a8575aaa4c1ce8ae1bb68af", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.77, "independence_eligible"…
+- `23:36:16`   .by_ticker.AIG: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.63, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "opportunities", "evidence_id": "sf2:bb46ce871713efdebe418d52", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.63, "independence_eligible":…
+- `23:36:16`   .by_ticker.AIZ: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.29, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "DOWN", "engine": "trend-reversal", "evidence_id": "sf2:3949be70b71e4e60126ec1d2", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.2916666666666667, "indepe…
+- `23:36:16`   .by_ticker.AKAM: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.27, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "trend-reversal", "evidence_id": "sf2:2ecbe718c2d6e7f519a766f9", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.26999999999999996, "indepen…
+- `23:36:16`   .by_ticker.ALAB: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.43, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "trend-reversal", "evidence_id": "sf2:60da268eb78921ac382cf773", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.43333333333333335, "indepen…
+- `23:36:16`   .by_ticker.ALB: list[2]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.68, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "opportunities", "evidence_id": "sf2:0c9b6f9a59062c324168308a", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.6779999999999999, "independe…
+- `23:36:16`   .by_ticker.ALDX: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.6, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "insider-clusters", "evidence_id": "sf2:c332d342e3c9a550699a1964", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.6, "independence_eligible"…
+- `23:36:16`   .by_ticker.ALGN: list[2]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.68, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "opportunities", "evidence_id": "sf2:27dc2912f7e442c5183471be", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.6829999999999999, "independe…
+- `23:36:16`   .by_ticker.ALL: list[2]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.63, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "opportunities", "evidence_id": "sf2:04343398018633d409426971", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.633, "independence_eligible"…
+- `23:36:16`   .by_ticker.ALLE: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.29, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "DOWN", "engine": "trend-reversal", "evidence_id": "sf2:6615b35c284166b33882af42", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.2916666666666667, "indepe…
+- `23:36:16`   .by_ticker.ALT: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 1, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "insider-clusters", "evidence_id": "sf2:9741ed7c51bd4ee62542cfc7", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 1, "independence_eligible": fa…
+- `23:36:16`   .by_ticker.AMT: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.27, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "DOWN", "engine": "trend-reversal", "evidence_id": "sf2:c2264b48482331cb96db1127", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.26999999999999996, "indep…
+- `23:36:16`   .by_ticker.AMZN: list[2]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.75, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "opportunities", "evidence_id": "sf2:1836bca4b37c9a1507860a47", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.746, "independence_eligible"…
+- `23:36:16`   .by_ticker.AN: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.69, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "trend-reversal", "evidence_id": "sf2:721d97d117737ce7f4e51bc7", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.6866666666666668, "independ…
+- `23:36:16`   .by_ticker.ANET: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.63, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "opportunities", "evidence_id": "sf2:f88b113feb7bbba11555b942", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.633, "independence_eligible"…
+- `23:36:16`   .by_ticker.AOMR: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.8, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "insider-clusters", "evidence_id": "sf2:4535f1cc9979c49b68125b7c", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.8, "independence_eligible"…
+- `23:36:16`   .by_ticker.AON: list[1]  
+- `23:36:16`     first: {"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.56, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "trend-reversal", "evidence_id": "sf2:1c522629f95718e1f67831f4", "evidence_level": "L2", "forecast_qualified": false, "heuristic_strength": 0.5633333333333332, "independ…
+- `23:36:16` .calls_eligible: bool  false
+- `23:36:16` .compound_context: dict[19]  
+- `23:36:16`   .compound_context.basis: str  "compound-context-without-direction.v1"
+- `23:36:16`   .compound_context.calls_eligible: bool  false
+- `23:36:16`   .compound_context.collection: str  "compound"
+- `23:36:16`   .compound_context.forecast_qualified: bool  false
+- `23:36:16`   .compound_context.independent_evidence_eligible: bool  false
+- `23:36:16`   .compound_context.investment_votes: int  0
+- `23:36:16`   .compound_context.occurrences: list[4]  
+- `23:36:16`     first: {"pointer": "/compound/0", "record": {"archetype": null, "calls_eligible": false, "chg5_proxy_pct": null, "combo": "insiders+pead", "compound_score": 265.2, "core_triad": false, "desk_score": 331.5, "desk_score_calculation": {"components": [{"age_days": 0, "decay": 1.0, "family": "flow", "family_prior": 1.35, "first_seen": "2026-12-10", "first_seen_pointer": "/RELY|insiders", "half_life_days": 5.0…
+- `23:36:16`   .compound_context.original_bytes_retained: bool  false
+- `23:36:16`   .compound_context.original_source_replay_performed: bool  false
+- `23:36:16`   .compound_context.packet_ref: dict[6]  
+- `23:36:16`     .compound_context.packet_ref.bytes: int  1942794
+- `23:36:16`     .compound_context.packet_ref.last_modified: NoneType  null
+- `23:36:16`     .compound_context.packet_ref.sha256: str  "3192c0a1a4137579f937d2cd5b6b146ecd2bc720006e645b5314e6e6f6573bc9"
+- `23:36:16`     .compound_context.packet_ref.source: str  "data/compound-signals.json"
+- `23:36:16`     .compound_context.packet_ref.status: str  "received"
+- `23:36:16`     .compound_context.packet_ref.version_id: NoneType  null
+- `23:36:16`   .compound_context.packet_retention: str  "by_reference"
+- `23:36:16`   .compound_context.packet_scalars: dict[12]  
+- `23:36:16`     .compound_context.packet_scalars.calls_eligible: bool  false
+- `23:36:16`     .compound_context.packet_scalars.duration_s: float  5.02
+- `23:36:16`     .compound_context.packet_scalars.feed_stats_definition: str  "Usable non-duplicate scored records in each declared source collection; full selected counts and unavailable sources are in input_evidence."
+- `23:36:16`     .compound_context.packet_scalars.forecast_qualified: bool  false
+- `23:36:16`     .compound_context.packet_scalars.generated_at: str  "2026-12-10T21:15:52+00:00"
+- `23:36:16`     .compound_context.packet_scalars.history_comparability: str  "Percentiles describe eligible retained scores from the prior 90 calendar days, excluding current/future days, duplicate dates and incompatible calculations. Th…
+- `23:36:16`     .compound_context.packet_scalars.notifications_suppressed: bool  false
+- `23:36:16`     .compound_context.packet_scalars.numeric_contract: str  "compound-numeric.v1"
+- `23:36:16`     .compound_context.packet_scalars.overlay_contract: str  "compound-overlays.v1"
+- `23:36:16`     .compound_context.packet_scalars.schema_version: int  2
+- `23:36:16`     .compound_context.packet_scalars.score_basis: str  "holdings-direct-and-cluster-excluded.v1"
+- `23:36:16`     .compound_context.packet_scalars.sizing_eligible: bool  false
+- `23:36:16`   .compound_context.reason: str  "A count or heuristic composite score cannot establish direction, independence or a probability."
+- `23:36:16`   .compound_context.receipt: dict[6]  
+- `23:36:16`     .compound_context.receipt.received_at: str  "2026-12-11T00:10:38.194202+00:00"
+- `23:36:16`     .compound_context.receipt.source: str  "data/compound-signals.json"
+- `23:36:16`     .compound_context.receipt.source_bytes: int  1942794
+- `23:36:16`     .compound_context.receipt.source_sha256: str  "3192c0a1a4137579f937d2cd5b6b146ecd2bc720006e645b5314e6e6f6573bc9"
+- `23:36:16`     .compound_context.receipt.status: str  "received"
+- `23:36:16`     .compound_context.receipt.whole_source_parsed: bool  true
+- `23:36:16`   .compound_context.selected_count: int  4
+- `23:36:16`   .compound_context.sizing_eligible: bool  false
+- `23:36:16`   .compound_context.source: str  "data/compound-signals.json"
+- `23:36:16`   .compound_context.source_qualified: bool  false
+- `23:36:16`   .compound_context.status: str  "received_research_context"
+- `23:36:16` .compound_research_boundary: str  "compound-context-without-direction.v1"
+- `23:36:16` .conflicts: list[52]  
+- `23:36:16`   first: {"down": ["trend-reversal"], "n_engines": 2, "note": "Opposing descriptive heuristics; independence and forward edge unqualified.", "ticker": "AAPL", "up": ["opportunities"]}
+- `23:36:16` .congress_context: dict[7]  
+- `23:36:16`   .congress_context.elapsed_s: float  9.79
+- `23:36:16`   .congress_context.generated_at: str  "2026-12-10T15:30:30.786065+00:00"
+- `23:36:16`   .congress_context.house: dict[3]  
+- `23:36:16`     .congress_context.house.error: NoneType  null
+- `23:36:16`     .congress_context.house.filings: list[100]  
+- `23:36:16`       first: {"doc_id": "20035408", "filing_date": "9/9/2026", "name": "April McClain Delaney", "pdf": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035408.pdf", "state_district": "MD06"}
+- `23:36:16`     .congress_context.house.n_ptr_filings: int  200
+- `23:36:16`   .congress_context.ok: bool  true
+- `23:36:16`   .congress_context.senate: dict[6]  
+- `23:36:16`     .congress_context.senate.error: NoneType  null
+- `23:36:16`     .congress_context.senate.n_reports: int  11
+- `23:36:16`     .congress_context.senate.n_transactions: int  88
+- `23:36:16`     .congress_context.senate.n_with_ticker: int  12
+- `23:36:16`     .congress_context.senate.reports: list[11]  
+- `23:36:16`       first: {"filed": "12/09/2026", "name": "Rick Scott", "office": "Scott, Rick (Senator)", "url": "https://efdsearch.senate.gov/search/view/ptr/5bd12135-e879-4644-b658-8b2732c1ea80/"}
+- `23:36:16`     .congress_context.senate.transactions: list[88]  
+- `23:36:16`       first: {"amount": "$250,001 - $500,000", "asset": "King County Washington Sewer Revenue Bond Rate/Coupon: 5.0% Matures: 2043-01-01", "filer": "Rick Scott", "owner": "Spouse", "ticker": null, "tx_date": "11/13/2026", "type": "Sale (Full)"}
+- `23:36:16`   .congress_context.source: str  "OFFICIAL \u2014 Senate eFD + House Clerk (no vendor)"
+- `23:36:16`   .congress_context.version: str  "1.0.2"
+- `23:36:16` .current_vote_eligible: bool  false
+- `23:36:16` .elapsed_s: float  10.9
+- `23:36:16` .engine: str  "justhodl-signal-fabric"
+- `23:36:16` .forecast_qualified: bool  false
+- `23:36:16` .generated_at: str  "2026-12-11T00:10:37.206537+00:00"
+- `23:36:16` .holdings_context: dict[15]  
+- `23:36:16`   .holdings_context.calls_eligible: bool  false
+- `23:36:16`   .holdings_context.contract: str  "holdings-consumer-boundary.v1"
+- `23:36:16`   .holdings_context.direction: NoneType  null
+- `23:36:16`   .holdings_context.independent_votes: int  0
+- `23:36:16`   .holdings_context.legacy_values_used_in_score: bool  false
+- `23:36:16`   .holdings_context.qualification_scope: str  "Direct 13F contribution only; other and indirect signal families remain subject to separate validation."
+- `23:36:16`   .holdings_context.reason: str  "Dated 13F disclosures do not establish purchases, sales, net capital flows or a validated return forecast."
+- `23:36:16`   .holdings_context.research_url: str  "/holdings-research.html"
+- `23:36:16`   .holdings_context.score: NoneType  null
+- `23:36:16`   .holdings_context.sizing_eligible: bool  false
+- `23:36:16`   .holdings_context.source_generated_at: str  "2026-12-10T15:41:11.156372+00:00"
+- `23:36:16`   .holdings_context.source_key: str  "data/13f-flows-by-ticker.json"
+- `23:36:16`   .holdings_context.source_present: bool  true
+- `23:36:16`   .holdings_context.status: str  "research_only"
+- `23:36:16`   .holdings_context.vote_eligible: bool  false
+- `23:36:16` .measurement_contract: str  "fabric-descriptive-numeric.v1"
+- `23:36:16` .n_conflicts: int  52
+- `23:36:16` .n_tickers: int  680
+- `23:36:16` .news_context: dict[9]  
+- `23:36:16`   .news_context.by_ticker: dict[120]  
+- `23:36:16`     .news_context.by_ticker.ADBE: dict[6]  
+- `23:36:16`     .news_context.by_ticker.ADIG: dict[6]  
+- `23:36:16`     .news_context.by_ticker.ADM: dict[6]  
+- `23:36:16`     .news_context.by_ticker.ALB: dict[6]  
+- `23:36:16`     .news_context.by_ticker.ALGN: dict[6]  
+- `23:36:16`     .news_context.by_ticker.ALT: dict[6]  
+- `23:36:16`     .news_context.by_ticker.APTV: dict[6]  
+- `23:36:16`     .news_context.by_ticker.ATLO: dict[6]  
+- `23:36:16`     .news_context.by_ticker.AVGO: dict[6]  
+- `23:36:16`     .news_context.by_ticker.AXON: dict[6]  
+- `23:36:16`     .news_context.by_ticker.AXP: dict[6]  
+- `23:36:16`     .news_context.by_ticker.AZO: dict[6]  
+- `23:36:16`     .news_context.by_ticker.BE: dict[6]  
+- `23:36:16`     .news_context.by_ticker.BIIB: dict[6]  
+- `23:36:16`     .news_context.by_ticker.BKNG: dict[6]  
+- `23:36:16`     .news_context.by_ticker.BMY: dict[6]  
+- `23:36:16`     .news_context.by_ticker.BSX: dict[6]  
+- `23:36:16`     .news_context.by_ticker.BW: dict[6]  
+- `23:36:16`     .news_context.by_ticker.BWFG: dict[6]  
+- `23:36:16`     .news_context.by_ticker.CATX: dict[6]  
+- `23:36:16`     .news_context.by_ticker.CF: dict[6]  
+- `23:36:16`     .news_context.by_ticker.CHRW: dict[6]  
+- `23:36:16`     .news_context.by_ticker.CI: dict[6]  
+- `23:36:16`     .news_context.by_ticker.CNC: dict[6]  
+- `23:36:16`     .news_context.by_ticker.COF: dict[6]  
+- `23:36:16`     .news_context.by_ticker.COHR: dict[6]  
+- `23:36:16`     .news_context.by_ticker.COR: dict[6]  
+- `23:36:16`     .news_context.by_ticker.CPRT: dict[6]  
+- `23:36:16`     .news_context.by_ticker.CRM: dict[6]  
+- `23:36:16`     .news_context.by_ticker.CRMD: dict[6]  
+- `23:36:16`     .news_context.by_ticker.CSQR: dict[6]  
+- `23:36:16`     .news_context.by_ticker.CTSO: dict[6]  
+- `23:36:16`     .news_context.by_ticker.DECK: dict[6]  
+- `23:36:16`     .news_context.by_ticker.DELL: dict[6]  
+- `23:36:16`     .news_context.by_ticker.DOX: dict[6]  
+- `23:36:16`     .news_context.by_ticker.DTI: dict[6]  
+- `23:36:16`     .news_context.by_ticker.EME: dict[6]  
+- `23:36:16`     .news_context.by_ticker.EQT: dict[6]  
+- `23:36:16`     .news_context.by_ticker.ERIE: dict[6]  
+- `23:36:16`     .news_context.by_ticker.EXE: dict[6]  
+- `23:36:16`   .news_context.elapsed_s: float  9.7
+- `23:36:16`   .news_context.engine: str  "justhodl-tiingo-news"
+- `23:36:16`   .news_context.generated_at: str  "2026-12-10T20:45:26.897925+00:00"
+- `23:36:16`   .news_context.mean_7d: float  65.3
+- `23:36:16`   .news_context.n_covered: int  110
+- `23:36:16`   .news_context.n_universe: int  120
+- `23:36:16`   .news_context.source: str  "Tiingo tagged news API"
+- `23:36:16`   .news_context.version: str  "1.0"
+- `23:36:16` .population_note: str  "Complete received declared collections within bounds; upstream universe completeness unqualified."
+- `23:36:16` .publication_atomic: bool  false
+- `23:36:16` .ranking_eligible: bool  false
+- `23:36:16` .short_interest_context: dict[5]  
+- `23:36:16`   .short_interest_context.current_vote_eligible: bool  false
+- `23:36:16`   .short_interest_context.note: str  "Context only: no short-interest row grants a vote."
+- `23:36:16`   .short_interest_context.packet_ref: dict[6]  
+- `23:36:16`     .short_interest_context.packet_ref.bytes: int  5010329
+- `23:36:16`     .short_interest_context.packet_ref.last_modified: str  "2026-12-10T12:22:54+00:00"
+- `23:36:16`     .short_interest_context.packet_ref.sha256: str  "90f7b65935c1cd503a1ae15646df40f76e23b05ee679ad6e6d7f209f9002175e"
+- `23:36:16`     .short_interest_context.packet_ref.source: str  "data/short-interest.json"
+- `23:36:16`     .short_interest_context.packet_ref.status: str  "received"
+- `23:36:16`     .short_interest_context.packet_ref.version_id: str  "cWRGrTZ9sCqQ7DexqwqHAp1QDZaIaEJh"
+- `23:36:16`   .short_interest_context.packet_retention: str  "by_reference"
+- `23:36:16`   .short_interest_context.packet_scalars: dict[17]  
+- `23:36:16`     .short_interest_context.packet_scalars.call: NoneType  null
+- `23:36:16`     .short_interest_context.packet_scalars.calls_eligible: bool  false
+- `23:36:16`     .short_interest_context.packet_scalars.contract: str  "short-interest-original-research.v1"
+- `23:36:16`     .short_interest_context.packet_scalars.daily_short_volume_pct: NoneType  null
+- `23:36:16`     .short_interest_context.packet_scalars.engine: str  "justhodl-short-interest"
+- `23:36:16`     .short_interest_context.packet_scalars.execution_eligible: bool  false
+- `23:36:16`     .short_interest_context.packet_scalars.forecast_qualified: bool  false
+- `23:36:16`     .short_interest_context.packet_scalars.generated_at: str  "2026-12-10T12:21:26.064228+00:00"
+- `23:36:16`     .short_interest_context.packet_scalars.price_change_pct: NoneType  null
+- `23:36:16`     .short_interest_context.packet_scalars.scope: str  "FINRA consolidated reported short positions across returned market classes; API population, not every security or all economic short exposure."
+- `23:36:16`     .short_interest_context.packet_scalars.score: NoneType  null
+- `23:36:16`     .short_interest_context.packet_scalars.selection_cutoff: str  "2026-12-10"
+- `23:36:16`     .short_interest_context.packet_scalars.settlement_date: str  "2026-11-30"
+- `23:36:16`     .short_interest_context.packet_scalars.short_float_pct: NoneType  null
+- `23:36:16`     .short_interest_context.packet_scalars.signal: NoneType  null
+- `23:36:16`     .short_interest_context.packet_scalars.sizing_eligible: bool  false
+- `23:36:16`     .short_interest_context.packet_scalars.version: str  "2.0.0"
+- `23:36:16` .sizing_eligible: bool  false
+- `23:36:16` .source_context: dict[8]  
+- `23:36:16`   .source_context.ai-rerating: dict[13]  
+- `23:36:16`     .source_context.ai-rerating.candidate_count: int  12
+- `23:36:16`     .source_context.ai-rerating.collection: str  "all_ranked"
+- `23:36:16`     .source_context.ai-rerating.current_vote_eligible: bool  false
+- `23:36:16`     .source_context.ai-rerating.observation_note: str  "Received publication clocks are context, not observation freshness."
+- `23:36:16`     .source_context.ai-rerating.occurrences: list[400]  
+- `23:36:16`       first: {"current_vote_eligible": false, "evidence_id": "sf2:da22757b7ee1e83e16267495", "pointer": "/all_ranked/0", "record": {"accelerating": false, "ai_deal": false, "analyst_upgrading": false, "bottleneck": false, "cap_bucket": "nano", "composite": 82.5, "contagion": false, "discount_to_implied_pct": 82.2, "estimates_falling": false, "estimates_rising": false, "etf_sector": "XLU", "etf_sector_flow_z": …
+- `23:36:16`     .source_context.ai-rerating.original_bytes_retained: bool  false
+- `23:36:16`     .source_context.ai-rerating.packet_ref: dict[6]  
+- `23:36:16`     .source_context.ai-rerating.packet_retention: str  "by_reference"
+- `23:36:16`     .source_context.ai-rerating.packet_scalars: dict[5]  
+- `23:36:16`     .source_context.ai-rerating.selected_count: int  400
+- `23:36:16`     .source_context.ai-rerating.source: str  "data/ai-rerating-radar.json"
+- `23:36:16`     .source_context.ai-rerating.source_freshness_qualified: bool  false
+- `23:36:16`     .source_context.ai-rerating.status: str  "received"
+- `23:36:16`   .source_context.congress-direct/house: dict[13]  
+- `23:36:16`     .source_context.congress-direct/house.candidate_count: int  0
+- `23:36:16`     .source_context.congress-direct/house.collection: str  "filings"
+- `23:36:16`     .source_context.congress-direct/house.current_vote_eligible: bool  false
+- `23:36:16`     .source_context.congress-direct/house.observation_note: str  "Received publication clocks are context, not observation freshness."
+- `23:36:16`     .source_context.congress-direct/house.occurrences: list[100]  
+- `23:36:16`       first: {"current_vote_eligible": false, "pointer": "/house/filings/0", "record": {"doc_id": "20035408", "filing_date": "9/9/2026", "name": "April McClain Delaney", "pdf": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035408.pdf", "state_district": "MD06"}, "status": "withheld_invalid_identity", "symbol": null}
+- `23:36:16`     .source_context.congress-direct/house.original_bytes_retained: bool  false
+- `23:36:16`     .source_context.congress-direct/house.packet_ref: dict[6]  
+- `23:36:16`     .source_context.congress-direct/house.packet_retention: str  "by_reference"
+- `23:36:16`     .source_context.congress-direct/house.packet_scalars: dict[2]  
+- `23:36:16`     .source_context.congress-direct/house.selected_count: int  100
+- `23:36:16`     .source_context.congress-direct/house.source: str  "data/congress-direct.json"
+- `23:36:16`     .source_context.congress-direct/house.source_freshness_qualified: bool  false
+- `23:36:16`     .source_context.congress-direct/house.status: str  "received"
+- `23:36:16`   .source_context.congress-direct/senate: dict[13]  
+- `23:36:16`     .source_context.congress-direct/senate.candidate_count: int  12
+- `23:36:16`     .source_context.congress-direct/senate.collection: str  "transactions"
+- `23:36:16`     .source_context.congress-direct/senate.current_vote_eligible: bool  false
+- `23:36:16`     .source_context.congress-direct/senate.observation_note: str  "Received publication clocks are context, not observation freshness."
+- `23:36:16`     .source_context.congress-direct/senate.occurrences: list[88]  
+- `23:36:16`       first: {"current_vote_eligible": false, "pointer": "/senate/transactions/0", "record": {"amount": "$250,001 - $500,000", "asset": "King County Washington Sewer Revenue Bond Rate/Coupon: 5.0% Matures: 2043-01-01", "filer": "Rick Scott", "owner": "Spouse", "ticker": null, "tx_date": "11/13/2026", "type": "Sale (Full)"}, "status": "withheld_invalid_identity", "symbol": null}
+- `23:36:16`     .source_context.congress-direct/senate.original_bytes_retained: bool  false
+- `23:36:16`     .source_context.congress-direct/senate.packet_ref: dict[6]  
+- `23:36:16`     .source_context.congress-direct/senate.packet_retention: str  "by_reference"
+- `23:36:16`     .source_context.congress-direct/senate.packet_scalars: dict[4]  
+- `23:36:16`     .source_context.congress-direct/senate.selected_count: int  88
+- `23:36:16`     .source_context.congress-direct/senate.source: str  "data/congress-direct.json"
+- `23:36:16`     .source_context.congress-direct/senate.source_freshness_qualified: bool  false
+- `23:36:16`     .source_context.congress-direct/senate.status: str  "received"
+- `23:36:16`   .source_context.insider-clusters: dict[13]  
+- `23:36:16`     .source_context.insider-clusters.candidate_count: int  226
+- `23:36:16`     .source_context.insider-clusters.collection: str  "clusters"
+- `23:36:16`     .source_context.insider-clusters.current_vote_eligible: bool  false
+- `23:36:16`     .source_context.insider-clusters.observation_note: str  "Received publication clocks are context, not observation freshness."
+- `23:36:16`     .source_context.insider-clusters.occurrences: list[407]  
+- `23:36:16`       first: {"current_vote_eligible": false, "evidence_id": "sf2:2949d0057fd19806d1c084c0", "pointer": "/clusters/0", "record": {"also_filed_as": [], "avg_price": 10.7, "bank_context": {"altman_z": 2.8630533635148745, "as_of": {"finra-short-interest": "2026-11-13", "float": "2026-12-09", "fmp-bank": "2026-12-09T23:25:18.744595+00:00", "fmp-walker": "2026-12-09T23:38:07.272339+00:00", "polygon-bank": "2026-12-…
+- `23:36:16`     .source_context.insider-clusters.original_bytes_retained: bool  false
+- `23:36:16`     .source_context.insider-clusters.packet_ref: dict[6]  
+- `23:36:16`     .source_context.insider-clusters.packet_retention: str  "by_reference"
+- `23:36:16`     .source_context.insider-clusters.packet_scalars: dict[7]  
+- `23:36:16`     .source_context.insider-clusters.selected_count: int  407
+- `23:36:16`     .source_context.insider-clusters.source: str  "data/insider-clusters.json"
+- `23:36:16`     .source_context.insider-clusters.source_freshness_qualified: bool  false
+- `23:36:16`     .source_context.insider-clusters.status: str  "received"
+- `23:36:16`   .source_context.magic-formula: dict[14]  
+- `23:36:16`     .source_context.magic-formula.candidate_count: int  30
+- `23:36:16`     .source_context.magic-formula.collection: str  "top_30"
+- `23:36:16`     .source_context.magic-formula.current_vote_eligible: bool  false
+- `23:36:16`     .source_context.magic-formula.observation_note: str  "Received publication clocks are context, not observation freshness."
+- `23:36:16`     .source_context.magic-formula.occurrences: list[30]  
+- `23:36:16`       first: {"current_vote_eligible": false, "evidence_id": "sf2:7f9d3cdfbb5e66f5e8e8feea", "pointer": "/top_30/0", "record": {"earnings_yield": 0.9558, "earnings_yield_pct": 95.6, "ebit_ttm": 122216557, "enterprise_value": 127873590.0, "evebit": 1.0, "industry": "Software - Application", "invested_capital_usd": 57081872, "magic_rank": 13, "market_cap_usd": 881057255.0, "price": 5.76, "price_source": "factor-…
+- `23:36:16`     .source_context.magic-formula.original_bytes_retained: bool  false
+- `23:36:16`     .source_context.magic-formula.packet_ref: dict[6]  
+- `23:36:16`     .source_context.magic-formula.packet_retention: str  "by_reference"
+- `23:36:16`     .source_context.magic-formula.packet_scalars: dict[12]  
+- `23:36:16`     .source_context.magic-formula.row_rank_basis: str  "position in the published list (its order checked against magic_rank)"
+- `23:36:16`     .source_context.magic-formula.selected_count: int  30
+- `23:36:16`     .source_context.magic-formula.source: str  "data/magic-formula.json"
+- `23:36:16`     .source_context.magic-formula.source_freshness_qualified: bool  false
+- `23:36:16`     .source_context.magic-formula.status: str  "received"
+- `23:36:16`   .source_context.opportunities: dict[13]  
+- `23:36:16`     .source_context.opportunities.candidate_count: int  197
+- `23:36:16`     .source_context.opportunities.collection: str  "all"
+- `23:36:16`     .source_context.opportunities.current_vote_eligible: bool  false
+- `23:36:16`     .source_context.opportunities.observation_note: str  "Received publication clocks are context, not observation freshness."
+- `23:36:16`     .source_context.opportunities.occurrences: list[1236]  
+- `23:36:16`       first: {"current_vote_eligible": false, "evidence_id": "sf2:5f8de928e039e214b23a17e0", "pointer": "/all/0", "record": {"bottom_line": "FICO looks meaningfully undervalued (~48% below fair value) with multiple methods in agreement \u2014 a wide moat business worth a close look.", "cap_bucket": "large", "capital_return": null, "cheap_and_inflecting": false, "company": "Fair Isaac Corporation", "compounder_…
+- `23:36:16`     .source_context.opportunities.original_bytes_retained: bool  false
+- `23:36:16`     .source_context.opportunities.packet_ref: dict[6]  
+- `23:36:16`     .source_context.opportunities.packet_retention: str  "by_reference"
+- `23:36:16`     .source_context.opportunities.packet_scalars: dict[6]  
+- `23:36:16`     .source_context.opportunities.selected_count: int  1236
+- `23:36:16`     .source_context.opportunities.source: str  "data/opportunities.json"
+- `23:36:16`     .source_context.opportunities.source_freshness_qualified: bool  false
+- `23:36:16`     .source_context.opportunities.status: str  "received"
+- `23:36:16`   .source_context.squeeze-fuel: dict[13]  
+- `23:36:16`     .source_context.squeeze-fuel.candidate_count: int  0
+- `23:36:16`     .source_context.squeeze-fuel.collection: str  "rows"
+- `23:36:16`     .source_context.squeeze-fuel.current_vote_eligible: bool  false
+- `23:36:16`     .source_context.squeeze-fuel.observation_note: str  "Received publication clocks are context, not observation freshness."
+- `23:36:16`     .source_context.squeeze-fuel.occurrences: list[0]  
+- `23:36:16`     .source_context.squeeze-fuel.original_bytes_retained: bool  false
+- `23:36:16`     .source_context.squeeze-fuel.packet_ref: dict[6]  
+- `23:36:16`     .source_context.squeeze-fuel.packet_retention: str  "by_reference"
+- `23:36:16`     .source_context.squeeze-fuel.packet_scalars: dict[13]  
+- `23:36:16`     .source_context.squeeze-fuel.selected_count: int  0
+- `23:36:16`     .source_context.squeeze-fuel.source: str  "data/squeeze-fuel.json"
+- `23:36:16`     .source_context.squeeze-fuel.source_freshness_qualified: bool  false
+- `23:36:16`     .source_context.squeeze-fuel.status: str  "received"
+- `23:36:16`   .source_context.trend-reversal: dict[13]  
+- `23:36:16`     .source_context.trend-reversal.candidate_count: int  319
+- `23:36:16`     .source_context.trend-reversal.collection: str  "rows"
+- `23:36:16`     .source_context.trend-reversal.current_vote_eligible: bool  false
+- `23:36:16`     .source_context.trend-reversal.observation_note: str  "Received publication clocks are context, not observation freshness."
+- `23:36:16`     .source_context.trend-reversal.occurrences: list[654]  
+- `23:36:16`       first: {"current_vote_eligible": false, "evidence_id": "sf2:ab9242134d727b2130f1b5bc", "pointer": "/rows/0", "record": {"as_of": "2026-12-10", "asset_class": "ETF", "close": 212.93, "closes30": [220.04, 218.31, 219.98, 219.26, 223.33, 216.87, 216.05, 220.95, 220.88, 222.65, 220.72, 221.16, 218.93, 215.76, 215.43, 211.63, 207.44, 212.82, 213.96, 215.74, 218.38, 217.7, 218.59, 219.62, 219.94, 219.78, 217.7…
+- `23:36:16`     .source_context.trend-reversal.original_bytes_retained: bool  false
+- `23:36:16`     .source_context.trend-reversal.packet_ref: dict[6]  
+- `23:36:16`     .source_context.trend-reversal.packet_retention: str  "by_reference"
+- `23:36:16`     .source_context.trend-reversal.packet_scalars: dict[8]  
+- `23:36:16`     .source_context.trend-reversal.selected_count: int  654
+- `23:36:16`     .source_context.trend-reversal.source: str  "data/trend-reversal.json"
+- `23:36:16`     .source_context.trend-reversal.source_freshness_qualified: bool  false
+- `23:36:16`     .source_context.trend-reversal.status: str  "received"
+- `23:36:16` .source_freshness_qualified: bool  false
+- `23:36:16` .source_packets: str  "by_reference"
+- `23:36:16` .source_replay_performed: bool  false
+- `23:36:16` .source_stats: dict[10]  
+- `23:36:16`   .source_stats.13f-flows: int  0
+- `23:36:16`   .source_stats.ai-rerating: int  12
+- `23:36:16`   .source_stats.compound-aggregator: int  0
+- `23:36:16`   .source_stats.congress-direct: int  7
+- `23:36:16`   .source_stats.insider-clusters: int  226
+- `23:36:16`   .source_stats.magic-formula: int  30
+- `23:36:16`   .source_stats.opportunities: int  197
+- `23:36:16`   .source_stats.short-interest: int  0
+- `23:36:16`   .source_stats.squeeze-fuel: int  0
+- `23:36:16`   .source_stats.trend-reversal: int  319
+- `23:36:16` .source_stats_semantics: str  "included descriptive family occurrences after validation"
+- `23:36:16` .tickers: list[680]  
+- `23:36:16`   first: {"agreement_pct": 100, "all_occurrences": [{"ancestry": [], "ancestry_status": "not_traced", "calls_eligible": false, "confidence": 0.8, "confidence_semantics": "uncalibrated_heuristic_strength_not_probability", "current_vote_eligible": false, "direction": "UP", "engine": "magic-formula", "evidence_id": "sf2:367bb475137633bf3f97a9e8", "evidence_level": "L2", "forecast_qualified": false, "heuristic…
+- `23:36:16` .version: str  "2.4"
+- `23:36:16` .weight_context: dict[7]  
+- `23:36:16`   .weight_context.ai-rerating: dict[7]  
+- `23:36:16`     .weight_context.ai-rerating.basis: str  "ungraded_prior"
+- `23:36:16`     .weight_context.ai-rerating.forecast_qualified: bool  false
+- `23:36:16`     .weight_context.ai-rerating.formula: str  "constant 0.6; not measured skill"
+- `23:36:16`     .weight_context.ai-rerating.records: list[0]  
+- `23:36:16`     .weight_context.ai-rerating.source_unavailable: dict[2]  
+- `23:36:16`     .weight_context.ai-rerating.status: str  "declared_heuristic_prior"
+- `23:36:16`     .weight_context.ai-rerating.value: float  0.6
+- `23:36:16`   .weight_context.congress-direct: dict[7]  
+- `23:36:16`     .weight_context.congress-direct.basis: str  "ungraded_prior"
+- `23:36:16`     .weight_context.congress-direct.forecast_qualified: bool  false
+- `23:36:16`     .weight_context.congress-direct.formula: str  "constant 0.6; not measured skill"
+- `23:36:16`     .weight_context.congress-direct.records: list[0]  
+- `23:36:16`     .weight_context.congress-direct.source_unavailable: dict[2]  
+- `23:36:16`     .weight_context.congress-direct.status: str  "declared_heuristic_prior"
+- `23:36:16`     .weight_context.congress-direct.value: float  0.6
+- `23:36:16`   .weight_context.insider-clusters: dict[8]  
+- `23:36:16`     .weight_context.insider-clusters.basis: str  "by_engine"
+- `23:36:16`     .weight_context.insider-clusters.collection: str  "by_engine"
+- `23:36:16`     .weight_context.insider-clusters.forecast_qualified: bool  false
+- `23:36:16`     .weight_context.insider-clusters.formula: str  "clip(0.6 + lift_percentage_points / 50, 0.2, 1.6)"
+- `23:36:16`     .weight_context.insider-clusters.records: list[1]  
+- `23:36:16`       first: {"key": "insider-clusters", "record": {"lift": 6.4, "n": 78, "win": 56.4}}
+- `23:36:16`     .weight_context.insider-clusters.source_unavailable: dict[2]  
+- `23:36:16`     .weight_context.insider-clusters.status: str  "descriptive_only"
+- `23:36:16`     .weight_context.insider-clusters.value: float  0.73
+- `23:36:16`   .weight_context.magic-formula: dict[8]  
+- `23:36:16`     .weight_context.magic-formula.basis: str  "by_engine"
+- `23:36:16`     .weight_context.magic-formula.collection: str  "by_engine"
+- `23:36:16`     .weight_context.magic-formula.forecast_qualified: bool  false
+- `23:36:16`     .weight_context.magic-formula.formula: str  "clip(0.6 + lift_percentage_points / 50, 0.2, 1.6)"
+- `23:36:16`     .weight_context.magic-formula.records: list[1]  
+- `23:36:16`       first: {"key": "magic-formula", "record": {"lift": -1.9, "n": 27, "win": 48.1}}
+- `23:36:16`     .weight_context.magic-formula.source_unavailable: dict[2]  
+- `23:36:16`     .weight_context.magic-formula.status: str  "descriptive_only"
+- `23:36:16`     .weight_context.magic-formula.value: float  0.56
+- `23:36:16`   .weight_context.opportunities: dict[8]  
+- `23:36:16`     .weight_context.opportunities.basis: str  "by_engine"
+- `23:36:16`     .weight_context.opportunities.collection: str  "by_engine"
+- `23:36:16`     .weight_context.opportunities.forecast_qualified: bool  false
+- `23:36:16`     .weight_context.opportunities.formula: str  "clip(0.6 + lift_percentage_points / 50, 0.2, 1.6)"
+- `23:36:16`     .weight_context.opportunities.records: list[1]  
+- `23:36:16`       first: {"key": "opportunities", "record": {"lift": 17.2, "n": 58, "win": 67.2}}
+- `23:36:16`     .weight_context.opportunities.source_unavailable: dict[2]  
+- `23:36:16`     .weight_context.opportunities.status: str  "descriptive_only"
+- `23:36:16`     .weight_context.opportunities.value: float  0.94
+- `23:36:16`   .weight_context.squeeze-fuel: dict[8]  
+- `23:36:16`     .weight_context.squeeze-fuel.basis: str  "by_engine"
+- `23:36:16`     .weight_context.squeeze-fuel.collection: str  "by_engine"
+- `23:36:16`     .weight_context.squeeze-fuel.forecast_qualified: bool  false
+- `23:36:16`     .weight_context.squeeze-fuel.formula: str  "clip(0.6 + lift_percentage_points / 50, 0.2, 1.6)"
+- `23:36:16`     .weight_context.squeeze-fuel.records: list[1]  
+- `23:36:16`       first: {"key": "squeeze-fuel", "record": {"lift": -12.7, "n": 51, "win": 37.3}}
+- `23:36:16`     .weight_context.squeeze-fuel.source_unavailable: dict[2]  
+- `23:36:16`     .weight_context.squeeze-fuel.status: str  "descriptive_only"
+- `23:36:16`     .weight_context.squeeze-fuel.value: float  0.35
+- `23:36:16`   .weight_context.trend-reversal: dict[8]  
+- `23:36:16`     .weight_context.trend-reversal.basis: str  "by_engine"
+- `23:36:16`     .weight_context.trend-reversal.collection: str  "by_engine"
+- `23:36:16`     .weight_context.trend-reversal.forecast_qualified: bool  false
+- `23:36:16`     .weight_context.trend-reversal.formula: str  "clip(0.6 + lift_percentage_points / 50, 0.2, 1.6)"
+- `23:36:16`     .weight_context.trend-reversal.records: list[1]  
+- `23:36:16`       first: {"key": "trend-reversal", "record": {"lift": -18.8, "n": 16, "win": 31.2}}
+- `23:36:16`     .weight_context.trend-reversal.source_unavailable: dict[2]  
+- `23:36:16`     .weight_context.trend-reversal.status: str  "descriptive_only"
+- `23:36:16`     .weight_context.trend-reversal.value: float  0.22
+- `23:36:16` .weight_inputs: dict[3]  
+- `23:36:16`   .weight_inputs.cycle: dict[11]  
+- `23:36:16`     .weight_inputs.cycle.alerts: list[0]  
+- `23:36:16`     .weight_inputs.cycle.brain_audit_source: str  "ops-1580"
+- `23:36:16`     .weight_inputs.cycle.charts: dict[5]  
+- `23:36:16`     .weight_inputs.cycle.cycle_score: dict[4]  
+- `23:36:16`     .weight_inputs.cycle.duration_s: float  3.3
+- `23:36:16`     .weight_inputs.cycle.engine: str  "us-cycle"
+- `23:36:16`     .weight_inputs.cycle.generated_at: str  "2026-12-10T12:20:34.399363+00:00"
+- `23:36:16`     .weight_inputs.cycle.methodology: str  "US macro-cycle canaries implemented from the Brain gap audit: Sahm, SLOOS, claims momentum, quits, copper/gold, ACM term premium, real rates, Buffett percentil…
+- `23:36:16`     .weight_inputs.cycle.pillars: dict[11]  
+- `23:36:16`     .weight_inputs.cycle.signals_logged: int  0
+- `23:36:16`     .weight_inputs.cycle.version: str  "1.0.1"
+- `23:36:16`   .weight_inputs.leaderboard: dict[13]  
+- `23:36:16`     .weight_inputs.leaderboard.board: list[302]  
+- `23:36:16`       first: {"avg_move_pct": 10.21, "engine": "crypto_options_rr", "link": "https://justhodl-dashboard-live.s3.amazonaws.com/data/crypto_options_rr.json", "n": 11, "win_pct": 100.0}
+- `23:36:16`     .weight_inputs.leaderboard.bottom: list[20]  
+- `23:36:16`       first: {"avg_move_pct": -0.66, "engine": "crypto-ma200", "link": "https://justhodl-dashboard-live.s3.amazonaws.com/data/crypto-ma200.json", "n": 5, "win_pct": 0.0}
+- `23:36:16`     .weight_inputs.leaderboard.distribution: dict[5]  
+- `23:36:16`     .weight_inputs.leaderboard.elapsed_s: float  85.7
+- `23:36:16`     .weight_inputs.leaderboard.engine: str  "justhodl-engine-leaderboard"
+- `23:36:16`     .weight_inputs.leaderboard.generated_at: str  "2026-12-10T23:41:56.682949+00:00"
+- `23:36:16`     .weight_inputs.leaderboard.min_n: int  5
+- `23:36:16`     .weight_inputs.leaderboard.n_engines: int  302
+- `23:36:16`     .weight_inputs.leaderboard.n_graded: int  18565
+- `23:36:16`     .weight_inputs.leaderboard.n_items: int  60583
+- `23:36:16`     .weight_inputs.leaderboard.source: str  "dynamodb:justhodl-signals"
+- `23:36:16`     .weight_inputs.leaderboard.top: list[20]  
+- `23:36:16`       first: {"avg_move_pct": 10.21, "engine": "crypto_options_rr", "link": "https://justhodl-dashboard-live.s3.amazonaws.com/data/crypto_options_rr.json", "n": 11, "win_pct": 100.0}
+- `23:36:16`     .weight_inputs.leaderboard.version: str  "1.0"
+- `23:36:16`   .weight_inputs.learned: dict[11]  
+- `23:36:16`     .weight_inputs.learned.by_engine: dict[264]  
+- `23:36:16`     .weight_inputs.learned.by_engine_regime: dict[419]  
+- `23:36:16`     .weight_inputs.learned.elapsed_s: float  88.4
+- `23:36:16`     .weight_inputs.learned.engine: str  "justhodl-signal-optimizer"
+- `23:36:16`     .weight_inputs.learned.fabric_stamped_graded: int  123
+- `23:36:16`     .weight_inputs.learned.generated_at: str  "2026-12-10T23:51:48.488669+00:00"
+- `23:36:16`     .weight_inputs.learned.n_engine_regime_pairs: int  419
+- `23:36:16`     .weight_inputs.learned.n_engines: int  264
+- `23:36:16`     .weight_inputs.learned.rules: dict[3]  
+- `23:36:16`     .weight_inputs.learned.top_regime_movers: list[12]  
+- `23:36:16`       first: {"key": "cftc-deep-view|SLOWING", "lift": -50.0, "n": 8, "win": 0.0}
+- `23:36:16`     .weight_inputs.learned.version: str  "0.1"
+## data/early-warning.json
+
+- `23:36:16` size 7764 bytes, written 19.1 h ago
+- `23:36:16` .engine: str  "justhodl-early-warning"
+- `23:36:16` .version: str  "1.1.1"
+- `23:36:16` .generated_at: str  "2026-12-11T04:30:46Z"
+- `23:36:16` .ok: bool  true
+- `23:36:16` .sections: dict[13]  
+- `23:36:16`   .sections.bank-funding: dict[6]  
+- `23:36:16`     .sections.bank-funding.ok: bool  true
+- `23:36:16`     .sections.bank-funding.headline: str  "US banks owe the FHLBs $516.8bn (2026-Q3, 20.25% on the year); 7 bank failures in the last 12 months ($7.36bn of assets)"
+- `23:36:16`     .sections.bank-funding.as_of: str  "2026-Q3"
+- `23:36:16`     .sections.bank-funding.credit: str  "Federal Reserve Z.1 Financial Accounts (via FRED); FDIC BankFind failures"
+- `23:36:16`     .sections.bank-funding.flags: list[1]  
+- `23:36:16`       first: {"level": "warn", "text": "7 US bank failures in the last 12 months against 2 the year before", "credit": "Federal Reserve Z.1 Financial Accounts (via FRED); FDIC BankFind failures"}
+- `23:36:16`     .sections.bank-funding.requests: int  4
+- `23:36:16`   .sections.global-liquidity: dict[6]  
+- `23:36:16`     .sections.global-liquidity.ok: bool  true
+- `23:36:16`     .sections.global-liquidity.headline: str  "Dollar credit to non-banks outside the US: $15143.76bn, 8.05% on the year (2026-Q2); to emerging economies 8.71%"
+- `23:36:16`     .sections.global-liquidity.as_of: str  "2026-Q2"
+- `23:36:16`     .sections.global-liquidity.credit: str  "Source: BIS global liquidity indicators (stats.bis.org)"
+- `23:36:16`     .sections.global-liquidity.flags: list[0]  
+- `23:36:16`     .sections.global-liquidity.requests: int  1
+- `23:36:16`   .sections.china-fx: dict[6]  
+- `23:36:16`     .sections.china-fx.ok: bool  true
+- `23:36:16`     .sections.china-fx.headline: str  "China's banks, 2026-10: bought $270.2bn of FX from clients and sold $215.2bn (net 55.0)"
+- `23:36:16`     .sections.china-fx.as_of: str  "2026-10"
+- `23:36:16`     .sections.china-fx.credit: str  "Source: State Administration of Foreign Exchange (SAFE), monthly releases"
+- `23:36:16`     .sections.china-fx.flags: list[0]  
+- `23:36:16`     .sections.china-fx.requests: int  1
+- `23:36:16`   .sections.reserves: dict[6]  
+- `23:36:16`     .sections.reserves.ok: bool  true
+- `23:36:16`     .sections.reserves.headline: str  "Dollar share of allocated world FX reserves: 57.13% (2026-Q1), -1.25 points on the year"
+- `23:36:16`     .sections.reserves.as_of: str  "2026-Q1"
+- `23:36:16`     .sections.reserves.credit: str  "Source: IMF Currency Composition of Official Foreign Exchange Reserves (COFER), from JustHodl's IMF bank"
+- `23:36:16`     .sections.reserves.flags: list[0]  
+- `23:36:16`     .sections.reserves.requests: int  0
+- `23:36:16`   .sections.business-formation: dict[6]  
+- `23:36:16`     .sections.business-formation.ok: bool  true
+- `23:36:16`     .sections.business-formation.headline: str  "US likely-employer business applications, 2026-10: 3.65% on the year (3 months); fastest: Finance and insurance 20.43%, Retail trade 15.84%, Management of comp…
+- `23:36:16`     .sections.business-formation.as_of: str  "2026-10"
+- `23:36:16`     .sections.business-formation.credit: str  "Source: US Census Bureau, Business Formation Statistics"
+- `23:36:16`     .sections.business-formation.flags: list[0]  
+- `23:36:16`     .sections.business-formation.requests: int  1
+- `23:36:16`   .sections.machinery-orders: dict[6]  
+- `23:36:16`     .sections.machinery-orders.ok: bool  true
+- `23:36:16`     .sections.machinery-orders.headline: str  "Japan machinery orders, 2026-09: core private 15.01% on the year (3 months), overseas 47.51%"
+- `23:36:16`     .sections.machinery-orders.as_of: str  "2026-09"
+- `23:36:16`     .sections.machinery-orders.credit: str  "Source: Economic and Social Research Institute, Cabinet Office, Government of Japan (Machinery Orders)"
+- `23:36:16`     .sections.machinery-orders.flags: list[3]  
+- `23:36:16`       first: {"level": "boom", "text": "Japan's core machinery orders are up 15.01% on the year: a capital-spending upswing about six months out", "credit": "Source: Economic and Social Research Institute, Cabinet Office, Government of Japan (Machinery Orders)"}
+- `23:36:16`     .sections.machinery-orders.requests: int  1
+- `23:36:16`   .sections.private-raises: dict[6]  
+- `23:36:16`     .sections.private-raises.ok: bool  true
+- `23:36:16`     .sections.private-raises.headline: str  "Form D, 2026-Q3: 10291 new private-offering notices (14.71% on the year); fastest-growing: Manufacturing 75.86%, Computers 71.43%, Other Energy 48.28%"
+- `23:36:16`     .sections.private-raises.as_of: str  "2026-Q3"
+- `23:36:16`     .sections.private-raises.credit: str  "Source: SEC Form D data sets, from JustHodl's SEC bank"
+- `23:36:16`     .sections.private-raises.flags: list[2]  
+- `23:36:16`       first: {"level": "boom", "text": "Private raises in Manufacturing: 102 new Form D notices in 2026-Q3, up 75.86% on the year", "credit": "Source: SEC Form D data sets, from JustHodl's SEC bank"}
+- `23:36:16`     .sections.private-raises.requests: int  0
+- `23:36:16`   .sections.oil-flows: dict[6]  
+- `23:36:16`     .sections.oil-flows.ok: bool  true
+- `23:36:16`     .sections.oil-flows.headline: str  "JODI crude, 2026-09: reporting producers -5.33% on the year, exports -8.57%, Asian buyers' imports -6.37%"
+- `23:36:16`     .sections.oil-flows.as_of: str  "2026-09"
+- `23:36:16`     .sections.oil-flows.credit: str  "Source: JODI Oil World Database (jodidata.org)"
+- `23:36:16`     .sections.oil-flows.flags: list[1]  
+- `23:36:16`       first: {"level": "warn", "text": "Crude exports from reporting countries are down 8.57% on the year (2026-09): supply is tightening", "credit": "Source: JODI Oil World Database (jodidata.org)"}
+- `23:36:16`     .sections.oil-flows.requests: int  4
+- `23:36:16`   .sections.bankruptcies: dict[6]  
+- `23:36:16`     .sections.bankruptcies.ok: bool  true
+- `23:36:16`     .sections.bankruptcies.headline: str  "US bankruptcy filings, quarter to 2026-Q3: 161445.0 total, 8.48% on the year"
+- `23:36:16`     .sections.bankruptcies.as_of: str  "2026-Q3"
+- `23:36:16`     .sections.bankruptcies.credit: str  "Source: Administrative Office of the US Courts, table F-2"
+- `23:36:16`     .sections.bankruptcies.flags: list[0]  
+- `23:36:16`     .sections.bankruptcies.requests: int  17
+- `23:36:16`   .sections.earthquakes: dict[6]  
+- `23:36:16`     .sections.earthquakes.ok: bool  true
+- `23:36:16`     .sections.earthquakes.headline: str  "94 earthquakes of M4.5+ this week; 2 of M6+; 0 near an exposure zone"
+- `23:36:16`     .sections.earthquakes.as_of: str  "2026-12-11"
+- `23:36:16`     .sections.earthquakes.credit: str  "Source: US Geological Survey earthquake feeds"
+- `23:36:16`     .sections.earthquakes.flags: list[0]  
+- `23:36:16`     .sections.earthquakes.requests: int  1
+- `23:36:16`   .sections.disasters: dict[6]  
+- `23:36:16`     .sections.disasters.ok: bool  true
+- `23:36:16`     .sections.disasters.headline: str  "4 orange or red disaster alerts in 30 days (0 red)"
+- `23:36:16`     .sections.disasters.as_of: str  "2026-12-11"
+- `23:36:16`     .sections.disasters.credit: str  "Source: GDACS, a joint initiative of the United Nations and the European Commission (CC BY 4.0)"
+- `23:36:16`     .sections.disasters.flags: list[0]  
+- `23:36:16`     .sections.disasters.requests: int  1
+- `23:36:16`   .sections.cyber: dict[6]  
+- `23:36:16`     .sections.cyber.ok: bool  true
+- `23:36:16`     .sections.cyber.headline: str  "46 vulnerabilities newly seen exploited in 30 days (40 the 30 before; 2 used in ransomware)"
+- `23:36:16`     .sections.cyber.as_of: str  "2026-12-10"
+- `23:36:16`     .sections.cyber.credit: str  "Source: CISA Known Exploited Vulnerabilities Catalog"
+- `23:36:16`     .sections.cyber.flags: list[0]  
+- `23:36:16`     .sections.cyber.requests: int  1
+- `23:36:16`   .sections.internet-outages: dict[6]  
+- `23:36:16`     .sections.internet-outages.ok: bool  true
+- `23:36:16`     .sections.internet-outages.headline: str  "1 internet outages recorded in the past week (0 still going); 0 in watched countries; causes: weather 1"
+- `23:36:16`     .sections.internet-outages.as_of: str  "2026-12-11"
+- `23:36:16`     .sections.internet-outages.credit: str  "Source: Cloudflare Radar (radar.cloudflare.com), CC BY-NC 4.0"
+- `23:36:16`     .sections.internet-outages.flags: list[0]  
+- `23:36:16`     .sections.internet-outages.requests: int  1
+- `23:36:16` .flags: list[7]  
+- `23:36:16`   first: {"section": "bank-funding", "level": "warn", "text": "7 US bank failures in the last 12 months against 2 the year before", "credit": "Federal Reserve Z.1 Financial Accounts (via FRED); FDIC BankFind failures"}
+- `23:36:16` .counts: dict[3]  
+- `23:36:16`   .counts.alert: int  0
+- `23:36:16`   .counts.warn: int  2
+- `23:36:16`   .counts.boom: int  5
+- `23:36:16` .problems: list[0]  
+- `23:36:16` .requests_this_run: int  33
+- `23:36:16` .files: dict[13]  
+- `23:36:16`   .files.bank-funding: str  "data/early-warning/bank-funding.json"
+- `23:36:16`   .files.global-liquidity: str  "data/early-warning/global-liquidity.json"
+- `23:36:16`   .files.china-fx: str  "data/early-warning/china-fx.json"
+- `23:36:16`   .files.reserves: str  "data/early-warning/reserves.json"
+- `23:36:16`   .files.business-formation: str  "data/early-warning/business-formation.json"
+- `23:36:16`   .files.machinery-orders: str  "data/early-warning/machinery-orders.json"
+- `23:36:16`   .files.private-raises: str  "data/early-warning/private-raises.json"
+- `23:36:16`   .files.oil-flows: str  "data/early-warning/oil-flows.json"
+- `23:36:16`   .files.bankruptcies: str  "data/early-warning/bankruptcies.json"
+- `23:36:16`   .files.earthquakes: str  "data/early-warning/earthquakes.json"
+- `23:36:16`   .files.disasters: str  "data/early-warning/disasters.json"
+- `23:36:16`   .files.cyber: str  "data/early-warning/cyber.json"
+- `23:36:16`   .files.internet-outages: str  "data/early-warning/internet-outages.json"
+- `23:36:16` .not_built: dict[4]  
+- `23:36:16`   .not_built.wsts: str  "World chip sales: WSTS's terms need its written permission"
+- `23:36:16`   .not_built.jmtba: str  "Japan machine-tool orders: JMTBA publishes no terms for automated use"
+- `23:36:16`   .not_built.bdc-non-accruals: str  "BDC non-accrual loans: the SEC files carry no common tag for them yet"
+- `23:36:16`   .not_built.8k-history: str  "8-K event history: the system's 8-K feed has not updated since 2026-10-16"
+## data/earnings-tracker.json
+
+- `23:36:16` size 13186 bytes, written 12.1 h ago
+- `23:36:16` .version: str  "1.2"
+- `23:36:16` .generated_at: str  "2026-12-11T11:31:48.439870+00:00"
+- `23:36:16` .watchlist_size: int  170
+- `23:36:16` .upcoming_14d: list[4]  
+- `23:36:16`   first: {"ticker": "ORCL", "name": "Oracle Corporation", "earnings_date": "2026-12-14", "time": "AMC", "eps_consensus": 1.56, "n_estimates": "10", "fiscal_quarter_ending": "Nov/2026", "last_year_eps": "$1.95", "market_cap": "$300,408,177,000"}
+- `23:36:16` .n_upcoming: int  4
+- `23:36:16` .forward_calendar: list[0]  
+- `23:36:16` .n_forward_calendar: int  0
+- `23:36:16` .recent_results_30d: list[26]  
+- `23:36:16`   first: {"ticker": "AVGO", "filing_date": "2026-12-09", "period_end": "2026-11-01", "eps_actual": 3.29, "eps_prior_quarter": 2.75, "revenue_actual": 35442000000, "eps_yoy_pct": 19.64, "returns": {"1d": 1.99, "5d": null, "20d": null}, "pead_label": "POSITIVE_DRIFT", "pead_score": 65, "surprise_source": "polygon_qoq_proxy"}
+- `23:36:16` .n_recent: int  26
+- `23:36:16` .pead_signals: list[10]  
+- `23:36:16`   first: {"ticker": "ADI", "filing_date": "2026-11-24", "period_end": "2026-10-31", "eps_actual": 3.41, "eps_prior_quarter": 2.76, "revenue_actual": 4373420000, "eps_yoy_pct": 23.55, "returns": {"1d": 6.44, "5d": 12.4, "20d": null}, "pead_label": "STRONG_POSITIVE_DRIFT", "pead_score": 80, "surprise_source": "polygon_qoq_proxy"}
+- `23:36:16` .n_pead: int  10
+- `23:36:16` .aggregate_stats: dict[6]  
+- `23:36:16`   .aggregate_stats.n_reported: int  26
+- `23:36:16`   .aggregate_stats.beat_rate_eps_yoy: float  61.5
+- `23:36:16`   .aggregate_stats.median_1d_return_pct: float  1.78
+- `23:36:16`   .aggregate_stats.pct_positive_reactions: float  65.4
+- `23:36:16`   .aggregate_stats.best_reaction: dict[2]  
+- `23:36:16`     .aggregate_stats.best_reaction.ticker: str  "NU"
+- `23:36:16`     .aggregate_stats.best_reaction.1d: float  11.75
+- `23:36:16`   .aggregate_stats.worst_reaction: dict[2]  
+- `23:36:16`     .aggregate_stats.worst_reaction.ticker: str  "PARA"
+- `23:36:16`     .aggregate_stats.worst_reaction.1d: float  -26.79
+- `23:36:16` .duration_s: float  40.3
+- `23:36:16` .data_sources: dict[3]  
+- `23:36:16`   .data_sources.surprises_and_calendar: str  "Benzinga Earnings (via Massive) \u2014 actual/estimate EPS+revenue, importance, AMC/BMO"
+- `23:36:16`   .data_sources.upcoming_watchlist: str  "Nasdaq earnings calendar API (free)"
+- `23:36:16`   .data_sources.returns: str  "Polygon aggregates API"
+## data/finviz-news.json
+
+- `23:36:17` size 79170 bytes, written 12.6 h ago
+- `23:36:17` .generated_at: str  "2026-12-11T11:00:24.427993+00:00"
+- `23:36:17` .source: str  "finviz"
+- `23:36:17` .n_news: int  100
+- `23:36:17` .n_blogs: int  100
+- `23:36:17` .n_tickers: int  79
+- `23:36:17` .top_tickers: list[40]  
+- `23:36:17`   first: {"ticker": "NVDA", "n": 11, "latest": "Nvidia Stock Has Erased Its Huang Bump. What Could Spark a Rebound."}
+- `23:36:17` .news: list[100]  
+- `23:36:17`   first: {"title": "Eco Atlantic starts 3D seismic survey offshore Namibia", "source": "Offshore Technology", "date": "2026-12-11 05:50:26", "url": "https://finance.yahoo.com/news/eco-atlantic-starts-3d-seismic-105026251.html", "category": "Stock", "ticker": "BP"}
+- `23:36:17` .blogs: list[60]  
+- `23:36:17`   first: {"title": "Strap In: A Rough End to 2026 Could Lead to a Smooth 2027 for Stocks", "source": "Barrons.com", "date": "2026-12-11 05:15:00", "url": "https://www.barrons.com/articles/stock-market-outlook-2027-c5fae5e5?mod=bar_FV", "category": "Stock", "ticker": "RSP"}
+- `23:36:17` .by_ticker: dict[79]  
+- `23:36:17`   .by_ticker.BP: list[1]  
+- `23:36:17`     first: {"title": "Eco Atlantic starts 3D seismic survey offshore Namibia", "source": "Offshore Technology", "date": "2026-12-11 05:50:26", "url": "https://finance.yahoo.com/news/eco-atlantic-starts-3d-seismic-105026251.html"}
+- `23:36:17`   .by_ticker.NVO: list[1]  
+- `23:36:17`     first: {"title": "Novo and NIH band together to test semaglutide in long Covid", "source": "Pharmaceutical Technology", "date": "2026-12-11 05:50:08", "url": "https://finance.yahoo.com/news/novo-nih-band-together-test-105008377.html"}
+- `23:36:17`   .by_ticker.PFG: list[1]  
+- `23:36:17`     first: {"title": "Principal Financial stock tumbles as Wall Street wakes up to cyber incident that is locking thousands of employees from their 401(k) plans", "source": "MarketWatch", "date": "2026-12-11 05:47:00", "url": "https://www.marketwatch.com/story/principal-financial-stock-tumbles-as-wall-street-wakes-up-to-cyber-incident-that-is-locking-thousands-of-employees-from-their-401-k-plans-3fbba9ad?mod…
+- `23:36:17`   .by_ticker.NVDA: list[5]  
+- `23:36:17`     first: {"title": "Nvidia Stock Has Erased Its Huang Bump. What Could Spark a Rebound.", "source": "Barrons.com", "date": "2026-12-11 05:46:00", "url": "https://www.barrons.com/articles/nvidia-stock-price-huang-65e6a024?mod=bar_FV"}
+- `23:36:17`   .by_ticker.HCM: list[1]  
+- `23:36:17`     first: {"title": "HUTCHMED Announces Change of Chief Executive Officer and Chief Financial Officer", "source": "GlobeNewswire", "date": "2026-12-11 05:45:00", "url": "https://elite.finviz.com/news/432638/hutchmed-announces-change-of-chief-executive-officer-and-chief-financial-officer"}
+- `23:36:17`   .by_ticker.SPCX,TSLA: list[1]  
+- `23:36:17`     first: {"title": "Tesla Stock Is a Buy Again at This Price", "source": "Barrons.com", "date": "2026-12-11 05:31:00", "url": "https://www.barrons.com/articles/tesla-stock-price-buy-3882644c?mod=bar_FV"}
+- `23:36:17`   .by_ticker.BBY,NVDA: list[1]  
+- `23:36:17`     first: {"title": "What Past CEO Scandals Say About Nvidia's Future", "source": "The Wall Street Journal", "date": "2026-12-11 05:30:00", "url": "https://www.wsj.com/finance/stocks/what-past-ceo-scandals-say-about-nvidias-future-57456f3e?mod=wsj_FV"}
+- `23:36:17`   .by_ticker.CRWV,AMD,DELL,NVDA,ANT: list[1]  
+- `23:36:17`     first: {"title": "AI stocks are getting hammered. Data center delays and power grid fears are why", "source": "Yahoo Finance", "date": "2026-12-11 05:21:34", "url": "https://finance.yahoo.com/technology/article/ai-stocks-are-getting-hammered-data-center-delays-and-power-grid-fears-are-why-102134322.html"}
+- `23:36:17`   .by_ticker.VFS: list[1]  
+- `23:36:17`     first: {"title": "Vietnam market plunges 32% in November  VAMA", "source": "Just Auto", "date": "2026-12-11 05:21:23", "url": "https://finance.yahoo.com/economy/articles/vietnam-market-plunges-32-november-102123589.html"}
+- `23:36:17`   .by_ticker.GME,NX,PL,RH,SFIX: list[1]  
+- `23:36:17`     first: {"title": "RH shares slide after earnings, and other early market movers", "source": "MarketWatch", "date": "2026-12-11 05:19:08", "url": "https://www.marketwatch.com/livecoverage/stock-market-today-dow-s-p-500-nasdaq-stubborn-november-inflation-fed-rate-hikes-ai-funding/card/rh-shares-slide-after-earnings-and-other-early-market-movers-SChdJWCeWFSLdPwR6CyW?mod=mw_FV"}
+- `23:36:17`   .by_ticker.RSP,NVDA: list[1]  
+- `23:36:17`     first: {"title": "Strap In: A Rough End to 2026 Could Lead to a Smooth 2027 for Stocks", "source": "Barrons.com", "date": "2026-12-11 05:15:00", "url": "https://www.barrons.com/articles/stock-market-outlook-2027-c5fae5e5?mod=bar_FV"}
+- `23:36:17`   .by_ticker.STLA: list[3]  
+- `23:36:17`     first: {"title": "Maserati turns to Chinese partners for lower-cost EV expansion", "source": "Just Auto", "date": "2026-12-11 05:13:55", "url": "https://finance.yahoo.com/news/maserati-turns-chinese-partners-lower-101355997.html"}
+- `23:36:17`   .by_ticker.AVGO,INTC,MU,TSM,AAPL,AMZN,PLTR,MSFT,SPCX,TSLA,NVDA,ANT: list[1]  
+- `23:36:17`     first: {"title": "Nvidia leads stock market sell-off, wiping $1.9 trillion off Wall Street", "source": "Yahoo Finance", "date": "2026-12-11 05:06:20", "url": "https://finance.yahoo.com/markets/article/stock-market-sell-off-wipes-15-trillion-off-wall-street-as-nvidia-sinks-to-november-low-185226768.html"}
+- `23:36:17`   .by_ticker.SPCX: list[3]  
+- `23:36:17`     first: {"title": "Is your child getting stocks for Christmas? See what Elon Musk has to say", "source": "The Tennessean", "date": "2026-12-11 05:01:35", "url": "https://finance.yahoo.com/markets/stocks/articles/child-getting-stocks-christmas-see-100135897.html"}
+- `23:36:17`   .by_ticker.NVDA,ANT: list[2]  
+- `23:36:17`     first: {"title": "The market is starting to separate the AI winners from the losers", "source": "CNN Business", "date": "2026-12-11 05:00:20", "url": "https://finance.yahoo.com/technology/ai/articles/market-starting-separate-ai-winners-100020867.html"}
+- `23:36:17`   .by_ticker.AS,LULU: list[1]  
+- `23:36:17`     first: {"title": "Arc'teryx is eating Lululemon's lunch. Its CEO just explained why.", "source": "Yahoo Finance", "date": "2026-12-11 05:00:00", "url": "https://finance.yahoo.com/markets/article/arcteryx-is-eating-lululemons-lunch-its-ceo-just-explained-why-100000217.html"}
+- `23:36:17`   .by_ticker.AMZN,META,PLTR,MSFT,AMD,SPCX,NVDA: list[1]  
+- `23:36:17`     first: {"title": "Nvidia, Microsoft Reportedly Rally Big Tech to Fight Washingtons Potential Open-Weight AI Crackdown: Too Much Money on the Line", "source": "Benzinga Private Markets", "date": "2026-12-11 04:59:38", "url": "https://finance.yahoo.com/technology/ai/articles/nvidia-microsoft-reportedly-rally-big-095938156.html"}
+- `23:36:17`   .by_ticker.MICC,UL,BX: list[1]  
+- `23:36:17`     first: {"title": "Magnum hits record high as Blackstone, CD&R reportedly weigh bids", "source": "Investing.com", "date": "2026-12-11 04:55:39", "url": "https://finance.yahoo.com/markets/stocks/articles/magnum-hits-record-high-blackstone-095539124.html"}
+- `23:36:17`   .by_ticker.SMCI,NVDA: list[1]  
+- `23:36:17`     first: {"title": "Nvidia CEO Huang lays out sweeping export controls in statement to House Intelligence Committee", "source": "Yahoo Finance", "date": "2026-12-11 04:50:21", "url": "https://finance.yahoo.com/technology/article/nvidia-ceo-huang-lays-out-sweeping-export-controls-in-statement-to-house-intelligence-committee-191504873.html"}
+- `23:36:17`   .by_ticker.RZLV: list[1]  
+- `23:36:17`     first: {"title": "Rezolve Ai Clarifies Status of Proposed Financing Arrangements", "source": "GlobeNewswire", "date": "2026-12-11 04:50:00", "url": "https://elite.finviz.com/news/432635/rezolve-ai-clarifies-status-of-proposed-financing-arrangements"}
+- `23:36:17`   .by_ticker.RH: list[1]  
+- `23:36:17`     first: {"title": "RH Stock Slumps Premarket: CEO Admits RH Did Not Predict Housing Market Could Fall Off So Quickly", "source": "Stocktwits", "date": "2026-12-11 04:49:20", "url": "https://finance.yahoo.com/markets/stocks/articles/rh-stock-slumps-premarket-ceo-094920887.html"}
+- `23:36:17`   .by_ticker.MDLZ: list[1]  
+- `23:36:17`     first: {"title": "Joyride pushes back against Mondelez in trademark battle", "source": "Just Food", "date": "2026-12-11 04:41:46", "url": "https://finance.yahoo.com/small-business/articles/joyride-pushes-back-against-mondelez-094146683.html"}
+- `23:36:17`   .by_ticker.COST: list[2]  
+- `23:36:17`     first: {"title": "Costco earnings beat expectations, boosted by gas sales and customers stocking up on emergency provisions", "source": "Yahoo Finance", "date": "2026-12-11 04:35:33", "url": "https://finance.yahoo.com/markets/article/costco-earnings-beat-expectations-boosted-by-gas-sales-and-customers-stocking-up-on-emergency-provisions-234109918.html"}
+- `23:36:17`   .by_ticker.BIIB,COST,LLY,MA,PG,V,WMT,AAPL: list[1]  
+- `23:36:17`     first: {"title": "These 9 crowded quality havens are exposed to a bond rotation: BofAs Hartnett", "source": "Investing.com", "date": "2026-12-11 04:32:09", "url": "https://finance.yahoo.com/markets/stocks/articles/9-crowded-quality-havens-exposed-093209041.html"}
+- `23:36:17`   .by_ticker.PLTR,ANT: list[1]  
+- `23:36:17`     first: {"title": "Palantir CEO Alex Karp warns one AI model to rule them all would be 'disastrous' for the US", "source": "Yahoo Finance", "date": "2026-12-11 04:31:56", "url": "https://finance.yahoo.com/technology/article/palantir-ceo-alex-karp-warns-one-ai-model-to-rule-them-all-would-be-disastrous-for-the-us-230349858.html"}
+- `23:36:17`   .by_ticker.BPAC: list[1]  
+- `23:36:17`     first: {"title": "Blueport Acquisition Ltd and SINGAUTO Inc. Announce Effectiveness of Registration Statement and Extraordinary General Meeting Date to Approve Proposed Business Combination", "source": "PR Newswire", "date": "2026-12-11 04:31:00", "url": "https://elite.finviz.com/news/432634/blueport-acquisition-ltd-and-singauto-inc-announce-effectiveness-of-registration-statement-and-extraordinary-gener…
+- `23:36:17`   .by_ticker.COIN: list[1]  
+- `23:36:17`     first: {"title": "Federal Staking Rule Sinks Washingtons $4 Million Case Against Coinbase", "source": "Unchained", "date": "2026-12-11 04:30:12", "url": "https://finance.yahoo.com/markets/crypto/articles/federal-staking-rule-sinks-washington-093012733.html"}
+- `23:36:17`   .by_ticker.GIL: list[1]  
+- `23:36:17`     first: {"title": "Kaplan Fox Encourages Gildan Activewear Inc. (GIL) Investors to Contact the Firm About Their Legal Rights Before December 14, 2026", "source": "Newsfile", "date": "2026-12-11 04:30:00", "url": "https://www.newsfilecorp.com/release/328064/Kaplan-Fox-Encourages-Gildan-Activewear-Inc.-GIL-Investors-to-Contact-the-Firm-About-Their-Legal-Rights-Before-December-14-2026"}
+- `23:36:17`   .by_ticker.ADBE,AVGO,NVDA: list[1]  
+- `23:36:17`     first: {"title": "Nvidias 10-Q Filing With No Retrospective Change, Strong Broadcom Report Soothed AI Investors This Week", "source": "Stocktwits", "date": "2026-12-11 04:24:30", "url": "https://finance.yahoo.com/technology/ai/articles/nvidia-10-q-filing-no-092430073.html"}
+- `23:36:17`   .by_ticker.BHP: list[1]  
+- `23:36:17`     first: {"title": "BHP selects Jacobs for Minerals Australia engineering work", "source": "Mining Technology", "date": "2026-12-11 04:07:31", "url": "https://finance.yahoo.com/news/bhp-selects-jacobs-minerals-australia-090731377.html"}
+- `23:36:17`   .by_ticker.ASML,STM,NVDA: list[1]  
+- `23:36:17`     first: {"title": "European chip stocks slide as Fed hike fears and AI funding worries bite", "source": "Investing.com", "date": "2026-12-11 04:04:41", "url": "https://finance.yahoo.com/technology/ai/articles/european-chip-stocks-slide-fed-090441904.html"}
+- `23:36:17`   .by_ticker.FUN: list[1]  
+- `23:36:17`     first: {"title": "Kings Dominion Unwraps an All-New WinterFest for 2027, Ushering in a Dazzling New Era of Holiday Magic", "source": "PR Newswire", "date": "2026-12-11 04:00:00", "url": "https://elite.finviz.com/news/432633/kings-dominion-unwraps-an-all-new-winterfest-for-2027-ushering-in-a-dazzling-new-era-of-holiday-magic"}
+- `23:36:17`   .by_ticker.IONQ: list[1]  
+- `23:36:17`     first: {"title": "IonQ and Notch Compute sign multi-year quantum deal for Utah", "source": "Verdict", "date": "2026-12-11 03:53:49", "url": "https://finance.yahoo.com/news/ionq-notch-compute-sign-multi-085349105.html"}
+- `23:36:17`   .by_ticker.MSFT: list[1]  
+- `23:36:17`     first: {"title": "Tech leads fresh rout across Asian markets as AI fears grow", "source": "AFP", "date": "2026-12-11 03:52:58", "url": "https://finance.yahoo.com/markets/world-indices/articles/tech-leads-fresh-rout-across-024052927.html"}
+- `23:36:17`   .by_ticker.ANT: list[3]  
+- `23:36:17`     first: {"title": "Anthropic rolls out Claude Explore for workplace AI tool sharing", "source": "Verdict", "date": "2026-12-11 03:51:07", "url": "https://finance.yahoo.com/news/anthropic-rolls-claude-explore-workplace-085107515.html"}
+- `23:36:17`   .by_ticker.RBLX,SOFI,BIRK,UBER,ULTA,ADBE: list[1]  
+- `23:36:17`     first: {"title": "Wall Street Wrap: Roblox And Ulta Win Analysts While Birkenstock, Adobe And Uber Face Doubts", "source": "Stocktwits", "date": "2026-12-11 03:50:45", "url": "https://finance.yahoo.com/markets/stocks/articles/wall-street-wrap-roblox-ulta-085045989.html"}
+- `23:36:17`   .by_ticker.MRVL,INTC,MU,NVDA,ANT: list[2]  
+- `23:36:17`     first: {"title": "Stock Market Today: Dow, S&P 500 and Nasdaq set for further losses as November inflation data supports more rate hikes and investors weigh AI funding doubts; Fed's Waller to speak: live updates", "source": "MarketWatch", "date": "2026-12-11 03:38:18", "url": "https://www.marketwatch.com/livecoverage/stock-market-today-dow-s-p-500-nasdaq-stubborn-november-inflation-fed-rate-hikes-ai-fund…
+- `23:36:17`   .by_ticker.BIRK: list[2]  
+- `23:36:17`     first: {"title": "Kaplan Fox & Kilsheimer LLP Encourages Birkenstock Holding plc (BIRK) Investors to Contact the Firm Regarding Potential Securities Law Violations", "source": "Newsfile", "date": "2026-12-11 03:30:00", "url": "https://www.newsfilecorp.com/release/328271/Kaplan-Fox-Kilsheimer-LLP-Encourages-Birkenstock-Holding-plc-BIRK-Investors-to-Contact-the-Firm-Regarding-Potential-Securities-Law-Viola…
+- `23:36:17`   .by_ticker.CRWD,FTNT,NET,OKTA,PANW: list[1]  
+- `23:36:17`     first: {"title": "Never Seen A Threat Environment Like This Before: Palo Alto CEO Warns As Cybersecurity Stocks Rally On Rising Attacks, AI Fears", "source": "Stocktwits", "date": "2026-12-11 03:29:43", "url": "https://finance.yahoo.com/technology/ai/articles/never-seen-threat-environment-palo-082943667.html"}
+- `23:36:17`   .by_ticker.ITA: list[1]  
+- `23:36:17`     first: {"title": "\"Santa got hacked\": Barclays flags more equity downside, defence bright spot", "source": "Investing.com", "date": "2026-12-11 03:29:24", "url": "https://finance.yahoo.com/markets/stocks/articles/no-santa-rally-yet-barclays-082924273.html"}
+## data/indicator-bus.json
+
+- `23:36:17` size 2152310 bytes, written 9.6 h ago
+- `23:36:17` .generated_at: str  "2026-12-11T14:01:22.440077+00:00"
+- `23:36:17` .marker: str  "indicator-bus v1.1 source-definition-preserving macro contract"
+- `23:36:17` .schema_version: str  "1.1"
+- `23:36:17` .n: int  18085
+- `23:36:17` .origin: dict[7]  
+- `23:36:17`   .origin.vault: int  2962
+- `23:36:17`   .origin.te_extra: int  6692
+- `23:36:17`   .origin.family_extra: int  1251
+- `23:36:17`   .origin.yahoo_extra: int  3554
+- `23:36:17`   .origin.cftc_extra: int  1
+- `23:36:17`   .origin.cryptoquant_extra: int  0
+- `23:36:17`   .origin.fleet_extra: int  3625
+- `23:36:17` .gaps: dict[14]  
+- `23:36:17`   .gaps.CLGDPYY: dict[5]  
+- `23:36:17`     .gaps.CLGDPYY.reason: str  "curated_yoy_contract_or_freshness_unavailable"
+- `23:36:17`     .gaps.CLGDPYY.series_id: str  "CLVMNACSAB1GQCL"
+- `23:36:17`     .gaps.CLGDPYY.observation_date: NoneType  null
+- `23:36:17`     .gaps.CLGDPYY.quality: dict[1]  
+- `23:36:17`     .gaps.CLGDPYY.last_observed_value: NoneType  null
+- `23:36:17`   .gaps.CNIRYY: dict[5]  
+- `23:36:17`     .gaps.CNIRYY.reason: str  "curated_yoy_contract_or_freshness_unavailable"
+- `23:36:17`     .gaps.CNIRYY.series_id: str  "CHNCPIALLMINMEI"
+- `23:36:17`     .gaps.CNIRYY.observation_date: str  "2025-04-01"
+- `23:36:17`     .gaps.CNIRYY.quality: dict[4]  
+- `23:36:17`     .gaps.CNIRYY.last_observed_value: float  -0.074621
+- `23:36:17`   .gaps.DEIRYY: dict[5]  
+- `23:36:17`     .gaps.DEIRYY.reason: str  "curated_yoy_contract_or_freshness_unavailable"
+- `23:36:17`     .gaps.DEIRYY.series_id: str  "DEUCPIALLMINMEI"
+- `23:36:17`     .gaps.DEIRYY.observation_date: str  "2025-03-01"
+- `23:36:17`     .gaps.DEIRYY.quality: dict[4]  
+- `23:36:17`     .gaps.DEIRYY.last_observed_value: float  2.192212
+- `23:36:17`   .gaps.JPEXPYY: dict[5]  
+- `23:36:17`     .gaps.JPEXPYY.reason: str  "curated_yoy_contract_or_freshness_unavailable"
+- `23:36:17`     .gaps.JPEXPYY.series_id: str  "XTEXVA01JPM667N"
+- `23:36:17`     .gaps.JPEXPYY.observation_date: NoneType  null
+- `23:36:17`     .gaps.JPEXPYY.quality: dict[1]  
+- `23:36:17`     .gaps.JPEXPYY.last_observed_value: NoneType  null
+- `23:36:17`   .gaps.JPIRYY: dict[5]  
+- `23:36:17`     .gaps.JPIRYY.reason: str  "curated_yoy_contract_or_freshness_unavailable"
+- `23:36:17`     .gaps.JPIRYY.series_id: str  "JPNCPIALLMINMEI"
+- `23:36:17`     .gaps.JPIRYY.observation_date: NoneType  null
+- `23:36:17`     .gaps.JPIRYY.quality: dict[1]  
+- `23:36:17`     .gaps.JPIRYY.last_observed_value: NoneType  null
+- `23:36:17`   .gaps.JPPPIYY: dict[5]  
+- `23:36:17`     .gaps.JPPPIYY.reason: str  "curated_yoy_contract_or_freshness_unavailable"
+- `23:36:17`     .gaps.JPPPIYY.series_id: str  "PITGCG01JPM661N"
+- `23:36:17`     .gaps.JPPPIYY.observation_date: str  "2022-04-01"
+- `23:36:17`     .gaps.JPPPIYY.quality: dict[4]  
+- `23:36:17`     .gaps.JPPPIYY.last_observed_value: float  4.60733
+- `23:36:17`   .gaps.USHPIYY: dict[5]  
+- `23:36:17`     .gaps.USHPIYY.reason: str  "curated_yoy_contract_or_freshness_unavailable"
+- `23:36:17`     .gaps.USHPIYY.series_id: str  "CSUSHPINSA"
+- `23:36:17`     .gaps.USHPIYY.observation_date: str  "2026-09-01"
+- `23:36:17`     .gaps.USHPIYY.quality: dict[4]  
+- `23:36:17`     .gaps.USHPIYY.last_observed_value: float  2.091055
+- `23:36:17`   .gaps.CNGDPYY: dict[5]  
+- `23:36:17`     .gaps.CNGDPYY.reason: str  "curated_yoy_contract_or_freshness_unavailable"
+- `23:36:17`     .gaps.CNGDPYY.series_id: str  "CHNGDPNQDSMEI"
+- `23:36:17`     .gaps.CNGDPYY.observation_date: str  "2023-07-01"
+- `23:36:17`     .gaps.CNGDPYY.quality: dict[4]  
+- `23:36:17`     .gaps.CNGDPYY.last_observed_value: float  3.46677
+- `23:36:17`   .gaps.BRIPYY: dict[5]  
+- `23:36:17`     .gaps.BRIPYY.reason: str  "curated_yoy_contract_or_freshness_unavailable"
+- `23:36:17`     .gaps.BRIPYY.series_id: str  "BRAPROINDMISMEI"
+- `23:36:17`     .gaps.BRIPYY.observation_date: str  "2024-03-01"
+- `23:36:17`     .gaps.BRIPYY.quality: dict[4]  
+- `23:36:17`     .gaps.BRIPYY.last_observed_value: float  2.273687
+- `23:36:17`   .gaps.CHIPYY: dict[5]  
+- `23:36:17`     .gaps.CHIPYY.reason: str  "curated_yoy_contract_or_freshness_unavailable"
+- `23:36:17`     .gaps.CHIPYY.series_id: str  "CHEPROINDMISMEI"
+- `23:36:17`     .gaps.CHIPYY.observation_date: NoneType  null
+- `23:36:17`     .gaps.CHIPYY.quality: dict[1]  
+- `23:36:17`     .gaps.CHIPYY.last_observed_value: NoneType  null
+- `23:36:17`   .gaps.ESIPYY: dict[5]  
+- `23:36:17`     .gaps.ESIPYY.reason: str  "curated_yoy_contract_or_freshness_unavailable"
+- `23:36:17`     .gaps.ESIPYY.series_id: str  "ESPPROINDMISMEI"
+- `23:36:17`     .gaps.ESIPYY.observation_date: str  "2023-12-01"
+- `23:36:17`     .gaps.ESIPYY.quality: dict[4]  
+- `23:36:17`     .gaps.ESIPYY.last_observed_value: float  -0.247815
+- `23:36:17`   .gaps.FIIPYY: dict[5]  
+- `23:36:17`     .gaps.FIIPYY.reason: str  "curated_yoy_contract_or_freshness_unavailable"
+- `23:36:17`     .gaps.FIIPYY.series_id: str  "FINPROINDMISMEI"
+- `23:36:17`     .gaps.FIIPYY.observation_date: str  "2024-03-01"
+- `23:36:17`     .gaps.FIIPYY.quality: dict[4]  
+- `23:36:17`     .gaps.FIIPYY.last_observed_value: float  -7.224396
+- `23:36:17`   .gaps.ITIPYY: dict[5]  
+- `23:36:17`     .gaps.ITIPYY.reason: str  "curated_yoy_contract_or_freshness_unavailable"
+- `23:36:17`     .gaps.ITIPYY.series_id: str  "ITAPROINDMISMEI"
+- `23:36:17`     .gaps.ITIPYY.observation_date: str  "2024-03-01"
+- `23:36:17`     .gaps.ITIPYY.quality: dict[4]  
+- `23:36:17`     .gaps.ITIPYY.last_observed_value: float  -3.339992
+- `23:36:17`   .gaps.KRIPYY: dict[5]  
+- `23:36:17`     .gaps.KRIPYY.reason: str  "curated_yoy_contract_or_freshness_unavailable"
+- `23:36:17`     .gaps.KRIPYY.series_id: str  "KORPROINDMISMEI"
+- `23:36:17`     .gaps.KRIPYY.observation_date: str  "2024-03-01"
+- `23:36:17`     .gaps.KRIPYY.quality: dict[4]  
+- `23:36:17`     .gaps.KRIPYY.last_observed_value: float  2.466793
+- `23:36:17` .macro_contract: str  "fred-calendar-yoy.v1"
+- `23:36:17` .source_generated_at: str  "2026-12-11T12:04:51.665926+00:00"
+- `23:36:17` .indicators: dict[18085]  
+- `23:36:17`   .indicators.DXY: dict[8]  
+- `23:36:17`     .indicators.DXY.v: float  105.11000061035156
+- `23:36:17`     .indicators.DXY.asof: str  "2026-12-11"
+- `23:36:17`     .indicators.DXY.src: str  "yahoo:DX-Y.NYB"
+- `23:36:17`     .indicators.DXY.unit: str  "index_points"
+- `23:36:17`     .indicators.DXY.observation_date: str  "2026-12-11"
+- `23:36:17`     .indicators.DXY.evidence: dict[1]  
+- `23:36:17`     .indicators.DXY.quality: dict[5]  
+- `23:36:17`     .indicators.DXY.sizing_eligible: bool  false
+- `23:36:17`   .indicators.FEDFUNDS: dict[8]  
+- `23:36:17`     .indicators.FEDFUNDS.v: float  3.88
+- `23:36:17`     .indicators.FEDFUNDS.asof: str  "2026-11-01"
+- `23:36:17`     .indicators.FEDFUNDS.src: str  "fred:FEDFUNDS"
+- `23:36:17`     .indicators.FEDFUNDS.unit: str  "Percent"
+- `23:36:17`     .indicators.FEDFUNDS.observation_date: str  "2026-11-01"
+- `23:36:17`     .indicators.FEDFUNDS.evidence: dict[2]  
+- `23:36:17`     .indicators.FEDFUNDS.quality: dict[5]  
+- `23:36:17`     .indicators.FEDFUNDS.sizing_eligible: bool  false
+- `23:36:17`   .indicators.SPX: dict[8]  
+- `23:36:17`     .indicators.SPX.v: float  7046.56982421875
+- `23:36:17`     .indicators.SPX.asof: str  "2026-12-10"
+- `23:36:17`     .indicators.SPX.src: str  "yahoo:^GSPC"
+- `23:36:17`     .indicators.SPX.unit: str  "index_points"
+- `23:36:17`     .indicators.SPX.observation_date: str  "2026-12-10"
+- `23:36:17`     .indicators.SPX.evidence: dict[1]  
+- `23:36:17`     .indicators.SPX.quality: dict[5]  
+- `23:36:17`     .indicators.SPX.sizing_eligible: bool  false
+- `23:36:17`   .indicators.US10Y: dict[8]  
+- `23:36:17`     .indicators.US10Y.v: float  4.92
+- `23:36:17`     .indicators.US10Y.asof: str  "2026-12-09"
+- `23:36:17`     .indicators.US10Y.src: str  "fred:DGS10"
+- `23:36:17`     .indicators.US10Y.unit: str  "Percent"
+- `23:36:17`     .indicators.US10Y.observation_date: str  "2026-12-09"
+- `23:36:17`     .indicators.US10Y.evidence: dict[2]  
+- `23:36:17`     .indicators.US10Y.quality: dict[5]  
+- `23:36:17`     .indicators.US10Y.sizing_eligible: bool  false
+- `23:36:17`   .indicators.CL1!: dict[8]  
+- `23:36:17`     .indicators.CL1!.v: float  77.22000122070312
+- `23:36:17`     .indicators.CL1!.asof: str  "2026-12-11"
+- `23:36:17`     .indicators.CL1!.src: str  "yahoo:CL=F"
+- `23:36:17`     .indicators.CL1!.unit: str  "provider_quoted_units"
+- `23:36:17`     .indicators.CL1!.observation_date: str  "2026-12-11"
+- `23:36:17`     .indicators.CL1!.evidence: dict[1]  
+- `23:36:17`     .indicators.CL1!.quality: dict[5]  
+- `23:36:17`     .indicators.CL1!.sizing_eligible: bool  false
+- `23:36:17`   .indicators.GOLD: dict[8]  
+- `23:36:17`     .indicators.GOLD.v: float  3760.199951171875
+- `23:36:17`     .indicators.GOLD.asof: str  "2026-12-11"
+- `23:36:17`     .indicators.GOLD.src: str  "yahoo:GC=F"
+- `23:36:17`     .indicators.GOLD.unit: str  "provider_quoted_units"
+- `23:36:17`     .indicators.GOLD.observation_date: str  "2026-12-11"
+- `23:36:17`     .indicators.GOLD.evidence: dict[1]  
+- `23:36:17`     .indicators.GOLD.quality: dict[5]  
+- `23:36:17`     .indicators.GOLD.sizing_eligible: bool  false
+- `23:36:17`   .indicators.BAMLH0A0HYM2SYTW: dict[8]  
+- `23:36:17`     .indicators.BAMLH0A0HYM2SYTW.v: float  8.64
+- `23:36:17`     .indicators.BAMLH0A0HYM2SYTW.asof: str  "2026-12-09"
+- `23:36:17`     .indicators.BAMLH0A0HYM2SYTW.src: str  "fred:BAMLH0A0HYM2SYTW"
+- `23:36:17`     .indicators.BAMLH0A0HYM2SYTW.unit: str  "Percent"
+- `23:36:17`     .indicators.BAMLH0A0HYM2SYTW.observation_date: str  "2026-12-09"
+- `23:36:17`     .indicators.BAMLH0A0HYM2SYTW.evidence: dict[2]  
+- `23:36:17`     .indicators.BAMLH0A0HYM2SYTW.quality: dict[5]  
+- `23:36:17`     .indicators.BAMLH0A0HYM2SYTW.sizing_eligible: bool  false
+- `23:36:17`   .indicators.RBUSBIS: dict[8]  
+- `23:36:17`     .indicators.RBUSBIS.v: float  108.89
+- `23:36:17`     .indicators.RBUSBIS.asof: str  "2026-10-01"
+- `23:36:17`     .indicators.RBUSBIS.src: str  "fred:RBUSBIS"
+- `23:36:17`     .indicators.RBUSBIS.unit: str  "Index 2020=100"
+- `23:36:17`     .indicators.RBUSBIS.observation_date: str  "2026-10-01"
+- `23:36:17`     .indicators.RBUSBIS.evidence: dict[2]  
+- `23:36:17`     .indicators.RBUSBIS.quality: dict[5]  
+- `23:36:17`     .indicators.RBUSBIS.sizing_eligible: bool  false
+- `23:36:17`   .indicators.SOFR: dict[8]  
+- `23:36:17`     .indicators.SOFR.v: float  3.91
+- `23:36:17`     .indicators.SOFR.asof: str  "2026-12-09"
+- `23:36:17`     .indicators.SOFR.src: str  "fred:SOFR"
+- `23:36:17`     .indicators.SOFR.unit: str  "Percent"
+- `23:36:17`     .indicators.SOFR.observation_date: str  "2026-12-09"
+- `23:36:17`     .indicators.SOFR.evidence: dict[2]  
+- `23:36:17`     .indicators.SOFR.quality: dict[5]  
+- `23:36:17`     .indicators.SOFR.sizing_eligible: bool  false
+- `23:36:17`   .indicators.US02Y: dict[8]  
+- `23:36:17`     .indicators.US02Y.v: float  4.78
+- `23:36:17`     .indicators.US02Y.asof: str  "2026-12-09"
+- `23:36:17`     .indicators.US02Y.src: str  "fred:DGS2"
+- `23:36:17`     .indicators.US02Y.unit: str  "Percent"
+- `23:36:17`     .indicators.US02Y.observation_date: str  "2026-12-09"
+- `23:36:17`     .indicators.US02Y.evidence: dict[2]  
+- `23:36:17`     .indicators.US02Y.quality: dict[5]  
+- `23:36:17`     .indicators.US02Y.sizing_eligible: bool  false
+- `23:36:17`   .indicators.USIRYY: dict[24]  
+- `23:36:17`     .indicators.USIRYY.asof: str  "2026-11-01 YoY"
+- `23:36:17`     .indicators.USIRYY.calculated_at: str  "2026-12-11T11:55:15.326764+00:00"
+- `23:36:17`     .indicators.USIRYY.calculation: dict[5]  
+- `23:36:17`     .indicators.USIRYY.comparison_date: str  "2025-11-01"
+- `23:36:17`     .indicators.USIRYY.contract_version: str  "fred-calendar-yoy.v1"
+- `23:36:17`     .indicators.USIRYY.definition: str  "Consumer Price Index for All Urban Consumers: All Items in U.S. City Average"
+- `23:36:17`     .indicators.USIRYY.evidence: dict[2]  
+- `23:36:17`     .indicators.USIRYY.fetched_at: str  "2026-12-11T11:55:10.975072+00:00"
+- `23:36:17`     .indicators.USIRYY.frequency: str  "M"
+- `23:36:17`     .indicators.USIRYY.observation_date: str  "2026-11-01"
+- `23:36:17`     .indicators.USIRYY.provider_updated_at: str  "2026-12-10 08:03:39-06"
+- `23:36:17`     .indicators.USIRYY.published_at: NoneType  null
+- `23:36:17`     .indicators.USIRYY.quality: dict[4]  
+- `23:36:17`     .indicators.USIRYY.received_at: str  "2026-12-11T11:55:15.288934+00:00"
+- `23:36:17`     .indicators.USIRYY.seasonal_adjustment: str  "Seasonally Adjusted"
+- `23:36:17`     .indicators.USIRYY.series_id: str  "CPIAUCSL"
+- `23:36:17`     .indicators.USIRYY.sizing_eligible: bool  false
+- `23:36:17`     .indicators.USIRYY.source_unit: str  "Index 1982-1984=100"
+- `23:36:17`     .indicators.USIRYY.source_url: str  "https://fred.stlouisfed.org/series/CPIAUCSL"
+- `23:36:17`     .indicators.USIRYY.unit: str  "% YoY"
+- `23:36:17`     .indicators.USIRYY.vintage: dict[3]  
+- `23:36:17`     .indicators.USIRYY.v: float  3.732507
+- `23:36:17`     .indicators.USIRYY.src: str  "fred_yoy:CPIAUCSL"
+- `23:36:17`     .indicators.USIRYY.value: float  3.732507
+- `23:36:17`   .indicators.DTWEXBGS: dict[8]  
+- `23:36:17`     .indicators.DTWEXBGS.v: float  124.5892
+- `23:36:17`     .indicators.DTWEXBGS.asof: str  "2026-12-04"
+- `23:36:17`     .indicators.DTWEXBGS.src: str  "fred:DTWEXBGS"
+- `23:36:17`     .indicators.DTWEXBGS.unit: str  "Index Jan 2006=100"
+- `23:36:17`     .indicators.DTWEXBGS.observation_date: str  "2026-12-04"
+- `23:36:17`     .indicators.DTWEXBGS.evidence: dict[2]  
+- `23:36:17`     .indicators.DTWEXBGS.quality: dict[5]  
+- `23:36:17`     .indicators.DTWEXBGS.sizing_eligible: bool  false
+- `23:36:17`   .indicators.MME1!: dict[8]  
+- `23:36:17`     .indicators.MME1!.v: float  57.0
+- `23:36:17`     .indicators.MME1!.asof: str  "2026-12-10"
+- `23:36:17`     .indicators.MME1!.src: str  "yahoo:EEM"
+- `23:36:17`     .indicators.MME1!.unit: str  "USD_per_share"
+- `23:36:17`     .indicators.MME1!.observation_date: str  "2026-12-10"
+- `23:36:17`     .indicators.MME1!.evidence: dict[1]  
+- `23:36:17`     .indicators.MME1!.quality: dict[5]  
+- `23:36:17`     .indicators.MME1!.sizing_eligible: bool  false
+- `23:36:17`   .indicators.RRPONTSYD: dict[8]  
+- `23:36:17`     .indicators.RRPONTSYD.v: float  2.645
+- `23:36:17`     .indicators.RRPONTSYD.asof: str  "2026-12-10"
+- `23:36:17`     .indicators.RRPONTSYD.src: str  "fred:RRPONTSYD"
+- `23:36:17`     .indicators.RRPONTSYD.unit: str  "Billions of US Dollars"
+- `23:36:17`     .indicators.RRPONTSYD.observation_date: str  "2026-12-10"
+- `23:36:17`     .indicators.RRPONTSYD.evidence: dict[2]  
+- `23:36:17`     .indicators.RRPONTSYD.quality: dict[5]  
+- `23:36:17`     .indicators.RRPONTSYD.sizing_eligible: bool  false
+- `23:36:17`   .indicators.VOO: dict[8]  
+- `23:36:17`     .indicators.VOO.v: float  646.73
+- `23:36:17`     .indicators.VOO.asof: str  "2026-12-10T21:00:00+00:00"
+- `23:36:17`     .indicators.VOO.src: str  "fmp:VOO"
+- `23:36:17`     .indicators.VOO.unit: str  "USD_per_share"
+- `23:36:17`     .indicators.VOO.observation_date: str  "2026-12-10"
+- `23:36:17`     .indicators.VOO.evidence: dict[2]  
+- `23:36:17`     .indicators.VOO.quality: dict[5]  
+- `23:36:17`     .indicators.VOO.sizing_eligible: bool  false
+- `23:36:17`   .indicators.BAMLEMPBPUBSICRPIEY: dict[8]  
+- `23:36:17`     .indicators.BAMLEMPBPUBSICRPIEY.v: float  6.28
+- `23:36:17`     .indicators.BAMLEMPBPUBSICRPIEY.asof: str  "2026-12-09"
+- `23:36:17`     .indicators.BAMLEMPBPUBSICRPIEY.src: str  "fred:BAMLEMPBPUBSICRPIEY"
+- `23:36:17`     .indicators.BAMLEMPBPUBSICRPIEY.unit: str  "Percent"
+- `23:36:17`     .indicators.BAMLEMPBPUBSICRPIEY.observation_date: str  "2026-12-09"
+- `23:36:17`     .indicators.BAMLEMPBPUBSICRPIEY.evidence: dict[2]  
+- `23:36:17`     .indicators.BAMLEMPBPUBSICRPIEY.quality: dict[5]  
+- `23:36:17`     .indicators.BAMLEMPBPUBSICRPIEY.sizing_eligible: bool  false
+- `23:36:17`   .indicators.BAMLH0A0HYM2: dict[8]  
+- `23:36:17`     .indicators.BAMLH0A0HYM2.v: float  3.65
+- `23:36:17`     .indicators.BAMLH0A0HYM2.asof: str  "2026-12-09"
+- `23:36:17`     .indicators.BAMLH0A0HYM2.src: str  "fred:BAMLH0A0HYM2"
+- `23:36:17`     .indicators.BAMLH0A0HYM2.unit: str  "Percent"
+- `23:36:17`     .indicators.BAMLH0A0HYM2.observation_date: str  "2026-12-09"
+- `23:36:17`     .indicators.BAMLH0A0HYM2.evidence: dict[2]  
+- `23:36:17`     .indicators.BAMLH0A0HYM2.quality: dict[5]  
+- `23:36:17`     .indicators.BAMLH0A0HYM2.sizing_eligible: bool  false
+- `23:36:17`   .indicators.BAMLH0A3HYC: dict[8]  
+- `23:36:17`     .indicators.BAMLH0A3HYC.v: float  13.69
+- `23:36:17`     .indicators.BAMLH0A3HYC.asof: str  "2026-12-09"
+- `23:36:17`     .indicators.BAMLH0A3HYC.src: str  "fred:BAMLH0A3HYC"
+- `23:36:17`     .indicators.BAMLH0A3HYC.unit: str  "Percent"
+- `23:36:17`     .indicators.BAMLH0A3HYC.observation_date: str  "2026-12-09"
+- `23:36:17`     .indicators.BAMLH0A3HYC.evidence: dict[2]  
+- `23:36:17`     .indicators.BAMLH0A3HYC.quality: dict[5]  
+- `23:36:17`     .indicators.BAMLH0A3HYC.sizing_eligible: bool  false
+- `23:36:17`   .indicators.IORB: dict[8]  
+- `23:36:17`     .indicators.IORB.v: float  4.15
+- `23:36:17`     .indicators.IORB.asof: str  "2026-12-11"
+- `23:36:17`     .indicators.IORB.src: str  "fred:IORB"
+- `23:36:17`     .indicators.IORB.unit: str  "Percent"
+- `23:36:17`     .indicators.IORB.observation_date: str  "2026-12-11"
+- `23:36:17`     .indicators.IORB.evidence: dict[2]  
+- `23:36:17`     .indicators.IORB.quality: dict[5]  
+- `23:36:17`     .indicators.IORB.sizing_eligible: bool  false
+- `23:36:17`   .indicators.RRPONTSYAWARD: dict[8]  
+- `23:36:17`     .indicators.RRPONTSYAWARD.v: float  4.0
+- `23:36:17`     .indicators.RRPONTSYAWARD.asof: str  "2026-12-10"
+- `23:36:17`     .indicators.RRPONTSYAWARD.src: str  "fred:RRPONTSYAWARD"
+- `23:36:17`     .indicators.RRPONTSYAWARD.unit: str  "Percent"
+- `23:36:17`     .indicators.RRPONTSYAWARD.observation_date: str  "2026-12-10"
+- `23:36:17`     .indicators.RRPONTSYAWARD.evidence: dict[2]  
+- `23:36:17`     .indicators.RRPONTSYAWARD.quality: dict[5]  
+- `23:36:17`     .indicators.RRPONTSYAWARD.sizing_eligible: bool  false
+- `23:36:17`   .indicators.US30Y: dict[8]  
+- `23:36:17`     .indicators.US30Y.v: float  5.31
+- `23:36:17`     .indicators.US30Y.asof: str  "2026-12-09"
+- `23:36:17`     .indicators.US30Y.src: str  "fred:DGS30"
+- `23:36:17`     .indicators.US30Y.unit: str  "Percent"
+- `23:36:17`     .indicators.US30Y.observation_date: str  "2026-12-09"
+- `23:36:17`     .indicators.US30Y.evidence: dict[2]  
+- `23:36:17`     .indicators.US30Y.quality: dict[5]  
+- `23:36:17`     .indicators.US30Y.sizing_eligible: bool  false
+- `23:36:17`   .indicators.BAMLC0A4CBBB: dict[8]  
+- `23:36:17`     .indicators.BAMLC0A4CBBB.v: float  1.2
+- `23:36:17`     .indicators.BAMLC0A4CBBB.asof: str  "2026-12-09"
+- `23:36:17`     .indicators.BAMLC0A4CBBB.src: str  "fred:BAMLC0A4CBBB"
+- `23:36:17`     .indicators.BAMLC0A4CBBB.unit: str  "Percent"
+- `23:36:17`     .indicators.BAMLC0A4CBBB.observation_date: str  "2026-12-09"
+- `23:36:17`     .indicators.BAMLC0A4CBBB.evidence: dict[2]  
+- `23:36:17`     .indicators.BAMLC0A4CBBB.quality: dict[5]  
+- `23:36:17`     .indicators.BAMLC0A4CBBB.sizing_eligible: bool  false
+- `23:36:17`   .indicators.JPLG: dict[8]  
+- `23:36:17`     .indicators.JPLG.v: float  6.02
+- `23:36:17`     .indicators.JPLG.asof: str  "boj:202610 YoY"
+- `23:36:17`     .indicators.JPLG.src: str  "bank-of-japan"
+- `23:36:17`     .indicators.JPLG.unit: str  "% YoY"
+- `23:36:17`     .indicators.JPLG.observation_date: str  "2026-10-01"
+- `23:36:17`     .indicators.JPLG.evidence: NoneType  null
+- `23:36:17`     .indicators.JPLG.quality: dict[2]  
+- `23:36:17`     .indicators.JPLG.sizing_eligible: bool  false
+- `23:36:17`   .indicators.UNEMPLOY: dict[8]  
+- `23:36:17`     .indicators.UNEMPLOY.v: float  6868.0
+- `23:36:17`     .indicators.UNEMPLOY.asof: str  "2026-11-01"
+- `23:36:17`     .indicators.UNEMPLOY.src: str  "fred:UNEMPLOY"
+- `23:36:17`     .indicators.UNEMPLOY.unit: str  "Thousands of Persons"
+- `23:36:17`     .indicators.UNEMPLOY.observation_date: str  "2026-11-01"
+- `23:36:17`     .indicators.UNEMPLOY.evidence: dict[2]  
+- `23:36:17`     .indicators.UNEMPLOY.quality: dict[5]  
+- `23:36:17`     .indicators.UNEMPLOY.sizing_eligible: bool  false
+- `23:36:17`   .indicators.WTI: dict[8]  
+- `23:36:17`     .indicators.WTI.v: float  84.21
+- `23:36:17`     .indicators.WTI.asof: str  "2026-12-08"
+- `23:36:17`     .indicators.WTI.src: str  "fred:DCOILWTICO"
+- `23:36:17`     .indicators.WTI.unit: str  "Dollars per Barrel"
+- `23:36:17`     .indicators.WTI.observation_date: str  "2026-12-08"
+- `23:36:17`     .indicators.WTI.evidence: dict[2]  
+- `23:36:17`     .indicators.WTI.quality: dict[5]  
+- `23:36:17`     .indicators.WTI.sizing_eligible: bool  false
+- `23:36:17`   .indicators.US01MY: dict[8]  
+- `23:36:17`     .indicators.US01MY.v: float  4.3
+- `23:36:17`     .indicators.US01MY.asof: str  "2026-12-09"
+- `23:36:17`     .indicators.US01MY.src: str  "fred:DGS1MO"
+- `23:36:17`     .indicators.US01MY.unit: str  "Percent"
+- `23:36:17`     .indicators.US01MY.observation_date: str  "2026-12-09"
+- `23:36:17`     .indicators.US01MY.evidence: dict[2]  
+- `23:36:17`     .indicators.US01MY.quality: dict[5]  
+- `23:36:17`     .indicators.US01MY.sizing_eligible: bool  false
+- `23:36:17`   .indicators.GC2!: dict[8]  
+- `23:36:17`     .indicators.GC2!.v: float  3760.199951171875
+- `23:36:17`     .indicators.GC2!.asof: str  "2026-12-11"
+- `23:36:17`     .indicators.GC2!.src: str  "yahoo:GC=F"
+- `23:36:17`     .indicators.GC2!.unit: str  "provider_quoted_units"
+- `23:36:17`     .indicators.GC2!.observation_date: str  "2026-12-11"
+- `23:36:17`     .indicators.GC2!.evidence: dict[1]  
+- `23:36:17`     .indicators.GC2!.quality: dict[5]  
+- `23:36:17`     .indicators.GC2!.sizing_eligible: bool  false
+- `23:36:17`   .indicators.NI225: dict[8]  
+- `23:36:17`     .indicators.NI225.v: float  57564.609375
+- `23:36:17`     .indicators.NI225.asof: str  "2026-12-11"
+- `23:36:17`     .indicators.NI225.src: str  "yahoo:^N225"
+- `23:36:17`     .indicators.NI225.unit: str  "index_points"
+- `23:36:17`     .indicators.NI225.observation_date: str  "2026-12-11"
+- `23:36:17`     .indicators.NI225.evidence: dict[1]  
+- `23:36:17`     .indicators.NI225.quality: dict[5]  
+- `23:36:17`     .indicators.NI225.sizing_eligible: bool  false
+- `23:36:17`   .indicators.RPONTTLD: dict[8]  
+- `23:36:17`     .indicators.RPONTTLD.v: float  0.003
+- `23:36:17`     .indicators.RPONTTLD.asof: str  "2026-12-10"
+- `23:36:17`     .indicators.RPONTTLD.src: str  "fred:RPONTTLD"
+- `23:36:17`     .indicators.RPONTTLD.unit: str  "Billions of US Dollars"
+- `23:36:17`     .indicators.RPONTTLD.observation_date: str  "2026-12-10"
+- `23:36:17`     .indicators.RPONTTLD.evidence: dict[2]  
+- `23:36:17`     .indicators.RPONTTLD.quality: dict[5]  
+- `23:36:17`     .indicators.RPONTTLD.sizing_eligible: bool  false
+- `23:36:17`   .indicators.USRR: dict[8]  
+- `23:36:17`     .indicators.USRR.v: float  2.645
+- `23:36:17`     .indicators.USRR.asof: str  "2026-12-10"
+- `23:36:17`     .indicators.USRR.src: str  "fred:RRPONTSYD"
+- `23:36:17`     .indicators.USRR.unit: str  "Billions of US Dollars"
+- `23:36:17`     .indicators.USRR.observation_date: str  "2026-12-10"
+- `23:36:17`     .indicators.USRR.evidence: dict[2]  
+- `23:36:17`     .indicators.USRR.quality: dict[5]  
+- `23:36:17`     .indicators.USRR.sizing_eligible: bool  false
+- `23:36:17`   .indicators.WLRRAL: dict[8]  
+- `23:36:17`     .indicators.WLRRAL.v: float  329877.0
+- `23:36:17`     .indicators.WLRRAL.asof: str  "2026-12-09"
+- `23:36:17`     .indicators.WLRRAL.src: str  "fred:WLRRAL"
+- `23:36:17`     .indicators.WLRRAL.unit: str  "Millions of U.S. Dollars"
+- `23:36:17`     .indicators.WLRRAL.observation_date: str  "2026-12-09"
+- `23:36:17`     .indicators.WLRRAL.evidence: dict[2]  
+- `23:36:17`     .indicators.WLRRAL.quality: dict[5]  
+- `23:36:17`     .indicators.WLRRAL.sizing_eligible: bool  false
+- `23:36:17`   .indicators.XDN: dict[8]  
+- `23:36:17`     .indicators.XDN.v: float  61.91999816894531
+- `23:36:17`     .indicators.XDN.asof: str  "2026-12-10"
+- `23:36:17`     .indicators.XDN.src: str  "yahoo:^XDN"
+- `23:36:17`     .indicators.XDN.unit: str  "index_points"
+- `23:36:17`     .indicators.XDN.observation_date: str  "2026-12-10"
+- `23:36:17`     .indicators.XDN.evidence: dict[1]  
+- `23:36:17`     .indicators.XDN.quality: dict[5]  
+- `23:36:17`     .indicators.XDN.sizing_eligible: bool  false
+- `23:36:17`   .indicators.BAMLC0A0CM: dict[8]  
+- `23:36:17`     .indicators.BAMLC0A0CM.v: float  0.95
+- `23:36:17`     .indicators.BAMLC0A0CM.asof: str  "2026-12-09"
+- `23:36:17`     .indicators.BAMLC0A0CM.src: str  "fred:BAMLC0A0CM"
+- `23:36:17`     .indicators.BAMLC0A0CM.unit: str  "Percent"
+- `23:36:17`     .indicators.BAMLC0A0CM.observation_date: str  "2026-12-09"
+- `23:36:17`     .indicators.BAMLC0A0CM.evidence: dict[2]  
+- `23:36:17`     .indicators.BAMLC0A0CM.quality: dict[5]  
+- `23:36:17`     .indicators.BAMLC0A0CM.sizing_eligible: bool  false
+- `23:36:17`   .indicators.BAMLHE00EHYIEY: dict[8]  
+- `23:36:17`     .indicators.BAMLHE00EHYIEY.v: float  6.66
+- `23:36:17`     .indicators.BAMLHE00EHYIEY.asof: str  "2026-12-09"
+- `23:36:17`     .indicators.BAMLHE00EHYIEY.src: str  "fred:BAMLHE00EHYIEY"
+- `23:36:17`     .indicators.BAMLHE00EHYIEY.unit: str  "Percent"
+- `23:36:17`     .indicators.BAMLHE00EHYIEY.observation_date: str  "2026-12-09"
+- `23:36:17`     .indicators.BAMLHE00EHYIEY.evidence: dict[2]  
+- `23:36:17`     .indicators.BAMLHE00EHYIEY.quality: dict[5]  
+- `23:36:17`     .indicators.BAMLHE00EHYIEY.sizing_eligible: bool  false
+- `23:36:17`   .indicators.DTB6: dict[8]  
+- `23:36:17`     .indicators.DTB6.v: float  4.4
+- `23:36:17`     .indicators.DTB6.asof: str  "2026-12-09"
+- `23:36:17`     .indicators.DTB6.src: str  "fred:DTB6"
+- `23:36:17`     .indicators.DTB6.unit: str  "Percent"
+- `23:36:17`     .indicators.DTB6.observation_date: str  "2026-12-09"
+- `23:36:17`     .indicators.DTB6.evidence: dict[2]  
+- `23:36:17`     .indicators.DTB6.quality: dict[5]  
+- `23:36:17`     .indicators.DTB6.sizing_eligible: bool  false
+- `23:36:17`   .indicators.FEMB: dict[8]  
+- `23:36:17`     .indicators.FEMB.v: float  27.22
+- `23:36:17`     .indicators.FEMB.asof: str  "2026-12-10T21:00:01+00:00"
+- `23:36:17`     .indicators.FEMB.src: str  "fmp:FEMB"
+- `23:36:17`     .indicators.FEMB.unit: str  "USD_per_share"
+- `23:36:17`     .indicators.FEMB.observation_date: str  "2026-12-10"
+- `23:36:17`     .indicators.FEMB.evidence: dict[2]  
+- `23:36:17`     .indicators.FEMB.quality: dict[5]  
+- `23:36:17`     .indicators.FEMB.sizing_eligible: bool  false
+- `23:36:17`   .indicators.STLPPM: dict[8]  
+- `23:36:17`     .indicators.STLPPM.v: float  0.99957295
+- `23:36:17`     .indicators.STLPPM.asof: str  "2026-11-01"
+- `23:36:17`     .indicators.STLPPM.src: str  "fred:STLPPM"
+- `23:36:17`     .indicators.STLPPM.unit: str  "Probability"
+- `23:36:17`     .indicators.STLPPM.observation_date: str  "2026-11-01"
+- `23:36:17`     .indicators.STLPPM.evidence: dict[2]  
+- `23:36:17`     .indicators.STLPPM.quality: dict[5]  
+- `23:36:17`     .indicators.STLPPM.sizing_eligible: bool  false
+- `23:36:17`   .indicators.TB4WK: dict[8]  
+- `23:36:17`     .indicators.TB4WK.v: float  3.97
+- `23:36:17`     .indicators.TB4WK.asof: str  "2026-11-01"
+- `23:36:17`     .indicators.TB4WK.src: str  "fred:TB4WK"
+- `23:36:17`     .indicators.TB4WK.unit: str  "Percent"
+- `23:36:17`     .indicators.TB4WK.observation_date: str  "2026-11-01"
+- `23:36:17`     .indicators.TB4WK.evidence: dict[2]  
+- `23:36:17`     .indicators.TB4WK.quality: dict[5]  
+- `23:36:17`     .indicators.TB4WK.sizing_eligible: bool  false
+- `23:36:17`   .indicators.VIX: dict[8]  
+- `23:36:17`     .indicators.VIX.v: float  20.73
+- `23:36:17`     .indicators.VIX.asof: str  "2026-12-09"
+- `23:36:17`     .indicators.VIX.src: str  "fred:VIXCLS"
+- `23:36:17`     .indicators.VIX.unit: str  "Index"
+- `23:36:17`     .indicators.VIX.observation_date: str  "2026-12-09"
+- `23:36:17`     .indicators.VIX.evidence: dict[2]  
+- `23:36:17`     .indicators.VIX.quality: dict[5]  
+- `23:36:17`     .indicators.VIX.sizing_eligible: bool  false
+- `23:36:17`   .indicators.WREPO: dict[8]  
+- `23:36:17`     .indicators.WREPO.v: float  163.0
+- `23:36:17`     .indicators.WREPO.asof: str  "2026-12-09"
+- `23:36:17`     .indicators.WREPO.src: str  "fred:WREPO"
+- `23:36:17`     .indicators.WREPO.unit: str  "Millions of U.S. Dollars"
+- `23:36:17`     .indicators.WREPO.observation_date: str  "2026-12-09"
+- `23:36:17`     .indicators.WREPO.evidence: dict[2]  
+- `23:36:17`     .indicators.WREPO.quality: dict[5]  
+- `23:36:17`     .indicators.WREPO.sizing_eligible: bool  false
+- `23:36:17` .elapsed_s: float  1.5
+## data/crisis-composite.json
+
+- `23:36:17` size 6028079 bytes, written 7.8 h ago
+- `23:36:17` .call: NoneType  null
+- `23:36:17` .calls_eligible: bool  false
+- `23:36:17` .channels: dict[6]  
+- `23:36:17`   .channels.credit: dict[5]  
+- `23:36:17`     .channels.credit.expected: int  5
+- `23:36:17`     .channels.credit.fresh: int  5
+- `23:36:17`     .channels.credit.score: NoneType  null
+- `23:36:17`     .channels.credit.series_ids: list[5]  
+- `23:36:17`       first: "BAMLH0A0HYM2"
+- `23:36:17`     .channels.credit.weight: NoneType  null
+- `23:36:17`   .channels.dollar_and_rates: dict[5]  
+- `23:36:17`     .channels.dollar_and_rates.expected: int  3
+- `23:36:17`     .channels.dollar_and_rates.fresh: int  3
+- `23:36:17`     .channels.dollar_and_rates.score: NoneType  null
+- `23:36:17`     .channels.dollar_and_rates.series_ids: list[3]  
+- `23:36:17`       first: "DTWEXBGS"
+- `23:36:17`     .channels.dollar_and_rates.weight: NoneType  null
+- `23:36:17`   .channels.funding: dict[5]  
+- `23:36:17`     .channels.funding.expected: int  6
+- `23:36:17`     .channels.funding.fresh: int  5
+- `23:36:17`     .channels.funding.score: NoneType  null
+- `23:36:17`     .channels.funding.series_ids: list[6]  
+- `23:36:17`       first: "SOFR"
+- `23:36:17`     .channels.funding.weight: NoneType  null
+- `23:36:17`   .channels.official_conditions: dict[5]  
+- `23:36:17`     .channels.official_conditions.expected: int  3
+- `23:36:17`     .channels.official_conditions.fresh: int  3
+- `23:36:17`     .channels.official_conditions.score: NoneType  null
+- `23:36:17`     .channels.official_conditions.series_ids: list[3]  
+- `23:36:17`       first: "NFCI"
+- `23:36:17`     .channels.official_conditions.weight: NoneType  null
+- `23:36:17`   .channels.reserve_buffers: dict[5]  
+- `23:36:17`     .channels.reserve_buffers.expected: int  4
+- `23:36:17`     .channels.reserve_buffers.fresh: int  4
+- `23:36:17`     .channels.reserve_buffers.score: NoneType  null
+- `23:36:17`     .channels.reserve_buffers.series_ids: list[4]  
+- `23:36:17`       first: "WRESBAL"
+- `23:36:17`     .channels.reserve_buffers.weight: NoneType  null
+- `23:36:17`   .channels.volatility: dict[5]  
+- `23:36:17`     .channels.volatility.expected: int  2
+- `23:36:17`     .channels.volatility.fresh: int  2
+- `23:36:17`     .channels.volatility.score: NoneType  null
+- `23:36:17`     .channels.volatility.series_ids: list[2]  
+- `23:36:17`       first: "VIXCLS"
+- `23:36:17`     .channels.volatility.weight: NoneType  null
+- `23:36:17` .ciss: dict[23]  
+- `23:36:17`   .ciss.acquired_at: str  "2026-12-11T07:10:50.241111+00:00"
+- `23:36:17`   .ciss.calls_eligible: bool  false
+- `23:36:17`   .ciss.definition: dict[13]  
+- `23:36:17`     .ciss.definition.COLLECTION: str  "V"
+- `23:36:17`     .ciss.definition.CURRENCY: str  "Z0Z"
+- `23:36:17`     .ciss.definition.DATA_TYPE_FM: str  "IDX"
+- `23:36:17`     .ciss.definition.DECIMALS: str  "4"
+- `23:36:17`     .ciss.definition.FREQ: str  "D"
+- `23:36:17`     .ciss.definition.INSTRUMENT_FM: str  "EC"
+- `23:36:17`     .ciss.definition.PROVIDER_FM: str  "4F"
+- `23:36:17`     .ciss.definition.PROVIDER_FM_ID: str  "SS_CIN"
+- `23:36:17`     .ciss.definition.REF_AREA: str  "U2"
+- `23:36:17`     .ciss.definition.TITLE: str  "NEW CISS - Composite Indicator of Systemic Stress."
+- `23:36:17`     .ciss.definition.TITLE_COMPL: str  "Euro area (changing composition), New Composite Indicator of Systemic Stress (CISS), Index"
+- `23:36:17`     .ciss.definition.UNIT: str  "PURE_NUMB"
+- `23:36:17`     .ciss.definition.UNIT_MULT: str  "0"
+- `23:36:17`   .ciss.evidence: dict[8]  
+- `23:36:17`     .ciss.evidence.bytes: int  3388599
+- `23:36:17`     .ciss.evidence.captured: bool  true
+- `23:36:17`     .ciss.evidence.contract: str  "source-evidence.v1"
+- `23:36:17`     .ciss.evidence.first_received_at: str  "2026-12-11T07:10:50.241111+00:00"
+- `23:36:17`     .ciss.evidence.key: str  "data/evidence/ecb/69417f9398ffefe8c9cfeaec97b8604f5c917f0e52cadda158030272c48b31e8/d1adce668e1761a683662eb8eeeede275962c397a040607895d01ee7996cb413.bin.gz"
+- `23:36:17`     .ciss.evidence.provider: str  "ecb"
+- `23:36:17`     .ciss.evidence.sha256: str  "d1adce668e1761a683662eb8eeeede275962c397a040607895d01ee7996cb413"
+- `23:36:17`     .ciss.evidence.source_url: str  "https://data-api.ecb.europa.eu/service/data/CISS/D.U2.Z0Z.4F.EC.SS_CIN.IDX"
+- `23:36:17`   .ciss.execution_eligible: bool  false
+- `23:36:17`   .ciss.first_publication_at: NoneType  null
+- `23:36:17`   .ciss.forecast_eligible: bool  false
+- `23:36:17`   .ciss.frequency: str  "D"
+- `23:36:17`   .ciss.history: list[12253]  
+- `23:36:17`     first: {"date": "1980-01-03", "observation_status": "A", "period_end": "1980-01-03", "source_row_index": 0, "value_decimal": "0.135571"}
+- `23:36:17`   .ciss.label: str  "Euro area (changing composition), New Composite Indicator of Systemic Stress (CISS), Index"
+- `23:36:17`   .ciss.last_observed_value: str  "0.023051546154822595"
+- `23:36:17`   .ciss.observation_date: str  "2026-12-09"
+- `23:36:17`   .ciss.period_end: str  "2026-12-09"
+- `23:36:17`   .ciss.quality: dict[5]  
+- `23:36:17`     .ciss.quality.evaluated_at: str  "2026-12-11T15:47:06.136923+00:00"
+- `23:36:17`     .ciss.quality.maximum_acquisition_age_seconds: int  259200
+- `23:36:17`     .ciss.quality.maximum_observation_age_days: int  14
+- `23:36:17`     .ciss.quality.observation_age_days: int  2
+- `23:36:17`     .ciss.quality.status: str  "fresh"
+- `23:36:17`   .ciss.scope: str  "Official euro-area CISS headline; native value only. No mapped crisis score, calibrated probability or global portfolio instruction."
+- `23:36:17`   .ciss.series_id: str  "CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX"
+- `23:36:17`   .ciss.sizing_eligible: bool  false
+- `23:36:17`   .ciss.source_generated_at: str  "2026-12-11T07:12:48.985249+00:00"
+- `23:36:17`   .ciss.source_replay: dict[3]  
+- `23:36:17`     .ciss.source_replay.compiler: dict[2]  
+- `23:36:17`     .ciss.source_replay.manifest_key: str  "data/ciss-research/runs/83cb888edef77b32d1c5bd9be8692f11f9935dd3cb7787763a87e8bfc45cd153.json"
+- `23:36:17`     .ciss.source_replay.output_sha256: str  "b126421ee47508f310733622a1c88aa626f479d51118f19b9804ccfbfd621935"
+- `23:36:17`   .ciss.source_row_index: int  12252
+- `23:36:17`   .ciss.unit: str  "dimensionless_index"
+- `23:36:17`   .ciss.value: float  0.023051546154822595
+- `23:36:17`   .ciss.value_decimal: str  "0.023051546154822595"
+- `23:36:17` .comparisons: dict[7]  
+- `23:36:17`   .comparisons.ccc_bb: dict[15]  
+- `23:36:17`     .comparisons.ccc_bb.calls_eligible: bool  false
+- `23:36:17`     .comparisons.ccc_bb.execution_eligible: bool  false
+- `23:36:17`     .comparisons.ccc_bb.forecast_eligible: bool  false
+- `23:36:17`     .comparisons.ccc_bb.formula: str  "(BAMLH0A3HYC - BAMLH0A1HYBB) * 100"
+- `23:36:17`     .comparisons.ccc_bb.label: str  "CCC-and-lower minus BB OAS"
+- `23:36:17`     .comparisons.ccc_bb.limitation: str  "Nested/related credit universes do not create independent observations of systemic stress."
+- `23:36:17`     .comparisons.ccc_bb.observation_date: str  "2026-12-10"
+- `23:36:17`     .comparisons.ccc_bb.reason: NoneType  null
+- `23:36:17`     .comparisons.ccc_bb.series_ids: list[2]  
+- `23:36:17`       first: "BAMLH0A3HYC"
+- `23:36:17`     .comparisons.ccc_bb.sizing_eligible: bool  false
+- `23:36:17`     .comparisons.ccc_bb.source_latest_dates: dict[2]  
+- `23:36:17`     .comparisons.ccc_bb.source_rows: dict[2]  
+- `23:36:17`     .comparisons.ccc_bb.unit: str  "basis_points"
+- `23:36:17`     .comparisons.ccc_bb.value: float  1154.0
+- `23:36:17`     .comparisons.ccc_bb.value_decimal: str  "1154.00"
+- `23:36:17`   .comparisons.cp_bill: dict[15]  
+- `23:36:17`     .comparisons.cp_bill.calls_eligible: bool  false
+- `23:36:17`     .comparisons.cp_bill.execution_eligible: bool  false
+- `23:36:17`     .comparisons.cp_bill.forecast_eligible: bool  false
+- `23:36:17`     .comparisons.cp_bill.formula: str  "(DCPN3M - DTB3) * 100"
+- `23:36:17`     .comparisons.cp_bill.label: str  "90-day AA nonfinancial CP minus three-month bill"
+- `23:36:17`     .comparisons.cp_bill.limitation: str  "Bank-discount bill and CP quotation/tenor conventions differ; not an executable matched spread."
+- `23:36:17`     .comparisons.cp_bill.observation_date: NoneType  null
+- `23:36:17`     .comparisons.cp_bill.reason: str  "Both source observations must pass their age ceilings"
+- `23:36:17`     .comparisons.cp_bill.series_ids: list[2]  
+- `23:36:17`       first: "DCPN3M"
+- `23:36:17`     .comparisons.cp_bill.sizing_eligible: bool  false
+- `23:36:17`     .comparisons.cp_bill.source_latest_dates: dict[2]  
+- `23:36:17`     .comparisons.cp_bill.source_rows: dict[0]  
+- `23:36:17`     .comparisons.cp_bill.unit: str  "basis_points"
+- `23:36:17`     .comparisons.cp_bill.value: NoneType  null
+- `23:36:17`     .comparisons.cp_bill.value_decimal: NoneType  null
+- `23:36:17`   .comparisons.hy_ig: dict[15]  
+- `23:36:17`     .comparisons.hy_ig.calls_eligible: bool  false
+- `23:36:17`     .comparisons.hy_ig.execution_eligible: bool  false
+- `23:36:17`     .comparisons.hy_ig.forecast_eligible: bool  false
+- `23:36:17`     .comparisons.hy_ig.formula: str  "(BAMLH0A0HYM2 - BAMLC0A0CM) * 100"
+- `23:36:17`     .comparisons.hy_ig.label: str  "High-yield minus investment-grade OAS"
+- `23:36:17`     .comparisons.hy_ig.limitation: str  "Different issuers, maturities and durations; not a matched credit trade."
+- `23:36:17`     .comparisons.hy_ig.observation_date: str  "2026-12-10"
+- `23:36:17`     .comparisons.hy_ig.reason: NoneType  null
+- `23:36:17`     .comparisons.hy_ig.series_ids: list[2]  
+- `23:36:17`       first: "BAMLH0A0HYM2"
+- `23:36:17`     .comparisons.hy_ig.sizing_eligible: bool  false
+- `23:36:17`     .comparisons.hy_ig.source_latest_dates: dict[2]  
+- `23:36:17`     .comparisons.hy_ig.source_rows: dict[2]  
+- `23:36:17`     .comparisons.hy_ig.unit: str  "basis_points"
+- `23:36:17`     .comparisons.hy_ig.value: float  279.0
+- `23:36:17`     .comparisons.hy_ig.value_decimal: str  "279.00"
+- `23:36:17`   .comparisons.sofr_fed_funds: dict[15]  
+- `23:36:17`     .comparisons.sofr_fed_funds.calls_eligible: bool  false
+- `23:36:17`     .comparisons.sofr_fed_funds.execution_eligible: bool  false
+- `23:36:17`     .comparisons.sofr_fed_funds.forecast_eligible: bool  false
+- `23:36:17`     .comparisons.sofr_fed_funds.formula: str  "(SOFR - DFF) * 100"
+- `23:36:17`     .comparisons.sofr_fed_funds.label: str  "SOFR minus effective federal funds"
+- `23:36:17`     .comparisons.sofr_fed_funds.limitation: str  "Different secured/unsecured markets; this spread alone does not diagnose a funding crisis."
+- `23:36:17`     .comparisons.sofr_fed_funds.observation_date: str  "2026-12-09"
+- `23:36:17`     .comparisons.sofr_fed_funds.reason: NoneType  null
+- `23:36:17`     .comparisons.sofr_fed_funds.series_ids: list[2]  
+- `23:36:17`       first: "SOFR"
+- `23:36:17`     .comparisons.sofr_fed_funds.sizing_eligible: bool  false
+- `23:36:17`     .comparisons.sofr_fed_funds.source_latest_dates: dict[2]  
+- `23:36:17`     .comparisons.sofr_fed_funds.source_rows: dict[2]  
+- `23:36:17`     .comparisons.sofr_fed_funds.unit: str  "basis_points"
+- `23:36:17`     .comparisons.sofr_fed_funds.value: float  2.0
+- `23:36:17`     .comparisons.sofr_fed_funds.value_decimal: str  "2.00"
+- `23:36:17`   .comparisons.sofr_iorb: dict[15]  
+- `23:36:17`     .comparisons.sofr_iorb.calls_eligible: bool  false
+- `23:36:17`     .comparisons.sofr_iorb.execution_eligible: bool  false
+- `23:36:17`     .comparisons.sofr_iorb.forecast_eligible: bool  false
+- `23:36:17`     .comparisons.sofr_iorb.formula: str  "(SOFR - IORB) * 100"
+- `23:36:17`     .comparisons.sofr_iorb.label: str  "SOFR minus IORB"
+- `23:36:17`     .comparisons.sofr_iorb.limitation: str  "Secured market and administered reserve rates have different access and counterparties."
+- `23:36:17`     .comparisons.sofr_iorb.observation_date: str  "2026-12-10"
+- `23:36:17`     .comparisons.sofr_iorb.reason: NoneType  null
+- `23:36:17`     .comparisons.sofr_iorb.series_ids: list[2]  
+- `23:36:17`       first: "SOFR"
+- `23:36:17`     .comparisons.sofr_iorb.sizing_eligible: bool  false
+- `23:36:17`     .comparisons.sofr_iorb.source_latest_dates: dict[2]  
+- `23:36:17`     .comparisons.sofr_iorb.source_rows: dict[2]  
+- `23:36:17`     .comparisons.sofr_iorb.unit: str  "basis_points"
+- `23:36:17`     .comparisons.sofr_iorb.value: float  0.0
+- `23:36:17`     .comparisons.sofr_iorb.value_decimal: str  "0.00"
+- `23:36:17`   .comparisons.treasury_curve: dict[15]  
+- `23:36:17`     .comparisons.treasury_curve.calls_eligible: bool  false
+- `23:36:17`     .comparisons.treasury_curve.execution_eligible: bool  false
+- `23:36:17`     .comparisons.treasury_curve.forecast_eligible: bool  false
+- `23:36:17`     .comparisons.treasury_curve.formula: str  "(DGS10 - DGS2) * 100"
+- `23:36:17`     .comparisons.treasury_curve.label: str  "10-year minus 2-year Treasury yield"
+- `23:36:17`     .comparisons.treasury_curve.limitation: str  "Constant-maturity comparison, not an executable bond trade or recession probability."
+- `23:36:17`     .comparisons.treasury_curve.observation_date: str  "2026-12-09"
+- `23:36:17`     .comparisons.treasury_curve.reason: NoneType  null
+- `23:36:17`     .comparisons.treasury_curve.series_ids: list[2]  
+- `23:36:17`       first: "DGS10"
+- `23:36:17`     .comparisons.treasury_curve.sizing_eligible: bool  false
+- `23:36:17`     .comparisons.treasury_curve.source_latest_dates: dict[2]  
+- `23:36:17`     .comparisons.treasury_curve.source_rows: dict[2]  
+- `23:36:17`     .comparisons.treasury_curve.unit: str  "basis_points"
+- `23:36:17`     .comparisons.treasury_curve.value: float  14.0
+- `23:36:17`     .comparisons.treasury_curve.value_decimal: str  "14.00"
+- `23:36:17`   .comparisons.vix_vix3m: dict[15]  
+- `23:36:17`     .comparisons.vix_vix3m.calls_eligible: bool  false
+- `23:36:17`     .comparisons.vix_vix3m.execution_eligible: bool  false
+- `23:36:17`     .comparisons.vix_vix3m.forecast_eligible: bool  false
+- `23:36:17`     .comparisons.vix_vix3m.formula: str  "(VIXCLS - VXVCLS) * 1"
+- `23:36:17`     .comparisons.vix_vix3m.label: str  "VIX minus three-month volatility index"
+- `23:36:17`     .comparisons.vix_vix3m.limitation: str  "Implied-volatility index horizons differ; not a futures curve or carry return."
+- `23:36:17`     .comparisons.vix_vix3m.observation_date: str  "2026-12-10"
+- `23:36:17`     .comparisons.vix_vix3m.reason: NoneType  null
+- `23:36:17`     .comparisons.vix_vix3m.series_ids: list[2]  
+- `23:36:17`       first: "VIXCLS"
+- `23:36:17`     .comparisons.vix_vix3m.sizing_eligible: bool  false
+- `23:36:17`     .comparisons.vix_vix3m.source_latest_dates: dict[2]  
+- `23:36:17`     .comparisons.vix_vix3m.source_rows: dict[2]  
+- `23:36:17`     .comparisons.vix_vix3m.unit: str  "index_points"
+- `23:36:17`     .comparisons.vix_vix3m.value: float  0.4
+- `23:36:17`     .comparisons.vix_vix3m.value_decimal: str  "0.40"
+- `23:36:17` .components: list[14]  
+- `23:36:17`   first: {"available": false, "crisis_contribution": null, "label": "eurodollar-plumbing", "reason": "Unqualified context", "source": "eurodollar-plumbing", "weight": null}
+- `23:36:17` .components_available: int  0
+- `23:36:17` .composite_score: NoneType  null
+- `23:36:17` .context: dict[14]  
+- `23:36:17`   .context.canary-grid: dict[13]  
+- `23:36:17`     .context.canary-grid.available: bool  true
+- `23:36:17`     .context.canary-grid.calls_eligible: bool  false
+- `23:36:17`     .context.canary-grid.content_sha256: str  "685138f2706ad9afb1284dd367a0b2fe2c4aad8e7a1518fb48343b3e4f773653"
+- `23:36:17`     .context.canary-grid.declared_quality: NoneType  null
+- `23:36:17`     .context.canary-grid.execution_eligible: bool  false
+- `23:36:17`     .context.canary-grid.forecast_eligible: bool  false
+- `23:36:17`     .context.canary-grid.independent_votes: int  0
+- `23:36:17`     .context.canary-grid.note: str  "Complete response is protected for audit; original measurements are not qualified by this context link."
+- `23:36:17`     .context.canary-grid.sizing_eligible: bool  false
+- `23:36:17`     .context.canary-grid.source: str  "data/canary-grid.json"
+- `23:36:17`     .context.canary-grid.source_contract: NoneType  null
+- `23:36:17`     .context.canary-grid.source_generated_at: str  "2026-12-11T15:31:59.087959+00:00"
+- `23:36:17`     .context.canary-grid.verification: str  "retained_metadata_only"
+- `23:36:17`   .context.credit-stress: dict[13]  
+- `23:36:17`     .context.credit-stress.available: bool  true
+- `23:36:17`     .context.credit-stress.calls_eligible: bool  false
+- `23:36:17`     .context.credit-stress.content_sha256: str  "4e09c928b96c7aeca5164efcc55166d182d9155501eabb1de2912e308ed04e75"
+- `23:36:17`     .context.credit-stress.declared_quality: str  "fresh"
+- `23:36:17`     .context.credit-stress.execution_eligible: bool  false
+- `23:36:17`     .context.credit-stress.forecast_eligible: bool  false
+- `23:36:17`     .context.credit-stress.independent_votes: int  0
+- `23:36:17`     .context.credit-stress.note: str  "Complete response is protected for audit; original measurements are not qualified by this context link."
+- `23:36:17`     .context.credit-stress.sizing_eligible: bool  false
+- `23:36:17`     .context.credit-stress.source: str  "data/credit-stress.json"
+- `23:36:17`     .context.credit-stress.source_contract: str  "credit-native-research.v1"
+- `23:36:17`     .context.credit-stress.source_generated_at: str  "2026-12-10T20:01:15.738585+00:00"
+- `23:36:17`     .context.credit-stress.verification: str  "retained_metadata_only"
+- `23:36:17`   .context.crisis-plumbing: dict[13]  
+- `23:36:17`     .context.crisis-plumbing.available: bool  true
+- `23:36:17`     .context.crisis-plumbing.calls_eligible: bool  false
+- `23:36:17`     .context.crisis-plumbing.content_sha256: str  "1fbc6c5c9f83a91da34ab5d44a5dd208791aae25866762c87e8442c42232e60a"
+- `23:36:17`     .context.crisis-plumbing.declared_quality: str  "degraded"
+- `23:36:17`     .context.crisis-plumbing.execution_eligible: bool  false
+- `23:36:17`     .context.crisis-plumbing.forecast_eligible: bool  false
+- `23:36:17`     .context.crisis-plumbing.independent_votes: int  0
+- `23:36:17`     .context.crisis-plumbing.note: str  "Complete response is protected for audit; original measurements are not qualified by this context link."
+- `23:36:17`     .context.crisis-plumbing.sizing_eligible: bool  false
+- `23:36:17`     .context.crisis-plumbing.source: str  "data/crisis-plumbing.json"
+- `23:36:17`     .context.crisis-plumbing.source_contract: str  "plumbing-research.v1"
+- `23:36:17`     .context.crisis-plumbing.source_generated_at: str  "2026-12-11T15:42:07.844869+00:00"
+- `23:36:17`     .context.crisis-plumbing.verification: str  "retained_metadata_only"
+- `23:36:17`   .context.dollar-radar: dict[13]  
+- `23:36:17`     .context.dollar-radar.available: bool  true
+- `23:36:17`     .context.dollar-radar.calls_eligible: bool  false
+- `23:36:17`     .context.dollar-radar.content_sha256: str  "a2bac36a8ecf9a455c5fd2b5ea44e9ad6f0414e6b43982e0c16bec062906af50"
+- `23:36:17`     .context.dollar-radar.declared_quality: str  "complete_descriptive"
+- `23:36:17`     .context.dollar-radar.execution_eligible: bool  false
+- `23:36:17`     .context.dollar-radar.forecast_eligible: bool  false
+- `23:36:17`     .context.dollar-radar.independent_votes: int  0
+- `23:36:17`     .context.dollar-radar.note: str  "Complete response is protected for audit; original measurements are not qualified by this context link."
+- `23:36:17`     .context.dollar-radar.sizing_eligible: bool  false
+- `23:36:17`     .context.dollar-radar.source: str  "data/dollar-radar.json"
+- `23:36:17`     .context.dollar-radar.source_contract: str  "dollar-original-research.v1"
+- `23:36:17`     .context.dollar-radar.source_generated_at: str  "2026-12-10T19:15:38.445034+00:00"
+- `23:36:17`     .context.dollar-radar.verification: str  "retained_metadata_only"
+- `23:36:17`   .context.ecb-hist/ciss_ea: dict[13]  
+- `23:36:17`     .context.ecb-hist/ciss_ea.available: bool  true
+- `23:36:17`     .context.ecb-hist/ciss_ea.calls_eligible: bool  false
+- `23:36:17`     .context.ecb-hist/ciss_ea.content_sha256: str  "b6dae0c38919bf202e1552d0b2375654294242e4ae0ffcdaea89f312867501d9"
+- `23:36:17`     .context.ecb-hist/ciss_ea.declared_quality: str  "fresh"
+- `23:36:17`     .context.ecb-hist/ciss_ea.execution_eligible: bool  false
+- `23:36:17`     .context.ecb-hist/ciss_ea.forecast_eligible: bool  false
+- `23:36:17`     .context.ecb-hist/ciss_ea.independent_votes: int  0
+- `23:36:17`     .context.ecb-hist/ciss_ea.note: str  "Complete response is protected for audit; original measurements are not qualified by this context link."
+- `23:36:17`     .context.ecb-hist/ciss_ea.sizing_eligible: bool  false
+- `23:36:17`     .context.ecb-hist/ciss_ea.source: str  "data/ecb-hist/ciss_ea.json"
+- `23:36:17`     .context.ecb-hist/ciss_ea.source_contract: NoneType  null
+- `23:36:17`     .context.ecb-hist/ciss_ea.source_generated_at: str  "2026-12-11T06:00:14.267743+00:00"
+- `23:36:17`     .context.ecb-hist/ciss_ea.verification: str  "retained_metadata_only"
+- `23:36:17`   .context.eurodollar-plumbing: dict[13]  
+- `23:36:17`     .context.eurodollar-plumbing.available: bool  true
+- `23:36:17`     .context.eurodollar-plumbing.calls_eligible: bool  false
+- `23:36:17`     .context.eurodollar-plumbing.content_sha256: str  "5a1d186b49d46345701b7fa304a4de96270bf172745502fae3e8eaa9996620b6"
+- `23:36:17`     .context.eurodollar-plumbing.declared_quality: str  "degraded"
+- `23:36:17`     .context.eurodollar-plumbing.execution_eligible: bool  false
+- `23:36:17`     .context.eurodollar-plumbing.forecast_eligible: bool  false
+- `23:36:17`     .context.eurodollar-plumbing.independent_votes: int  0
+- `23:36:17`     .context.eurodollar-plumbing.note: str  "Complete response is protected for audit; original measurements are not qualified by this context link."
+- `23:36:17`     .context.eurodollar-plumbing.sizing_eligible: bool  false
+- `23:36:17`     .context.eurodollar-plumbing.source: str  "data/eurodollar-plumbing.json"
+- `23:36:17`     .context.eurodollar-plumbing.source_contract: str  "funding-original-research.v1"
+- `23:36:17`     .context.eurodollar-plumbing.source_generated_at: str  "2026-12-11T12:02:39.887759+00:00"
+- `23:36:17`     .context.eurodollar-plumbing.verification: str  "retained_metadata_only"
+- `23:36:17`   .context.global-liquidity: dict[13]  
+- `23:36:17`     .context.global-liquidity.available: bool  true
+- `23:36:17`     .context.global-liquidity.calls_eligible: bool  false
+- `23:36:17`     .context.global-liquidity.content_sha256: str  "8c90cf8e88aa76bb844117387ae65a644cf8cf17da140d45a510ef7dfe68ad19"
+- `23:36:17`     .context.global-liquidity.declared_quality: str  "fresh"
+- `23:36:17`     .context.global-liquidity.execution_eligible: bool  false
+- `23:36:17`     .context.global-liquidity.forecast_eligible: bool  false
+- `23:36:17`     .context.global-liquidity.independent_votes: int  0
+- `23:36:17`     .context.global-liquidity.note: str  "Complete response is protected for audit; original measurements are not qualified by this context link."
+- `23:36:17`     .context.global-liquidity.sizing_eligible: bool  false
+- `23:36:17`     .context.global-liquidity.source: str  "data/global-liquidity.json"
+- `23:36:17`     .context.global-liquidity.source_contract: str  "global-liquidity-research.v1"
+- `23:36:17`     .context.global-liquidity.source_generated_at: str  "2026-12-11T14:00:28.508820+00:00"
+- `23:36:17`     .context.global-liquidity.verification: str  "retained_metadata_only"
+- `23:36:17`   .context.global-sovereign: dict[13]  
+- `23:36:17`     .context.global-sovereign.available: bool  true
+- `23:36:17`     .context.global-sovereign.calls_eligible: bool  false
+- `23:36:17`     .context.global-sovereign.content_sha256: str  "282c51cf3076f6b003ee6f2bbdd94ccae3f520d9fbbc16217fd5f54ffdef6e86"
+- `23:36:17`     .context.global-sovereign.declared_quality: str  "unverified"
+- `23:36:17`     .context.global-sovereign.execution_eligible: bool  false
+- `23:36:17`     .context.global-sovereign.forecast_eligible: bool  false
+- `23:36:17`     .context.global-sovereign.independent_votes: int  0
+- `23:36:17`     .context.global-sovereign.note: str  "Complete response is protected for audit; original measurements are not qualified by this context link."
+- `23:36:17`     .context.global-sovereign.sizing_eligible: bool  false
+- `23:36:17`     .context.global-sovereign.source: str  "data/global-sovereign.json"
+- `23:36:17`     .context.global-sovereign.source_contract: NoneType  null
+- `23:36:17`     .context.global-sovereign.source_generated_at: str  "2026-12-10T18:16:36.552403+00:00"
+- `23:36:17`     .context.global-sovereign.verification: str  "retained_metadata_only"
+- `23:36:17`   .context.global-stress: dict[13]  
+- `23:36:17`     .context.global-stress.available: bool  true
+- `23:36:17`     .context.global-stress.calls_eligible: bool  false
+- `23:36:17`     .context.global-stress.content_sha256: str  "9dbbb7848665a8e62bd6db91fed685d2267a8c07419eb024794c0faf4d4af165"
+- `23:36:17`     .context.global-stress.declared_quality: str  "research_only"
+- `23:36:17`     .context.global-stress.execution_eligible: bool  false
+- `23:36:17`     .context.global-stress.forecast_eligible: bool  false
+- `23:36:17`     .context.global-stress.independent_votes: int  0
+- `23:36:17`     .context.global-stress.note: str  "Complete response is protected for audit; original measurements are not qualified by this context link."
+- `23:36:17`     .context.global-stress.sizing_eligible: bool  false
+- `23:36:17`     .context.global-stress.source: str  "data/global-stress.json"
+- `23:36:17`     .context.global-stress.source_contract: str  "global-stress-research.v1"
+- `23:36:17`     .context.global-stress.source_generated_at: str  "2026-12-10T19:35:24.623770+00:00"
+- `23:36:17`     .context.global-stress.verification: str  "retained_metadata_only"
+- `23:36:17`   .context.leading-markets: dict[13]  
+- `23:36:17`     .context.leading-markets.available: bool  true
+- `23:36:17`     .context.leading-markets.calls_eligible: bool  false
+- `23:36:17`     .context.leading-markets.content_sha256: str  "d9dc7f2bafac78d9745f3efe587acd45191cc191c6b4a7f20e9565ff4c01959d"
+- `23:36:17`     .context.leading-markets.declared_quality: NoneType  null
+- `23:36:17`     .context.leading-markets.execution_eligible: bool  false
+- `23:36:17`     .context.leading-markets.forecast_eligible: bool  false
+- `23:36:17`     .context.leading-markets.independent_votes: int  0
+- `23:36:17`     .context.leading-markets.note: str  "Complete response is protected for audit; original measurements are not qualified by this context link."
+- `23:36:17`     .context.leading-markets.sizing_eligible: bool  false
+- `23:36:17`     .context.leading-markets.source: str  "data/leading-markets.json"
+- `23:36:17`     .context.leading-markets.source_contract: NoneType  null
+- `23:36:17`     .context.leading-markets.source_generated_at: str  "2026-12-10T22:30:15.819887+00:00"
+- `23:36:17`     .context.leading-markets.verification: str  "retained_metadata_only"
+- `23:36:17`   .context.market-internals: dict[13]  
+- `23:36:17`     .context.market-internals.available: bool  true
+- `23:36:17`     .context.market-internals.calls_eligible: bool  false
+- `23:36:17`     .context.market-internals.content_sha256: str  "74249a45280b8bd4b598749d5c90aac599c72d58ba2fc924329edc9aa9914243"
+- `23:36:17`     .context.market-internals.declared_quality: str  "fresh"
+- `23:36:17`     .context.market-internals.execution_eligible: bool  false
+- `23:36:17`     .context.market-internals.forecast_eligible: bool  false
+- `23:36:17`     .context.market-internals.independent_votes: int  0
+- `23:36:17`     .context.market-internals.note: str  "Complete response is protected for audit; original measurements are not qualified by this context link."
+- `23:36:17`     .context.market-internals.sizing_eligible: bool  false
+- `23:36:17`     .context.market-internals.source: str  "data/market-internals.json"
+- `23:36:17`     .context.market-internals.source_contract: str  "breadth-native-research.v1"
+- `23:36:17`     .context.market-internals.source_generated_at: str  "2026-12-11T12:41:10.892454+00:00"
+- `23:36:17`     .context.market-internals.verification: str  "retained_metadata_only"
+- `23:36:17`   .context.regime-composite: dict[13]  
+- `23:36:17`     .context.regime-composite.available: bool  true
+- `23:36:17`     .context.regime-composite.calls_eligible: bool  false
+- `23:36:17`     .context.regime-composite.content_sha256: str  "3a960777cc8aa625ba183900dcebc77a75decbfdcce07c6164b9138e2c5623d5"
+- `23:36:17`     .context.regime-composite.declared_quality: NoneType  null
+- `23:36:17`     .context.regime-composite.execution_eligible: bool  false
+- `23:36:17`     .context.regime-composite.forecast_eligible: bool  false
+- `23:36:17`     .context.regime-composite.independent_votes: int  0
+- `23:36:17`     .context.regime-composite.note: str  "Complete response is protected for audit; original measurements are not qualified by this context link."
+- `23:36:17`     .context.regime-composite.sizing_eligible: bool  false
+- `23:36:17`     .context.regime-composite.source: str  "data/regime-composite.json"
+- `23:36:17`     .context.regime-composite.source_contract: NoneType  null
+- `23:36:17`     .context.regime-composite.source_generated_at: str  "2026-12-10T17:00:40.811572+00:00"
+- `23:36:17`     .context.regime-composite.verification: str  "retained_metadata_only"
+- `23:36:17`   .context.treasury-noise: dict[13]  
+- `23:36:17`     .context.treasury-noise.available: bool  true
+- `23:36:17`     .context.treasury-noise.calls_eligible: bool  false
+- `23:36:17`     .context.treasury-noise.content_sha256: str  "ab50f52e4dfb3e6e21404ecb61569435cee6e96056b5bdbe206bb2547ce46bf1"
+- `23:36:17`     .context.treasury-noise.declared_quality: NoneType  null
+- `23:36:17`     .context.treasury-noise.execution_eligible: bool  false
+- `23:36:17`     .context.treasury-noise.forecast_eligible: bool  false
+- `23:36:17`     .context.treasury-noise.independent_votes: int  0
+- `23:36:17`     .context.treasury-noise.note: str  "Complete response is protected for audit; original measurements are not qualified by this context link."
+- `23:36:17`     .context.treasury-noise.sizing_eligible: bool  false
+- `23:36:17`     .context.treasury-noise.source: str  "data/treasury-noise.json"
+- `23:36:17`     .context.treasury-noise.source_contract: NoneType  null
+- `23:36:17`     .context.treasury-noise.source_generated_at: str  "2026-12-11T13:30:22.587940+00:00"
+- `23:36:17`     .context.treasury-noise.verification: str  "retained_metadata_only"
+- `23:36:17`   .context.vol-surface: dict[13]  
+- `23:36:17`     .context.vol-surface.available: bool  true
+- `23:36:17`     .context.vol-surface.calls_eligible: bool  false
+- `23:36:17`     .context.vol-surface.content_sha256: str  "f170c9911b0b165f67040690ff59d6a42d13f1498f33998678e3c62b50a4344a"
+- `23:36:17`     .context.vol-surface.declared_quality: str  "fresh"
+- `23:36:17`     .context.vol-surface.execution_eligible: bool  false
+- `23:36:17`     .context.vol-surface.forecast_eligible: bool  false
+- `23:36:17`     .context.vol-surface.independent_votes: int  0
+- `23:36:17`     .context.vol-surface.note: str  "Complete response is protected for audit; original measurements are not qualified by this context link."
+- `23:36:17`     .context.vol-surface.sizing_eligible: bool  false
+- `23:36:17`     .context.vol-surface.source: str  "data/vol-surface.json"
+- `23:36:17`     .context.vol-surface.source_contract: str  "volatility-native-research.v1"
+- `23:36:17`     .context.vol-surface.source_generated_at: str  "2026-12-11T13:30:51.745808+00:00"
+- `23:36:17`     .context.vol-surface.verification: str  "retained_metadata_only"
+- `23:36:17` .contract: str  "crisis-research.v1"
+- `23:36:17` .decision: dict[3]  
+- `23:36:17`   .decision.meaning: str  "abstain"
+- `23:36:17`   .decision.reason: str  "No independently qualified crisis forecast or portfolio policy is available. WAIT is research abstention; it does not instruct liquidation."
+- `23:36:17`   .decision.verb: str  "WAIT"
+- `23:36:17` .defcon_color: NoneType  null
+- `23:36:17` .defcon_level: NoneType  null
+- `23:36:17` .defcon_name: str  "RESEARCH_ONLY"
+- `23:36:17` .dependency_graph: dict[5]  
+- `23:36:17`   .dependency_graph.comparisons: dict[7]  
+- `23:36:17`     .dependency_graph.comparisons.ccc_bb: list[2]  
+- `23:36:17`       first: "FRED:BAMLH0A3HYC"
+- `23:36:17`     .dependency_graph.comparisons.cp_bill: list[2]  
+- `23:36:17`       first: "FRED:DCPN3M"
+- `23:36:17`     .dependency_graph.comparisons.hy_ig: list[2]  
+- `23:36:17`       first: "FRED:BAMLH0A0HYM2"
+- `23:36:17`     .dependency_graph.comparisons.sofr_fed_funds: list[2]  
+- `23:36:17`       first: "FRED:SOFR"
+- `23:36:17`     .dependency_graph.comparisons.sofr_iorb: list[2]  
+- `23:36:17`       first: "FRED:SOFR"
+- `23:36:17`     .dependency_graph.comparisons.treasury_curve: list[2]  
+- `23:36:17`       first: "FRED:DGS10"
+- `23:36:17`     .dependency_graph.comparisons.vix_vix3m: list[2]  
+- `23:36:17`       first: "FRED:VIXCLS"
+- `23:36:17`   .dependency_graph.independent_votes: int  0
+- `23:36:17`   .dependency_graph.note: str  "A source may support multiple comparisons. Families overlap economically; their count is not effective independent evidence."
+- `23:36:17`   .dependency_graph.roots: dict[24]  
+- `23:36:17`     .dependency_graph.roots.ECB:CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:ANFCI: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:BAMLC0A0CM: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:BAMLEMCBPIOAS: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:BAMLH0A0HYM2: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:BAMLH0A1HYBB: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:BAMLH0A3HYC: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:DCPF3M: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:DCPN3M: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:DFF: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:DGS10: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:DGS2: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:DTB3: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:DTWEXBGS: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:IORB: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:NFCI: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:RRPONTSYD: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:SOFR: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:STLFSI4: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:VIXCLS: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:VXVCLS: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:WALCL: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:WRESBAL: dict[3]  
+- `23:36:17`     .dependency_graph.roots.FRED:WTREGEN: dict[3]  
+- `23:36:17`   .dependency_graph.source_families: dict[12]  
+- `23:36:17`     .dependency_graph.source_families.cboe_volatility_indices: list[2]  
+- `23:36:17`       first: "VIXCLS"
+- `23:36:17`     .dependency_graph.source_families.chicago_fed_conditions: list[2]  
+- `23:36:17`       first: "NFCI"
+- `23:36:17`     .dependency_graph.source_families.ecb_systemic_stress: list[1]  
+- `23:36:17`       first: "CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX"
+- `23:36:17`     .dependency_graph.source_families.federal_reserve_administered_rate: list[1]  
+- `23:36:17`       first: "IORB"
+- `23:36:17`     .dependency_graph.source_families.federal_reserve_balance_sheet: list[3]  
+- `23:36:17`       first: "WRESBAL"
+- `23:36:17`     .dependency_graph.source_families.federal_reserve_broad_dollar: list[1]  
+- `23:36:17`       first: "DTWEXBGS"
+- `23:36:17`     .dependency_graph.source_families.federal_reserve_commercial_paper: list[2]  
+- `23:36:17`       first: "DCPN3M"
+- `23:36:17`     .dependency_graph.source_families.ice_credit_indices: list[5]  
+- `23:36:17`       first: "BAMLH0A0HYM2"
+- `23:36:17`     .dependency_graph.source_families.nyfed_money_markets: list[2]  
+- `23:36:17`       first: "SOFR"
+- `23:36:17`     .dependency_graph.source_families.nyfed_reverse_repo: list[1]  
+- `23:36:17`       first: "RRPONTSYD"
+- `23:36:17`     .dependency_graph.source_families.st_louis_fed_conditions: list[1]  
+- `23:36:17`       first: "STLFSI4"
+- `23:36:17`     .dependency_graph.source_families.treasury_rates: list[3]  
+- `23:36:17`       first: "DTB3"
+- `23:36:17` .engine: str  "justhodl-crisis-composite"
+- `23:36:17` .execution_eligible: bool  false
+- `23:36:17` .forecast_eligible: bool  false
+- `23:36:17` .generated_at: str  "2026-12-11T15:47:06.136923+00:00"
+- `23:36:17` .master_crisis_score: NoneType  null
+- `23:36:17` .measurements: dict[23]  
+- `23:36:17`   .measurements.ANFCI: dict[27]  
+- `23:36:17`     .measurements.ANFCI.acquired_at: str  "2026-12-11T15:38:22.881979+00:00"
+- `23:36:17`     .measurements.ANFCI.calls_eligible: bool  false
+- `23:36:17`     .measurements.ANFCI.changes: dict[4]  
+- `23:36:17`     .measurements.ANFCI.definition: dict[15]  
+- `23:36:17`     .measurements.ANFCI.evidence: dict[2]  
+- `23:36:17`     .measurements.ANFCI.execution_eligible: bool  false
+- `23:36:17`     .measurements.ANFCI.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.ANFCI.forecast_eligible: bool  false
+- `23:36:17`     .measurements.ANFCI.frequency: str  "W"
+- `23:36:17`     .measurements.ANFCI.history: list[2918]  
+- `23:36:17`       first: {"date": "1971-01-08", "source_row_index": 2917, "value_decimal": "0.583"}
+- `23:36:17`     .measurements.ANFCI.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.ANFCI.label: str  "Chicago Fed Adjusted National Financial Conditions Index"
+- `23:36:17`     .measurements.ANFCI.last_observed_value: str  "-0.455"
+- `23:36:17`     .measurements.ANFCI.observation_date: str  "2026-12-04"
+- `23:36:17`     .measurements.ANFCI.provider_updated_at: str  "2026-12-09 09:59:12-06"
+- `23:36:17`     .measurements.ANFCI.quality: dict[3]  
+- `23:36:17`     .measurements.ANFCI.reason: NoneType  null
+- `23:36:17`     .measurements.ANFCI.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.ANFCI.series_id: str  "ANFCI"
+- `23:36:17`     .measurements.ANFCI.sizing_eligible: bool  false
+- `23:36:17`     .measurements.ANFCI.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.ANFCI.source_replay: dict[3]  
+- `23:36:17`     .measurements.ANFCI.source_row_index: int  0
+- `23:36:17`     .measurements.ANFCI.unit: str  "Index"
+- `23:36:17`     .measurements.ANFCI.value: float  -0.455
+- `23:36:17`     .measurements.ANFCI.value_decimal: str  "-0.455"
+- `23:36:17`     .measurements.ANFCI.vintage: dict[3]  
+- `23:36:17`   .measurements.BAMLC0A0CM: dict[27]  
+- `23:36:17`     .measurements.BAMLC0A0CM.acquired_at: str  "2026-12-11T15:31:46.465077+00:00"
+- `23:36:17`     .measurements.BAMLC0A0CM.calls_eligible: bool  false
+- `23:36:17`     .measurements.BAMLC0A0CM.changes: dict[4]  
+- `23:36:17`     .measurements.BAMLC0A0CM.definition: dict[15]  
+- `23:36:17`     .measurements.BAMLC0A0CM.evidence: dict[2]  
+- `23:36:17`     .measurements.BAMLC0A0CM.execution_eligible: bool  false
+- `23:36:17`     .measurements.BAMLC0A0CM.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.BAMLC0A0CM.forecast_eligible: bool  false
+- `23:36:17`     .measurements.BAMLC0A0CM.frequency: str  "D"
+- `23:36:17`     .measurements.BAMLC0A0CM.history: list[794]  
+- `23:36:17`       first: {"date": "2023-12-12", "source_row_index": 793, "value_decimal": "1.09"}
+- `23:36:17`     .measurements.BAMLC0A0CM.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.BAMLC0A0CM.label: str  "ICE BofA US Corporate Index Option-Adjusted Spread"
+- `23:36:17`     .measurements.BAMLC0A0CM.last_observed_value: str  "0.97"
+- `23:36:17`     .measurements.BAMLC0A0CM.observation_date: str  "2026-12-10"
+- `23:36:17`     .measurements.BAMLC0A0CM.provider_updated_at: str  "2026-12-11 08:05:24-06"
+- `23:36:17`     .measurements.BAMLC0A0CM.quality: dict[3]  
+- `23:36:17`     .measurements.BAMLC0A0CM.reason: NoneType  null
+- `23:36:17`     .measurements.BAMLC0A0CM.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.BAMLC0A0CM.series_id: str  "BAMLC0A0CM"
+- `23:36:17`     .measurements.BAMLC0A0CM.sizing_eligible: bool  false
+- `23:36:17`     .measurements.BAMLC0A0CM.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.BAMLC0A0CM.source_replay: dict[3]  
+- `23:36:17`     .measurements.BAMLC0A0CM.source_row_index: int  0
+- `23:36:17`     .measurements.BAMLC0A0CM.unit: str  "Percent"
+- `23:36:17`     .measurements.BAMLC0A0CM.value: float  0.97
+- `23:36:17`     .measurements.BAMLC0A0CM.value_decimal: str  "0.97"
+- `23:36:17`     .measurements.BAMLC0A0CM.vintage: dict[3]  
+- `23:36:17`   .measurements.BAMLEMCBPIOAS: dict[27]  
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.acquired_at: str  "2026-12-11T15:32:04.109713+00:00"
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.calls_eligible: bool  false
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.changes: dict[4]  
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.definition: dict[15]  
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.evidence: dict[2]  
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.execution_eligible: bool  false
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.forecast_eligible: bool  false
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.frequency: str  "D"
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.history: list[794]  
+- `23:36:17`       first: {"date": "2023-12-12", "source_row_index": 793, "value_decimal": "2.50"}
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.label: str  "ICE BofA Emerging Markets Corporate Plus Index Option-Adjusted Spread"
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.last_observed_value: str  "1.94"
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.observation_date: str  "2026-12-10"
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.provider_updated_at: str  "2026-12-11 08:09:06-06"
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.quality: dict[3]  
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.reason: NoneType  null
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.series_id: str  "BAMLEMCBPIOAS"
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.sizing_eligible: bool  false
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.source_replay: dict[3]  
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.source_row_index: int  0
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.unit: str  "Percent"
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.value: float  1.94
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.value_decimal: str  "1.94"
+- `23:36:17`     .measurements.BAMLEMCBPIOAS.vintage: dict[3]  
+- `23:36:17`   .measurements.BAMLH0A0HYM2: dict[27]  
+- `23:36:17`     .measurements.BAMLH0A0HYM2.acquired_at: str  "2026-12-11T15:32:11.134818+00:00"
+- `23:36:17`     .measurements.BAMLH0A0HYM2.calls_eligible: bool  false
+- `23:36:17`     .measurements.BAMLH0A0HYM2.changes: dict[4]  
+- `23:36:17`     .measurements.BAMLH0A0HYM2.definition: dict[15]  
+- `23:36:17`     .measurements.BAMLH0A0HYM2.evidence: dict[2]  
+- `23:36:17`     .measurements.BAMLH0A0HYM2.execution_eligible: bool  false
+- `23:36:17`     .measurements.BAMLH0A0HYM2.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.BAMLH0A0HYM2.forecast_eligible: bool  false
+- `23:36:17`     .measurements.BAMLH0A0HYM2.frequency: str  "D"
+- `23:36:17`     .measurements.BAMLH0A0HYM2.history: list[794]  
+- `23:36:17`       first: {"date": "2023-12-12", "source_row_index": 793, "value_decimal": "3.76"}
+- `23:36:17`     .measurements.BAMLH0A0HYM2.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.BAMLH0A0HYM2.label: str  "ICE BofA US High Yield Index Option-Adjusted Spread"
+- `23:36:17`     .measurements.BAMLH0A0HYM2.last_observed_value: str  "3.76"
+- `23:36:17`     .measurements.BAMLH0A0HYM2.observation_date: str  "2026-12-10"
+- `23:36:17`     .measurements.BAMLH0A0HYM2.provider_updated_at: str  "2026-12-11 08:09:34-06"
+- `23:36:17`     .measurements.BAMLH0A0HYM2.quality: dict[3]  
+- `23:36:17`     .measurements.BAMLH0A0HYM2.reason: NoneType  null
+- `23:36:17`     .measurements.BAMLH0A0HYM2.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.BAMLH0A0HYM2.series_id: str  "BAMLH0A0HYM2"
+- `23:36:17`     .measurements.BAMLH0A0HYM2.sizing_eligible: bool  false
+- `23:36:17`     .measurements.BAMLH0A0HYM2.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.BAMLH0A0HYM2.source_replay: dict[3]  
+- `23:36:17`     .measurements.BAMLH0A0HYM2.source_row_index: int  0
+- `23:36:17`     .measurements.BAMLH0A0HYM2.unit: str  "Percent"
+- `23:36:17`     .measurements.BAMLH0A0HYM2.value: float  3.76
+- `23:36:17`     .measurements.BAMLH0A0HYM2.value_decimal: str  "3.76"
+- `23:36:17`     .measurements.BAMLH0A0HYM2.vintage: dict[3]  
+- `23:36:17`   .measurements.BAMLH0A1HYBB: dict[27]  
+- `23:36:17`     .measurements.BAMLH0A1HYBB.acquired_at: str  "2026-12-11T15:36:54.906182+00:00"
+- `23:36:17`     .measurements.BAMLH0A1HYBB.calls_eligible: bool  false
+- `23:36:17`     .measurements.BAMLH0A1HYBB.changes: dict[4]  
+- `23:36:17`     .measurements.BAMLH0A1HYBB.definition: dict[15]  
+- `23:36:17`     .measurements.BAMLH0A1HYBB.evidence: dict[2]  
+- `23:36:17`     .measurements.BAMLH0A1HYBB.execution_eligible: bool  false
+- `23:36:17`     .measurements.BAMLH0A1HYBB.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.BAMLH0A1HYBB.forecast_eligible: bool  false
+- `23:36:17`     .measurements.BAMLH0A1HYBB.frequency: str  "D"
+- `23:36:17`     .measurements.BAMLH0A1HYBB.history: list[794]  
+- `23:36:17`       first: {"date": "2023-12-12", "source_row_index": 793, "value_decimal": "2.33"}
+- `23:36:17`     .measurements.BAMLH0A1HYBB.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.BAMLH0A1HYBB.label: str  "ICE BofA BB US High Yield Index Option-Adjusted Spread"
+- `23:36:17`     .measurements.BAMLH0A1HYBB.last_observed_value: str  "2.27"
+- `23:36:17`     .measurements.BAMLH0A1HYBB.observation_date: str  "2026-12-10"
+- `23:36:17`     .measurements.BAMLH0A1HYBB.provider_updated_at: str  "2026-12-11 08:09:35-06"
+- `23:36:17`     .measurements.BAMLH0A1HYBB.quality: dict[3]  
+- `23:36:17`     .measurements.BAMLH0A1HYBB.reason: NoneType  null
+- `23:36:17`     .measurements.BAMLH0A1HYBB.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.BAMLH0A1HYBB.series_id: str  "BAMLH0A1HYBB"
+- `23:36:17`     .measurements.BAMLH0A1HYBB.sizing_eligible: bool  false
+- `23:36:17`     .measurements.BAMLH0A1HYBB.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.BAMLH0A1HYBB.source_replay: dict[3]  
+- `23:36:17`     .measurements.BAMLH0A1HYBB.source_row_index: int  0
+- `23:36:17`     .measurements.BAMLH0A1HYBB.unit: str  "Percent"
+- `23:36:17`     .measurements.BAMLH0A1HYBB.value: float  2.27
+- `23:36:17`     .measurements.BAMLH0A1HYBB.value_decimal: str  "2.27"
+- `23:36:17`     .measurements.BAMLH0A1HYBB.vintage: dict[3]  
+- `23:36:17`   .measurements.BAMLH0A3HYC: dict[27]  
+- `23:36:17`     .measurements.BAMLH0A3HYC.acquired_at: str  "2026-12-11T15:32:16.574195+00:00"
+- `23:36:17`     .measurements.BAMLH0A3HYC.calls_eligible: bool  false
+- `23:36:17`     .measurements.BAMLH0A3HYC.changes: dict[4]  
+- `23:36:17`     .measurements.BAMLH0A3HYC.definition: dict[15]  
+- `23:36:17`     .measurements.BAMLH0A3HYC.evidence: dict[2]  
+- `23:36:17`     .measurements.BAMLH0A3HYC.execution_eligible: bool  false
+- `23:36:17`     .measurements.BAMLH0A3HYC.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.BAMLH0A3HYC.forecast_eligible: bool  false
+- `23:36:17`     .measurements.BAMLH0A3HYC.frequency: str  "D"
+- `23:36:17`     .measurements.BAMLH0A3HYC.history: list[794]  
+- `23:36:17`       first: {"date": "2023-12-12", "source_row_index": 793, "value_decimal": "9.54"}
+- `23:36:17`     .measurements.BAMLH0A3HYC.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.BAMLH0A3HYC.label: str  "ICE BofA CCC & Lower US High Yield Index Option-Adjusted Spread"
+- `23:36:17`     .measurements.BAMLH0A3HYC.last_observed_value: str  "13.81"
+- `23:36:17`     .measurements.BAMLH0A3HYC.observation_date: str  "2026-12-10"
+- `23:36:17`     .measurements.BAMLH0A3HYC.provider_updated_at: str  "2026-12-11 08:11:49-06"
+- `23:36:17`     .measurements.BAMLH0A3HYC.quality: dict[3]  
+- `23:36:17`     .measurements.BAMLH0A3HYC.reason: NoneType  null
+- `23:36:17`     .measurements.BAMLH0A3HYC.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.BAMLH0A3HYC.series_id: str  "BAMLH0A3HYC"
+- `23:36:17`     .measurements.BAMLH0A3HYC.sizing_eligible: bool  false
+- `23:36:17`     .measurements.BAMLH0A3HYC.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.BAMLH0A3HYC.source_replay: dict[3]  
+- `23:36:17`     .measurements.BAMLH0A3HYC.source_row_index: int  0
+- `23:36:17`     .measurements.BAMLH0A3HYC.unit: str  "Percent"
+- `23:36:17`     .measurements.BAMLH0A3HYC.value: float  13.81
+- `23:36:17`     .measurements.BAMLH0A3HYC.value_decimal: str  "13.81"
+- `23:36:17`     .measurements.BAMLH0A3HYC.vintage: dict[3]  
+- `23:36:17`   .measurements.DCPF3M: dict[27]  
+- `23:36:17`     .measurements.DCPF3M.acquired_at: str  "2026-12-11T15:32:48.723651+00:00"
+- `23:36:17`     .measurements.DCPF3M.calls_eligible: bool  false
+- `23:36:17`     .measurements.DCPF3M.changes: dict[4]  
+- `23:36:17`     .measurements.DCPF3M.definition: dict[15]  
+- `23:36:17`     .measurements.DCPF3M.evidence: dict[2]  
+- `23:36:17`     .measurements.DCPF3M.execution_eligible: bool  false
+- `23:36:17`     .measurements.DCPF3M.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.DCPF3M.forecast_eligible: bool  false
+- `23:36:17`     .measurements.DCPF3M.frequency: str  "D"
+- `23:36:17`     .measurements.DCPF3M.history: list[4000]  
+- `23:36:17`       first: {"date": "2011-08-11", "source_row_index": 3999, "value_decimal": "0.16"}
+- `23:36:17`     .measurements.DCPF3M.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.DCPF3M.label: str  "90-Day AA Financial Commercial Paper Interest Rate"
+- `23:36:17`     .measurements.DCPF3M.last_observed_value: str  "4.16"
+- `23:36:17`     .measurements.DCPF3M.observation_date: str  "2026-12-09"
+- `23:36:17`     .measurements.DCPF3M.provider_updated_at: str  "2026-12-10 15:16:32-06"
+- `23:36:17`     .measurements.DCPF3M.quality: dict[3]  
+- `23:36:17`     .measurements.DCPF3M.reason: NoneType  null
+- `23:36:17`     .measurements.DCPF3M.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.DCPF3M.series_id: str  "DCPF3M"
+- `23:36:17`     .measurements.DCPF3M.sizing_eligible: bool  false
+- `23:36:17`     .measurements.DCPF3M.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.DCPF3M.source_replay: dict[3]  
+- `23:36:17`     .measurements.DCPF3M.source_row_index: int  0
+- `23:36:17`     .measurements.DCPF3M.unit: str  "Percent"
+- `23:36:17`     .measurements.DCPF3M.value: float  4.16
+- `23:36:17`     .measurements.DCPF3M.value_decimal: str  "4.16"
+- `23:36:17`     .measurements.DCPF3M.vintage: dict[3]  
+- `23:36:17`   .measurements.DCPN3M: dict[27]  
+- `23:36:17`     .measurements.DCPN3M.acquired_at: str  "2026-12-11T15:36:32.421126+00:00"
+- `23:36:17`     .measurements.DCPN3M.calls_eligible: bool  false
+- `23:36:17`     .measurements.DCPN3M.changes: dict[0]  
+- `23:36:17`     .measurements.DCPN3M.definition: dict[15]  
+- `23:36:17`     .measurements.DCPN3M.evidence: dict[2]  
+- `23:36:17`     .measurements.DCPN3M.execution_eligible: bool  false
+- `23:36:17`     .measurements.DCPN3M.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.DCPN3M.forecast_eligible: bool  false
+- `23:36:17`     .measurements.DCPN3M.frequency: str  "D"
+- `23:36:17`     .measurements.DCPN3M.history: list[4000]  
+- `23:36:17`       first: {"date": "2011-07-27", "source_row_index": 3999, "value_decimal": null}
+- `23:36:17`     .measurements.DCPN3M.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.DCPN3M.label: str  "90-Day AA Nonfinancial Commercial Paper Interest Rate"
+- `23:36:17`     .measurements.DCPN3M.last_observed_value: str  "4.29"
+- `23:36:17`     .measurements.DCPN3M.observation_date: str  "2026-11-24"
+- `23:36:17`     .measurements.DCPN3M.provider_updated_at: str  "2026-11-25 15:16:33-06"
+- `23:36:17`     .measurements.DCPN3M.quality: dict[3]  
+- `23:36:17`     .measurements.DCPN3M.reason: NoneType  null
+- `23:36:17`     .measurements.DCPN3M.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.DCPN3M.series_id: str  "DCPN3M"
+- `23:36:17`     .measurements.DCPN3M.sizing_eligible: bool  false
+- `23:36:17`     .measurements.DCPN3M.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.DCPN3M.source_replay: dict[3]  
+- `23:36:17`     .measurements.DCPN3M.source_row_index: int  0
+- `23:36:17`     .measurements.DCPN3M.unit: str  "Percent"
+- `23:36:17`     .measurements.DCPN3M.value: NoneType  null
+- `23:36:17`     .measurements.DCPN3M.value_decimal: NoneType  null
+- `23:36:17`     .measurements.DCPN3M.vintage: dict[3]  
+- `23:36:17`   .measurements.DFF: dict[27]  
+- `23:36:17`     .measurements.DFF.acquired_at: str  "2026-12-11T15:32:52.950442+00:00"
+- `23:36:17`     .measurements.DFF.calls_eligible: bool  false
+- `23:36:17`     .measurements.DFF.changes: dict[4]  
+- `23:36:17`     .measurements.DFF.definition: dict[15]  
+- `23:36:17`     .measurements.DFF.evidence: dict[2]  
+- `23:36:17`     .measurements.DFF.execution_eligible: bool  false
+- `23:36:17`     .measurements.DFF.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.DFF.forecast_eligible: bool  false
+- `23:36:17`     .measurements.DFF.frequency: str  "D"
+- `23:36:17`     .measurements.DFF.history: list[4000]  
+- `23:36:17`       first: {"date": "2015-12-28", "source_row_index": 3999, "value_decimal": "0.36"}
+- `23:36:17`     .measurements.DFF.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.DFF.label: str  "Federal Funds Effective Rate"
+- `23:36:17`     .measurements.DFF.last_observed_value: str  "3.89"
+- `23:36:17`     .measurements.DFF.observation_date: str  "2026-12-09"
+- `23:36:17`     .measurements.DFF.provider_updated_at: str  "2026-12-10 15:16:33-06"
+- `23:36:17`     .measurements.DFF.quality: dict[3]  
+- `23:36:17`     .measurements.DFF.reason: NoneType  null
+- `23:36:17`     .measurements.DFF.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.DFF.series_id: str  "DFF"
+- `23:36:17`     .measurements.DFF.sizing_eligible: bool  false
+- `23:36:17`     .measurements.DFF.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.DFF.source_replay: dict[3]  
+- `23:36:17`     .measurements.DFF.source_row_index: int  0
+- `23:36:17`     .measurements.DFF.unit: str  "Percent"
+- `23:36:17`     .measurements.DFF.value: float  3.89
+- `23:36:17`     .measurements.DFF.value_decimal: str  "3.89"
+- `23:36:17`     .measurements.DFF.vintage: dict[3]  
+- `23:36:17`   .measurements.DGS10: dict[27]  
+- `23:36:17`     .measurements.DGS10.acquired_at: str  "2026-12-11T15:32:54.228038+00:00"
+- `23:36:17`     .measurements.DGS10.calls_eligible: bool  false
+- `23:36:17`     .measurements.DGS10.changes: dict[4]  
+- `23:36:17`     .measurements.DGS10.definition: dict[15]  
+- `23:36:17`     .measurements.DGS10.evidence: dict[2]  
+- `23:36:17`     .measurements.DGS10.execution_eligible: bool  false
+- `23:36:17`     .measurements.DGS10.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.DGS10.forecast_eligible: bool  false
+- `23:36:17`     .measurements.DGS10.frequency: str  "D"
+- `23:36:17`     .measurements.DGS10.history: list[4000]  
+- `23:36:17`       first: {"date": "2011-08-11", "source_row_index": 3999, "value_decimal": "2.34"}
+- `23:36:17`     .measurements.DGS10.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.DGS10.label: str  "Market Yield on U.S. Treasury Securities at 10-Year Constant Maturity, Quoted on an Investment Basis"
+- `23:36:17`     .measurements.DGS10.last_observed_value: str  "4.92"
+- `23:36:17`     .measurements.DGS10.observation_date: str  "2026-12-09"
+- `23:36:17`     .measurements.DGS10.provider_updated_at: str  "2026-12-10 15:16:34-06"
+- `23:36:17`     .measurements.DGS10.quality: dict[3]  
+- `23:36:17`     .measurements.DGS10.reason: NoneType  null
+- `23:36:17`     .measurements.DGS10.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.DGS10.series_id: str  "DGS10"
+- `23:36:17`     .measurements.DGS10.sizing_eligible: bool  false
+- `23:36:17`     .measurements.DGS10.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.DGS10.source_replay: dict[3]  
+- `23:36:17`     .measurements.DGS10.source_row_index: int  0
+- `23:36:17`     .measurements.DGS10.unit: str  "Percent"
+- `23:36:17`     .measurements.DGS10.value: float  4.92
+- `23:36:17`     .measurements.DGS10.value_decimal: str  "4.92"
+- `23:36:17`     .measurements.DGS10.vintage: dict[3]  
+- `23:36:17`   .measurements.DGS2: dict[27]  
+- `23:36:17`     .measurements.DGS2.acquired_at: str  "2026-12-11T15:36:35.538499+00:00"
+- `23:36:17`     .measurements.DGS2.calls_eligible: bool  false
+- `23:36:17`     .measurements.DGS2.changes: dict[4]  
+- `23:36:17`     .measurements.DGS2.definition: dict[15]  
+- `23:36:17`     .measurements.DGS2.evidence: dict[2]  
+- `23:36:17`     .measurements.DGS2.execution_eligible: bool  false
+- `23:36:17`     .measurements.DGS2.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.DGS2.forecast_eligible: bool  false
+- `23:36:17`     .measurements.DGS2.frequency: str  "D"
+- `23:36:17`     .measurements.DGS2.history: list[4000]  
+- `23:36:17`       first: {"date": "2011-08-11", "source_row_index": 3999, "value_decimal": "0.19"}
+- `23:36:17`     .measurements.DGS2.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.DGS2.label: str  "Market Yield on U.S. Treasury Securities at 2-Year Constant Maturity, Quoted on an Investment Basis"
+- `23:36:17`     .measurements.DGS2.last_observed_value: str  "4.78"
+- `23:36:17`     .measurements.DGS2.observation_date: str  "2026-12-09"
+- `23:36:17`     .measurements.DGS2.provider_updated_at: str  "2026-12-10 15:16:33-06"
+- `23:36:17`     .measurements.DGS2.quality: dict[3]  
+- `23:36:17`     .measurements.DGS2.reason: NoneType  null
+- `23:36:17`     .measurements.DGS2.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.DGS2.series_id: str  "DGS2"
+- `23:36:17`     .measurements.DGS2.sizing_eligible: bool  false
+- `23:36:17`     .measurements.DGS2.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.DGS2.source_replay: dict[3]  
+- `23:36:17`     .measurements.DGS2.source_row_index: int  0
+- `23:36:17`     .measurements.DGS2.unit: str  "Percent"
+- `23:36:17`     .measurements.DGS2.value: float  4.78
+- `23:36:17`     .measurements.DGS2.value_decimal: str  "4.78"
+- `23:36:17`     .measurements.DGS2.vintage: dict[3]  
+- `23:36:17`   .measurements.DTB3: dict[27]  
+- `23:36:17`     .measurements.DTB3.acquired_at: str  "2026-12-11T15:33:10.682561+00:00"
+- `23:36:17`     .measurements.DTB3.calls_eligible: bool  false
+- `23:36:17`     .measurements.DTB3.changes: dict[4]  
+- `23:36:17`     .measurements.DTB3.definition: dict[15]  
+- `23:36:17`     .measurements.DTB3.evidence: dict[2]  
+- `23:36:17`     .measurements.DTB3.execution_eligible: bool  false
+- `23:36:17`     .measurements.DTB3.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.DTB3.forecast_eligible: bool  false
+- `23:36:17`     .measurements.DTB3.frequency: str  "D"
+- `23:36:17`     .measurements.DTB3.history: list[4000]  
+- `23:36:17`       first: {"date": "2011-08-11", "source_row_index": 3999, "value_decimal": "0.03"}
+- `23:36:17`     .measurements.DTB3.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.DTB3.label: str  "3-Month Treasury Bill Secondary Market Rate, Discount Basis"
+- `23:36:17`     .measurements.DTB3.last_observed_value: str  "4.26"
+- `23:36:17`     .measurements.DTB3.observation_date: str  "2026-12-09"
+- `23:36:17`     .measurements.DTB3.provider_updated_at: str  "2026-12-10 15:16:39-06"
+- `23:36:17`     .measurements.DTB3.quality: dict[3]  
+- `23:36:17`     .measurements.DTB3.reason: NoneType  null
+- `23:36:17`     .measurements.DTB3.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.DTB3.series_id: str  "DTB3"
+- `23:36:17`     .measurements.DTB3.sizing_eligible: bool  false
+- `23:36:17`     .measurements.DTB3.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.DTB3.source_replay: dict[3]  
+- `23:36:17`     .measurements.DTB3.source_row_index: int  0
+- `23:36:17`     .measurements.DTB3.unit: str  "Percent"
+- `23:36:17`     .measurements.DTB3.value: float  4.26
+- `23:36:17`     .measurements.DTB3.value_decimal: str  "4.26"
+- `23:36:17`     .measurements.DTB3.vintage: dict[3]  
+- `23:36:17`   .measurements.DTWEXBGS: dict[27]  
+- `23:36:17`     .measurements.DTWEXBGS.acquired_at: str  "2026-12-11T15:33:15.453435+00:00"
+- `23:36:17`     .measurements.DTWEXBGS.calls_eligible: bool  false
+- `23:36:17`     .measurements.DTWEXBGS.changes: dict[4]  
+- `23:36:17`     .measurements.DTWEXBGS.definition: dict[15]  
+- `23:36:17`     .measurements.DTWEXBGS.evidence: dict[2]  
+- `23:36:17`     .measurements.DTWEXBGS.execution_eligible: bool  false
+- `23:36:17`     .measurements.DTWEXBGS.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.DTWEXBGS.forecast_eligible: bool  false
+- `23:36:17`     .measurements.DTWEXBGS.frequency: str  "D"
+- `23:36:17`     .measurements.DTWEXBGS.history: list[4000]  
+- `23:36:17`       first: {"date": "2011-08-08", "source_row_index": 3999, "value_decimal": "87.1873"}
+- `23:36:17`     .measurements.DTWEXBGS.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.DTWEXBGS.label: str  "Nominal Broad U.S. Dollar Index"
+- `23:36:17`     .measurements.DTWEXBGS.last_observed_value: str  "124.5892"
+- `23:36:17`     .measurements.DTWEXBGS.observation_date: str  "2026-12-04"
+- `23:36:17`     .measurements.DTWEXBGS.provider_updated_at: str  "2026-12-07 15:16:47-06"
+- `23:36:17`     .measurements.DTWEXBGS.quality: dict[3]  
+- `23:36:17`     .measurements.DTWEXBGS.reason: NoneType  null
+- `23:36:17`     .measurements.DTWEXBGS.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.DTWEXBGS.series_id: str  "DTWEXBGS"
+- `23:36:17`     .measurements.DTWEXBGS.sizing_eligible: bool  false
+- `23:36:17`     .measurements.DTWEXBGS.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.DTWEXBGS.source_replay: dict[3]  
+- `23:36:17`     .measurements.DTWEXBGS.source_row_index: int  0
+- `23:36:17`     .measurements.DTWEXBGS.unit: str  "Index Jan 2006=100"
+- `23:36:17`     .measurements.DTWEXBGS.value: float  124.5892
+- `23:36:17`     .measurements.DTWEXBGS.value_decimal: str  "124.5892"
+- `23:36:17`     .measurements.DTWEXBGS.vintage: dict[3]  
+- `23:36:17`   .measurements.IORB: dict[27]  
+- `23:36:17`     .measurements.IORB.acquired_at: str  "2026-12-11T15:33:51.514924+00:00"
+- `23:36:17`     .measurements.IORB.calls_eligible: bool  false
+- `23:36:17`     .measurements.IORB.changes: dict[4]  
+- `23:36:17`     .measurements.IORB.definition: dict[15]  
+- `23:36:17`     .measurements.IORB.evidence: dict[2]  
+- `23:36:17`     .measurements.IORB.execution_eligible: bool  false
+- `23:36:17`     .measurements.IORB.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.IORB.forecast_eligible: bool  false
+- `23:36:17`     .measurements.IORB.frequency: str  "D"
+- `23:36:17`     .measurements.IORB.history: list[1962]  
+- `23:36:17`       first: {"date": "2021-07-29", "source_row_index": 1961, "value_decimal": "0.15"}
+- `23:36:17`     .measurements.IORB.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.IORB.label: str  "Interest Rate on Reserve Balances (IORB Rate)"
+- `23:36:17`     .measurements.IORB.last_observed_value: str  "4.15"
+- `23:36:17`     .measurements.IORB.observation_date: str  "2026-12-11"
+- `23:36:17`     .measurements.IORB.provider_updated_at: str  "2026-12-10 15:31:34-06"
+- `23:36:17`     .measurements.IORB.quality: dict[3]  
+- `23:36:17`     .measurements.IORB.reason: NoneType  null
+- `23:36:17`     .measurements.IORB.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.IORB.series_id: str  "IORB"
+- `23:36:17`     .measurements.IORB.sizing_eligible: bool  false
+- `23:36:17`     .measurements.IORB.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.IORB.source_replay: dict[3]  
+- `23:36:17`     .measurements.IORB.source_row_index: int  0
+- `23:36:17`     .measurements.IORB.unit: str  "Percent"
+- `23:36:17`     .measurements.IORB.value: float  4.15
+- `23:36:17`     .measurements.IORB.value_decimal: str  "4.15"
+- `23:36:17`     .measurements.IORB.vintage: dict[3]  
+- `23:36:17`   .measurements.NFCI: dict[27]  
+- `23:36:17`     .measurements.NFCI.acquired_at: str  "2026-12-11T15:34:19.385968+00:00"
+- `23:36:17`     .measurements.NFCI.calls_eligible: bool  false
+- `23:36:17`     .measurements.NFCI.changes: dict[4]  
+- `23:36:17`     .measurements.NFCI.definition: dict[15]  
+- `23:36:17`     .measurements.NFCI.evidence: dict[2]  
+- `23:36:17`     .measurements.NFCI.execution_eligible: bool  false
+- `23:36:17`     .measurements.NFCI.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.NFCI.forecast_eligible: bool  false
+- `23:36:17`     .measurements.NFCI.frequency: str  "W"
+- `23:36:17`     .measurements.NFCI.history: list[2918]  
+- `23:36:17`       first: {"date": "1971-01-08", "source_row_index": 2917, "value_decimal": "0.608"}
+- `23:36:17`     .measurements.NFCI.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.NFCI.label: str  "Chicago Fed National Financial Conditions Index"
+- `23:36:17`     .measurements.NFCI.last_observed_value: str  "-0.422"
+- `23:36:17`     .measurements.NFCI.observation_date: str  "2026-12-04"
+- `23:36:17`     .measurements.NFCI.provider_updated_at: str  "2026-12-09 09:58:28-06"
+- `23:36:17`     .measurements.NFCI.quality: dict[3]  
+- `23:36:17`     .measurements.NFCI.reason: NoneType  null
+- `23:36:17`     .measurements.NFCI.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.NFCI.series_id: str  "NFCI"
+- `23:36:17`     .measurements.NFCI.sizing_eligible: bool  false
+- `23:36:17`     .measurements.NFCI.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.NFCI.source_replay: dict[3]  
+- `23:36:17`     .measurements.NFCI.source_row_index: int  0
+- `23:36:17`     .measurements.NFCI.unit: str  "Index"
+- `23:36:17`     .measurements.NFCI.value: float  -0.422
+- `23:36:17`     .measurements.NFCI.value_decimal: str  "-0.422"
+- `23:36:17`     .measurements.NFCI.vintage: dict[3]  
+- `23:36:17`   .measurements.RRPONTSYD: dict[27]  
+- `23:36:17`     .measurements.RRPONTSYD.acquired_at: str  "2026-12-11T15:34:47.470003+00:00"
+- `23:36:17`     .measurements.RRPONTSYD.calls_eligible: bool  false
+- `23:36:17`     .measurements.RRPONTSYD.changes: dict[4]  
+- `23:36:17`     .measurements.RRPONTSYD.definition: dict[15]  
+- `23:36:17`     .measurements.RRPONTSYD.evidence: dict[2]  
+- `23:36:17`     .measurements.RRPONTSYD.execution_eligible: bool  false
+- `23:36:17`     .measurements.RRPONTSYD.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.RRPONTSYD.forecast_eligible: bool  false
+- `23:36:17`     .measurements.RRPONTSYD.frequency: str  "D"
+- `23:36:17`     .measurements.RRPONTSYD.history: list[4000]  
+- `23:36:17`       first: {"date": "2011-08-12", "source_row_index": 3999, "value_decimal": null}
+- `23:36:17`     .measurements.RRPONTSYD.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.RRPONTSYD.label: str  "Overnight Reverse Repurchase Agreements: Treasury Securities Sold by the Federal Reserve in the Temporary Open Market Operations"
+- `23:36:17`     .measurements.RRPONTSYD.last_observed_value: str  "2.645"
+- `23:36:17`     .measurements.RRPONTSYD.observation_date: str  "2026-12-10"
+- `23:36:17`     .measurements.RRPONTSYD.provider_updated_at: str  "2026-12-10 13:02:35-06"
+- `23:36:17`     .measurements.RRPONTSYD.quality: dict[3]  
+- `23:36:17`     .measurements.RRPONTSYD.reason: NoneType  null
+- `23:36:17`     .measurements.RRPONTSYD.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.RRPONTSYD.series_id: str  "RRPONTSYD"
+- `23:36:17`     .measurements.RRPONTSYD.sizing_eligible: bool  false
+- `23:36:17`     .measurements.RRPONTSYD.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.RRPONTSYD.source_replay: dict[3]  
+- `23:36:17`     .measurements.RRPONTSYD.source_row_index: int  0
+- `23:36:17`     .measurements.RRPONTSYD.unit: str  "Billions of US Dollars"
+- `23:36:17`     .measurements.RRPONTSYD.value: float  2.645
+- `23:36:17`     .measurements.RRPONTSYD.value_decimal: str  "2.645"
+- `23:36:17`     .measurements.RRPONTSYD.vintage: dict[3]  
+- `23:36:17`   .measurements.SOFR: dict[27]  
+- `23:36:17`     .measurements.SOFR.acquired_at: str  "2026-12-11T15:34:53.221742+00:00"
+- `23:36:17`     .measurements.SOFR.calls_eligible: bool  false
+- `23:36:17`     .measurements.SOFR.changes: dict[4]  
+- `23:36:17`     .measurements.SOFR.definition: dict[14]  
+- `23:36:17`     .measurements.SOFR.evidence: dict[2]  
+- `23:36:17`     .measurements.SOFR.execution_eligible: bool  false
+- `23:36:17`     .measurements.SOFR.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.SOFR.forecast_eligible: bool  false
+- `23:36:17`     .measurements.SOFR.frequency: str  "D"
+- `23:36:17`     .measurements.SOFR.history: list[2268]  
+- `23:36:17`       first: {"date": "2018-04-03", "source_row_index": 2267, "value_decimal": "1.83"}
+- `23:36:17`     .measurements.SOFR.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.SOFR.label: str  "Secured Overnight Financing Rate"
+- `23:36:17`     .measurements.SOFR.last_observed_value: str  "4.15"
+- `23:36:17`     .measurements.SOFR.observation_date: str  "2026-12-10"
+- `23:36:17`     .measurements.SOFR.provider_updated_at: str  "2026-12-11 07:02:24-06"
+- `23:36:17`     .measurements.SOFR.quality: dict[3]  
+- `23:36:17`     .measurements.SOFR.reason: NoneType  null
+- `23:36:17`     .measurements.SOFR.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.SOFR.series_id: str  "SOFR"
+- `23:36:17`     .measurements.SOFR.sizing_eligible: bool  false
+- `23:36:17`     .measurements.SOFR.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.SOFR.source_replay: dict[3]  
+- `23:36:17`     .measurements.SOFR.source_row_index: int  0
+- `23:36:17`     .measurements.SOFR.unit: str  "Percent"
+- `23:36:17`     .measurements.SOFR.value: float  4.15
+- `23:36:17`     .measurements.SOFR.value_decimal: str  "4.15"
+- `23:36:17`     .measurements.SOFR.vintage: dict[3]  
+- `23:36:17`   .measurements.STLFSI4: dict[27]  
+- `23:36:17`     .measurements.STLFSI4.acquired_at: str  "2026-12-11T15:34:59.512150+00:00"
+- `23:36:17`     .measurements.STLFSI4.calls_eligible: bool  false
+- `23:36:17`     .measurements.STLFSI4.changes: dict[4]  
+- `23:36:17`     .measurements.STLFSI4.definition: dict[15]  
+- `23:36:17`     .measurements.STLFSI4.evidence: dict[2]  
+- `23:36:17`     .measurements.STLFSI4.execution_eligible: bool  false
+- `23:36:17`     .measurements.STLFSI4.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.STLFSI4.forecast_eligible: bool  false
+- `23:36:17`     .measurements.STLFSI4.frequency: str  "W"
+- `23:36:17`     .measurements.STLFSI4.history: list[1719]  
+- `23:36:17`       first: {"date": "1993-12-31", "source_row_index": 1718, "value_decimal": "-0.287"}
+- `23:36:17`     .measurements.STLFSI4.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.STLFSI4.label: str  "St. Louis Fed Financial Stress Index"
+- `23:36:17`     .measurements.STLFSI4.last_observed_value: str  "-0.4519"
+- `23:36:17`     .measurements.STLFSI4.observation_date: str  "2026-12-04"
+- `23:36:17`     .measurements.STLFSI4.provider_updated_at: str  "2026-12-09 11:42:26-06"
+- `23:36:17`     .measurements.STLFSI4.quality: dict[3]  
+- `23:36:17`     .measurements.STLFSI4.reason: NoneType  null
+- `23:36:17`     .measurements.STLFSI4.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.STLFSI4.series_id: str  "STLFSI4"
+- `23:36:17`     .measurements.STLFSI4.sizing_eligible: bool  false
+- `23:36:17`     .measurements.STLFSI4.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.STLFSI4.source_replay: dict[3]  
+- `23:36:17`     .measurements.STLFSI4.source_row_index: int  0
+- `23:36:17`     .measurements.STLFSI4.unit: str  "Index"
+- `23:36:17`     .measurements.STLFSI4.value: float  -0.4519
+- `23:36:17`     .measurements.STLFSI4.value_decimal: str  "-0.4519"
+- `23:36:17`     .measurements.STLFSI4.vintage: dict[3]  
+- `23:36:17`   .measurements.VIXCLS: dict[27]  
+- `23:36:17`     .measurements.VIXCLS.acquired_at: str  "2026-12-11T15:36:31.676491+00:00"
+- `23:36:17`     .measurements.VIXCLS.calls_eligible: bool  false
+- `23:36:17`     .measurements.VIXCLS.changes: dict[4]  
+- `23:36:17`     .measurements.VIXCLS.definition: dict[15]  
+- `23:36:17`     .measurements.VIXCLS.evidence: dict[2]  
+- `23:36:17`     .measurements.VIXCLS.execution_eligible: bool  false
+- `23:36:17`     .measurements.VIXCLS.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.VIXCLS.forecast_eligible: bool  false
+- `23:36:17`     .measurements.VIXCLS.frequency: str  "D"
+- `23:36:17`     .measurements.VIXCLS.history: list[4000]  
+- `23:36:17`       first: {"date": "2011-08-12", "source_row_index": 3999, "value_decimal": "36.36"}
+- `23:36:17`     .measurements.VIXCLS.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.VIXCLS.label: str  "CBOE Volatility Index: VIX"
+- `23:36:17`     .measurements.VIXCLS.last_observed_value: str  "26.23"
+- `23:36:17`     .measurements.VIXCLS.observation_date: str  "2026-12-10"
+- `23:36:17`     .measurements.VIXCLS.provider_updated_at: str  "2026-12-11 08:37:31-06"
+- `23:36:17`     .measurements.VIXCLS.quality: dict[3]  
+- `23:36:17`     .measurements.VIXCLS.reason: NoneType  null
+- `23:36:17`     .measurements.VIXCLS.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.VIXCLS.series_id: str  "VIXCLS"
+- `23:36:17`     .measurements.VIXCLS.sizing_eligible: bool  false
+- `23:36:17`     .measurements.VIXCLS.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.VIXCLS.source_replay: dict[3]  
+- `23:36:17`     .measurements.VIXCLS.source_row_index: int  0
+- `23:36:17`     .measurements.VIXCLS.unit: str  "Index"
+- `23:36:17`     .measurements.VIXCLS.value: float  26.23
+- `23:36:17`     .measurements.VIXCLS.value_decimal: str  "26.23"
+- `23:36:17`     .measurements.VIXCLS.vintage: dict[3]  
+- `23:36:17`   .measurements.VXVCLS: dict[27]  
+- `23:36:17`     .measurements.VXVCLS.acquired_at: str  "2026-12-11T15:36:34.742400+00:00"
+- `23:36:17`     .measurements.VXVCLS.calls_eligible: bool  false
+- `23:36:17`     .measurements.VXVCLS.changes: dict[4]  
+- `23:36:17`     .measurements.VXVCLS.definition: dict[15]  
+- `23:36:17`     .measurements.VXVCLS.evidence: dict[2]  
+- `23:36:17`     .measurements.VXVCLS.execution_eligible: bool  false
+- `23:36:17`     .measurements.VXVCLS.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.VXVCLS.forecast_eligible: bool  false
+- `23:36:17`     .measurements.VXVCLS.frequency: str  "D"
+- `23:36:17`     .measurements.VXVCLS.history: list[4000]  
+- `23:36:17`       first: {"date": "2011-08-11", "source_row_index": 3999, "value_decimal": "33.82"}
+- `23:36:17`     .measurements.VXVCLS.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.VXVCLS.label: str  "CBOE S&P 500 3-Month Volatility Index"
+- `23:36:17`     .measurements.VXVCLS.last_observed_value: str  "25.83"
+- `23:36:17`     .measurements.VXVCLS.observation_date: str  "2026-12-10"
+- `23:36:17`     .measurements.VXVCLS.provider_updated_at: str  "2026-12-11 08:37:34-06"
+- `23:36:17`     .measurements.VXVCLS.quality: dict[3]  
+- `23:36:17`     .measurements.VXVCLS.reason: NoneType  null
+- `23:36:17`     .measurements.VXVCLS.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.VXVCLS.series_id: str  "VXVCLS"
+- `23:36:17`     .measurements.VXVCLS.sizing_eligible: bool  false
+- `23:36:17`     .measurements.VXVCLS.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.VXVCLS.source_replay: dict[3]  
+- `23:36:17`     .measurements.VXVCLS.source_row_index: int  0
+- `23:36:17`     .measurements.VXVCLS.unit: str  "Index"
+- `23:36:17`     .measurements.VXVCLS.value: float  25.83
+- `23:36:17`     .measurements.VXVCLS.value_decimal: str  "25.83"
+- `23:36:17`     .measurements.VXVCLS.vintage: dict[3]  
+- `23:36:17`   .measurements.WALCL: dict[27]  
+- `23:36:17`     .measurements.WALCL.acquired_at: str  "2026-12-11T15:35:38.600838+00:00"
+- `23:36:17`     .measurements.WALCL.calls_eligible: bool  false
+- `23:36:17`     .measurements.WALCL.changes: dict[4]  
+- `23:36:17`     .measurements.WALCL.definition: dict[15]  
+- `23:36:17`     .measurements.WALCL.evidence: dict[2]  
+- `23:36:17`     .measurements.WALCL.execution_eligible: bool  false
+- `23:36:17`     .measurements.WALCL.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.WALCL.forecast_eligible: bool  false
+- `23:36:17`     .measurements.WALCL.frequency: str  "W"
+- `23:36:17`     .measurements.WALCL.history: list[1252]  
+- `23:36:17`       first: {"date": "2002-12-18", "source_row_index": 1251, "value_decimal": "719542"}
+- `23:36:17`     .measurements.WALCL.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.WALCL.label: str  "Assets: Total Assets: Total Assets (Less Eliminations from Consolidation): Wednesday Level"
+- `23:36:17`     .measurements.WALCL.last_observed_value: str  "6743107"
+- `23:36:17`     .measurements.WALCL.observation_date: str  "2026-12-09"
+- `23:36:17`     .measurements.WALCL.provider_updated_at: str  "2026-12-10 15:33:06-06"
+- `23:36:17`     .measurements.WALCL.quality: dict[3]  
+- `23:36:17`     .measurements.WALCL.reason: NoneType  null
+- `23:36:17`     .measurements.WALCL.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.WALCL.series_id: str  "WALCL"
+- `23:36:17`     .measurements.WALCL.sizing_eligible: bool  false
+- `23:36:17`     .measurements.WALCL.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.WALCL.source_replay: dict[3]  
+- `23:36:17`     .measurements.WALCL.source_row_index: int  0
+- `23:36:17`     .measurements.WALCL.unit: str  "Millions of U.S. Dollars"
+- `23:36:17`     .measurements.WALCL.value: float  6743107.0
+- `23:36:17`     .measurements.WALCL.value_decimal: str  "6743107"
+- `23:36:17`     .measurements.WALCL.vintage: dict[3]  
+- `23:36:17`   .measurements.WRESBAL: dict[27]  
+- `23:36:17`     .measurements.WRESBAL.acquired_at: str  "2026-12-11T15:36:04.693893+00:00"
+- `23:36:17`     .measurements.WRESBAL.calls_eligible: bool  false
+- `23:36:17`     .measurements.WRESBAL.changes: dict[4]  
+- `23:36:17`     .measurements.WRESBAL.definition: dict[15]  
+- `23:36:17`     .measurements.WRESBAL.evidence: dict[2]  
+- `23:36:17`     .measurements.WRESBAL.execution_eligible: bool  false
+- `23:36:17`     .measurements.WRESBAL.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.WRESBAL.forecast_eligible: bool  false
+- `23:36:17`     .measurements.WRESBAL.frequency: str  "W"
+- `23:36:17`     .measurements.WRESBAL.history: list[2241]  
+- `23:36:17`       first: {"date": "1984-01-04", "source_row_index": 2240, "value_decimal": null}
+- `23:36:17`     .measurements.WRESBAL.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.WRESBAL.label: str  "Liabilities and Capital: Other Factors Draining Reserve Balances: Reserve Balances with Federal Reserve Banks: Week Average"
+- `23:36:17`     .measurements.WRESBAL.last_observed_value: str  "2992295"
+- `23:36:17`     .measurements.WRESBAL.observation_date: str  "2026-12-09"
+- `23:36:17`     .measurements.WRESBAL.provider_updated_at: str  "2026-12-10 15:32:29-06"
+- `23:36:17`     .measurements.WRESBAL.quality: dict[3]  
+- `23:36:17`     .measurements.WRESBAL.reason: NoneType  null
+- `23:36:17`     .measurements.WRESBAL.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.WRESBAL.series_id: str  "WRESBAL"
+- `23:36:17`     .measurements.WRESBAL.sizing_eligible: bool  false
+- `23:36:17`     .measurements.WRESBAL.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.WRESBAL.source_replay: dict[3]  
+- `23:36:17`     .measurements.WRESBAL.source_row_index: int  0
+- `23:36:17`     .measurements.WRESBAL.unit: str  "Millions of U.S. Dollars"
+- `23:36:17`     .measurements.WRESBAL.value: float  2992295.0
+- `23:36:17`     .measurements.WRESBAL.value_decimal: str  "2992295"
+- `23:36:17`     .measurements.WRESBAL.vintage: dict[3]  
+- `23:36:17`   .measurements.WTREGEN: dict[27]  
+- `23:36:17`     .measurements.WTREGEN.acquired_at: str  "2026-12-11T15:36:10.004169+00:00"
+- `23:36:17`     .measurements.WTREGEN.calls_eligible: bool  false
+- `23:36:17`     .measurements.WTREGEN.changes: dict[4]  
+- `23:36:17`     .measurements.WTREGEN.definition: dict[15]  
+- `23:36:17`     .measurements.WTREGEN.evidence: dict[2]  
+- `23:36:17`     .measurements.WTREGEN.execution_eligible: bool  false
+- `23:36:17`     .measurements.WTREGEN.first_publication_at: NoneType  null
+- `23:36:17`     .measurements.WTREGEN.forecast_eligible: bool  false
+- `23:36:17`     .measurements.WTREGEN.frequency: str  "W"
+- `23:36:17`     .measurements.WTREGEN.history: list[2136]  
+- `23:36:17`       first: {"date": "1986-01-08", "source_row_index": 2135, "value_decimal": null}
+- `23:36:17`     .measurements.WTREGEN.history_scope: str  "Original provider observations through the compiled source observation date, with missing rows and original row indices retained."
+- `23:36:17`     .measurements.WTREGEN.label: str  "Liabilities and Capital: Liabilities: Deposits with F.R. Banks, Other Than Reserve Balances: U.S. Treasury, General Account: Week Average"
+- `23:36:17`     .measurements.WTREGEN.last_observed_value: str  "867519"
+- `23:36:17`     .measurements.WTREGEN.observation_date: str  "2026-12-09"
+- `23:36:17`     .measurements.WTREGEN.provider_updated_at: str  "2026-12-10 15:32:12-06"
+- `23:36:17`     .measurements.WTREGEN.quality: dict[3]  
+- `23:36:17`     .measurements.WTREGEN.reason: NoneType  null
+- `23:36:17`     .measurements.WTREGEN.seasonal_adjustment: str  "Not Seasonally Adjusted"
+- `23:36:17`     .measurements.WTREGEN.series_id: str  "WTREGEN"
+- `23:36:17`     .measurements.WTREGEN.sizing_eligible: bool  false
+- `23:36:17`     .measurements.WTREGEN.source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17`     .measurements.WTREGEN.source_replay: dict[3]  
+- `23:36:17`     .measurements.WTREGEN.source_row_index: int  0
+- `23:36:17`     .measurements.WTREGEN.unit: str  "Millions of U.S. Dollars"
+- `23:36:17`     .measurements.WTREGEN.value: float  867519.0
+- `23:36:17`     .measurements.WTREGEN.value_decimal: str  "867519"
+- `23:36:17`     .measurements.WTREGEN.vintage: dict[3]  
+- `23:36:17` .methodology: dict[5]  
+- `23:36:17`   .methodology.authority: str  "No independently qualified crisis forecast or portfolio policy is available. WAIT is research abstention; it does not instruct liquidation."
+- `23:36:17`   .methodology.buffers: str  "Reserve balances, Fed assets, TGA and RRP have distinct scopes and native units; they are not summed into crisis severity."
+- `23:36:17`   .methodology.clocks: str  "Observation, acquisition, provider update and compilation are distinct; historical publication availability remains unverified."
+- `23:36:17`   .methodology.pairs: str  "Latest identical date, at most seven days behind either source; a missing value on that date is not replaced."
+- `23:36:17`   .methodology.selection: str  "23 requested native FRED identities, retained original definitions and observations; every former input remains linked as context."
+- `23:36:17` .playbook: NoneType  null
+- `23:36:17` .portfolio_consequences: dict[9]  
+- `23:36:17`   .portfolio_consequences.channels: dict[4]  
+- `23:36:17`     .portfolio_consequences.channels.credit: str  "Inspect spread sensitivity, issuer concentration and liquidity under explicit spread shocks."
+- `23:36:17`     .portfolio_consequences.channels.dollar_and_rates: str  "Inspect duration and currency exposures with separately stated rate and FX shocks."
+- `23:36:17`     .portfolio_consequences.channels.funding: str  "Inspect financing cost and collateral/margin requirements under explicit assumptions."
+- `23:36:17`     .portfolio_consequences.channels.volatility: str  "Inspect nonlinear option exposure using instrument-specific pricing and volatility assumptions."
+- `23:36:17`   .portfolio_consequences.crisis_probability: NoneType  null
+- `23:36:17`   .portfolio_consequences.expected_return: NoneType  null
+- `23:36:17`   .portfolio_consequences.forced_liquidation: bool  false
+- `23:36:17`   .portfolio_consequences.reason: str  "No independently qualified crisis forecast or portfolio policy is available. WAIT is research abstention; it does not instruct liquidation."
+- `23:36:17`   .portfolio_consequences.scenario_page: str  "/position-sizer.html"
+- `23:36:17`   .portfolio_consequences.sizing_multiplier: NoneType  null
+- `23:36:17`   .portfolio_consequences.status: str  "SCENARIOS_ONLY"
+- `23:36:17`   .portfolio_consequences.target_weights: NoneType  null
+- `23:36:17` .primary_drivers: list[0]  
+- `23:36:17` .quality: dict[4]  
+- `23:36:17`   .quality.ecb_headline_status: str  "fresh"
+- `23:36:17`   .quality.expected_native_series: int  23
+- `23:36:17`   .quality.fresh_native_series: int  22
+- `23:36:17`   .quality.status: str  "degraded"
+- `23:36:17` .replay: dict[2]  
+- `23:36:17`   .replay.manifest_key: str  "data/crisis-research/runs/6bf9a11afd536b3912461b3affa284b416ae6e009e8c93466c157e4b53983559.json"
+- `23:36:17`   .replay.output_sha256: str  "9cffc4b1d0198011c6a7534243f16197d64e72ea0fb297d4643ba823c3882fc4"
+- `23:36:17` .score: NoneType  null
+- `23:36:17` .sizing_eligible: bool  false
+- `23:36:17` .source_generated_at: str  "2026-12-11T15:42:02.961677+00:00"
+- `23:36:17` .trend: NoneType  null
+- `23:36:17` .version: str  "2.0.0"
+## data/global-cycle.json
+
+- `23:36:17` not readable: An error occurred (404) when calling the HeadObject operation: Not Found
+## data/global-business-cycle.json
+
+- `23:36:17` size 252868 bytes, written 11.6 h ago
+- `23:36:17` .acceptance_gate: dict[2]  
+- `23:36:17`   .acceptance_gate.max_stale_days: int  12
+- `23:36:17`   .acceptance_gate.min_bars: int  252
+- `23:36:17` .aggregate: dict[10]  
+- `23:36:17`   .aggregate.by_region: dict[6]  
+- `23:36:17`     .aggregate.by_region.Africa: dict[7]  
+- `23:36:17`     .aggregate.by_region.Asia-Pacific: dict[7]  
+- `23:36:17`     .aggregate.by_region.Europe: dict[7]  
+- `23:36:17`     .aggregate.by_region.Latin America: dict[7]  
+- `23:36:17`     .aggregate.by_region.Middle East: dict[7]  
+- `23:36:17`     .aggregate.by_region.North America: dict[7]  
+- `23:36:17`   .aggregate.classification_coverage_pct: float  100.0
+- `23:36:17`   .aggregate.classified_weight_covered: float  84.4
+- `23:36:17`   .aggregate.contraction_breadth_pct: float  53.4
+- `23:36:17`   .aggregate.expansion_breadth_pct: float  46.6
+- `23:36:17`   .aggregate.global_avg_cli: float  98.75
+- `23:36:17`   .aggregate.global_phase: str  "GLOBAL_PEAKING"
+- `23:36:17`   .aggregate.global_phase_mix_pct: dict[4]  
+- `23:36:17`     .aggregate.global_phase_mix_pct.AT_RISK: float  36.0
+- `23:36:17`     .aggregate.global_phase_mix_pct.EXPANSION: float  15.8
+- `23:36:17`     .aggregate.global_phase_mix_pct.RECESSION: float  17.4
+- `23:36:17`     .aggregate.global_phase_mix_pct.RECOVERY: float  30.8
+- `23:36:17`   .aggregate.global_phase_mix_weight: dict[5]  
+- `23:36:17`     .aggregate.global_phase_mix_weight.AT_RISK: float  30.400000000000002
+- `23:36:17`     .aggregate.global_phase_mix_weight.EXPANSION: float  13.3
+- `23:36:17`     .aggregate.global_phase_mix_weight.RECESSION: float  14.700000000000003
+- `23:36:17`     .aggregate.global_phase_mix_weight.RECOVERY: float  26.0
+- `23:36:17`     .aggregate.global_phase_mix_weight.UNKNOWN: float  0.0
+- `23:36:17`   .aggregate.total_weight_covered: float  84.4
+- `23:36:17` .by_country: dict[34]  
+- `23:36:17`   .by_country.AUS: dict[45]  
+- `23:36:17`     .by_country.AUS.calls_eligible: bool  false
+- `23:36:17`     .by_country.AUS.cli_level: float  93.74
+- `23:36:17`     .by_country.AUS.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.AUS.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.AUS.components: list[12]  
+- `23:36:17`       first: {"contribution": -0.292, "freq": "M", "label": "OECD consumer confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "cci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI CCICP", "used": true, "value": -22.0, "weight": 0.175, "z": -1.667}
+- `23:36:17`     .by_country.AUS.composite: dict[13]  
+- `23:36:17`     .by_country.AUS.composite_pct: float  1.24
+- `23:36:17`     .by_country.AUS.country_name: str  "Australia"
+- `23:36:17`     .by_country.AUS.days_stale: int  0
+- `23:36:17`     .by_country.AUS.dist_200ma_pct: float  0.53
+- `23:36:17`     .by_country.AUS.equity_cli_level: float  100.62
+- `23:36:17`     .by_country.AUS.equity_composite_pct: float  1.24
+- `23:36:17`     .by_country.AUS.equity_phase: str  "EXPANSION"
+- `23:36:17`     .by_country.AUS.equity_trend: str  "rising"
+- `23:36:17`     .by_country.AUS.execution_eligible: bool  false
+- `23:36:17`     .by_country.AUS.forecast_qualified: bool  false
+- `23:36:17`     .by_country.AUS.gdp_weight: float  1.5
+- `23:36:17`     .by_country.AUS.history_n: int  1265
+- `23:36:17`     .by_country.AUS.iso2: str  "AU"
+- `23:36:17`     .by_country.AUS.iso3: str  "AUS"
+- `23:36:17`     .by_country.AUS.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.AUS.model_classification_only: bool  true
+- `23:36:17`     .by_country.AUS.mom_change: float  -2.974
+- `23:36:17`     .by_country.AUS.months_stale: int  0
+- `23:36:17`     .by_country.AUS.phase: str  "RECESSION"
+- `23:36:17`     .by_country.AUS.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.AUS.physical: dict[8]  
+- `23:36:17`     .by_country.AUS.region: str  "Asia-Pacific"
+- `23:36:17`     .by_country.AUS.six_month_change: float  -0.407
+- `23:36:17`     .by_country.AUS.sizing_eligible: bool  false
+- `23:36:17`     .by_country.AUS.source: str  "yahoo:^AXJO"
+- `23:36:17`     .by_country.AUS.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^AXJO", "ok": true, "why": "1265 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.AUS.source_degraded: NoneType  null
+- `23:36:17`     .by_country.AUS.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.AUS.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.AUS.supplement_date: NoneType  null
+- `23:36:17`     .by_country.AUS.supplement_status: str  "none"
+- `23:36:17`     .by_country.AUS.supplement_value: NoneType  null
+- `23:36:17`     .by_country.AUS.supplement_z: NoneType  null
+- `23:36:17`     .by_country.AUS.three_month_change: float  2.333
+- `23:36:17`   .by_country.AUT: dict[45]  
+- `23:36:17`     .by_country.AUT.calls_eligible: bool  false
+- `23:36:17`     .by_country.AUT.cli_level: float  99.31
+- `23:36:17`     .by_country.AUT.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.AUT.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.AUT.components: list[18]  
+- `23:36:17`       first: {"contribution": -0.032, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": -9.4, "weight": 0.0875, "z": -0.36}
+- `23:36:17`     .by_country.AUT.composite: dict[13]  
+- `23:36:17`     .by_country.AUT.composite_pct: float  3.6
+- `23:36:17`     .by_country.AUT.country_name: str  "Austria"
+- `23:36:17`     .by_country.AUT.days_stale: int  0
+- `23:36:17`     .by_country.AUT.dist_200ma_pct: float  -1.01
+- `23:36:17`     .by_country.AUT.equity_cli_level: float  101.79
+- `23:36:17`     .by_country.AUT.equity_composite_pct: float  3.6
+- `23:36:17`     .by_country.AUT.equity_phase: str  "AT_RISK"
+- `23:36:17`     .by_country.AUT.equity_trend: str  "falling"
+- `23:36:17`     .by_country.AUT.execution_eligible: bool  false
+- `23:36:17`     .by_country.AUT.forecast_qualified: bool  false
+- `23:36:17`     .by_country.AUT.gdp_weight: float  0.6
+- `23:36:17`     .by_country.AUT.history_n: int  1271
+- `23:36:17`     .by_country.AUT.iso2: str  "AT"
+- `23:36:17`     .by_country.AUT.iso3: str  "AUT"
+- `23:36:17`     .by_country.AUT.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.AUT.model_classification_only: bool  true
+- `23:36:17`     .by_country.AUT.mom_change: float  -7.179
+- `23:36:17`     .by_country.AUT.months_stale: int  0
+- `23:36:17`     .by_country.AUT.phase: str  "RECOVERY"
+- `23:36:17`     .by_country.AUT.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.AUT.physical: dict[2]  
+- `23:36:17`     .by_country.AUT.region: str  "Europe"
+- `23:36:17`     .by_country.AUT.six_month_change: float  -5.522
+- `23:36:17`     .by_country.AUT.sizing_eligible: bool  false
+- `23:36:17`     .by_country.AUT.source: str  "yahoo:^ATX"
+- `23:36:17`     .by_country.AUT.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^ATX", "ok": true, "why": "1271 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.AUT.source_degraded: NoneType  null
+- `23:36:17`     .by_country.AUT.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.AUT.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.AUT.supplement_date: NoneType  null
+- `23:36:17`     .by_country.AUT.supplement_status: str  "none"
+- `23:36:17`     .by_country.AUT.supplement_value: NoneType  null
+- `23:36:17`     .by_country.AUT.supplement_z: NoneType  null
+- `23:36:17`     .by_country.AUT.three_month_change: float  -8.24
+- `23:36:17`   .by_country.BEL: dict[45]  
+- `23:36:17`     .by_country.BEL.calls_eligible: bool  false
+- `23:36:17`     .by_country.BEL.cli_level: float  98.46
+- `23:36:17`     .by_country.BEL.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.BEL.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.BEL.components: list[18]  
+- `23:36:17`       first: {"contribution": -0.107, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": -19.2, "weight": 0.0875, "z": -1.223}
+- `23:36:17`     .by_country.BEL.composite: dict[13]  
+- `23:36:17`     .by_country.BEL.composite_pct: float  11.88
+- `23:36:17`     .by_country.BEL.country_name: str  "Belgium"
+- `23:36:17`     .by_country.BEL.days_stale: int  0
+- `23:36:17`     .by_country.BEL.dist_200ma_pct: float  8.81
+- `23:36:17`     .by_country.BEL.equity_cli_level: float  105.77
+- `23:36:17`     .by_country.BEL.equity_composite_pct: float  11.88
+- `23:36:17`     .by_country.BEL.equity_phase: str  "EXPANSION"
+- `23:36:17`     .by_country.BEL.equity_trend: str  "rising"
+- `23:36:17`     .by_country.BEL.execution_eligible: bool  false
+- `23:36:17`     .by_country.BEL.forecast_qualified: bool  false
+- `23:36:17`     .by_country.BEL.gdp_weight: float  0.7
+- `23:36:17`     .by_country.BEL.history_n: int  1281
+- `23:36:17`     .by_country.BEL.iso2: str  "BE"
+- `23:36:17`     .by_country.BEL.iso3: str  "BEL"
+- `23:36:17`     .by_country.BEL.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.BEL.model_classification_only: bool  true
+- `23:36:17`     .by_country.BEL.mom_change: float  0.303
+- `23:36:17`     .by_country.BEL.months_stale: int  0
+- `23:36:17`     .by_country.BEL.phase: str  "RECOVERY"
+- `23:36:17`     .by_country.BEL.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.BEL.physical: dict[2]  
+- `23:36:17`     .by_country.BEL.region: str  "Europe"
+- `23:36:17`     .by_country.BEL.six_month_change: float  8.581
+- `23:36:17`     .by_country.BEL.sizing_eligible: bool  false
+- `23:36:17`     .by_country.BEL.source: str  "yahoo:^BFX"
+- `23:36:17`     .by_country.BEL.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^BFX", "ok": true, "why": "1281 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.BEL.source_degraded: NoneType  null
+- `23:36:17`     .by_country.BEL.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.BEL.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.BEL.supplement_date: NoneType  null
+- `23:36:17`     .by_country.BEL.supplement_status: str  "none"
+- `23:36:17`     .by_country.BEL.supplement_value: NoneType  null
+- `23:36:17`     .by_country.BEL.supplement_z: NoneType  null
+- `23:36:17`     .by_country.BEL.three_month_change: float  7.149
+- `23:36:17`   .by_country.BRA: dict[45]  
+- `23:36:17`     .by_country.BRA.calls_eligible: bool  false
+- `23:36:17`     .by_country.BRA.cli_level: float  97.5
+- `23:36:17`     .by_country.BRA.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.BRA.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.BRA.components: list[17]  
+- `23:36:17`       first: {"contribution": -0.049, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": -8.6, "weight": 0.07, "z": -0.701}
+- `23:36:17`     .by_country.BRA.composite: dict[13]  
+- `23:36:17`     .by_country.BRA.composite_pct: float  -4.39
+- `23:36:17`     .by_country.BRA.country_name: str  "Brazil"
+- `23:36:17`     .by_country.BRA.days_stale: int  1
+- `23:36:17`     .by_country.BRA.dist_200ma_pct: float  -8.05
+- `23:36:17`     .by_country.BRA.equity_cli_level: float  97.81
+- `23:36:17`     .by_country.BRA.equity_composite_pct: float  -4.39
+- `23:36:17`     .by_country.BRA.equity_phase: str  "RECESSION"
+- `23:36:17`     .by_country.BRA.equity_trend: str  "falling"
+- `23:36:17`     .by_country.BRA.execution_eligible: bool  false
+- `23:36:17`     .by_country.BRA.forecast_qualified: bool  false
+- `23:36:17`     .by_country.BRA.gdp_weight: float  1.9
+- `23:36:17`     .by_country.BRA.history_n: int  1248
+- `23:36:17`     .by_country.BRA.iso2: str  "BR"
+- `23:36:17`     .by_country.BRA.iso3: str  "BRA"
+- `23:36:17`     .by_country.BRA.latest_date: str  "2026-12-10"
+- `23:36:17`     .by_country.BRA.model_classification_only: bool  true
+- `23:36:17`     .by_country.BRA.mom_change: float  -3.368
+- `23:36:17`     .by_country.BRA.months_stale: int  0
+- `23:36:17`     .by_country.BRA.phase: str  "RECESSION"
+- `23:36:17`     .by_country.BRA.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.BRA.physical: dict[2]  
+- `23:36:17`     .by_country.BRA.region: str  "Latin America"
+- `23:36:17`     .by_country.BRA.six_month_change: float  -3.458
+- `23:36:17`     .by_country.BRA.sizing_eligible: bool  false
+- `23:36:17`     .by_country.BRA.source: str  "yahoo:^BVSP"
+- `23:36:17`     .by_country.BRA.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^BVSP", "ok": true, "why": "1248 bars, last 2026-12-10"}
+- `23:36:17`     .by_country.BRA.source_degraded: NoneType  null
+- `23:36:17`     .by_country.BRA.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.BRA.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.BRA.supplement_date: NoneType  null
+- `23:36:17`     .by_country.BRA.supplement_status: str  "none"
+- `23:36:17`     .by_country.BRA.supplement_value: NoneType  null
+- `23:36:17`     .by_country.BRA.supplement_z: NoneType  null
+- `23:36:17`     .by_country.BRA.three_month_change: float  -10.808
+- `23:36:17`   .by_country.CAN: dict[45]  
+- `23:36:17`     .by_country.CAN.calls_eligible: bool  false
+- `23:36:17`     .by_country.CAN.cli_level: float  104.19
+- `23:36:17`     .by_country.CAN.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.CAN.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.CAN.components: list[13]  
+- `23:36:17`       first: {"contribution": 0.423, "freq": "M", "label": "OECD amplitude-adjusted CLI, index (100 = long-term trend)", "latest_period": "2026-10", "level_latest": null, "months_stale": 2, "name": "cli_oecd", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_STES@DF_CLI (live SDMX, cached)", "used": true, "value": 101.789, "weight": 0.35, "z": 1.208}
+- `23:36:17`     .by_country.CAN.composite: dict[13]  
+- `23:36:17`     .by_country.CAN.composite_pct: float  2.75
+- `23:36:17`     .by_country.CAN.country_name: str  "Canada"
+- `23:36:17`     .by_country.CAN.days_stale: int  1
+- `23:36:17`     .by_country.CAN.dist_200ma_pct: float  -0.17
+- `23:36:17`     .by_country.CAN.equity_cli_level: float  101.37
+- `23:36:17`     .by_country.CAN.equity_composite_pct: float  2.75
+- `23:36:17`     .by_country.CAN.equity_phase: str  "AT_RISK"
+- `23:36:17`     .by_country.CAN.equity_trend: str  "falling"
+- `23:36:17`     .by_country.CAN.execution_eligible: bool  false
+- `23:36:17`     .by_country.CAN.forecast_qualified: bool  false
+- `23:36:17`     .by_country.CAN.gdp_weight: float  2.0
+- `23:36:17`     .by_country.CAN.history_n: int  1255
+- `23:36:17`     .by_country.CAN.iso2: str  "CA"
+- `23:36:17`     .by_country.CAN.iso3: str  "CAN"
+- `23:36:17`     .by_country.CAN.latest_date: str  "2026-12-10"
+- `23:36:17`     .by_country.CAN.model_classification_only: bool  true
+- `23:36:17`     .by_country.CAN.mom_change: float  -4.301
+- `23:36:17`     .by_country.CAN.months_stale: int  0
+- `23:36:17`     .by_country.CAN.phase: str  "EXPANSION"
+- `23:36:17`     .by_country.CAN.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.CAN.physical: dict[2]  
+- `23:36:17`     .by_country.CAN.region: str  "North America"
+- `23:36:17`     .by_country.CAN.six_month_change: float  0.502
+- `23:36:17`     .by_country.CAN.sizing_eligible: bool  false
+- `23:36:17`     .by_country.CAN.source: str  "yahoo:^GSPTSE"
+- `23:36:17`     .by_country.CAN.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^GSPTSE", "ok": true, "why": "1255 bars, last 2026-12-10"}
+- `23:36:17`     .by_country.CAN.source_degraded: NoneType  null
+- `23:36:17`     .by_country.CAN.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.CAN.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.CAN.supplement_date: NoneType  null
+- `23:36:17`     .by_country.CAN.supplement_status: str  "none"
+- `23:36:17`     .by_country.CAN.supplement_value: NoneType  null
+- `23:36:17`     .by_country.CAN.supplement_z: NoneType  null
+- `23:36:17`     .by_country.CAN.three_month_change: float  -2.386
+- `23:36:17`   .by_country.CHE: dict[45]  
+- `23:36:17`     .by_country.CHE.calls_eligible: bool  false
+- `23:36:17`     .by_country.CHE.cli_level: float  101.93
+- `23:36:17`     .by_country.CHE.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.CHE.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.CHE.components: list[16]  
+- `23:36:17`       first: {"contribution": -0.007, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": -3.127, "weight": 0.1167, "z": -0.062}
+- `23:36:17`     .by_country.CHE.composite: dict[13]  
+- `23:36:17`     .by_country.CHE.composite_pct: float  8.15
+- `23:36:17`     .by_country.CHE.country_name: str  "Switzerland"
+- `23:36:17`     .by_country.CHE.days_stale: int  0
+- `23:36:17`     .by_country.CHE.dist_200ma_pct: float  6.26
+- `23:36:17`     .by_country.CHE.equity_cli_level: float  104.02
+- `23:36:17`     .by_country.CHE.equity_composite_pct: float  8.15
+- `23:36:17`     .by_country.CHE.equity_phase: str  "EXPANSION"
+- `23:36:17`     .by_country.CHE.equity_trend: str  "rising"
+- `23:36:17`     .by_country.CHE.execution_eligible: bool  false
+- `23:36:17`     .by_country.CHE.forecast_qualified: bool  false
+- `23:36:17`     .by_country.CHE.gdp_weight: float  0.9
+- `23:36:17`     .by_country.CHE.history_n: int  1256
+- `23:36:17`     .by_country.CHE.iso2: str  "CH"
+- `23:36:17`     .by_country.CHE.iso3: str  "CHE"
+- `23:36:17`     .by_country.CHE.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.CHE.model_classification_only: bool  true
+- `23:36:17`     .by_country.CHE.mom_change: float  -2.216
+- `23:36:17`     .by_country.CHE.months_stale: int  0
+- `23:36:17`     .by_country.CHE.phase: str  "EXPANSION"
+- `23:36:17`     .by_country.CHE.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.CHE.physical: dict[2]  
+- `23:36:17`     .by_country.CHE.region: str  "Europe"
+- `23:36:17`     .by_country.CHE.six_month_change: float  7.612
+- `23:36:17`     .by_country.CHE.sizing_eligible: bool  false
+- `23:36:17`     .by_country.CHE.source: str  "yahoo:^SSMI"
+- `23:36:17`     .by_country.CHE.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^SSMI", "ok": true, "why": "1256 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.CHE.source_degraded: NoneType  null
+- `23:36:17`     .by_country.CHE.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.CHE.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.CHE.supplement_date: NoneType  null
+- `23:36:17`     .by_country.CHE.supplement_status: str  "none"
+- `23:36:17`     .by_country.CHE.supplement_value: NoneType  null
+- `23:36:17`     .by_country.CHE.supplement_z: NoneType  null
+- `23:36:17`     .by_country.CHE.three_month_change: float  7.277
+- `23:36:17`   .by_country.CHL: dict[45]  
+- `23:36:17`     .by_country.CHL.calls_eligible: bool  false
+- `23:36:17`     .by_country.CHL.cli_level: float  96.44
+- `23:36:17`     .by_country.CHL.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.CHL.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.CHL.components: list[15]  
+- `23:36:17`       first: {"contribution": -0.029, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": -13.274, "weight": 0.0875, "z": -0.332}
+- `23:36:17`     .by_country.CHL.composite: dict[13]  
+- `23:36:17`     .by_country.CHL.composite_pct: float  -10.53
+- `23:36:17`     .by_country.CHL.country_name: str  "Chile"
+- `23:36:17`     .by_country.CHL.days_stale: int  1
+- `23:36:17`     .by_country.CHL.dist_200ma_pct: float  -12.57
+- `23:36:17`     .by_country.CHL.equity_cli_level: float  94.85
+- `23:36:17`     .by_country.CHL.equity_composite_pct: float  -10.53
+- `23:36:17`     .by_country.CHL.equity_phase: str  "RECESSION"
+- `23:36:17`     .by_country.CHL.equity_trend: str  "falling"
+- `23:36:17`     .by_country.CHL.execution_eligible: bool  false
+- `23:36:17`     .by_country.CHL.forecast_qualified: bool  false
+- `23:36:17`     .by_country.CHL.gdp_weight: float  0.3
+- `23:36:17`     .by_country.CHL.history_n: int  1254
+- `23:36:17`     .by_country.CHL.iso2: str  "CL"
+- `23:36:17`     .by_country.CHL.iso3: str  "CHL"
+- `23:36:17`     .by_country.CHL.latest_date: str  "2026-12-10"
+- `23:36:17`     .by_country.CHL.model_classification_only: bool  true
+- `23:36:17`     .by_country.CHL.mom_change: float  -4.88
+- `23:36:17`     .by_country.CHL.months_stale: int  0
+- `23:36:17`     .by_country.CHL.phase: str  "RECESSION"
+- `23:36:17`     .by_country.CHL.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.CHL.physical: dict[8]  
+- `23:36:17`     .by_country.CHL.region: str  "Latin America"
+- `23:36:17`     .by_country.CHL.six_month_change: float  -15.409
+- `23:36:17`     .by_country.CHL.sizing_eligible: bool  false
+- `23:36:17`     .by_country.CHL.source: str  "yahoo:ECH"
+- `23:36:17`     .by_country.CHL.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:ECH", "ok": true, "why": "1254 bars, last 2026-12-10"}
+- `23:36:17`     .by_country.CHL.source_degraded: NoneType  null
+- `23:36:17`     .by_country.CHL.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.CHL.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.CHL.supplement_date: NoneType  null
+- `23:36:17`     .by_country.CHL.supplement_status: str  "none"
+- `23:36:17`     .by_country.CHL.supplement_value: NoneType  null
+- `23:36:17`     .by_country.CHL.supplement_z: NoneType  null
+- `23:36:17`     .by_country.CHL.three_month_change: float  -13.602
+- `23:36:17`   .by_country.CHN: dict[45]  
+- `23:36:17`     .by_country.CHN.calls_eligible: bool  false
+- `23:36:17`     .by_country.CHN.cli_level: float  92.96
+- `23:36:17`     .by_country.CHN.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.CHN.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.CHN.components: list[13]  
+- `23:36:17`       first: {"contribution": -0.058, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-10", "level_latest": null, "months_stale": 2, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": -1.4, "weight": 0.1167, "z": -0.494}
+- `23:36:17`     .by_country.CHN.composite: dict[13]  
+- `23:36:17`     .by_country.CHN.composite_pct: float  -5.12
+- `23:36:17`     .by_country.CHN.country_name: str  "China"
+- `23:36:17`     .by_country.CHN.days_stale: int  0
+- `23:36:17`     .by_country.CHN.dist_200ma_pct: float  -7.45
+- `23:36:17`     .by_country.CHN.equity_cli_level: float  97.46
+- `23:36:17`     .by_country.CHN.equity_composite_pct: float  -6.13
+- `23:36:17`     .by_country.CHN.equity_phase: str  "RECESSION"
+- `23:36:17`     .by_country.CHN.equity_trend: str  "falling"
+- `23:36:17`     .by_country.CHN.execution_eligible: bool  false
+- `23:36:17`     .by_country.CHN.forecast_qualified: bool  false
+- `23:36:17`     .by_country.CHN.gdp_weight: float  18.0
+- `23:36:17`     .by_country.CHN.history_n: int  1212
+- `23:36:17`     .by_country.CHN.iso2: str  "CN"
+- `23:36:17`     .by_country.CHN.iso3: str  "CHN"
+- `23:36:17`     .by_country.CHN.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.CHN.model_classification_only: bool  true
+- `23:36:17`     .by_country.CHN.mom_change: float  -0.731
+- `23:36:17`     .by_country.CHN.months_stale: int  0
+- `23:36:17`     .by_country.CHN.phase: str  "RECOVERY"
+- `23:36:17`     .by_country.CHN.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.CHN.physical: dict[8]  
+- `23:36:17`     .by_country.CHN.region: str  "Asia-Pacific"
+- `23:36:17`     .by_country.CHN.six_month_change: float  -9.5
+- `23:36:17`     .by_country.CHN.sizing_eligible: bool  false
+- `23:36:17`     .by_country.CHN.source: str  "yahoo:000001.SS"
+- `23:36:17`     .by_country.CHN.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:000001.SS", "ok": true, "why": "1212 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.CHN.source_degraded: NoneType  null
+- `23:36:17`     .by_country.CHN.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.CHN.supplement_anomaly_points: float  -0.418
+- `23:36:17`     .by_country.CHN.supplement_date: str  "2026-10-01"
+- `23:36:17`     .by_country.CHN.supplement_status: str  "fresh"
+- `23:36:17`     .by_country.CHN.supplement_value: float  -1.4
+- `23:36:17`     .by_country.CHN.supplement_z: float  -0.279
+- `23:36:17`     .by_country.CHN.three_month_change: float  -7.72
+- `23:36:17`   .by_country.CZE: dict[45]  
+- `23:36:17`     .by_country.CZE.calls_eligible: bool  false
+- `23:36:17`     .by_country.CZE.cli_level: float  99.69
+- `23:36:17`     .by_country.CZE.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.CZE.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.CZE.components: list[20]  
+- `23:36:17`       first: {"contribution": -0.01, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": -4.9, "weight": 0.0875, "z": -0.119}
+- `23:36:17`     .by_country.CZE.composite: dict[13]  
+- `23:36:17`     .by_country.CZE.composite_pct: float  2.15
+- `23:36:17`     .by_country.CZE.country_name: str  "Czech Republic"
+- `23:36:17`     .by_country.CZE.days_stale: int  0
+- `23:36:17`     .by_country.CZE.dist_200ma_pct: float  1.17
+- `23:36:17`     .by_country.CZE.equity_cli_level: float  101.08
+- `23:36:17`     .by_country.CZE.equity_composite_pct: float  2.15
+- `23:36:17`     .by_country.CZE.equity_phase: str  "AT_RISK"
+- `23:36:17`     .by_country.CZE.equity_trend: str  "falling"
+- `23:36:17`     .by_country.CZE.execution_eligible: bool  false
+- `23:36:17`     .by_country.CZE.forecast_qualified: bool  false
+- `23:36:17`     .by_country.CZE.gdp_weight: float  0.3
+- `23:36:17`     .by_country.CZE.history_n: int  1254
+- `23:36:17`     .by_country.CZE.iso2: str  "CZ"
+- `23:36:17`     .by_country.CZE.iso3: str  "CZE"
+- `23:36:17`     .by_country.CZE.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.CZE.model_classification_only: bool  true
+- `23:36:17`     .by_country.CZE.mom_change: float  -3.117
+- `23:36:17`     .by_country.CZE.months_stale: int  0
+- `23:36:17`     .by_country.CZE.phase: str  "RECESSION"
+- `23:36:17`     .by_country.CZE.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.CZE.physical: dict[2]  
+- `23:36:17`     .by_country.CZE.region: str  "Europe"
+- `23:36:17`     .by_country.CZE.six_month_change: float  2.97
+- `23:36:17`     .by_country.CZE.sizing_eligible: bool  false
+- `23:36:17`     .by_country.CZE.source: str  "basket:CEZ.PR+ERBAG.PR+KOMB.PR+MONET.PR+VIG.PR"
+- `23:36:17`     .by_country.CZE.source_attempts: list[10]  
+- `23:36:17`       first: {"candidate": "yahoo:PX.PR", "ok": false, "why": "no bars"}
+- `23:36:17`     .by_country.CZE.source_degraded: NoneType  null
+- `23:36:17`     .by_country.CZE.source_kind: str  "basket"
+- `23:36:17`     .by_country.CZE.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.CZE.supplement_date: NoneType  null
+- `23:36:17`     .by_country.CZE.supplement_status: str  "none"
+- `23:36:17`     .by_country.CZE.supplement_value: NoneType  null
+- `23:36:17`     .by_country.CZE.supplement_z: NoneType  null
+- `23:36:17`     .by_country.CZE.three_month_change: float  -6.283
+- `23:36:17`   .by_country.DEU: dict[45]  
+- `23:36:17`     .by_country.DEU.calls_eligible: bool  false
+- `23:36:17`     .by_country.DEU.cli_level: float  98.97
+- `23:36:17`     .by_country.DEU.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.DEU.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.DEU.components: list[19]  
+- `23:36:17`       first: {"contribution": -0.028, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": -9.1, "weight": 0.07, "z": -0.399}
+- `23:36:17`     .by_country.DEU.composite: dict[13]  
+- `23:36:17`     .by_country.DEU.composite_pct: float  0.52
+- `23:36:17`     .by_country.DEU.country_name: str  "Germany"
+- `23:36:17`     .by_country.DEU.days_stale: int  0
+- `23:36:17`     .by_country.DEU.dist_200ma_pct: float  0.61
+- `23:36:17`     .by_country.DEU.equity_cli_level: float  100.26
+- `23:36:17`     .by_country.DEU.equity_composite_pct: float  0.52
+- `23:36:17`     .by_country.DEU.equity_phase: str  "EXPANSION"
+- `23:36:17`     .by_country.DEU.equity_trend: str  "flat"
+- `23:36:17`     .by_country.DEU.execution_eligible: bool  false
+- `23:36:17`     .by_country.DEU.forecast_qualified: bool  false
+- `23:36:17`     .by_country.DEU.gdp_weight: float  4.0
+- `23:36:17`     .by_country.DEU.history_n: int  1275
+- `23:36:17`     .by_country.DEU.iso2: str  "DE"
+- `23:36:17`     .by_country.DEU.iso3: str  "DEU"
+- `23:36:17`     .by_country.DEU.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.DEU.model_classification_only: bool  true
+- `23:36:17`     .by_country.DEU.mom_change: float  -5.901
+- `23:36:17`     .by_country.DEU.months_stale: int  0
+- `23:36:17`     .by_country.DEU.phase: str  "RECOVERY"
+- `23:36:17`     .by_country.DEU.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.DEU.physical: dict[8]  
+- `23:36:17`     .by_country.DEU.region: str  "Europe"
+- `23:36:17`     .by_country.DEU.six_month_change: float  0.661
+- `23:36:17`     .by_country.DEU.sizing_eligible: bool  false
+- `23:36:17`     .by_country.DEU.source: str  "yahoo:^GDAXI"
+- `23:36:17`     .by_country.DEU.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^GDAXI", "ok": true, "why": "1275 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.DEU.source_degraded: NoneType  null
+- `23:36:17`     .by_country.DEU.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.DEU.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.DEU.supplement_date: NoneType  null
+- `23:36:17`     .by_country.DEU.supplement_status: str  "none"
+- `23:36:17`     .by_country.DEU.supplement_value: NoneType  null
+- `23:36:17`     .by_country.DEU.supplement_z: NoneType  null
+- `23:36:17`     .by_country.DEU.three_month_change: float  -0.827
+- `23:36:17`   .by_country.DNK: dict[45]  
+- `23:36:17`     .by_country.DNK.calls_eligible: bool  false
+- `23:36:17`     .by_country.DNK.cli_level: float  99.14
+- `23:36:17`     .by_country.DNK.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.DNK.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.DNK.components: list[20]  
+- `23:36:17`       first: {"contribution": -0.124, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": -16.3, "weight": 0.0875, "z": -1.422}
+- `23:36:17`     .by_country.DNK.composite: dict[13]  
+- `23:36:17`     .by_country.DNK.composite_pct: float  8.43
+- `23:36:17`     .by_country.DNK.country_name: str  "Denmark"
+- `23:36:17`     .by_country.DNK.days_stale: int  0
+- `23:36:17`     .by_country.DNK.dist_200ma_pct: float  8.42
+- `23:36:17`     .by_country.DNK.equity_cli_level: float  104.15
+- `23:36:17`     .by_country.DNK.equity_composite_pct: float  8.43
+- `23:36:17`     .by_country.DNK.equity_phase: str  "EXPANSION"
+- `23:36:17`     .by_country.DNK.equity_trend: str  "rising"
+- `23:36:17`     .by_country.DNK.execution_eligible: bool  false
+- `23:36:17`     .by_country.DNK.forecast_qualified: bool  false
+- `23:36:17`     .by_country.DNK.gdp_weight: float  0.4
+- `23:36:17`     .by_country.DNK.history_n: int  1218
+- `23:36:17`     .by_country.DNK.iso2: str  "DK"
+- `23:36:17`     .by_country.DNK.iso3: str  "DNK"
+- `23:36:17`     .by_country.DNK.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.DNK.model_classification_only: bool  true
+- `23:36:17`     .by_country.DNK.mom_change: float  -1.074
+- `23:36:17`     .by_country.DNK.months_stale: int  0
+- `23:36:17`     .by_country.DNK.phase: str  "RECOVERY"
+- `23:36:17`     .by_country.DNK.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.DNK.physical: dict[2]  
+- `23:36:17`     .by_country.DNK.region: str  "Europe"
+- `23:36:17`     .by_country.DNK.six_month_change: float  12.108
+- `23:36:17`     .by_country.DNK.sizing_eligible: bool  false
+- `23:36:17`     .by_country.DNK.source: str  "yahoo:^OMXC25"
+- `23:36:17`     .by_country.DNK.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^OMXC25", "ok": true, "why": "1218 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.DNK.source_degraded: NoneType  null
+- `23:36:17`     .by_country.DNK.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.DNK.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.DNK.supplement_date: NoneType  null
+- `23:36:17`     .by_country.DNK.supplement_status: str  "none"
+- `23:36:17`     .by_country.DNK.supplement_value: NoneType  null
+- `23:36:17`     .by_country.DNK.supplement_z: NoneType  null
+- `23:36:17`     .by_country.DNK.three_month_change: float  6.749
+- `23:36:17`   .by_country.ESP: dict[45]  
+- `23:36:17`     .by_country.ESP.calls_eligible: bool  false
+- `23:36:17`     .by_country.ESP.cli_level: float  98.5
+- `23:36:17`     .by_country.ESP.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.ESP.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.ESP.components: list[19]  
+- `23:36:17`       first: {"contribution": 0.011, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": -2.6, "weight": 0.07, "z": 0.156}
+- `23:36:17`     .by_country.ESP.composite: dict[13]  
+- `23:36:17`     .by_country.ESP.composite_pct: float  3.18
+- `23:36:17`     .by_country.ESP.country_name: str  "Spain"
+- `23:36:17`     .by_country.ESP.days_stale: int  0
+- `23:36:17`     .by_country.ESP.dist_200ma_pct: float  0.71
+- `23:36:17`     .by_country.ESP.equity_cli_level: float  101.58
+- `23:36:17`     .by_country.ESP.equity_composite_pct: float  3.18
+- `23:36:17`     .by_country.ESP.equity_phase: str  "AT_RISK"
+- `23:36:17`     .by_country.ESP.equity_trend: str  "falling"
+- `23:36:17`     .by_country.ESP.execution_eligible: bool  false
+- `23:36:17`     .by_country.ESP.forecast_qualified: bool  false
+- `23:36:17`     .by_country.ESP.gdp_weight: float  1.5
+- `23:36:17`     .by_country.ESP.history_n: int  1279
+- `23:36:17`     .by_country.ESP.iso2: str  "ES"
+- `23:36:17`     .by_country.ESP.iso3: str  "ESP"
+- `23:36:17`     .by_country.ESP.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.ESP.model_classification_only: bool  true
+- `23:36:17`     .by_country.ESP.mom_change: float  -4.669
+- `23:36:17`     .by_country.ESP.months_stale: int  0
+- `23:36:17`     .by_country.ESP.phase: str  "RECESSION"
+- `23:36:17`     .by_country.ESP.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.ESP.physical: dict[8]  
+- `23:36:17`     .by_country.ESP.region: str  "Europe"
+- `23:36:17`     .by_country.ESP.six_month_change: float  -1.91
+- `23:36:17`     .by_country.ESP.sizing_eligible: bool  false
+- `23:36:17`     .by_country.ESP.source: str  "yahoo:^IBEX"
+- `23:36:17`     .by_country.ESP.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^IBEX", "ok": true, "why": "1279 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.ESP.source_degraded: NoneType  null
+- `23:36:17`     .by_country.ESP.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.ESP.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.ESP.supplement_date: NoneType  null
+- `23:36:17`     .by_country.ESP.supplement_status: str  "none"
+- `23:36:17`     .by_country.ESP.supplement_value: NoneType  null
+- `23:36:17`     .by_country.ESP.supplement_z: NoneType  null
+- `23:36:17`     .by_country.ESP.three_month_change: float  -2.672
+- `23:36:17`   .by_country.FIN: dict[45]  
+- `23:36:17`     .by_country.FIN.calls_eligible: bool  false
+- `23:36:17`     .by_country.FIN.cli_level: float  101.52
+- `23:36:17`     .by_country.FIN.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.FIN.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.FIN.components: list[18]  
+- `23:36:17`       first: {"contribution": 0.008, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": 0.4, "weight": 0.0875, "z": 0.097}
+- `23:36:17`     .by_country.FIN.composite: dict[13]  
+- `23:36:17`     .by_country.FIN.composite_pct: float  0.63
+- `23:36:17`     .by_country.FIN.country_name: str  "Finland"
+- `23:36:17`     .by_country.FIN.days_stale: int  0
+- `23:36:17`     .by_country.FIN.dist_200ma_pct: float  -2.95
+- `23:36:17`     .by_country.FIN.equity_cli_level: float  100.32
+- `23:36:17`     .by_country.FIN.equity_composite_pct: float  0.63
+- `23:36:17`     .by_country.FIN.equity_phase: str  "AT_RISK"
+- `23:36:17`     .by_country.FIN.equity_trend: str  "falling"
+- `23:36:17`     .by_country.FIN.execution_eligible: bool  false
+- `23:36:17`     .by_country.FIN.forecast_qualified: bool  false
+- `23:36:17`     .by_country.FIN.gdp_weight: float  0.3
+- `23:36:17`     .by_country.FIN.history_n: int  1255
+- `23:36:17`     .by_country.FIN.iso2: str  "FI"
+- `23:36:17`     .by_country.FIN.iso3: str  "FIN"
+- `23:36:17`     .by_country.FIN.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.FIN.model_classification_only: bool  true
+- `23:36:17`     .by_country.FIN.mom_change: float  -4.243
+- `23:36:17`     .by_country.FIN.months_stale: int  0
+- `23:36:17`     .by_country.FIN.phase: str  "AT_RISK"
+- `23:36:17`     .by_country.FIN.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.FIN.physical: dict[8]  
+- `23:36:17`     .by_country.FIN.region: str  "Europe"
+- `23:36:17`     .by_country.FIN.six_month_change: float  -3.975
+- `23:36:17`     .by_country.FIN.sizing_eligible: bool  false
+- `23:36:17`     .by_country.FIN.source: str  "yahoo:^OMXH25"
+- `23:36:17`     .by_country.FIN.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^OMXH25", "ok": true, "why": "1255 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.FIN.source_degraded: NoneType  null
+- `23:36:17`     .by_country.FIN.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.FIN.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.FIN.supplement_date: NoneType  null
+- `23:36:17`     .by_country.FIN.supplement_status: str  "none"
+- `23:36:17`     .by_country.FIN.supplement_value: NoneType  null
+- `23:36:17`     .by_country.FIN.supplement_z: NoneType  null
+- `23:36:17`     .by_country.FIN.three_month_change: float  -5.784
+- `23:36:17`   .by_country.FRA: dict[45]  
+- `23:36:17`     .by_country.FRA.calls_eligible: bool  false
+- `23:36:17`     .by_country.FRA.cli_level: float  102.0
+- `23:36:17`     .by_country.FRA.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.FRA.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.FRA.components: list[19]  
+- `23:36:17`       first: {"contribution": 0.012, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": -3.8, "weight": 0.07, "z": 0.166}
+- `23:36:17`     .by_country.FRA.composite: dict[13]  
+- `23:36:17`     .by_country.FRA.composite_pct: float  0.07
+- `23:36:17`     .by_country.FRA.country_name: str  "France"
+- `23:36:17`     .by_country.FRA.days_stale: int  0
+- `23:36:17`     .by_country.FRA.dist_200ma_pct: float  -0.28
+- `23:36:17`     .by_country.FRA.equity_cli_level: float  100.04
+- `23:36:17`     .by_country.FRA.equity_composite_pct: float  0.07
+- `23:36:17`     .by_country.FRA.equity_phase: str  "EXPANSION"
+- `23:36:17`     .by_country.FRA.equity_trend: str  "flat"
+- `23:36:17`     .by_country.FRA.execution_eligible: bool  false
+- `23:36:17`     .by_country.FRA.forecast_qualified: bool  false
+- `23:36:17`     .by_country.FRA.gdp_weight: float  2.8
+- `23:36:17`     .by_country.FRA.history_n: int  1281
+- `23:36:17`     .by_country.FRA.iso2: str  "FR"
+- `23:36:17`     .by_country.FRA.iso3: str  "FRA"
+- `23:36:17`     .by_country.FRA.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.FRA.model_classification_only: bool  true
+- `23:36:17`     .by_country.FRA.mom_change: float  -2.337
+- `23:36:17`     .by_country.FRA.months_stale: int  0
+- `23:36:17`     .by_country.FRA.phase: str  "EXPANSION"
+- `23:36:17`     .by_country.FRA.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.FRA.physical: dict[2]  
+- `23:36:17`     .by_country.FRA.region: str  "Europe"
+- `23:36:17`     .by_country.FRA.six_month_change: float  -3.567
+- `23:36:17`     .by_country.FRA.sizing_eligible: bool  false
+- `23:36:17`     .by_country.FRA.source: str  "yahoo:^FCHI"
+- `23:36:17`     .by_country.FRA.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^FCHI", "ok": true, "why": "1281 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.FRA.source_degraded: NoneType  null
+- `23:36:17`     .by_country.FRA.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.FRA.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.FRA.supplement_date: NoneType  null
+- `23:36:17`     .by_country.FRA.supplement_status: str  "none"
+- `23:36:17`     .by_country.FRA.supplement_value: NoneType  null
+- `23:36:17`     .by_country.FRA.supplement_z: NoneType  null
+- `23:36:17`     .by_country.FRA.three_month_change: float  0.935
+- `23:36:17`   .by_country.GBR: dict[45]  
+- `23:36:17`     .by_country.GBR.calls_eligible: bool  false
+- `23:36:17`     .by_country.GBR.cli_level: float  103.12
+- `23:36:17`     .by_country.GBR.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.GBR.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.GBR.components: list[18]  
+- `23:36:17`       first: {"freq": "M", "label": "OECD business confidence, level", "latest_period": "2021-12", "level_latest": null, "months_stale": 60, "name": "bci", "pillar": "survey", "reason": "last print 60 months ago > max lag 4", "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": false, "value": 24.765, "z": null}
+- `23:36:17`     .by_country.GBR.composite: dict[13]  
+- `23:36:17`     .by_country.GBR.composite_pct: float  4.68
+- `23:36:17`     .by_country.GBR.country_name: str  "United Kingdom"
+- `23:36:17`     .by_country.GBR.days_stale: int  0
+- `23:36:17`     .by_country.GBR.dist_200ma_pct: float  1.89
+- `23:36:17`     .by_country.GBR.equity_cli_level: float  102.33
+- `23:36:17`     .by_country.GBR.equity_composite_pct: float  4.68
+- `23:36:17`     .by_country.GBR.equity_phase: str  "EXPANSION"
+- `23:36:17`     .by_country.GBR.equity_trend: str  "rising"
+- `23:36:17`     .by_country.GBR.execution_eligible: bool  false
+- `23:36:17`     .by_country.GBR.forecast_qualified: bool  false
+- `23:36:17`     .by_country.GBR.gdp_weight: float  3.3
+- `23:36:17`     .by_country.GBR.history_n: int  1262
+- `23:36:17`     .by_country.GBR.iso2: str  "GB"
+- `23:36:17`     .by_country.GBR.iso3: str  "GBR"
+- `23:36:17`     .by_country.GBR.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.GBR.model_classification_only: bool  true
+- `23:36:17`     .by_country.GBR.mom_change: float  -0.842
+- `23:36:17`     .by_country.GBR.months_stale: int  0
+- `23:36:17`     .by_country.GBR.phase: str  "AT_RISK"
+- `23:36:17`     .by_country.GBR.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.GBR.physical: dict[2]  
+- `23:36:17`     .by_country.GBR.region: str  "Europe"
+- `23:36:17`     .by_country.GBR.six_month_change: float  2.503
+- `23:36:17`     .by_country.GBR.sizing_eligible: bool  false
+- `23:36:17`     .by_country.GBR.source: str  "yahoo:^FTSE"
+- `23:36:17`     .by_country.GBR.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^FTSE", "ok": true, "why": "1262 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.GBR.source_degraded: NoneType  null
+- `23:36:17`     .by_country.GBR.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.GBR.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.GBR.supplement_date: NoneType  null
+- `23:36:17`     .by_country.GBR.supplement_status: str  "none"
+- `23:36:17`     .by_country.GBR.supplement_value: NoneType  null
+- `23:36:17`     .by_country.GBR.supplement_z: NoneType  null
+- `23:36:17`     .by_country.GBR.three_month_change: float  1.065
+- `23:36:17`   .by_country.GRC: dict[45]  
+- `23:36:17`     .by_country.GRC.calls_eligible: bool  false
+- `23:36:17`     .by_country.GRC.cli_level: float  96.71
+- `23:36:17`     .by_country.GRC.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.GRC.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.GRC.components: list[18]  
+- `23:36:17`       first: {"contribution": 0.007, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": 0.5, "weight": 0.0875, "z": 0.078}
+- `23:36:17`     .by_country.GRC.composite: dict[13]  
+- `23:36:17`     .by_country.GRC.composite_pct: float  6.9
+- `23:36:17`     .by_country.GRC.country_name: str  "Greece"
+- `23:36:17`     .by_country.GRC.days_stale: int  0
+- `23:36:17`     .by_country.GRC.dist_200ma_pct: float  3.75
+- `23:36:17`     .by_country.GRC.equity_cli_level: float  103.42
+- `23:36:17`     .by_country.GRC.equity_composite_pct: float  6.9
+- `23:36:17`     .by_country.GRC.equity_phase: str  "AT_RISK"
+- `23:36:17`     .by_country.GRC.equity_trend: str  "falling"
+- `23:36:17`     .by_country.GRC.execution_eligible: bool  false
+- `23:36:17`     .by_country.GRC.forecast_qualified: bool  false
+- `23:36:17`     .by_country.GRC.gdp_weight: float  0.2
+- `23:36:17`     .by_country.GRC.history_n: int  1242
+- `23:36:17`     .by_country.GRC.iso2: str  "GR"
+- `23:36:17`     .by_country.GRC.iso3: str  "GRC"
+- `23:36:17`     .by_country.GRC.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.GRC.model_classification_only: bool  true
+- `23:36:17`     .by_country.GRC.mom_change: float  -3.27
+- `23:36:17`     .by_country.GRC.months_stale: int  0
+- `23:36:17`     .by_country.GRC.phase: str  "RECESSION"
+- `23:36:17`     .by_country.GRC.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.GRC.physical: dict[2]  
+- `23:36:17`     .by_country.GRC.region: str  "Europe"
+- `23:36:17`     .by_country.GRC.six_month_change: float  2.797
+- `23:36:17`     .by_country.GRC.sizing_eligible: bool  false
+- `23:36:17`     .by_country.GRC.source: str  "yahoo:GD.AT"
+- `23:36:17`     .by_country.GRC.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:GD.AT", "ok": true, "why": "1242 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.GRC.source_degraded: NoneType  null
+- `23:36:17`     .by_country.GRC.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.GRC.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.GRC.supplement_date: NoneType  null
+- `23:36:17`     .by_country.GRC.supplement_status: str  "none"
+- `23:36:17`     .by_country.GRC.supplement_value: NoneType  null
+- `23:36:17`     .by_country.GRC.supplement_z: NoneType  null
+- `23:36:17`     .by_country.GRC.three_month_change: float  -5.224
+- `23:36:17`   .by_country.HUN: dict[45]  
+- `23:36:17`     .by_country.HUN.calls_eligible: bool  false
+- `23:36:17`     .by_country.HUN.cli_level: float  100.45
+- `23:36:17`     .by_country.HUN.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.HUN.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.HUN.components: list[20]  
+- `23:36:17`       first: {"contribution": -0.033, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": -5.6, "weight": 0.0875, "z": -0.379}
+- `23:36:17`     .by_country.HUN.composite: dict[13]  
+- `23:36:17`     .by_country.HUN.composite_pct: float  23.08
+- `23:36:17`     .by_country.HUN.country_name: str  "Hungary"
+- `23:36:17`     .by_country.HUN.days_stale: int  0
+- `23:36:17`     .by_country.HUN.dist_200ma_pct: float  8.6
+- `23:36:17`     .by_country.HUN.equity_cli_level: float  110.41
+- `23:36:17`     .by_country.HUN.equity_composite_pct: float  23.08
+- `23:36:17`     .by_country.HUN.equity_phase: str  "EXPANSION"
+- `23:36:17`     .by_country.HUN.equity_trend: str  "rising"
+- `23:36:17`     .by_country.HUN.execution_eligible: bool  false
+- `23:36:17`     .by_country.HUN.forecast_qualified: bool  false
+- `23:36:17`     .by_country.HUN.gdp_weight: float  0.2
+- `23:36:17`     .by_country.HUN.history_n: int  1247
+- `23:36:17`     .by_country.HUN.iso2: str  "HU"
+- `23:36:17`     .by_country.HUN.iso3: str  "HUN"
+- `23:36:17`     .by_country.HUN.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.HUN.model_classification_only: bool  true
+- `23:36:17`     .by_country.HUN.mom_change: float  -3.959
+- `23:36:17`     .by_country.HUN.months_stale: int  0
+- `23:36:17`     .by_country.HUN.phase: str  "AT_RISK"
+- `23:36:17`     .by_country.HUN.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.HUN.physical: dict[2]  
+- `23:36:17`     .by_country.HUN.region: str  "Europe"
+- `23:36:17`     .by_country.HUN.six_month_change: float  6.976
+- `23:36:17`     .by_country.HUN.sizing_eligible: bool  false
+- `23:36:17`     .by_country.HUN.source: str  "basket:MOL.BD+MTELEKOM.BD+OTP.BD"
+- `23:36:17`     .by_country.HUN.source_attempts: list[7]  
+- `23:36:17`       first: {"candidate": "yahoo:BUX.BD", "ok": false, "why": "no bars"}
+- `23:36:17`     .by_country.HUN.source_degraded: NoneType  null
+- `23:36:17`     .by_country.HUN.source_kind: str  "basket"
+- `23:36:17`     .by_country.HUN.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.HUN.supplement_date: NoneType  null
+- `23:36:17`     .by_country.HUN.supplement_status: str  "none"
+- `23:36:17`     .by_country.HUN.supplement_value: NoneType  null
+- `23:36:17`     .by_country.HUN.supplement_z: NoneType  null
+- `23:36:17`     .by_country.HUN.three_month_change: float  2.161
+- `23:36:17`   .by_country.IDN: dict[45]  
+- `23:36:17`     .by_country.IDN.calls_eligible: bool  false
+- `23:36:17`     .by_country.IDN.cli_level: float  97.58
+- `23:36:17`     .by_country.IDN.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.IDN.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.IDN.components: list[12]  
+- `23:36:17`       first: {"contribution": 0.046, "freq": "M", "label": "OECD consumer confidence, level", "latest_period": "2026-10", "level_latest": null, "months_stale": 2, "name": "cci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI CCICP", "used": true, "value": 19.9, "weight": 0.2187, "z": 0.211}
+- `23:36:17`     .by_country.IDN.composite: dict[13]  
+- `23:36:17`     .by_country.IDN.composite_pct: float  -23.41
+- `23:36:17`     .by_country.IDN.country_name: str  "Indonesia"
+- `23:36:17`     .by_country.IDN.days_stale: int  0
+- `23:36:17`     .by_country.IDN.dist_200ma_pct: float  -18.23
+- `23:36:17`     .by_country.IDN.equity_cli_level: float  89.47
+- `23:36:17`     .by_country.IDN.equity_composite_pct: float  -23.41
+- `23:36:17`     .by_country.IDN.equity_phase: str  "RECESSION"
+- `23:36:17`     .by_country.IDN.equity_trend: str  "falling"
+- `23:36:17`     .by_country.IDN.execution_eligible: bool  false
+- `23:36:17`     .by_country.IDN.forecast_qualified: bool  false
+- `23:36:17`     .by_country.IDN.gdp_weight: float  1.3
+- `23:36:17`     .by_country.IDN.history_n: int  1200
+- `23:36:17`     .by_country.IDN.iso2: str  "ID"
+- `23:36:17`     .by_country.IDN.iso3: str  "IDN"
+- `23:36:17`     .by_country.IDN.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.IDN.model_classification_only: bool  true
+- `23:36:17`     .by_country.IDN.mom_change: float  -1.074
+- `23:36:17`     .by_country.IDN.months_stale: int  0
+- `23:36:17`     .by_country.IDN.phase: str  "RECOVERY"
+- `23:36:17`     .by_country.IDN.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.IDN.physical: dict[2]  
+- `23:36:17`     .by_country.IDN.region: str  "Asia-Pacific"
+- `23:36:17`     .by_country.IDN.six_month_change: float  -16.954
+- `23:36:17`     .by_country.IDN.sizing_eligible: bool  false
+- `23:36:17`     .by_country.IDN.source: str  "yahoo:^JKSE"
+- `23:36:17`     .by_country.IDN.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^JKSE", "ok": true, "why": "1200 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.IDN.source_degraded: NoneType  null
+- `23:36:17`     .by_country.IDN.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.IDN.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.IDN.supplement_date: NoneType  null
+- `23:36:17`     .by_country.IDN.supplement_status: str  "none"
+- `23:36:17`     .by_country.IDN.supplement_value: NoneType  null
+- `23:36:17`     .by_country.IDN.supplement_z: NoneType  null
+- `23:36:17`     .by_country.IDN.three_month_change: float  -19.604
+- `23:36:17`   .by_country.IND: dict[45]  
+- `23:36:17`     .by_country.IND.calls_eligible: bool  false
+- `23:36:17`     .by_country.IND.cli_level: float  105.18
+- `23:36:17`     .by_country.IND.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.IND.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.IND.components: list[11]  
+- `23:36:17`       first: {"contribution": 0.191, "freq": "M", "label": "OECD amplitude-adjusted CLI, index (100 = long-term trend)", "latest_period": "2026-10", "level_latest": null, "months_stale": 2, "name": "cli_oecd", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_STES@DF_CLI (live SDMX, cached)", "used": true, "value": 101.446, "weight": 0.35, "z": 0.546}
+- `23:36:17`     .by_country.IND.composite: dict[13]  
+- `23:36:17`     .by_country.IND.composite_pct: float  5.69
+- `23:36:17`     .by_country.IND.country_name: str  "India"
+- `23:36:17`     .by_country.IND.days_stale: int  0
+- `23:36:17`     .by_country.IND.dist_200ma_pct: float  9.69
+- `23:36:17`     .by_country.IND.equity_cli_level: float  102.83
+- `23:36:17`     .by_country.IND.equity_composite_pct: float  5.69
+- `23:36:17`     .by_country.IND.equity_phase: str  "EXPANSION"
+- `23:36:17`     .by_country.IND.equity_trend: str  "rising"
+- `23:36:17`     .by_country.IND.execution_eligible: bool  false
+- `23:36:17`     .by_country.IND.forecast_qualified: bool  false
+- `23:36:17`     .by_country.IND.gdp_weight: float  3.6
+- `23:36:17`     .by_country.IND.history_n: int  1233
+- `23:36:17`     .by_country.IND.iso2: str  "IN"
+- `23:36:17`     .by_country.IND.iso3: str  "IND"
+- `23:36:17`     .by_country.IND.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.IND.model_classification_only: bool  true
+- `23:36:17`     .by_country.IND.mom_change: float  3.329
+- `23:36:17`     .by_country.IND.months_stale: int  0
+- `23:36:17`     .by_country.IND.phase: str  "EXPANSION"
+- `23:36:17`     .by_country.IND.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.IND.physical: dict[8]  
+- `23:36:17`     .by_country.IND.region: str  "Asia-Pacific"
+- `23:36:17`     .by_country.IND.six_month_change: float  14.357
+- `23:36:17`     .by_country.IND.sizing_eligible: bool  false
+- `23:36:17`     .by_country.IND.source: str  "yahoo:^BSESN"
+- `23:36:17`     .by_country.IND.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^BSESN", "ok": true, "why": "1233 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.IND.source_degraded: NoneType  null
+- `23:36:17`     .by_country.IND.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.IND.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.IND.supplement_date: NoneType  null
+- `23:36:17`     .by_country.IND.supplement_status: str  "none"
+- `23:36:17`     .by_country.IND.supplement_value: NoneType  null
+- `23:36:17`     .by_country.IND.supplement_z: NoneType  null
+- `23:36:17`     .by_country.IND.three_month_change: float  11.945
+- `23:36:17`   .by_country.IRL: dict[45]  
+- `23:36:17`     .by_country.IRL.calls_eligible: bool  false
+- `23:36:17`     .by_country.IRL.cli_level: float  94.67
+- `23:36:17`     .by_country.IRL.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.IRL.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.IRL.components: list[18]  
+- `23:36:17`       first: {"contribution": -0.146, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": -3.2, "weight": 0.0875, "z": -1.673}
+- `23:36:17`     .by_country.IRL.composite: dict[13]  
+- `23:36:17`     .by_country.IRL.composite_pct: float  5.87
+- `23:36:17`     .by_country.IRL.country_name: str  "Ireland"
+- `23:36:17`     .by_country.IRL.days_stale: int  0
+- `23:36:17`     .by_country.IRL.dist_200ma_pct: float  6.28
+- `23:36:17`     .by_country.IRL.equity_cli_level: float  102.92
+- `23:36:17`     .by_country.IRL.equity_composite_pct: float  5.87
+- `23:36:17`     .by_country.IRL.equity_phase: str  "EXPANSION"
+- `23:36:17`     .by_country.IRL.equity_trend: str  "rising"
+- `23:36:17`     .by_country.IRL.execution_eligible: bool  false
+- `23:36:17`     .by_country.IRL.forecast_qualified: bool  false
+- `23:36:17`     .by_country.IRL.gdp_weight: float  0.6
+- `23:36:17`     .by_country.IRL.history_n: int  1272
+- `23:36:17`     .by_country.IRL.iso2: str  "IE"
+- `23:36:17`     .by_country.IRL.iso3: str  "IRL"
+- `23:36:17`     .by_country.IRL.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.IRL.model_classification_only: bool  true
+- `23:36:17`     .by_country.IRL.mom_change: float  -3.333
+- `23:36:17`     .by_country.IRL.months_stale: int  0
+- `23:36:17`     .by_country.IRL.phase: str  "RECESSION"
+- `23:36:17`     .by_country.IRL.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.IRL.physical: dict[2]  
+- `23:36:17`     .by_country.IRL.region: str  "Europe"
+- `23:36:17`     .by_country.IRL.six_month_change: float  5.259
+- `23:36:17`     .by_country.IRL.sizing_eligible: bool  false
+- `23:36:17`     .by_country.IRL.source: str  "yahoo:^ISEQ"
+- `23:36:17`     .by_country.IRL.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^ISEQ", "ok": true, "why": "1272 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.IRL.source_degraded: NoneType  null
+- `23:36:17`     .by_country.IRL.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.IRL.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.IRL.supplement_date: NoneType  null
+- `23:36:17`     .by_country.IRL.supplement_status: str  "none"
+- `23:36:17`     .by_country.IRL.supplement_value: NoneType  null
+- `23:36:17`     .by_country.IRL.supplement_z: NoneType  null
+- `23:36:17`     .by_country.IRL.three_month_change: float  2.722
+- `23:36:17`   .by_country.ISR: dict[45]  
+- `23:36:17`     .by_country.ISR.calls_eligible: bool  false
+- `23:36:17`     .by_country.ISR.cli_level: float  103.78
+- `23:36:17`     .by_country.ISR.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.ISR.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.ISR.components: list[16]  
+- `23:36:17`       first: {"contribution": 0.018, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-10", "level_latest": null, "months_stale": 2, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": 26.37, "weight": 0.1167, "z": 0.158}
+- `23:36:17`     .by_country.ISR.composite: dict[13]  
+- `23:36:17`     .by_country.ISR.composite_pct: float  5.68
+- `23:36:17`     .by_country.ISR.country_name: str  "Israel"
+- `23:36:17`     .by_country.ISR.days_stale: int  0
+- `23:36:17`     .by_country.ISR.dist_200ma_pct: float  -1.4
+- `23:36:17`     .by_country.ISR.equity_cli_level: float  102.82
+- `23:36:17`     .by_country.ISR.equity_composite_pct: float  5.68
+- `23:36:17`     .by_country.ISR.equity_phase: str  "AT_RISK"
+- `23:36:17`     .by_country.ISR.equity_trend: str  "falling"
+- `23:36:17`     .by_country.ISR.execution_eligible: bool  false
+- `23:36:17`     .by_country.ISR.forecast_qualified: bool  false
+- `23:36:17`     .by_country.ISR.gdp_weight: float  0.5
+- `23:36:17`     .by_country.ISR.history_n: int  1029
+- `23:36:17`     .by_country.ISR.iso2: str  "IL"
+- `23:36:17`     .by_country.ISR.iso3: str  "ISR"
+- `23:36:17`     .by_country.ISR.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.ISR.model_classification_only: bool  true
+- `23:36:17`     .by_country.ISR.mom_change: float  2.528
+- `23:36:17`     .by_country.ISR.months_stale: int  0
+- `23:36:17`     .by_country.ISR.phase: str  "EXPANSION"
+- `23:36:17`     .by_country.ISR.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.ISR.physical: dict[2]  
+- `23:36:17`     .by_country.ISR.region: str  "Middle East"
+- `23:36:17`     .by_country.ISR.six_month_change: float  -3.139
+- `23:36:17`     .by_country.ISR.sizing_eligible: bool  false
+- `23:36:17`     .by_country.ISR.source: str  "yahoo:^TA125.TA"
+- `23:36:17`     .by_country.ISR.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^TA125.TA", "ok": true, "why": "1029 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.ISR.source_degraded: NoneType  null
+- `23:36:17`     .by_country.ISR.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.ISR.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.ISR.supplement_date: NoneType  null
+- `23:36:17`     .by_country.ISR.supplement_status: str  "none"
+- `23:36:17`     .by_country.ISR.supplement_value: NoneType  null
+- `23:36:17`     .by_country.ISR.supplement_z: NoneType  null
+- `23:36:17`     .by_country.ISR.three_month_change: float  -4.031
+- `23:36:17`   .by_country.ITA: dict[45]  
+- `23:36:17`     .by_country.ITA.calls_eligible: bool  false
+- `23:36:17`     .by_country.ITA.cli_level: float  95.08
+- `23:36:17`     .by_country.ITA.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.ITA.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.ITA.components: list[19]  
+- `23:36:17`       first: {"contribution": -0.004, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": -3.5, "weight": 0.07, "z": -0.063}
+- `23:36:17`     .by_country.ITA.composite: dict[13]  
+- `23:36:17`     .by_country.ITA.composite_pct: float  1.77
+- `23:36:17`     .by_country.ITA.country_name: str  "Italy"
+- `23:36:17`     .by_country.ITA.days_stale: int  0
+- `23:36:17`     .by_country.ITA.dist_200ma_pct: float  -2.11
+- `23:36:17`     .by_country.ITA.equity_cli_level: float  100.88
+- `23:36:17`     .by_country.ITA.equity_composite_pct: float  1.77
+- `23:36:17`     .by_country.ITA.equity_phase: str  "AT_RISK"
+- `23:36:17`     .by_country.ITA.equity_trend: str  "falling"
+- `23:36:17`     .by_country.ITA.execution_eligible: bool  false
+- `23:36:17`     .by_country.ITA.forecast_qualified: bool  false
+- `23:36:17`     .by_country.ITA.gdp_weight: float  2.1
+- `23:36:17`     .by_country.ITA.history_n: int  1271
+- `23:36:17`     .by_country.ITA.iso2: str  "IT"
+- `23:36:17`     .by_country.ITA.iso3: str  "ITA"
+- `23:36:17`     .by_country.ITA.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.ITA.model_classification_only: bool  true
+- `23:36:17`     .by_country.ITA.mom_change: float  -5.5
+- `23:36:17`     .by_country.ITA.months_stale: int  0
+- `23:36:17`     .by_country.ITA.phase: str  "RECESSION"
+- `23:36:17`     .by_country.ITA.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.ITA.physical: dict[2]  
+- `23:36:17`     .by_country.ITA.region: str  "Europe"
+- `23:36:17`     .by_country.ITA.six_month_change: float  -7.077
+- `23:36:17`     .by_country.ITA.sizing_eligible: bool  false
+- `23:36:17`     .by_country.ITA.source: str  "yahoo:FTSEMIB.MI"
+- `23:36:17`     .by_country.ITA.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:FTSEMIB.MI", "ok": true, "why": "1271 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.ITA.source_degraded: NoneType  null
+- `23:36:17`     .by_country.ITA.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.ITA.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.ITA.supplement_date: NoneType  null
+- `23:36:17`     .by_country.ITA.supplement_status: str  "none"
+- `23:36:17`     .by_country.ITA.supplement_value: NoneType  null
+- `23:36:17`     .by_country.ITA.supplement_z: NoneType  null
+- `23:36:17`     .by_country.ITA.three_month_change: float  -5.034
+- `23:36:17`   .by_country.JPN: dict[45]  
+- `23:36:17`     .by_country.JPN.calls_eligible: bool  false
+- `23:36:17`     .by_country.JPN.cli_level: float  99.29
+- `23:36:17`     .by_country.JPN.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.JPN.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.JPN.components: list[14]  
+- `23:36:17`       first: {"contribution": -0.074, "freq": "M", "label": "OECD consumer confidence, level", "latest_period": "2026-10", "level_latest": null, "months_stale": 2, "name": "cci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI CCICP", "used": true, "value": 35.0, "weight": 0.175, "z": -0.423}
+- `23:36:17`     .by_country.JPN.composite: dict[13]  
+- `23:36:17`     .by_country.JPN.composite_pct: float  -1.07
+- `23:36:17`     .by_country.JPN.country_name: str  "Japan"
+- `23:36:17`     .by_country.JPN.days_stale: int  0
+- `23:36:17`     .by_country.JPN.dist_200ma_pct: float  -8.01
+- `23:36:17`     .by_country.JPN.equity_cli_level: float  99.47
+- `23:36:17`     .by_country.JPN.equity_composite_pct: float  -1.07
+- `23:36:17`     .by_country.JPN.equity_phase: str  "RECESSION"
+- `23:36:17`     .by_country.JPN.equity_trend: str  "falling"
+- `23:36:17`     .by_country.JPN.execution_eligible: bool  false
+- `23:36:17`     .by_country.JPN.forecast_qualified: bool  false
+- `23:36:17`     .by_country.JPN.gdp_weight: float  4.2
+- `23:36:17`     .by_country.JPN.history_n: int  1221
+- `23:36:17`     .by_country.JPN.iso2: str  "JP"
+- `23:36:17`     .by_country.JPN.iso3: str  "JPN"
+- `23:36:17`     .by_country.JPN.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.JPN.model_classification_only: bool  true
+- `23:36:17`     .by_country.JPN.mom_change: float  -6.015
+- `23:36:17`     .by_country.JPN.months_stale: int  0
+- `23:36:17`     .by_country.JPN.phase: str  "RECESSION"
+- `23:36:17`     .by_country.JPN.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.JPN.physical: dict[8]  
+- `23:36:17`     .by_country.JPN.region: str  "Asia-Pacific"
+- `23:36:17`     .by_country.JPN.six_month_change: float  -10.09
+- `23:36:17`     .by_country.JPN.sizing_eligible: bool  false
+- `23:36:17`     .by_country.JPN.source: str  "yahoo:^N225"
+- `23:36:17`     .by_country.JPN.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^N225", "ok": true, "why": "1221 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.JPN.source_degraded: NoneType  null
+- `23:36:17`     .by_country.JPN.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.JPN.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.JPN.supplement_date: NoneType  null
+- `23:36:17`     .by_country.JPN.supplement_status: str  "none"
+- `23:36:17`     .by_country.JPN.supplement_value: NoneType  null
+- `23:36:17`     .by_country.JPN.supplement_z: NoneType  null
+- `23:36:17`     .by_country.JPN.three_month_change: float  -13.306
+- `23:36:17`   .by_country.KOR: dict[45]  
+- `23:36:17`     .by_country.KOR.calls_eligible: bool  false
+- `23:36:17`     .by_country.KOR.cli_level: float  102.77
+- `23:36:17`     .by_country.KOR.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.KOR.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.KOR.components: list[16]  
+- `23:36:17`       first: {"contribution": 0.079, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": -4.333, "weight": 0.0875, "z": 0.907}
+- `23:36:17`     .by_country.KOR.composite: dict[13]  
+- `23:36:17`     .by_country.KOR.composite_pct: float  -3.18
+- `23:36:17`     .by_country.KOR.country_name: str  "South Korea"
+- `23:36:17`     .by_country.KOR.days_stale: int  0
+- `23:36:17`     .by_country.KOR.dist_200ma_pct: float  -22.25
+- `23:36:17`     .by_country.KOR.equity_cli_level: float  98.42
+- `23:36:17`     .by_country.KOR.equity_composite_pct: float  -3.18
+- `23:36:17`     .by_country.KOR.equity_phase: str  "RECESSION"
+- `23:36:17`     .by_country.KOR.equity_trend: str  "falling"
+- `23:36:17`     .by_country.KOR.execution_eligible: bool  false
+- `23:36:17`     .by_country.KOR.forecast_qualified: bool  false
+- `23:36:17`     .by_country.KOR.gdp_weight: float  1.6
+- `23:36:17`     .by_country.KOR.history_n: int  1221
+- `23:36:17`     .by_country.KOR.iso2: str  "KR"
+- `23:36:17`     .by_country.KOR.iso3: str  "KOR"
+- `23:36:17`     .by_country.KOR.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.KOR.model_classification_only: bool  true
+- `23:36:17`     .by_country.KOR.mom_change: float  -5.211
+- `23:36:17`     .by_country.KOR.months_stale: int  0
+- `23:36:17`     .by_country.KOR.phase: str  "AT_RISK"
+- `23:36:17`     .by_country.KOR.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.KOR.physical: dict[8]  
+- `23:36:17`     .by_country.KOR.region: str  "Asia-Pacific"
+- `23:36:17`     .by_country.KOR.six_month_change: float  -34.492
+- `23:36:17`     .by_country.KOR.sizing_eligible: bool  false
+- `23:36:17`     .by_country.KOR.source: str  "yahoo:^KS11"
+- `23:36:17`     .by_country.KOR.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^KS11", "ok": true, "why": "1221 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.KOR.source_degraded: NoneType  null
+- `23:36:17`     .by_country.KOR.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.KOR.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.KOR.supplement_date: NoneType  null
+- `23:36:17`     .by_country.KOR.supplement_status: str  "none"
+- `23:36:17`     .by_country.KOR.supplement_value: NoneType  null
+- `23:36:17`     .by_country.KOR.supplement_z: NoneType  null
+- `23:36:17`     .by_country.KOR.three_month_change: float  -28.182
+- `23:36:17`   .by_country.MEX: dict[45]  
+- `23:36:17`     .by_country.MEX.calls_eligible: bool  false
+- `23:36:17`     .by_country.MEX.cli_level: float  104.03
+- `23:36:17`     .by_country.MEX.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.MEX.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.MEX.components: list[16]  
+- `23:36:17`       first: {"contribution": -0.034, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": 96.258, "weight": 0.0875, "z": -0.394}
+- `23:36:17`     .by_country.MEX.composite: dict[13]  
+- `23:36:17`     .by_country.MEX.composite_pct: float  5.29
+- `23:36:17`     .by_country.MEX.country_name: str  "Mexico"
+- `23:36:17`     .by_country.MEX.days_stale: int  1
+- `23:36:17`     .by_country.MEX.dist_200ma_pct: float  2.75
+- `23:36:17`     .by_country.MEX.equity_cli_level: float  102.63
+- `23:36:17`     .by_country.MEX.equity_composite_pct: float  5.29
+- `23:36:17`     .by_country.MEX.equity_phase: str  "EXPANSION"
+- `23:36:17`     .by_country.MEX.equity_trend: str  "rising"
+- `23:36:17`     .by_country.MEX.execution_eligible: bool  false
+- `23:36:17`     .by_country.MEX.forecast_qualified: bool  false
+- `23:36:17`     .by_country.MEX.gdp_weight: float  1.5
+- `23:36:17`     .by_country.MEX.history_n: int  1258
+- `23:36:17`     .by_country.MEX.iso2: str  "MX"
+- `23:36:17`     .by_country.MEX.iso3: str  "MEX"
+- `23:36:17`     .by_country.MEX.latest_date: str  "2026-12-10"
+- `23:36:17`     .by_country.MEX.model_classification_only: bool  true
+- `23:36:17`     .by_country.MEX.mom_change: float  -3.327
+- `23:36:17`     .by_country.MEX.months_stale: int  0
+- `23:36:17`     .by_country.MEX.phase: str  "EXPANSION"
+- `23:36:17`     .by_country.MEX.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.MEX.physical: dict[2]  
+- `23:36:17`     .by_country.MEX.region: str  "Latin America"
+- `23:36:17`     .by_country.MEX.six_month_change: float  2.278
+- `23:36:17`     .by_country.MEX.sizing_eligible: bool  false
+- `23:36:17`     .by_country.MEX.source: str  "yahoo:^MXX"
+- `23:36:17`     .by_country.MEX.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^MXX", "ok": true, "why": "1258 bars, last 2026-12-10"}
+- `23:36:17`     .by_country.MEX.source_degraded: NoneType  null
+- `23:36:17`     .by_country.MEX.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.MEX.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.MEX.supplement_date: NoneType  null
+- `23:36:17`     .by_country.MEX.supplement_status: str  "none"
+- `23:36:17`     .by_country.MEX.supplement_value: NoneType  null
+- `23:36:17`     .by_country.MEX.supplement_z: NoneType  null
+- `23:36:17`     .by_country.MEX.three_month_change: float  7.232
+- `23:36:17`   .by_country.NLD: dict[45]  
+- `23:36:17`     .by_country.NLD.calls_eligible: bool  false
+- `23:36:17`     .by_country.NLD.cli_level: float  105.24
+- `23:36:17`     .by_country.NLD.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.NLD.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.NLD.components: list[18]  
+- `23:36:17`       first: {"contribution": 0.037, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": 3.0, "weight": 0.0875, "z": 0.423}
+- `23:36:17`     .by_country.NLD.composite: dict[13]  
+- `23:36:17`     .by_country.NLD.composite_pct: float  5.77
+- `23:36:17`     .by_country.NLD.country_name: str  "Netherlands"
+- `23:36:17`     .by_country.NLD.days_stale: int  0
+- `23:36:17`     .by_country.NLD.dist_200ma_pct: float  1.92
+- `23:36:17`     .by_country.NLD.equity_cli_level: float  102.86
+- `23:36:17`     .by_country.NLD.equity_composite_pct: float  5.77
+- `23:36:17`     .by_country.NLD.equity_phase: str  "EXPANSION"
+- `23:36:17`     .by_country.NLD.equity_trend: str  "flat"
+- `23:36:17`     .by_country.NLD.execution_eligible: bool  false
+- `23:36:17`     .by_country.NLD.forecast_qualified: bool  false
+- `23:36:17`     .by_country.NLD.gdp_weight: float  1.1
+- `23:36:17`     .by_country.NLD.history_n: int  1281
+- `23:36:17`     .by_country.NLD.iso2: str  "NL"
+- `23:36:17`     .by_country.NLD.iso3: str  "NLD"
+- `23:36:17`     .by_country.NLD.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.NLD.model_classification_only: bool  true
+- `23:36:17`     .by_country.NLD.mom_change: float  -4.057
+- `23:36:17`     .by_country.NLD.months_stale: int  0
+- `23:36:17`     .by_country.NLD.phase: str  "EXPANSION"
+- `23:36:17`     .by_country.NLD.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.NLD.physical: dict[2]  
+- `23:36:17`     .by_country.NLD.region: str  "Europe"
+- `23:36:17`     .by_country.NLD.six_month_change: float  1.152
+- `23:36:17`     .by_country.NLD.sizing_eligible: bool  false
+- `23:36:17`     .by_country.NLD.source: str  "yahoo:^AEX"
+- `23:36:17`     .by_country.NLD.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^AEX", "ok": true, "why": "1281 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.NLD.source_degraded: NoneType  null
+- `23:36:17`     .by_country.NLD.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.NLD.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.NLD.supplement_date: NoneType  null
+- `23:36:17`     .by_country.NLD.supplement_status: str  "none"
+- `23:36:17`     .by_country.NLD.supplement_value: NoneType  null
+- `23:36:17`     .by_country.NLD.supplement_z: NoneType  null
+- `23:36:17`     .by_country.NLD.three_month_change: float  -0.183
+- `23:36:17`   .by_country.NOR: dict[45]  
+- `23:36:17`     .by_country.NOR.calls_eligible: bool  false
+- `23:36:17`     .by_country.NOR.cli_level: float  98.67
+- `23:36:17`     .by_country.NOR.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.NOR.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.NOR.components: list[12]  
+- `23:36:17`       first: {"freq": "Q", "label": "private non-financial credit/GDP, 4-quarter change (pp)", "latest_period": "2025-12", "level_latest": 222.6, "months_stale": 12, "name": "credit_impulse", "pillar": "financial", "reason": "last print 12 months ago > max lag 7", "sign": 1, "source": "BIS WS_TC (P/A, % GDP)", "used": false, "value": -0.8, "z": null}
+- `23:36:17`     .by_country.NOR.composite: dict[13]  
+- `23:36:17`     .by_country.NOR.composite_pct: float  10.37
+- `23:36:17`     .by_country.NOR.country_name: str  "Norway"
+- `23:36:17`     .by_country.NOR.days_stale: int  0
+- `23:36:17`     .by_country.NOR.dist_200ma_pct: float  2.23
+- `23:36:17`     .by_country.NOR.equity_cli_level: float  105.07
+- `23:36:17`     .by_country.NOR.equity_composite_pct: float  10.37
+- `23:36:17`     .by_country.NOR.equity_phase: str  "AT_RISK"
+- `23:36:17`     .by_country.NOR.equity_trend: str  "falling"
+- `23:36:17`     .by_country.NOR.execution_eligible: bool  false
+- `23:36:17`     .by_country.NOR.forecast_qualified: bool  false
+- `23:36:17`     .by_country.NOR.gdp_weight: float  0.5
+- `23:36:17`     .by_country.NOR.history_n: int  1255
+- `23:36:17`     .by_country.NOR.iso2: str  "NO"
+- `23:36:17`     .by_country.NOR.iso3: str  "NOR"
+- `23:36:17`     .by_country.NOR.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.NOR.model_classification_only: bool  true
+- `23:36:17`     .by_country.NOR.mom_change: float  -0.417
+- `23:36:17`     .by_country.NOR.months_stale: int  0
+- `23:36:17`     .by_country.NOR.phase: str  "RECOVERY"
+- `23:36:17`     .by_country.NOR.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.NOR.physical: dict[2]  
+- `23:36:17`     .by_country.NOR.region: str  "Europe"
+- `23:36:17`     .by_country.NOR.six_month_change: float  7.162
+- `23:36:17`     .by_country.NOR.sizing_eligible: bool  false
+- `23:36:17`     .by_country.NOR.source: str  "yahoo:OBX.OL"
+- `23:36:17`     .by_country.NOR.source_attempts: list[2]  
+- `23:36:17`       first: {"candidate": "yahoo:^OSEAX", "ok": false, "why": "no bars"}
+- `23:36:17`     .by_country.NOR.source_degraded: NoneType  null
+- `23:36:17`     .by_country.NOR.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.NOR.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.NOR.supplement_date: NoneType  null
+- `23:36:17`     .by_country.NOR.supplement_status: str  "none"
+- `23:36:17`     .by_country.NOR.supplement_value: NoneType  null
+- `23:36:17`     .by_country.NOR.supplement_z: NoneType  null
+- `23:36:17`     .by_country.NOR.three_month_change: float  -1.438
+- `23:36:17`   .by_country.NZL: dict[45]  
+- `23:36:17`     .by_country.NZL.calls_eligible: bool  false
+- `23:36:17`     .by_country.NZL.cli_level: float  104.5
+- `23:36:17`     .by_country.NZL.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.NZL.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.NZL.components: list[9]  
+- `23:36:17`       first: {"freq": "Q", "label": "private non-financial credit/GDP, 4-quarter change (pp)", "latest_period": "2025-12", "level_latest": 161.2, "months_stale": 12, "name": "credit_impulse", "pillar": "financial", "reason": "last print 12 months ago > max lag 7", "sign": 1, "source": "BIS WS_TC (P/A, % GDP)", "used": false, "value": 1.1, "z": null}
+- `23:36:17`     .by_country.NZL.composite: dict[13]  
+- `23:36:17`     .by_country.NZL.composite_pct: float  3.28
+- `23:36:17`     .by_country.NZL.country_name: str  "New Zealand"
+- `23:36:17`     .by_country.NZL.days_stale: int  0
+- `23:36:17`     .by_country.NZL.dist_200ma_pct: float  3.65
+- `23:36:17`     .by_country.NZL.equity_cli_level: float  101.64
+- `23:36:17`     .by_country.NZL.equity_composite_pct: float  3.28
+- `23:36:17`     .by_country.NZL.equity_phase: str  "EXPANSION"
+- `23:36:17`     .by_country.NZL.equity_trend: str  "rising"
+- `23:36:17`     .by_country.NZL.execution_eligible: bool  false
+- `23:36:17`     .by_country.NZL.forecast_qualified: bool  false
+- `23:36:17`     .by_country.NZL.gdp_weight: float  0.3
+- `23:36:17`     .by_country.NZL.history_n: int  1249
+- `23:36:17`     .by_country.NZL.iso2: str  "NZ"
+- `23:36:17`     .by_country.NZL.iso3: str  "NZL"
+- `23:36:17`     .by_country.NZL.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.NZL.model_classification_only: bool  true
+- `23:36:17`     .by_country.NZL.mom_change: float  -0.974
+- `23:36:17`     .by_country.NZL.months_stale: int  0
+- `23:36:17`     .by_country.NZL.phase: str  "EXPANSION"
+- `23:36:17`     .by_country.NZL.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.NZL.physical: dict[2]  
+- `23:36:17`     .by_country.NZL.region: str  "Asia-Pacific"
+- `23:36:17`     .by_country.NZL.six_month_change: float  4.623
+- `23:36:17`     .by_country.NZL.sizing_eligible: bool  false
+- `23:36:17`     .by_country.NZL.source: str  "yahoo:^NZ50"
+- `23:36:17`     .by_country.NZL.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^NZ50", "ok": true, "why": "1249 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.NZL.source_degraded: NoneType  null
+- `23:36:17`     .by_country.NZL.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.NZL.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.NZL.supplement_date: NoneType  null
+- `23:36:17`     .by_country.NZL.supplement_status: str  "none"
+- `23:36:17`     .by_country.NZL.supplement_value: NoneType  null
+- `23:36:17`     .by_country.NZL.supplement_z: NoneType  null
+- `23:36:17`     .by_country.NZL.three_month_change: float  3.584
+- `23:36:17`   .by_country.POL: dict[45]  
+- `23:36:17`     .by_country.POL.calls_eligible: bool  false
+- `23:36:17`     .by_country.POL.cli_level: float  99.32
+- `23:36:17`     .by_country.POL.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.POL.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.POL.components: list[20]  
+- `23:36:17`       first: {"contribution": -0.015, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": -14.9, "weight": 0.0875, "z": -0.169}
+- `23:36:17`     .by_country.POL.composite: dict[13]  
+- `23:36:17`     .by_country.POL.composite_pct: float  1.03
+- `23:36:17`     .by_country.POL.country_name: str  "Poland"
+- `23:36:17`     .by_country.POL.days_stale: int  1
+- `23:36:17`     .by_country.POL.dist_200ma_pct: float  -3.79
+- `23:36:17`     .by_country.POL.equity_cli_level: float  100.52
+- `23:36:17`     .by_country.POL.equity_composite_pct: float  1.03
+- `23:36:17`     .by_country.POL.equity_phase: str  "AT_RISK"
+- `23:36:17`     .by_country.POL.equity_trend: str  "falling"
+- `23:36:17`     .by_country.POL.execution_eligible: bool  false
+- `23:36:17`     .by_country.POL.forecast_qualified: bool  false
+- `23:36:17`     .by_country.POL.gdp_weight: float  0.8
+- `23:36:17`     .by_country.POL.history_n: int  1254
+- `23:36:17`     .by_country.POL.iso2: str  "PL"
+- `23:36:17`     .by_country.POL.iso3: str  "POL"
+- `23:36:17`     .by_country.POL.latest_date: str  "2026-12-10"
+- `23:36:17`     .by_country.POL.model_classification_only: bool  true
+- `23:36:17`     .by_country.POL.mom_change: float  -10.034
+- `23:36:17`     .by_country.POL.months_stale: int  0
+- `23:36:17`     .by_country.POL.phase: str  "RECESSION"
+- `23:36:17`     .by_country.POL.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.POL.physical: dict[2]  
+- `23:36:17`     .by_country.POL.region: str  "Europe"
+- `23:36:17`     .by_country.POL.six_month_change: float  -2.238
+- `23:36:17`     .by_country.POL.sizing_eligible: bool  false
+- `23:36:17`     .by_country.POL.source: str  "yahoo:EPOL"
+- `23:36:17`     .by_country.POL.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:EPOL", "ok": true, "why": "1254 bars, last 2026-12-10"}
+- `23:36:17`     .by_country.POL.source_degraded: NoneType  null
+- `23:36:17`     .by_country.POL.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.POL.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.POL.supplement_date: NoneType  null
+- `23:36:17`     .by_country.POL.supplement_status: str  "none"
+- `23:36:17`     .by_country.POL.supplement_value: NoneType  null
+- `23:36:17`     .by_country.POL.supplement_z: NoneType  null
+- `23:36:17`     .by_country.POL.three_month_change: float  -13.608
+- `23:36:17`   .by_country.PRT: dict[45]  
+- `23:36:17`     .by_country.PRT.calls_eligible: bool  false
+- `23:36:17`     .by_country.PRT.cli_level: float  99.37
+- `23:36:17`     .by_country.PRT.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.PRT.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.PRT.components: list[18]  
+- `23:36:17`       first: {"contribution": 0.01, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": -3.6, "weight": 0.0875, "z": 0.118}
+- `23:36:17`     .by_country.PRT.composite: dict[13]  
+- `23:36:17`     .by_country.PRT.composite_pct: float  7.18
+- `23:36:17`     .by_country.PRT.country_name: str  "Portugal"
+- `23:36:17`     .by_country.PRT.days_stale: int  0
+- `23:36:17`     .by_country.PRT.dist_200ma_pct: float  2.81
+- `23:36:17`     .by_country.PRT.equity_cli_level: float  103.55
+- `23:36:17`     .by_country.PRT.equity_composite_pct: float  7.18
+- `23:36:17`     .by_country.PRT.equity_phase: str  "EXPANSION"
+- `23:36:17`     .by_country.PRT.equity_trend: str  "flat"
+- `23:36:17`     .by_country.PRT.execution_eligible: bool  false
+- `23:36:17`     .by_country.PRT.forecast_qualified: bool  false
+- `23:36:17`     .by_country.PRT.gdp_weight: float  0.3
+- `23:36:17`     .by_country.PRT.history_n: int  1280
+- `23:36:17`     .by_country.PRT.iso2: str  "PT"
+- `23:36:17`     .by_country.PRT.iso3: str  "PRT"
+- `23:36:17`     .by_country.PRT.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.PRT.model_classification_only: bool  true
+- `23:36:17`     .by_country.PRT.mom_change: float  -0.705
+- `23:36:17`     .by_country.PRT.months_stale: int  0
+- `23:36:17`     .by_country.PRT.phase: str  "RECESSION"
+- `23:36:17`     .by_country.PRT.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.PRT.physical: dict[2]  
+- `23:36:17`     .by_country.PRT.region: str  "Europe"
+- `23:36:17`     .by_country.PRT.six_month_change: float  5.402
+- `23:36:17`     .by_country.PRT.sizing_eligible: bool  false
+- `23:36:17`     .by_country.PRT.source: str  "yahoo:PSI20.LS"
+- `23:36:17`     .by_country.PRT.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:PSI20.LS", "ok": true, "why": "1280 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.PRT.source_degraded: NoneType  null
+- `23:36:17`     .by_country.PRT.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.PRT.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.PRT.supplement_date: NoneType  null
+- `23:36:17`     .by_country.PRT.supplement_status: str  "none"
+- `23:36:17`     .by_country.PRT.supplement_value: NoneType  null
+- `23:36:17`     .by_country.PRT.supplement_z: NoneType  null
+- `23:36:17`     .by_country.PRT.three_month_change: float  0.869
+- `23:36:17`   .by_country.SWE: dict[45]  
+- `23:36:17`     .by_country.SWE.calls_eligible: bool  false
+- `23:36:17`     .by_country.SWE.cli_level: float  103.8
+- `23:36:17`     .by_country.SWE.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.SWE.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.SWE.components: list[20]  
+- `23:36:17`       first: {"contribution": 0.011, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": 8.1, "weight": 0.0875, "z": 0.129}
+- `23:36:17`     .by_country.SWE.composite: dict[13]  
+- `23:36:17`     .by_country.SWE.composite_pct: float  6.7
+- `23:36:17`     .by_country.SWE.country_name: str  "Sweden"
+- `23:36:17`     .by_country.SWE.days_stale: int  0
+- `23:36:17`     .by_country.SWE.dist_200ma_pct: float  2.88
+- `23:36:17`     .by_country.SWE.equity_cli_level: float  103.32
+- `23:36:17`     .by_country.SWE.equity_composite_pct: float  6.7
+- `23:36:17`     .by_country.SWE.equity_phase: str  "EXPANSION"
+- `23:36:17`     .by_country.SWE.equity_trend: str  "rising"
+- `23:36:17`     .by_country.SWE.execution_eligible: bool  false
+- `23:36:17`     .by_country.SWE.forecast_qualified: bool  false
+- `23:36:17`     .by_country.SWE.gdp_weight: float  0.6
+- `23:36:17`     .by_country.SWE.history_n: int  1257
+- `23:36:17`     .by_country.SWE.iso2: str  "SE"
+- `23:36:17`     .by_country.SWE.iso3: str  "SWE"
+- `23:36:17`     .by_country.SWE.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.SWE.model_classification_only: bool  true
+- `23:36:17`     .by_country.SWE.mom_change: float  -2.383
+- `23:36:17`     .by_country.SWE.months_stale: int  0
+- `23:36:17`     .by_country.SWE.phase: str  "EXPANSION"
+- `23:36:17`     .by_country.SWE.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.SWE.physical: dict[2]  
+- `23:36:17`     .by_country.SWE.region: str  "Europe"
+- `23:36:17`     .by_country.SWE.six_month_change: float  3.734
+- `23:36:17`     .by_country.SWE.sizing_eligible: bool  false
+- `23:36:17`     .by_country.SWE.source: str  "yahoo:^OMX"
+- `23:36:17`     .by_country.SWE.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^OMX", "ok": true, "why": "1257 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.SWE.source_degraded: NoneType  null
+- `23:36:17`     .by_country.SWE.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.SWE.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.SWE.supplement_date: NoneType  null
+- `23:36:17`     .by_country.SWE.supplement_status: str  "none"
+- `23:36:17`     .by_country.SWE.supplement_value: NoneType  null
+- `23:36:17`     .by_country.SWE.supplement_z: NoneType  null
+- `23:36:17`     .by_country.SWE.three_month_change: float  1.876
+- `23:36:17`   .by_country.TUR: dict[45]  
+- `23:36:17`     .by_country.TUR.calls_eligible: bool  false
+- `23:36:17`     .by_country.TUR.cli_level: float  98.92
+- `23:36:17`     .by_country.TUR.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.TUR.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.TUR.components: list[20]  
+- `23:36:17`       first: {"contribution": 0.019, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": 1.079, "weight": 0.07, "z": 0.276}
+- `23:36:17`     .by_country.TUR.composite: dict[13]  
+- `23:36:17`     .by_country.TUR.composite_pct: float  -13.1
+- `23:36:17`     .by_country.TUR.country_name: str  "Turkey"
+- `23:36:17`     .by_country.TUR.days_stale: int  0
+- `23:36:17`     .by_country.TUR.dist_200ma_pct: float  -18.32
+- `23:36:17`     .by_country.TUR.equity_cli_level: float  93.67
+- `23:36:17`     .by_country.TUR.equity_composite_pct: float  -13.1
+- `23:36:17`     .by_country.TUR.equity_phase: str  "RECESSION"
+- `23:36:17`     .by_country.TUR.equity_trend: str  "falling"
+- `23:36:17`     .by_country.TUR.execution_eligible: bool  false
+- `23:36:17`     .by_country.TUR.forecast_qualified: bool  false
+- `23:36:17`     .by_country.TUR.gdp_weight: float  1.0
+- `23:36:17`     .by_country.TUR.history_n: int  1251
+- `23:36:17`     .by_country.TUR.iso2: str  "TR"
+- `23:36:17`     .by_country.TUR.iso3: str  "TUR"
+- `23:36:17`     .by_country.TUR.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.TUR.model_classification_only: bool  true
+- `23:36:17`     .by_country.TUR.mom_change: float  -8.337
+- `23:36:17`     .by_country.TUR.months_stale: int  0
+- `23:36:17`     .by_country.TUR.phase: str  "RECESSION"
+- `23:36:17`     .by_country.TUR.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.TUR.physical: dict[2]  
+- `23:36:17`     .by_country.TUR.region: str  "Europe"
+- `23:36:17`     .by_country.TUR.six_month_change: float  -25.299
+- `23:36:17`     .by_country.TUR.sizing_eligible: bool  false
+- `23:36:17`     .by_country.TUR.source: str  "yahoo:XU100.IS"
+- `23:36:17`     .by_country.TUR.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:XU100.IS", "ok": true, "why": "1251 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.TUR.source_degraded: NoneType  null
+- `23:36:17`     .by_country.TUR.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.TUR.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.TUR.supplement_date: NoneType  null
+- `23:36:17`     .by_country.TUR.supplement_status: str  "none"
+- `23:36:17`     .by_country.TUR.supplement_value: NoneType  null
+- `23:36:17`     .by_country.TUR.supplement_z: NoneType  null
+- `23:36:17`     .by_country.TUR.three_month_change: float  -23.949
+- `23:36:17`   .by_country.USA: dict[45]  
+- `23:36:17`     .by_country.USA.calls_eligible: bool  false
+- `23:36:17`     .by_country.USA.cli_level: float  100.05
+- `23:36:17`     .by_country.USA.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.USA.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.USA.components: list[18]  
+- `23:36:17`       first: {"contribution": 0.03, "freq": "M", "label": "OECD business confidence, level", "latest_period": "2026-11", "level_latest": null, "months_stale": 1, "name": "bci", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_KEI@DF_KEI BCICP", "used": true, "value": 10.8, "weight": 0.07, "z": 0.433}
+- `23:36:17`     .by_country.USA.composite: dict[13]  
+- `23:36:17`     .by_country.USA.composite_pct: float  -5.14
+- `23:36:17`     .by_country.USA.country_name: str  "United States"
+- `23:36:17`     .by_country.USA.days_stale: int  1
+- `23:36:17`     .by_country.USA.dist_200ma_pct: float  -4.43
+- `23:36:17`     .by_country.USA.equity_cli_level: float  97.44
+- `23:36:17`     .by_country.USA.equity_composite_pct: float  -2.99
+- `23:36:17`     .by_country.USA.equity_phase: str  "RECESSION"
+- `23:36:17`     .by_country.USA.equity_trend: str  "falling"
+- `23:36:17`     .by_country.USA.execution_eligible: bool  false
+- `23:36:17`     .by_country.USA.forecast_qualified: bool  false
+- `23:36:17`     .by_country.USA.gdp_weight: float  25.0
+- `23:36:17`     .by_country.USA.history_n: int  1254
+- `23:36:17`     .by_country.USA.iso2: str  "US"
+- `23:36:17`     .by_country.USA.iso3: str  "USA"
+- `23:36:17`     .by_country.USA.latest_date: str  "2026-12-10"
+- `23:36:17`     .by_country.USA.model_classification_only: bool  true
+- `23:36:17`     .by_country.USA.mom_change: float  -6.307
+- `23:36:17`     .by_country.USA.months_stale: int  0
+- `23:36:17`     .by_country.USA.phase: str  "AT_RISK"
+- `23:36:17`     .by_country.USA.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.USA.physical: dict[8]  
+- `23:36:17`     .by_country.USA.region: str  "North America"
+- `23:36:17`     .by_country.USA.six_month_change: float  -4.703
+- `23:36:17`     .by_country.USA.sizing_eligible: bool  false
+- `23:36:17`     .by_country.USA.source: str  "yahoo:^GSPC"
+- `23:36:17`     .by_country.USA.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^GSPC", "ok": true, "why": "1254 bars, last 2026-12-10"}
+- `23:36:17`     .by_country.USA.source_degraded: NoneType  null
+- `23:36:17`     .by_country.USA.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.USA.supplement_anomaly_points: float  -2.319
+- `23:36:17`     .by_country.USA.supplement_date: str  "2026-10-01"
+- `23:36:17`     .by_country.USA.supplement_status: str  "fresh"
+- `23:36:17`     .by_country.USA.supplement_value: float  51.6453
+- `23:36:17`     .by_country.USA.supplement_z: float  -1.546
+- `23:36:17`     .by_country.USA.three_month_change: float  -7.972
+- `23:36:17`   .by_country.ZAF: dict[45]  
+- `23:36:17`     .by_country.ZAF.calls_eligible: bool  false
+- `23:36:17`     .by_country.ZAF.cli_level: float  98.39
+- `23:36:17`     .by_country.ZAF.cli_transform: str  "soft_clip_tanh_v2.1"
+- `23:36:17`     .by_country.ZAF.comp_period: str  "3m_equity_momentum"
+- `23:36:17`     .by_country.ZAF.components: list[12]  
+- `23:36:17`       first: {"contribution": 0.079, "freq": "M", "label": "OECD amplitude-adjusted CLI, index (100 = long-term trend)", "latest_period": "2026-10", "level_latest": null, "months_stale": 2, "name": "cli_oecd", "pillar": "survey", "reason": null, "sign": 1, "source": "OECD DSD_STES@DF_CLI (live SDMX, cached)", "used": true, "value": 100.092, "weight": 0.35, "z": 0.225}
+- `23:36:17`     .by_country.ZAF.composite: dict[13]  
+- `23:36:17`     .by_country.ZAF.composite_pct: float  -3.0
+- `23:36:17`     .by_country.ZAF.country_name: str  "South Africa"
+- `23:36:17`     .by_country.ZAF.days_stale: int  0
+- `23:36:17`     .by_country.ZAF.dist_200ma_pct: float  -3.37
+- `23:36:17`     .by_country.ZAF.equity_cli_level: float  98.5
+- `23:36:17`     .by_country.ZAF.equity_composite_pct: float  -3.0
+- `23:36:17`     .by_country.ZAF.equity_phase: str  "RECESSION"
+- `23:36:17`     .by_country.ZAF.equity_trend: str  "falling"
+- `23:36:17`     .by_country.ZAF.execution_eligible: bool  false
+- `23:36:17`     .by_country.ZAF.forecast_qualified: bool  false
+- `23:36:17`     .by_country.ZAF.gdp_weight: float  0.5
+- `23:36:17`     .by_country.ZAF.history_n: int  1249
+- `23:36:17`     .by_country.ZAF.iso2: str  "ZA"
+- `23:36:17`     .by_country.ZAF.iso3: str  "ZAF"
+- `23:36:17`     .by_country.ZAF.latest_date: str  "2026-12-11"
+- `23:36:17`     .by_country.ZAF.model_classification_only: bool  true
+- `23:36:17`     .by_country.ZAF.mom_change: float  -3.084
+- `23:36:17`     .by_country.ZAF.months_stale: int  0
+- `23:36:17`     .by_country.ZAF.phase: str  "RECOVERY"
+- `23:36:17`     .by_country.ZAF.phase_basis: str  "multi-pillar"
+- `23:36:17`     .by_country.ZAF.physical: dict[2]  
+- `23:36:17`     .by_country.ZAF.region: str  "Africa"
+- `23:36:17`     .by_country.ZAF.six_month_change: float  -2.935
+- `23:36:17`     .by_country.ZAF.sizing_eligible: bool  false
+- `23:36:17`     .by_country.ZAF.source: str  "yahoo:^J203.JO"
+- `23:36:17`     .by_country.ZAF.source_attempts: list[1]  
+- `23:36:17`       first: {"candidate": "yahoo:^J203.JO", "ok": true, "why": "1249 bars, last 2026-12-11"}
+- `23:36:17`     .by_country.ZAF.source_degraded: NoneType  null
+- `23:36:17`     .by_country.ZAF.source_kind: str  "yahoo"
+- `23:36:17`     .by_country.ZAF.supplement_anomaly_points: NoneType  null
+- `23:36:17`     .by_country.ZAF.supplement_date: NoneType  null
+- `23:36:17`     .by_country.ZAF.supplement_status: str  "none"
+- `23:36:17`     .by_country.ZAF.supplement_value: NoneType  null
+- `23:36:17`     .by_country.ZAF.supplement_z: NoneType  null
+- `23:36:17`     .by_country.ZAF.three_month_change: float  -4.995
+- `23:36:17` .call: NoneType  null
+- `23:36:17` .calls_eligible: bool  false
+- `23:36:17` .composite: dict[9]  
+- `23:36:17`   .composite.available: bool  true
+- `23:36:17`   .composite.countries_multi_pillar: int  34
+- `23:36:17`   .composite.countries_thin_or_equity: int  0
+- `23:36:17`   .composite.features_age_h: float  1.5
+- `23:36:17`   .composite.features_generated_at: str  "2026-12-11T10:31:09+00:00"
+- `23:36:17`   .composite.features_version: str  "1.1.3"
+- `23:36:17`   .composite.method: str  "own-history z (120 obs, min 36, clip 3) per feature, sign-adjusted; pillar = mean; composite = weighted mean over present pillars; CLI = 100 + 20*tanh(z/2)"
+- `23:36:17`   .composite.pillar_counts: dict[5]  
+- `23:36:17`     .composite.pillar_counts.activity: int  32
+- `23:36:17`     .composite.pillar_counts.equity: int  34
+- `23:36:17`     .composite.pillar_counts.financial: int  34
+- `23:36:17`     .composite.pillar_counts.survey: int  32
+- `23:36:17`     .composite.pillar_counts.trade: int  34
+- `23:36:17`   .composite.pillar_weights: dict[5]  
+- `23:36:17`     .composite.pillar_weights.activity: float  0.2
+- `23:36:17`     .composite.pillar_weights.equity: float  0.1
+- `23:36:17`     .composite.pillar_weights.financial: float  0.25
+- `23:36:17`     .composite.pillar_weights.survey: float  0.35
+- `23:36:17`     .composite.pillar_weights.trade: float  0.1
+- `23:36:17` .contract: str  "global-business-cycle-research.v1"
+- `23:36:17` .countries_total: int  34
+- `23:36:17` .countries_with_fresh_data: int  34
+- `23:36:17` .decision: dict[3]  
+- `23:36:17`   .decision.meaning: str  "abstain"
+- `23:36:17`   .decision.reason: str  "No validated cycle forecast or portfolio protocol is available."
+- `23:36:17`   .decision.verb: str  "WAIT"
+- `23:36:17` .downturn_probability_6m: dict[19]  
+- `23:36:17`   .downturn_probability_6m.base_rate: float  0.396
+- `23:36:17`   .downturn_probability_6m.calls_eligible: bool  false
+- `23:36:17`   .downturn_probability_6m.caveat: str  "in-sample calibration on this platform's own history; a monitoring signal, not a validated forecast"
+- `23:36:17`   .downturn_probability_6m.coefficients: dict[3]  
+- `23:36:17`     .downturn_probability_6m.coefficients.d3: float  -0.8522
+- `23:36:17`     .downturn_probability_6m.coefficients.global_z: float  -1.4294
+- `23:36:17`     .downturn_probability_6m.coefficients.intercept: float  -0.5718
+- `23:36:17`   .downturn_probability_6m.execution_eligible: bool  false
+- `23:36:17`   .downturn_probability_6m.forecast_qualified: bool  false
+- `23:36:17`   .downturn_probability_6m.horizon_months: int  6
+- `23:36:17`   .downturn_probability_6m.in_sample_auc: float  0.695
+- `23:36:17`   .downturn_probability_6m.in_sample_hit_rate: float  0.679
+- `23:36:17`   .downturn_probability_6m.n_obs: int  268
+- `23:36:17`   .downturn_probability_6m.ok: bool  false
+- `23:36:17`   .downturn_probability_6m.probability_now: NoneType  null
+- `23:36:17`   .downturn_probability_6m.reason: str  "In-sample fit has no validated forecast probability."
+- `23:36:17`   .downturn_probability_6m.sample_end: str  "2026-04"
+- `23:36:17`   .downturn_probability_6m.sample_start: str  "2004-01"
+- `23:36:17`   .downturn_probability_6m.sizing_eligible: bool  false
+- `23:36:17`   .downturn_probability_6m.target: str  "GDP-weighted industrial production y/y (OECD KEI) six months ahead < 0"
+- `23:36:17`   .downturn_probability_6m.target_latest: str  "2026-10"
+- `23:36:17`   .downturn_probability_6m.target_series_months: int  310
+- `23:36:17` .elapsed_sec: float  34.0
+- `23:36:17` .engine_type: str  "synthetic_equity_momentum"
+- `23:36:17` .engine_version: str  "3.0.5"
+- `23:36:17` .execution_eligible: bool  false
+- `23:36:17` .forecast_qualified: bool  false
+- `23:36:17` .generated_at: str  "2026-12-11T12:02:08.527808+00:00"
+- `23:36:17` .global_composite_latest: dict[7]  
+- `23:36:17`   .global_composite_latest.breadth_unweighted_pct: float  41.2
+- `23:36:17`   .global_composite_latest.cli: float  98.69
+- `23:36:17`   .global_composite_latest.expansion_breadth_pct: float  46.6
+- `23:36:17`   .global_composite_latest.global_z: float  -0.132
+- `23:36:17`   .global_composite_latest.n: int  34
+- `23:36:17`   .global_composite_latest.period: str  "2026-12"
+- `23:36:17`   .global_composite_latest.weight_covered: float  84.4
+- `23:36:17` .interpretation: dict[7]  
+- `23:36:17`   .interpretation.calls_eligible: bool  false
+- `23:36:17`   .interpretation.country_tilts: dict[34]  
+- `23:36:17`     .interpretation.country_tilts.AUS: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.AUT: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.BEL: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.BRA: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.CAN: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.CHE: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.CHL: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.CHN: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.CZE: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.DEU: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.DNK: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.ESP: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.FIN: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.FRA: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.GBR: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.GRC: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.HUN: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.IDN: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.IND: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.IRL: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.ISR: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.ITA: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.JPN: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.KOR: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.MEX: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.NLD: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.NOR: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.NZL: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.POL: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.PRT: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.SWE: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.TUR: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.USA: dict[6]  
+- `23:36:17`     .interpretation.country_tilts.ZAF: dict[6]  
+- `23:36:17`   .interpretation.cross_asset: dict[10]  
+- `23:36:17`     .interpretation.cross_asset.bitcoin: dict[6]  
+- `23:36:17`     .interpretation.cross_asset.commodities: dict[6]  
+- `23:36:17`     .interpretation.cross_asset.dollar: dict[6]  
+- `23:36:17`     .interpretation.cross_asset.emerging_markets: dict[6]  
+- `23:36:17`     .interpretation.cross_asset.gold: dict[6]  
+- `23:36:17`     .interpretation.cross_asset.high_yield: dict[6]  
+- `23:36:17`     .interpretation.cross_asset.international_dm: dict[6]  
+- `23:36:17`     .interpretation.cross_asset.long_duration: dict[6]  
+- `23:36:17`     .interpretation.cross_asset.small_caps: dict[6]  
+- `23:36:17`     .interpretation.cross_asset.us_large_equity: dict[6]  
+- `23:36:17`   .interpretation.decisive_call: str  "WAIT \u2014 abstain. The synthetic cycle readings have no validated allocation authority."
+- `23:36:17`   .interpretation.execution_eligible: bool  false
+- `23:36:17`   .interpretation.forecast_qualified: bool  false
+- `23:36:17`   .interpretation.sizing_eligible: bool  false
+- `23:36:17` .methodology: dict[7]  
+- `23:36:17`   .methodology.composite_formula: str  "CLI = 100 + 20*tanh(0.025*composite_pct) \u2014 slope 0.5 at 100 (the v2.0 linear map), soft-bounded (80,120). composite_pct = 0.35*ret12m + 0.25*dist_200ma + …
+- `23:36:17`   .methodology.country_count: int  34
+- `23:36:17`   .methodology.fallback_chain: str  "index candidates -> equal-weight blue-chip basket (Yahoo) -> US-listed country ETF from the polygon-full warehouse (own store) -> degraded stale candidate (fla…
+- `23:36:17`   .methodology.phase_classification: dict[4]  
+- `23:36:17`     .methodology.phase_classification.AT_RISK: str  "CLI >= 100 AND 3-month return falling (peak passing)"
+- `23:36:17`     .methodology.phase_classification.EXPANSION: str  "CLI >= 100 AND 3-month return rising"
+- `23:36:17`     .methodology.phase_classification.RECESSION: str  "CLI < 100 AND 3-month return falling (deepening)"
+- `23:36:17`     .methodology.phase_classification.RECOVERY: str  "CLI < 100 AND 3-month return rising (trough passed)"
+- `23:36:17`   .methodology.primary_source: str  "Yahoo Finance national equity indices (real-time, ~0-1 day stale)"
+- `23:36:17`   .methodology.rationale: str  "OECD's Composite Leading Indicator series on FRED stopped updating in Jan 2024 (28+ months stale). Equity-market momentum is a well-established leading indicat…
+- `23:36:17`   .methodology.secondary_source: str  "FRED OECD CCI/BCI for USA + CHN standardised against their own trailing history (z-score -> index points, 1z=1.5pt, clip +-3), used only when <= 3 months old w…
+- `23:36:17` .physical_confirmation: dict[9]  
+- `23:36:17`   .physical_confirmation.carried_from_previous_run: NoneType  null
+- `23:36:17`   .physical_confirmation.countries_with_ports: int  11
+- `23:36:17`   .physical_confirmation.counts: dict[3]  
+- `23:36:17`     .physical_confirmation.counts.CONFIRMED: int  8
+- `23:36:17`     .physical_confirmation.counts.DIVERGENT: int  2
+- `23:36:17`     .physical_confirmation.counts.UNCONFIRMED: int  24
+- `23:36:17`   .physical_confirmation.limits: str  "Port throughput is a TRADE proxy: it under-reads service-led and domestic-demand economies, and a commodity exporter can show falling volumes for supply-side r…
+- `23:36:17`   .physical_confirmation.method: str  "median YoY port throughput per country (>=2 ports). CONFIRMED when physical direction agrees with the equity-momentum phase, DIVERGENT when it contradicts."
+- `23:36:17`   .physical_confirmation.portwatch_generated_at: str  "2026-12-11T11:20:50.886684+00:00"
+- `23:36:17`   .physical_confirmation.source: str  "data/portwatch.json"
+- `23:36:17`   .physical_confirmation.unmapped_port_countries: dict[14]  
+- `23:36:17`     .physical_confirmation.unmapped_port_countries.argentina: int  1
+- `23:36:17`     .physical_confirmation.unmapped_port_countries.costa rica: int  1
+- `23:36:17`     .physical_confirmation.unmapped_port_countries.dominican republic: int  1
+- `23:36:17`     .physical_confirmation.unmapped_port_countries.malaysia: int  2
+- `23:36:17`     .physical_confirmation.unmapped_port_countries.panama: int  1
+- `23:36:17`     .physical_confirmation.unmapped_port_countries.peru: int  2
+- `23:36:17`     .physical_confirmation.unmapped_port_countries.philippines: int  1
+- `23:36:17`     .physical_confirmation.unmapped_port_countries.qatar: int  4
+- `23:36:17`     .physical_confirmation.unmapped_port_countries.saudi arabia: int  6
+- `23:36:17`     .physical_confirmation.unmapped_port_countries.singapore: int  3
+- `23:36:17`     .physical_confirmation.unmapped_port_countries.sri lanka: int  1
+- `23:36:17`     .physical_confirmation.unmapped_port_countries.thailand: int  1
+- `23:36:17`     .physical_confirmation.unmapped_port_countries.united arab emirates: int  2
+- `23:36:17`     .physical_confirmation.unmapped_port_countries.vietnam: int  3
+- `23:36:17`   .physical_confirmation.why: str  "`phase` is derived from equity momentum, whose known failure mode is firing in drawdowns that never become recessions. Port volumes are physical and independen…
+- `23:36:17` .polygon_lane: dict[4]  
+- `23:36:17`   .polygon_lane.error: NoneType  null
+- `23:36:17`   .polygon_lane.loaded: bool  false
+- `23:36:17`   .polygon_lane.sessions: int  0
+- `23:36:17`   .polygon_lane.tickers_present: int  0
+- `23:36:17` .portfolio_action: str  "WAIT"
+- `23:36:17` .publication_context: dict[9]  
+- `23:36:17`   .publication_context.compiler_sha256: dict[6]  
+- `23:36:17`     .publication_context.compiler_sha256._fred_shim.py: str  "d08c506bffca294140df149d42a4f2895f445029e26c2d51ca1d3de6cc9b3428"
+- `23:36:17`     .publication_context.compiler_sha256.business_cycle_acquisition.py: str  "886adb1ec695267bbff2b1877ccfaa64c75c7d6124109b71c2240c0fc7a810c4"
+- `23:36:17`     .publication_context.compiler_sha256.business_cycle_store.py: str  "3f1f890b07f3a85c8c2a79ee29d89a0f7c3b8fc5c609261b80146d94c641a127"
+- `23:36:17`     .publication_context.compiler_sha256.cycle_composite.py: str  "5ef4ca16f8670fa57aee51cbbf48899b07571c2d197a5be218a56e60c929f4a2"
+- `23:36:17`     .publication_context.compiler_sha256.lambda_function.py: str  "28bd7287a51effe41c570a0b4d433cc803371e808b8b6ec4857bbc3ceb06bbfc"
+- `23:36:17`     .publication_context.compiler_sha256.managed_secret.py: str  "afa2552d71119f547476c327ab2bcbb9329b582591c785781233e4cbc91fa75e"
+- `23:36:17`   .publication_context.complete_unmodified_calculations: dict[3]  
+- `23:36:17`     .publication_context.complete_unmodified_calculations.data/global-business-cycle-composite-history.json: dict[3]  
+- `23:36:17`     .publication_context.complete_unmodified_calculations.data/global-business-cycle-history.json: dict[3]  
+- `23:36:17`     .publication_context.complete_unmodified_calculations.data/global-business-cycle.json: dict[3]  
+- `23:36:17`   .publication_context.contract: str  "business-cycle-derived-publication.v1"
+- `23:36:17`   .publication_context.native_acquisition: dict[7]  
+- `23:36:17`     .publication_context.native_acquisition.contract: str  "business-cycle-native-acquisition.v1"
+- `23:36:17`     .publication_context.native_acquisition.manifest: dict[3]  
+- `23:36:17`     .publication_context.native_acquisition.operations: int  61
+- `23:36:17`     .publication_context.native_acquisition.original_source_replay_verified: bool  false
+- `23:36:17`     .publication_context.native_acquisition.point_in_time_verified: bool  false
+- `23:36:17`     .publication_context.native_acquisition.provider_attempts: int  58
+- `23:36:17`     .publication_context.native_acquisition.warehouse_objects: int  0
+- `23:36:17`   .publication_context.original_source_replay_verified: bool  false
+- `23:36:17`   .publication_context.predecessors: dict[3]  
+- `23:36:17`     .publication_context.predecessors.data/global-business-cycle-composite-history.json: dict[3]  
+- `23:36:17`     .publication_context.predecessors.data/global-business-cycle-history.json: dict[3]  
+- `23:36:17`     .publication_context.predecessors.data/global-business-cycle.json: dict[3]  
+- `23:36:17`   .publication_context.public_projections_atomic: bool  false
+- `23:36:17`   .publication_context.started_at: str  "2026-12-11T12:01:32.975309+00:00"
+- `23:36:17`   .publication_context.unchanged_output_keys: list[0]  
+- `23:36:17` .quality: dict[2]  
+- `23:36:17`   .quality.scope: str  "Derived model research only; source identity, publication vintages and predictive qualification remain open."
+- `23:36:17`   .quality.status: str  "unverified"
+- `23:36:17` .research_limits: dict[7]  
+- `23:36:17`   .research_limits.confidence: str  "Legacy coverage/agreement heuristic, not a calibrated probability."
+- `23:36:17`   .research_limits.history: str  "Current-vintage model calculations; historical release availability, source adjustments and overlapping returns are unqualified."
+- `23:36:17`   .research_limits.original_source_replay_verified: bool  false
+- `23:36:17`   .research_limits.phases: str  "Synthetic model classifications, not official economic-cycle determinations."
+- `23:36:17`   .research_limits.physical: str  "Legacy port comparison including carried observations; agreement is not independent forecast validation."
+- `23:36:17`   .research_limits.point_in_time_verified: bool  false
+- `23:36:17`   .research_limits.weights: str  "Configured country and pillar weights; GDP vintage and investment optimality are unverified."
+- `23:36:17` .schema_version: str  "3.0"
+- `23:36:17` .sizing_eligible: bool  false
+- `23:36:17` .sources_used: dict[2]  
+- `23:36:17`   .sources_used.basket: int  2
+- `23:36:17`   .sources_used.yahoo: int  32
+- `23:36:17` .supplements: dict[2]  
+- `23:36:17`   .supplements.CHN: dict[11]  
+- `23:36:17`     .supplements.CHN.anomaly_points: float  -0.418
+- `23:36:17`     .supplements.CHN.date: str  "2026-10-01"
+- `23:36:17`     .supplements.CHN.hist_mean: float  -0.407
+- `23:36:17`     .supplements.CHN.hist_std: float  3.56
+- `23:36:17`     .supplements.CHN.method: str  "z-score of latest vs own prior history -> index points (1z=1.5pt, clip +-3)"
+- `23:36:17`     .supplements.CHN.months_stale: int  2
+- `23:36:17`     .supplements.CHN.n_hist: int  89
+- `23:36:17`     .supplements.CHN.series_id: str  "CHNBSCICP02STSAM"
+- `23:36:17`     .supplements.CHN.status: str  "fresh"
+- `23:36:17`     .supplements.CHN.value: float  -1.4
+- `23:36:17`     .supplements.CHN.z: float  -0.279
+- `23:36:17`   .supplements.USA: dict[11]  
+- `23:36:17`     .supplements.USA.anomaly_points: float  -2.319
+- `23:36:17`     .supplements.USA.date: str  "2026-10-01"
+- `23:36:17`     .supplements.USA.hist_mean: float  74.952
+- `23:36:17`     .supplements.USA.hist_std: float  15.073
+- `23:36:17`     .supplements.USA.method: str  "z-score of latest vs own prior history -> index points (1z=1.5pt, clip +-3)"
+- `23:36:17`     .supplements.USA.months_stale: int  2
+- `23:36:17`     .supplements.USA.n_hist: int  89
+- `23:36:17`     .supplements.USA.series_id: str  "USACSCICP02STSAM"
+- `23:36:17`     .supplements.USA.status: str  "fresh"
+- `23:36:17`     .supplements.USA.value: float  51.6453
+- `23:36:17`     .supplements.USA.z: float  -1.546
+- `23:36:17` .unqualified_in_sample_fit: dict[14]  
+- `23:36:17`   .unqualified_in_sample_fit.base_rate: float  0.396
+- `23:36:17`   .unqualified_in_sample_fit.caveat: str  "in-sample calibration on this platform's own history; a monitoring signal, not a validated forecast"
+- `23:36:17`   .unqualified_in_sample_fit.coefficients: dict[3]  
+- `23:36:17`     .unqualified_in_sample_fit.coefficients.d3: float  -0.8522
+- `23:36:17`     .unqualified_in_sample_fit.coefficients.global_z: float  -1.4294
+- `23:36:17`     .unqualified_in_sample_fit.coefficients.intercept: float  -0.5718
+- `23:36:17`   .unqualified_in_sample_fit.horizon_months: int  6
+- `23:36:17`   .unqualified_in_sample_fit.in_sample_auc: float  0.695
+- `23:36:17`   .unqualified_in_sample_fit.in_sample_hit_rate: float  0.679
+- `23:36:17`   .unqualified_in_sample_fit.n_obs: int  268
+- `23:36:17`   .unqualified_in_sample_fit.ok: bool  true
+- `23:36:17`   .unqualified_in_sample_fit.probability_now: float  0.417
+- `23:36:17`   .unqualified_in_sample_fit.sample_end: str  "2026-04"
+- `23:36:17`   .unqualified_in_sample_fit.sample_start: str  "2004-01"
+- `23:36:17`   .unqualified_in_sample_fit.target: str  "GDP-weighted industrial production y/y (OECD KEI) six months ahead < 0"
+- `23:36:17`   .unqualified_in_sample_fit.target_latest: str  "2026-10"
+- `23:36:17`   .unqualified_in_sample_fit.target_series_months: int  310
+- `23:36:17` .unqualified_legacy_interpretation: dict[3]  
+- `23:36:17`   .unqualified_legacy_interpretation.country_tilts: dict[34]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.AUS: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.AUT: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.BEL: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.BRA: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.CAN: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.CHE: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.CHL: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.CHN: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.CZE: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.DEU: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.DNK: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.ESP: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.FIN: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.FRA: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.GBR: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.GRC: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.HUN: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.IDN: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.IND: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.IRL: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.ISR: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.ITA: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.JPN: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.KOR: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.MEX: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.NLD: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.NOR: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.NZL: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.POL: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.PRT: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.SWE: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.TUR: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.USA: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.country_tilts.ZAF: dict[2]  
+- `23:36:17`   .unqualified_legacy_interpretation.cross_asset: dict[10]  
+- `23:36:17`     .unqualified_legacy_interpretation.cross_asset.bitcoin: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.cross_asset.commodities: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.cross_asset.dollar: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.cross_asset.emerging_markets: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.cross_asset.gold: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.cross_asset.high_yield: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.cross_asset.international_dm: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.cross_asset.long_duration: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.cross_asset.small_caps: dict[2]  
+- `23:36:17`     .unqualified_legacy_interpretation.cross_asset.us_large_equity: dict[2]  
+- `23:36:17`   .unqualified_legacy_interpretation.decisive_call: str  "GLOBAL PEAKING \u00b7 expansion breadth 47% but rolling over (avg CLI 98.75, contraction breadth rising to 53%). Shift to quality \u2014 trim small caps + EM +…
+## data/fleet-headline.json
+
+- `23:36:17` not readable: An error occurred (404) when calling the HeadObject operation: Not Found

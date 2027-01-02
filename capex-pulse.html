@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capex pulse · JustHodl</title>
+<style>
+:root{--bg:#0a0e14;--fg:#e6edf3;--fg2:#9aa5b1;--fg3:#6b7480;--bd:#1d242e;--card:#0f141b;--grn:#34d399;--red:#f87171;--amb:#fbbf24;--cyan:#38bdf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 90px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--fg2);font-size:13px;max-width:880px;margin:0 0 14px}
+.kpis{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{background:var(--card);border:1px solid var(--bd);border-radius:7px;padding:6px 10px;font-size:12px;color:var(--fg2)}
+.chip b{color:var(--fg)}
+input{max-width:280px;padding:8px 10px;margin:0 0 12px;background:var(--card);border:1px solid var(--bd);border-radius:7px;color:var(--fg)}
+table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--bd);font:12.5px ui-monospace,Menlo,monospace}
+th,td.l{text-align:left}
+th{font-size:10px;color:var(--fg3);text-transform:uppercase;cursor:pointer;user-select:none}th.on{color:var(--cyan)}
+.pos{color:var(--grn)}.neg{color:var(--red)}a{color:var(--cyan);text-decoration:none}
+.foot{margin-top:22px;font-size:12px;color:var(--fg3);line-height:1.6;border-top:1px solid var(--bd);padding-top:14px}
+.loading{color:var(--fg3);padding:28px 0}
+
+input{width:100%;max-width:360px}label{display:block;margin-bottom:6px;color:var(--fg2)}
+.table-region{overflow:auto;max-width:100%;border:1px solid var(--bd);border-radius:8px}table{min-width:850px}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}details{margin:18px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto}#kpis{overflow-wrap:anywhere}
+.statement-panel{margin:20px 0 28px;padding:16px;border:1px solid var(--bd);border-radius:8px;background:var(--card)}h2{font-size:17px;margin:0 0 8px}.statement-panel select{width:100%;max-width:420px;padding:9px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:6px}.statement-scroll{overflow:auto;max-width:100%;max-height:480px}.statement-scroll td{vertical-align:top;text-align:left}.statement-scroll th{cursor:default}.statement-panel summary{cursor:pointer}#capex-statement-status{margin-top:12px}
+</style></head>
+<body>
+<div class="wrap">
+<h1>Capex pulse</h1>
+<p class="sub">Reported capital expenditure with its currency, calendar window and calculation status. Unverified legacy values are labelled below. A blank cell is unavailable, not zero. Click or press Enter on a header to sort; unavailable values stay last.</p>
+<div class="kpis" id="kpis"></div>
+<section class="statement-panel" aria-labelledby="capex-statement-heading">
+<h2 id="capex-statement-heading">Individual reported statements</h2>
+<p class="sub">Inspect reported capital expenditure even when an annual window cannot be established. Missing start dates remain unavailable; no quarter lengths or annual growth are inferred.</p>
+<label for="capex-statement-issuer">Issuer statement record</label>
+<select id="capex-statement-issuer" disabled><option value="">Loading issuer records</option></select>
+<p class="sub" id="capex-statement-status" role="status">Loading statement population.</p>
+<div id="capex-statements"></div>
+<details id="capex-statement-record" hidden><summary>Selected parsed issuer and source rows</summary><pre id="capex-statement-original" tabindex="0">Choose an issuer.</pre></details>
+</section>
+<h2>Annual window calculations</h2>
+<label for="q">Filter ticker or sector</label>
+<input id="q" placeholder="filter ticker or sector" autocomplete="off">
+<div id="board" class="table-region" role="region" aria-label="Capital expenditure records, scroll horizontally for every column" tabindex="0"><div class="loading">Loading /data/capex-pulse.json</div></div>
+<details><summary>Complete original publication</summary><pre id="original" tabindex="0">Unavailable</pre></details>
+<details><summary>Comparable reported USD calendar groups</summary><pre id="cohorts" tabindex="0">Unavailable in legacy publication</pre></details>
+<div class="foot"><b>Research scope:</b> inspect every received issuer row, including unavailable calculations and foreign-currency amounts. Repeated issuer CIKs are excluded from aggregation, while every row remains visible.<br>
+<b>Data:</b> /data/capex-pulse.json (rows[] with ticker, sector, capex_ttm_b, yoy_pct, mc_b, intensity_pct, asof; market; hyperscalers; fails; method).<br>
+<b>¹ Window amounts:</b> the current contract requires four explicit contiguous quarterly start/end pairs, one currency and one issuer. USD totals use only USD statements with the same window; foreign spending remains in its reported currency. Legacy values lack this validation.<br>
+<b>² Annual change:</b> requires two complete adjacent calendar-year windows for the same issuer and currency. A source tag alone is not verified growth. Original SEC statements and first-release vintages remain unverified. Market-cap intensity and forecast rankings are withheld.</div>
+</div>
+<script src="/jh-table-values.js"></script>
+<script src="/jh-capex-observations.js"></script>
+<script>
+var V=JHTableValues;
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function num(v){return V.number(v);}
+function fmtB(v){var n=num(v);return n==null?"":n.toFixed(2);}
+function fmtPct(v){var n=num(v);if(n==null)return "";return (n>0?"+":"")+n.toFixed(1)+"%";}
+function cls(v){var n=num(v);if(n==null)return "";return V.sign(n);}
+var SORT="capex_ttm_b", DIR=-1, PACK=null, ROWS=[], MALFORMED=0;
+var TEXT_COLUMNS=["ticker","sector","asof","reported_currency","window_start","window_end","measurement_status"];
+function cmp(a,b){return V.compare(a,b,SORT,DIR,TEXT_COLUMNS.includes(SORT)?"text":"number");}
+function th(k,lab,left){
+  return '<th class="'+(left?"l ":"")+(SORT===k?"on":"")+'" data-k="'+k+'">'+lab+(SORT===k?(DIR<0?" \u2193":" \u2191"):"")+"</th>";
+}
+function paint(){
+  var q=(document.getElementById("q").value||"").toUpperCase();
+  var list=ROWS.filter(function(r){
+    if(!q) return true;
+    return (String(r.ticker||"")+" "+String(r.sector||"")).toUpperCase().indexOf(q)>=0;
+  }).slice().sort(cmp);
+  var h='<table><thead><tr>'+th("ticker","Ticker",1)+th("sector","Sector",1)+th("reported_window_amount","Reported amount¹",0)+th("reported_currency","Currency",1)+th("window_start","Window start",1)+th("window_end","Window end",1)+th("capex_ttm_b","USD window $B¹",0)+th("yoy_pct","Source annual change²",0)+th("intensity_pct","Source intensity",0)+th("mc_b","Source mcap $B",0)+th("asof","Source as of",1)+th("measurement_status","Calculation status",1)+"</tr></thead><tbody>";
+  list.forEach(function(r){
+    var t=esc(r.ticker||"");
+    h+="<tr><td class=l><a href=\"/ticker.html?symbol="+encodeURIComponent(r.ticker||"")+"\">"+t+"</a></td>";
+    h+="<td class=l>"+esc(r.sector==="?"?"":r.sector)+"</td>";
+    h+="<td>"+esc(num(r.reported_window_amount)==null?"":num(r.reported_window_amount).toLocaleString('en-US',{maximumFractionDigits:2}))+"</td>";
+    h+="<td class=l>"+esc(r.reported_currency||"")+"</td><td class=l>"+esc(r.window_start||"")+"</td><td class=l>"+esc(r.window_end||"")+"</td>";
+    h+="<td>"+esc(fmtB(r.capex_ttm_b))+"</td>";
+    h+='<td class="'+cls(r.yoy_pct)+'">'+esc(fmtPct(r.yoy_pct))+"</td>";
+    h+="<td>"+esc(num(r.intensity_pct)==null?"":fmtB(r.intensity_pct)+"%")+"</td>";
+    h+="<td>"+esc(fmtB(r.mc_b))+"</td>";
+    h+="<td class=l>"+esc(r.asof||"")+"</td><td class=l>"+esc(r.measurement_status)+"</td></tr>";
+  });
+  document.getElementById("board").innerHTML=h+"</tbody></table><p class=sub>"+list.length+" of "+ROWS.length+" received rows. "+MALFORMED+" malformed rows remain in the original. Publication time (source reported): "+esc((PACK&&PACK.generated_at)||"")+". Blank is missing; publication time does not validate observation freshness.</p>";
+  V.bindSort(document.querySelectorAll("#board th[data-k]"),SORT,DIR,function(k){if(SORT===k)DIR=-DIR;else{SORT=k;DIR=TEXT_COLUMNS.includes(k)?1:-1;}paint();});
+}
+(async function(){
+  var d;
+  try{var received=await V.load("/data/capex-pulse.json");document.getElementById("original").textContent=received.raw;d=received.packet;}
+  catch(e){document.getElementById("original").textContent=typeof e.original_text==="string"?e.original_text:"Unavailable";document.getElementById("board").textContent="Publication unavailable: "+e.message;document.getElementById('capex-statement-status').textContent='Statement publication unavailable: '+e.message;return;}
+  JHCapexObservations.mount(d);
+  if(!Array.isArray(d.rows)){document.getElementById("board").textContent="Received rows population is missing or malformed; see the complete original.";return;}
+  PACK=d;ROWS=d.rows.filter(function(row){return row&&typeof row==="object"&&!Array.isArray(row);}).map(function(row){var w=row.current_window||{};return Object.assign({},row,{window_start:w.start_date,window_end:w.end_date,measurement_status:w.status||'Legacy measurement unverified'});});MALFORMED=d.rows.length-ROWS.length;
+  var m=d.market||{},h=d.hyperscalers||{};
+  document.getElementById("kpis").textContent="Source name count: "+V.count(d.n)+" · Source USD window $B: "+(fmtB(m.capex_ttm_b)||"Unavailable")+" · Source annual change: "+(fmtPct(m.yoy_pct)||"Unavailable")+" · Hyperscaler USD window $B: "+(fmtB(h.total_ttm_b)||"Unavailable")+" · Comparable USD groups: "+V.count(m.calendar_cohort_count)+" · Unmeasured or foreign rows: "+V.count(m.unmeasured_or_foreign_n)+" · Ambiguous issuer rows: "+V.count(m.ambiguous_issuer_n)+" · Source failures: "+V.count(d.fails);
+  if(Array.isArray(m.cohorts))document.getElementById('cohorts').textContent=JSON.stringify(m.cohorts,null,2);
+  document.getElementById("q").oninput=paint;
+  paint();
+})();
+</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/jh-page-ai.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

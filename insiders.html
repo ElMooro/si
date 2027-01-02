@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://justhodl-dashboard-live.s3.amazonaws.com; connect-src 'self' https://justhodl-dashboard-live.s3.amazonaws.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Insider Trades · JustHodl.AI</title>
+<meta name="description" content="SEC EDGAR Form 4 cluster buys, big-money insider purchases, and sector heat. Live, with plain-English context.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0d12; --bg1:#0f131a; --bg2:#141a23; --bg3:#1a2230;
+  --brd:#1c2433; --brd2:#2a3548; --brd3:#3a4760;
+  --t1:#e9eef7; --t2:#a8b3c7; --t3:#6f7b91; --t4:#475064;
+  --green:#00e676; --green-bg:rgba(0,230,118,.08); --green-dim:#00a850;
+  --red:#ff174a; --red-bg:rgba(255,23,74,.1);
+  --yellow:#ffc400; --yellow-bg:rgba(255,196,0,.1);
+  --orange:#ff7a18; --orange-bg:rgba(255,122,24,.1);
+  --cyan:#00d4ff; --cyan-bg:rgba(0,212,255,.1);
+  --purple:#a855f7; --purple-bg:rgba(168,85,247,.1);
+  --display:'Fraunces',Georgia,serif;
+  --sans:'IBM Plex Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{background-image:radial-gradient(ellipse at 80% -10%,rgba(0,230,118,.04),transparent 50%),radial-gradient(ellipse at 0% 110%,rgba(168,85,247,.03),transparent 50%);min-height:100vh}
+
+/* ─── topnav ─── */
+.topnav{background:rgba(15,19,26,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--brd);padding:0 16px;display:flex;align-items:center;gap:4px;height:42px;overflow-x:auto;white-space:nowrap;position:sticky;top:0;z-index:100}
+.topnav a{color:var(--t3);text-decoration:none;padding:6px 12px;font-size:11px;letter-spacing:1px;font-family:var(--mono);transition:color .15s;text-transform:uppercase}
+.topnav a:hover{color:var(--cyan)}
+.topnav a.active{color:var(--cyan);border-bottom:2px solid var(--cyan)}
+.nav-brand{font-family:var(--display);font-weight:700;font-size:14px;color:var(--t1);margin-right:18px;font-style:italic}
+.nav-brand i{color:var(--cyan);font-style:normal}
+
+.shell{max-width:1280px;margin:0 auto;padding:36px 24px 80px}
+@media(max-width:700px){.shell{padding:20px 14px 60px}}
+
+/* ─── hero ─── */
+.hero{margin-bottom:36px}
+.hero-eyebrow{font-family:var(--mono);font-size:11px;color:var(--green);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:8px;display:inline-flex;align-items:center;gap:8px}
+.hero-eyebrow::before{content:'';width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hero-title{font-family:var(--display);font-weight:600;font-size:clamp(26px,4vw,40px);line-height:1.05;letter-spacing:-.012em;margin-bottom:10px;max-width:820px}
+.hero-title em{font-style:italic;color:var(--green);font-weight:500}
+.hero-blurb{font-size:15px;color:var(--t2);max-width:680px;line-height:1.55;margin-bottom:20px}
+
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:8px}
+.kpi{padding:18px 20px;background:var(--bg2);border:1px solid var(--brd);border-radius:12px;display:flex;flex-direction:column;gap:4px}
+.kpi-label{font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase}
+.kpi-val{font-family:var(--display);font-weight:600;font-size:28px;color:var(--t1);letter-spacing:-.01em;line-height:1}
+.kpi-val small{font-size:14px;color:var(--t3);font-weight:500;margin-left:4px}
+.kpi-sub{font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:.5px}
+
+/* ─── primer ─── */
+.primer{padding:24px 28px;background:linear-gradient(135deg,var(--bg2),var(--bg1));border:1px solid var(--brd);border-radius:14px;margin-bottom:36px;position:relative;overflow:hidden}
+.primer::before{content:'';position:absolute;top:-30px;right:-30px;width:160px;height:160px;background:radial-gradient(circle,var(--green-bg),transparent 70%);pointer-events:none}
+.primer h3{font-family:var(--display);font-weight:600;font-size:18px;color:var(--t1);margin-bottom:8px}
+.primer p{font-size:13px;color:var(--t2);line-height:1.65;max-width:780px}
+.primer p+p{margin-top:8px}
+.primer strong{color:var(--t1);font-weight:600}
+
+/* ─── section ─── */
+.section{margin-bottom:48px}
+.section-eyebrow{font-family:var(--mono);font-size:10px;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.section-title{font-family:var(--display);font-size:24px;font-weight:600;color:var(--t1);margin-bottom:6px}
+.section-blurb{font-size:13px;color:var(--t3);margin-bottom:20px;max-width:640px;line-height:1.55}
+
+/* ─── cluster cards ─── */
+.clusters{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.cluster{padding:20px 22px;background:var(--bg2);border:1px solid var(--brd);border-left:4px solid var(--green);border-radius:12px;display:flex;flex-direction:column;gap:12px;transition:border-color .2s,transform .15s}
+.cluster:hover{transform:translateY(-2px);border-color:var(--brd2);border-left-color:var(--green)}
+.cluster-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.cluster-tkr{font-family:var(--mono);font-weight:600;font-size:18px;color:var(--t1);letter-spacing:.5px}
+.cluster-co{font-size:11px;color:var(--t3);margin-top:2px;font-family:var(--mono)}
+.cluster-pill{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.5px;padding:4px 10px;background:var(--green-bg);color:var(--green);border:1px solid rgba(0,230,118,.3);border-radius:8px;white-space:nowrap}
+.cluster-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-family:var(--mono)}
+.cluster-stat{font-size:11px;color:var(--t3)}
+.cluster-stat strong{display:block;font-size:14px;color:var(--t1);font-weight:600;font-family:var(--display);letter-spacing:-.01em}
+.cluster-insiders{font-size:11px;color:var(--t2);line-height:1.55;border-top:1px dashed var(--brd2);padding-top:10px;font-family:var(--mono)}
+.cluster-insider{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.cluster-insider .name{color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.cluster-insider .val{color:var(--green);font-weight:500;flex-shrink:0}
+.cluster-foot{font-family:var(--mono);font-size:9px;color:var(--t4);letter-spacing:.5px;padding-top:8px;border-top:1px solid var(--brd)}
+
+/* ─── big buys table ─── */
+.big-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;background:var(--bg2);border:1px solid var(--brd);border-radius:12px;overflow:hidden}
+.big-table thead{background:var(--bg1)}
+.big-table th{text-align:left;padding:11px 14px;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:1.2px;font-size:10px;border-bottom:1px solid var(--brd2)}
+.big-table th.right{text-align:right}
+.big-table td{padding:11px 14px;color:var(--t2);border-bottom:1px solid var(--brd)}
+.big-table td.tkr{color:var(--t1);font-weight:600;letter-spacing:.5px}
+.big-table td.right{text-align:right}
+.big-table td.val{color:var(--green);font-weight:500}
+.big-table tr:last-child td{border-bottom:none}
+.big-table tr:hover td{background:rgba(255,255,255,.015)}
+
+/* ─── sector heat ─── */
+.sector-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.sector{padding:16px 18px;background:var(--bg2);border:1px solid var(--brd);border-radius:10px;position:relative;overflow:hidden}
+.sector-bar{position:absolute;left:0;top:0;bottom:0;background:rgba(0,230,118,.06);border-right:1px solid rgba(0,230,118,.15);pointer-events:none;transition:width 1s ease}
+.sector-content{position:relative;display:flex;flex-direction:column;gap:4px}
+.sector-name{font-family:var(--mono);font-size:11px;color:var(--t2);letter-spacing:.5px}
+.sector-val{font-family:var(--display);font-weight:600;font-size:18px;color:var(--t1);letter-spacing:-.01em}
+.sector-meta{font-family:var(--mono);font-size:10px;color:var(--t4)}
+
+/* ─── empty / error ─── */
+.empty{padding:48px 32px;text-align:center;background:var(--bg2);border:1px dashed var(--brd2);border-radius:12px;color:var(--t3)}
+.empty h4{color:var(--t2);font-size:14px;margin-bottom:8px;font-family:var(--display)}
+.empty p{font-size:12px;line-height:1.6;max-width:480px;margin:0 auto}
+.err{padding:14px 18px;background:var(--red-bg);border:1px solid rgba(255,23,74,.3);border-radius:10px;color:var(--red);font-size:13px;font-family:var(--mono);margin-bottom:18px;display:none}
+.err.show{display:block}
+
+/* ─── skeleton ─── */
+.skel{background:linear-gradient(90deg,var(--bg2),var(--bg3),var(--bg2));background-size:200% 100%;animation:shimmer 1.6s infinite;border-radius:6px;color:transparent}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+.fade-in{animation:fadeIn .8s cubic-bezier(.4,0,.2,1) backwards}
+.fade-in:nth-child(1){animation-delay:.05s}
+.fade-in:nth-child(2){animation-delay:.15s}
+.fade-in:nth-child(3){animation-delay:.25s}
+.fade-in:nth-child(4){animation-delay:.35s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ─── footer ─── */
+.foot{margin-top:48px;padding:20px 24px;background:var(--bg2);border:1px solid var(--brd);border-radius:14px;font-family:var(--mono);font-size:11px;color:var(--t3);line-height:1.65;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+.foot-section{display:flex;flex-direction:column;gap:3px}
+.foot-label{color:var(--t4);text-transform:uppercase;letter-spacing:1.5px;font-size:9px;margin-bottom:2px}
+.foot strong{color:var(--t1)}
+.foot a{color:var(--cyan);text-decoration:none}
+.foot a:hover{text-decoration:underline}
+
+@media(max-width:700px){
+  .big-table{font-size:11px}
+  .big-table th,.big-table td{padding:8px 10px}
+  .big-table .hide-mobile{display:none}
+}
+</style>
+<script src="/tenor-signals.js" defer></script>
+<script src="/liquidity-credit.js" defer></script>
+<script src="/liquidity-pulse.js" defer></script>
+<style>
+.v3-wrap{margin:30px 0;padding-top:20px;border-top:1px solid rgba(255,255,255,.08)}
+.v3-head{font-size:11px;letter-spacing:2px;opacity:.55;margin-bottom:12px}
+.v3-sub{font-size:10px;letter-spacing:1px;opacity:.5;margin:6px 0}
+.v3-hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.v3-chip,.v3-card{padding:13px 14px;border:1px solid rgba(255,255,255,.09);border-radius:9px;background:rgba(255,255,255,.015)}
+.v3-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.v3-cl{font-size:10px;letter-spacing:1px;opacity:.5;margin-bottom:6px}
+.v3-cv{font-size:22px;font-family:ui-monospace,SFMono-Regular,monospace}
+.v3-cs{font-size:11px;opacity:.55;margin-top:2px}
+.v3-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 12px}
+.v3-tab{background:transparent;border:1px solid rgba(255,255,255,.14);color:inherit;opacity:.6;font-size:11px;letter-spacing:.5px;padding:6px 12px;border-radius:999px;cursor:pointer}
+.v3-tab:hover{opacity:.9}
+.v3-tab.v3-on{opacity:1;border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.06)}
+.v3-pane{min-height:120px}
+.v3-scroll{overflow-x:auto}
+.v3-table{width:100%;border-collapse:collapse;font-size:12px}
+.v3-table th{text-align:left;padding:6px 10px;font-size:10px;letter-spacing:.6px;opacity:.55;border-bottom:1px solid rgba(255,255,255,.14);cursor:pointer;user-select:none;white-space:nowrap;position:sticky;top:0;background:inherit}
+.v3-table th:hover,.v3-table th.v3-sorted{opacity:.95}
+.v3-table td{padding:5px 10px;border-bottom:1px solid rgba(255,255,255,.045);font-family:ui-monospace,SFMono-Regular,monospace;white-space:nowrap}
+.v3-table tbody tr:hover{background:rgba(255,255,255,.035)}
+.v3-num{text-align:right}
+.v3-mono{font-family:ui-monospace,SFMono-Regular,monospace}
+.v3-dim{opacity:.42}
+.v3-pos{color:#7ee787}.v3-neg{color:#ff7b72}
+.v3-warn{color:#f0b86e;font-size:11px;margin-top:6px}
+.v3-kv{display:flex;justify-content:space-between;gap:12px;font-size:12px;padding:3px 0}
+.v3-kv span:first-child{opacity:.62}
+.v3-days{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;padding:4px 0}
+.v3-day{display:flex;flex-direction:column;align-items:center;min-width:22px}
+.v3-bwrap{display:flex;align-items:flex-end;gap:1px;height:48px}
+.v3-bbar{width:8px;background:#2ea04366;border:1px solid #7ee78788;border-bottom:none;border-radius:2px 2px 0 0}
+.v3-sbar{width:8px;background:#da363366;border:1px solid #ff7b7288;border-bottom:none;border-radius:2px 2px 0 0}
+.v3-dlab{font-size:8px;opacity:.4;margin-top:3px;transform:rotate(-45deg);transform-origin:top left;height:14px}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <span class="nav-brand">just<i>hodl</i>.ai</span>
+  <a href="/">Home</a>
+  <a href="/brief.html">Brief</a>
+  <a href="/calls.html">Calls</a>
+  <a href="/performance.html">Performance</a>
+  <a href="/sizing.html">Sizing</a>
+  <a href="/backtest.html">Backtest</a>
+  <a href="/weights.html">Weights</a>
+  <a href="/horizons.html">Horizons</a>
+  <a href="/read.html">The Read</a>
+  <a href="/signals.html">Signals</a>
+  <a href="/desk.html">Desk</a>
+  <a href="/insiders.html" class="active">Insiders</a>
+  <a href="/insider-clusters.html">Clusters</a>
+  <a href="/eps-velocity.html">EPS Velocity</a>
+  <a href="/deep-value.html">Deep Value</a>
+  <a href="/compound-signals.html">Compound</a>
+  <a href="/smart-money.html">SMART MONEY</a>
+  <a href="/13f.html">13F</a>
+    <a href="/ticker.html">TICKER</a>
+    <a href="/sectors.html">SECTORS</a>
+    <a href="/allocator.html">ALLOCATOR</a>
+    <a href="/vol.html">VOL</a>
+    <a href="/news.html">NEWS</a>
+    <a href="/momentum.html">MOMENTUM</a>
+    <a href="/research.html">RESEARCH</a>
+    <a href="/accuracy.html">ACCURACY</a>
+    <a href="/feedback.html">FEEDBACK</a>
+  <a href="/intelligence.html">Intel</a>
+  <a href="/risk.html">Risk</a>
+    <a href="/stress.html" style="color:#ef4444;font-weight:600">🌪 STRESS</a>
+    <a href="/auctions.html" style="color:#3b82f6;font-weight:600">🏛 AUCTIONS</a>
+    <a href="/bonds.html" style="color:#06b6d4;font-weight:600">📈 BONDS</a>
+  <a href="/edge.html">Edge</a>
+  <a href="/flow.html">Flow</a>
+  <a href="/screener/">Screener</a>
+  <a href="/crypto/">Crypto</a>
+</nav>
+
+<main class="shell">
+
+  <section class="hero fade-in">
+    <div class="hero-eyebrow">SEC EDGAR · live</div>
+    <h1 class="hero-title">Where <em>insiders</em> are putting their own money</h1>
+    <p class="hero-blurb">The most reliable single-source signal in equities: corporate officers and directors buying their own company's stock with after-tax cash. Pulled from SEC Form 4 filings once a day, filtered to material purchases, and ranked by cluster strength.</p>
+    <div class="kpi-strip" id="kpi-strip">
+      <div class="kpi"><span class="kpi-label">30-day buys</span><span class="kpi-val skel">—</span><span class="kpi-sub">≥$25k threshold</span></div>
+      <div class="kpi"><span class="kpi-label">Total value</span><span class="kpi-val skel">—</span><span class="kpi-sub">USD aggregated</span></div>
+      <div class="kpi"><span class="kpi-label">Companies</span><span class="kpi-val skel">—</span><span class="kpi-sub">Distinct tickers</span></div>
+      <div class="kpi"><span class="kpi-label">Cluster buys</span><span class="kpi-val skel">—</span><span class="kpi-sub">3+ insiders / 14d</span></div>
+    </div>
+    <div class="err" id="err"></div>
+  </section>
+
+  <!-- Primer card -->
+  <div class="primer fade-in">
+    <h3>Why this is the cleanest signal in equities</h3>
+    <p>Outside investors trade for hundreds of reasons — fund flows, factor rebalancing, taxes, panic. <strong>Insiders sell for many reasons but only buy for one</strong>: they think the stock is going up and want to risk personal capital to participate. Cohen, Malloy & Pomorski (2012) showed cluster-buy signals from corporate insiders earned ~3% annualized alpha after costs.</p>
+    <p>A <strong>cluster buy</strong> is when 3 or more different insiders (officers, directors, or 10%-owners) all purchase shares within 14 days. It rules out one-off "show buys" by a single CEO and surfaces situations where multiple people in the room have the same conviction at the same time.</p>
+  </div>
+
+  <!-- Cluster buys -->
+  <section class="section fade-in">
+    <div class="section-eyebrow">The Strong Signal</div>
+    <h2 class="section-title">Cluster buys this window</h2>
+    <p class="section-blurb">Multiple insiders, same company, last 14 days. Sorted by total dollar conviction.</p>
+    <div id="clusters"></div>
+  </section>
+
+  <!-- Big single buys -->
+  <section class="section fade-in">
+    <div class="section-eyebrow">The Wallet Signal</div>
+    <h2 class="section-title">Big-money single buys</h2>
+    <p class="section-blurb">Individual purchases of $1M or more. One person putting real personal money to work — a louder version of conviction than the cluster, even if just one signer.</p>
+    <div id="big-buys"></div>
+  </section>
+
+  <!-- Sector heat -->
+  <section class="section fade-in">
+    <div class="section-eyebrow">Where they're rotating</div>
+    <h2 class="section-title">Sector heat</h2>
+    <p class="section-blurb">Total value of insider purchases by industry over the rolling 30-day window. The bigger the bar, the more conviction insiders are showing for that corner of the market right now.</p>
+    <div class="sector-grid" id="sectors"></div>
+  </section>
+
+  <footer class="foot">
+    <div class="foot-section">
+      <div id="fleet-intel"></div>
+      <div id="auto-surface"></div>
+      <span class="foot-label">Source</span>
+      <span><strong>SEC EDGAR</strong> Form 4 atom feed</span>
+      <span>justhodl-insider-trades · 30 min</span>
+    </div>
+    <div class="foot-section">
+      <span class="foot-label">Threshold</span>
+      <span>≥ $25,000 per transaction</span>
+      <span>Cluster: 3+ insiders / 14d</span>
+    </div>
+    <div class="foot-section">
+      <span class="foot-label">Last refresh</span>
+      <span id="foot-refresh">—</span>
+      <span><a href="javascript:location.reload()">Reload</a></span>
+    </div>
+    <div class="foot-section">
+      <span class="foot-label">Note</span>
+      <span>Data has SEC's standard ~24h reporting lag from transaction → filing. Not investment advice.</span>
+    </div>
+  </footer>
+
+</main>
+
+<script>
+const BUCKET = 'https://justhodl-dashboard-live.s3.amazonaws.com';
+const SOURCE = '/data/insider-trades.json';
+
+const fmt$ = v => '$' + (v >= 1e9 ? (v/1e9).toFixed(1)+'B' : v >= 1e6 ? (v/1e6).toFixed(1)+'M' : v >= 1e3 ? (v/1e3).toFixed(0)+'K' : v.toFixed(0));
+const fmtN = v => v == null ? '—' : v.toLocaleString();
+const fmtDate = s => { try { return new Date(s).toLocaleDateString(undefined,{month:'short',day:'numeric'}); } catch { return s||'—'; } };
+const escape = s => (s||'').toString().replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+
+let __lastGood=null;
+async function fetchJSON(url,{timeoutMs=8000,retries=3}={}){
+  let err;
+  for(let a=0;a<=retries;a++){
+    try{
+      const r=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(timeoutMs)});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const j=await r.json(); __lastGood=j; return j;
+    }catch(e){err=e;
+      if(a<retries) await new Promise(res=>setTimeout(res,300*Math.pow(2,a)+Math.random()*250));}
+  }
+  if(__lastGood){console.warn('fetchJSON: serving last-good after failures',err); return __lastGood;}
+  throw err;
+}
+async function load(){
+  try{
+    return await fetchJSON(BUCKET + SOURCE);
+  }catch(e){
+    document.getElementById('err').textContent = 'Could not reach SEC EDGAR data. ' + e.message + '. The pipeline runs every 30 min and may not have populated yet.';
+    document.getElementById('err').classList.add('show');
+    return null;
+  }
+}
+
+function renderKpi(stats){
+  if(!stats) return;
+  const grid = document.getElementById('kpi-strip');
+  grid.innerHTML = `
+    <div class="kpi"><span class="kpi-label">30-day buys</span><span class="kpi-val">${fmtN(stats.total_buys)}</span><span class="kpi-sub">≥$25k threshold</span></div>
+    <div class="kpi"><span class="kpi-label">Total value</span><span class="kpi-val">${fmt$(stats.total_value_usd||0)}</span><span class="kpi-sub">USD aggregated</span></div>
+    <div class="kpi"><span class="kpi-label">Companies</span><span class="kpi-val">${fmtN(stats.unique_companies)}</span><span class="kpi-sub">Distinct tickers</span></div>
+    <div class="kpi"><span class="kpi-label">Cluster buys</span><span class="kpi-val">${fmtN(stats.cluster_count)}<small>active</small></span><span class="kpi-sub">3+ insiders / 14d</span></div>
+  `;
+}
+
+function renderClusters(clusters){
+  const el = document.getElementById('clusters');
+  if(!clusters || !clusters.length){
+    el.innerHTML = `<div class="empty"><h4>No active clusters this window</h4><p>This is normal in calm tape — clusters fire most reliably when there's narrative-specific confidence (e.g. post-selloff bottom-fishing or pre-positive-catalyst accumulation). Check back in a few hours.</p></div>`;
+    return;
+  }
+  el.className = 'clusters';
+  el.innerHTML = clusters.slice(0,12).map(c => `
+    <div class="cluster">
+      <div class="cluster-head">
+        <div>
+          <div class="cluster-tkr">${escape(c.ticker)}</div>
+          <div class="cluster-co">${escape(c.company)}</div>
+        </div>
+        <div class="cluster-pill">${c.insider_count} insiders</div>
+      </div>
+      <div class="cluster-stats">
+        <div class="cluster-stat"><strong>${fmt$(c.total_value)}</strong>Total bought</div>
+        <div class="cluster-stat"><strong>${fmtN(c.total_shares)}</strong>Shares</div>
+        <div class="cluster-stat"><strong>$${(c.avg_price||0).toFixed(2)}</strong>Avg price</div>
+        <div class="cluster-stat"><strong>${c.transactions}</strong>Filings</div>
+      </div>
+      <div class="cluster-insiders">
+        ${c.insiders.slice(0,4).map(i => `
+          <div class="cluster-insider">
+            <span class="name">${escape(i.name)}${i.role?` <span style="color:var(--t4)">· ${escape(i.role)}</span>`:''}</span>
+            <span class="val">${fmt$(i.value)}</span>
+          </div>
+        `).join('')}
+        ${c.insiders.length>4?`<div class="cluster-insider"><span class="name" style="color:var(--t4);font-style:italic">+ ${c.insiders.length-4} more</span></div>`:''}
+      </div>
+      <div class="cluster-foot">First: ${fmtDate(c.first_filing)} → Latest: ${fmtDate(c.last_filing)}</div>
+    </div>
+  `).join('');
+}
+
+function renderBigBuys(buys){
+  const el = document.getElementById('big-buys');
+  if(!buys || !buys.length){
+    el.innerHTML = `<div class="empty"><h4>No $1M+ single buys this window</h4><p>Big single-buyer signals are rarer than clusters. Often appear after sharp declines (insiders backing the truck up) or pre-major-positive-catalyst (CEO loading up before a deal).</p></div>`;
+    return;
+  }
+  el.innerHTML = `
+    <table class="big-table">
+      <thead><tr>
+        <th>Ticker</th>
+        <th>Insider</th>
+        <th class="hide-mobile">Role</th>
+        <th class="right hide-mobile">Shares</th>
+        <th class="right hide-mobile">Price</th>
+        <th class="right">Value</th>
+        <th class="right hide-mobile">Filed</th>
+      </tr></thead>
+      <tbody>
+        ${buys.slice(0,20).map(b => `
+          <tr>
+            <td class="tkr">${escape(b.ticker)}</td>
+            <td>${escape(b.insider).slice(0,40)}</td>
+            <td class="hide-mobile" style="color:var(--t4);font-size:11px">${escape(b.role).slice(0,28)}</td>
+            <td class="right hide-mobile">${fmtN(b.shares)}</td>
+            <td class="right hide-mobile">$${(b.price||0).toFixed(2)}</td>
+            <td class="right val">${fmt$(b.value)}</td>
+            <td class="right hide-mobile" style="color:var(--t4)">${fmtDate(b.filed_at||b.txn_date)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+// ═══ v3.1 desk frontend (ops 4375): tabs · sortable tables · daily bars ═══
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function fmtUsd(v){v=+v||0;const a=Math.abs(v);const s=v<0?'-':'';const x=Math.abs(v);
+  if(a>=1e9)return s+'$'+(x/1e9).toFixed(2)+'B';
+  if(a>=1e6)return s+'$'+(x/1e6).toFixed(2)+'M';
+  if(a>=1e3)return s+'$'+Math.round(x/1e3)+'K';
+  return s+'$'+Math.round(x);}
+function nice(k){return esc(String(k).replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()));}
+function val(v,col){
+  if(v==null)return '<span class="v3-dim">—</span>';
+  if(typeof v==='number'){
+    if(/value|usd/.test(col||'')){const cls=/net/.test(col||'')?(v>0?'v3-pos':v<0?'v3-neg':''):'';
+      return '<span class="'+cls+'">'+fmtUsd(v)+'</span>';}
+    const a=Math.abs(v);
+    if(a>=1e6)return (v/1e6).toFixed(2)+'M';
+    if(!Number.isInteger(v))return v.toFixed(2);
+    return v.toLocaleString();}
+  if(typeof v==='boolean')return v?'✓':'—';
+  if(Array.isArray(v))return esc(v.slice(0,3).join(', '))+(v.length>3?'…':'');
+  const s=String(v);return esc(s.length>80?s.slice(0,80)+'…':s);}
+const V3S={sort:{},tab:null};
+function v3Table(rows,id){
+  if(!rows||!rows.length)return '<div class="v3-dim" style="font-size:12px">empty</div>';
+  let tr=null;const last=rows[rows.length-1];
+  if(last&&typeof last==='object'&&last._truncated){tr=last._truncated;rows=rows.slice(0,-1);}
+  if(typeof rows[0]!=='object'||Array.isArray(rows[0])){
+    return '<div class="v3-mono" style="font-size:11px;word-break:break-all">'+rows.slice(0,40).map(x=>val(x)).join(', ')+(rows.length>40?' … ('+rows.length+')':'')+'</div>';}
+  const cols={};for(let i=0;i<Math.min(rows.length,80);i++)for(const k in rows[i])cols[k]=1;
+  const ck=Object.keys(cols).slice(0,10);
+  const st=V3S.sort[id];
+  let view=rows;
+  if(st){view=[...rows].sort((a,b)=>{const x=a[st.col],y=b[st.col];
+    if(typeof x==='number'||typeof y==='number')return st.dir*(((+y)||0)-((+x)||0));
+    return st.dir*String(y??'').localeCompare(String(x??''));});}
+  const n=Math.min(view.length,80);
+  let h='<div class="v3-scroll"><table class="v3-table" data-tid="'+id+'"><thead><tr>'
+    +ck.map(c=>'<th data-col="'+esc(c)+'" class="'+(st&&st.col===c?'v3-sorted':'')+'">'+nice(c)+(st&&st.col===c?(st.dir>0?' ↓':' ↑'):'')+'</th>').join('')+'</tr></thead><tbody>';
+  for(let i=0;i<n;i++){const row=view[i]||{};
+    h+='<tr>'+ck.map(c=>{const cv=row[c];const num=typeof cv==='number';
+      return '<td class="'+(num?'v3-num':'')+'">'+(cv!=null&&typeof cv==='object'&&!Array.isArray(cv)?esc(JSON.stringify(cv)).slice(0,50):val(cv,c))+'</td>';}).join('')+'</tr>';}
+  h+='</tbody></table></div>';
+  if(view.length>n)h+='<div class="v3-dim" style="font-size:11px;padding:5px 2px">showing '+n+' of '+view.length+' — click headers to sort</div>';
+  else h+='<div class="v3-dim" style="font-size:11px;padding:5px 2px">click headers to sort</div>';
+  if(tr)h+='<div class="v3-warn">engine truncated: '+tr.toLocaleString()+' total items · <a href="https://justhodl.ai/data/insider-trades-full.json" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">full store ↗</a></div>';
+  return h;}
+function v3DayChart(days){
+  if(!days||!days.length)return '';
+  const d=days.filter(x=>x&&x.date).slice(-31);
+  const mx=Math.max(1,...d.map(x=>Math.max(+x.buy_value||0,+x.sell_value||0)));
+  let h='<div class="v3-days">';
+  for(const x of d){const bh=Math.round(46*((+x.buy_value||0)/mx)),sh=Math.round(46*((+x.sell_value||0)/mx));
+    h+='<div class="v3-day" title="'+esc(x.date)+' · buys '+fmtUsd(x.buy_value)+' ('+(x.buys||0)+') · sells '+fmtUsd(x.sell_value)+' ('+(x.sells||0)+')">'
+      +'<div class="v3-bwrap"><div class="v3-bbar" style="height:'+bh+'px"></div><div class="v3-sbar" style="height:'+sh+'px"></div></div>'
+      +'<div class="v3-dlab">'+esc(x.date.slice(5))+'</div></div>';}
+  h+='</div><div class="v3-dim" style="font-size:11px;margin-top:4px"><span class="v3-pos">■</span> buy $ &nbsp;<span class="v3-neg">■</span> sell $ · daily, last '+d.length+' days</div>';
+  return h;}
+function v3Walk(v,depth){depth=depth||0;
+  if(v==null)return val(v);
+  if(Array.isArray(v))return v3Table(v,'w'+Math.random().toString(36).slice(2,7));
+  if(typeof v==='object'){let h='';
+    for(const k in v){const vv=v[k];
+      if(vv!=null&&typeof vv==='object'&&depth<3){
+        h+='<div style="margin:10px 0"><div class="v3-sub">'+nice(k)+'</div>'+v3Walk(vv,depth+1)+'</div>';}
+      else{h+='<div class="v3-kv"><span>'+nice(k)+'</span><span class="v3-mono">'+(typeof vv==='object'?esc(JSON.stringify(vv)).slice(0,70):val(vv,k))+'</span></div>';}}
+    return h;}
+  return val(v);}
+const V3TABS=[['by_ticker','Tickers'],['by_sector','Sectors'],['by_industry','Industries'],['by_day','Daily Flow'],['top_insiders','Top Insiders'],['by_role','Roles'],['size_distribution','Size Bands'],['sell_by_ticker','Selling'],['__more','More']];
+function renderAutoSurface(d){
+  const el=document.getElementById('auto-surface'); if(!el)return;
+  const cov=d.coverage||{}, rt=cov.ratchet||{}, st=cov.store_totals||{};
+  const HERO=new Set(['transactions','sell_transactions','clusters','big_buys','stats','fleet','generated_at','window_days','cluster_window_days','thresholds','version','coverage','sector_heat','surface']);
+  const S=d.surface||{};
+  const extras={};for(const k of Object.keys(d)){if(!HERO.has(k))extras[k]=d[k];}
+  for(const k of Object.keys(S)){if(!V3TABS.some(t=>t[0]===k))extras[k]=S[k];}
+  const tabs=V3TABS.filter(t=>t[0]==='__more'?Object.keys(extras).length:(S[t[0]]&&(!Array.isArray(S[t[0]])||S[t[0]].length)));
+  if(!V3S.tab||!tabs.some(t=>t[0]===V3S.tab))V3S.tab=(tabs[0]||[])[0];
+  let h='<div class="v3-wrap">';
+  h+='<div class="v3-head">FULL DATA SURFACE · structural coverage v'+esc(d.version||'?')+'</div>';
+  h+='<div class="v3-hud">';
+  h+='<div class="v3-chip"><div class="v3-cl">COVERAGE CONTRACT</div><div class="v3-cv">'+((cov.total_leaves||0).toLocaleString())+'</div><div class="v3-cs">fields · '+(cov.sections||0)+' sections · '+((cov.truncated_paths||[]).length)+' truncations</div></div>';
+  h+='<div class="v3-chip"><div class="v3-cl">RATCHET</div><div class="v3-cv '+(rt.regression?'v3-neg':'v3-pos')+'">'+(rt.regression?'REGRESSION':'OK')+'</div><div class="v3-cs">'+(rt.prev!=null?rt.prev.toLocaleString():'first run')+' → '+(rt.now!=null?rt.now.toLocaleString():'—')+'</div></div>';
+  h+='<div class="v3-chip"><div class="v3-cl">WINDOW STORE</div><div class="v3-cv">'+((st.buys||0).toLocaleString())+' <span class="v3-dim">/</span> '+((st.sells||0).toLocaleString())+'</div><div class="v3-cs"><a href="https://justhodl.ai/data/insider-trades-full.json" target="_blank" rel="noopener" style="color:inherit">buys / sells ↗</a> · hydration '+(cov.backfill_days_complete??'—')+'/'+(cov.backfill_days_target??30)+' days</div></div>';
+  h+='</div>';
+  h+='<div class="v3-tabs">'+tabs.map(t=>'<button class="v3-tab'+(V3S.tab===t[0]?' v3-on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+  h+='<div class="v3-pane">';
+  const k=V3S.tab;
+  if(k==='by_day')h+=v3DayChart(S.by_day)+'<div style="height:12px"></div>'+v3Table(S.by_day,'t_by_day');
+  else if(k==='__more'){for(const ek of Object.keys(extras)){h+='<div class="v3-sub">'+nice(ek)+'</div>'+v3Walk(extras[ek])+'<div style="height:14px"></div>';}}
+  else if(k)h+=v3Table(S[k],'t_'+k);
+  h+='</div></div>';
+  el.innerHTML=h;
+  el.querySelectorAll('.v3-tab').forEach(b=>b.onclick=()=>{V3S.tab=b.dataset.tab;renderAutoSurface(d);});
+  el.querySelectorAll('.v3-table th').forEach(th=>th.onclick=()=>{
+    const id=th.closest('table').dataset.tid,col=th.dataset.col,cur=V3S.sort[id];
+    V3S.sort[id]=cur&&cur.col===col?{col,dir:-cur.dir}:{col,dir:1};
+    renderAutoSurface(d);});
+}
+function renderFleet(d){
+  const el=document.getElementById('fleet-intel'); if(!el)return;
+  const F=(d.fleet&&d.fleet.sections)||{};
+  const age=s=>s&&s.age_h!=null?' <span class="v3-dim" style="font-size:10px">'+s.age_h+'h'+(s.stale?' STALE':'')+'</span>':'';
+  const card=(t,i)=>'<div class="v3-card"><div class="v3-cl">'+t+'</div>'+i+'</div>';
+  const row=(l,r,cls)=>'<div class="v3-kv '+(cls||'')+'"><span>'+l+'</span><span class="v3-mono">'+r+'</span></div>';
+  let h='<div class="v3-wrap"><div class="v3-head">FLEET INSIDER INTELLIGENCE</div><div class="v3-grid">';
+  const R2=F.radar&&F.radar.data;
+  if(R2){const rows=(R2.clusters||R2.rows||R2.buys||[]).slice(0,6);
+    h+=card('INSIDER RADAR'+age(F.radar),rows.length?rows.map(r=>row(esc(r.ticker||r.symbol)+' <span class="v3-dim">'+esc(r.insiders||r.n_insiders||'')+'</span>',fmtUsd(r.total_value||r.value))).join(''):'<div class="v3-dim" style="font-size:12px">no active clusters</div>');}
+  const IC=F.industry_cluster&&F.industry_cluster.data;
+  if(IC){const rows=(IC.clusters||IC.industries||IC.rows||[]).slice(0,5);
+    h+=card('INDUSTRY CLUSTERS · canary #16'+age(F.industry_cluster),rows.length?rows.map(r=>row(esc(r.industry||r.name),'<span class="v3-dim">'+esc(r.companies||r.n_companies||'')+' cos</span>')).join(''):'<div class="v3-dim" style="font-size:12px">none firing</div>');}
+  const SC=F.sell_cluster&&F.sell_cluster.data;
+  if(SC){const rows=(SC.clusters||SC.rows||[]).slice(0,5);
+    h+=card('SELL CLUSTERS · ex-10b5-1'+age(F.sell_cluster),rows.length?rows.map(r=>row(esc(r.ticker||r.symbol)+' <span class="v3-dim">'+esc(r.sellers||r.n_insiders||'')+'</span>',fmtUsd(r.total_value||r.value),'v3-neg')).join(''):'<div class="v3-dim" style="font-size:12px">no sell clusters</div>');}
+  h+=card('INSIDER FILING SAMPLE','<a href="/insider-research.html">Open verified sample and distinct date windows</a><p class="v3-dim">No market-wide dollar ratio or timing inference.</p>');
+  const BC=F.buyback_confluence&&F.buyback_confluence.data;
+  if(BC){const rows=(BC.confluence||BC.tickers||BC.rows||[]).slice(0,5);
+    h+=card('INSIDER × BUYBACK'+age(F.buyback_confluence),rows.length?rows.map(r=>row(esc(r.ticker||r.symbol),'<span class="v3-dim">'+esc(r.note||r.signal||'')+'</span>')).join(''):'<div class="v3-dim" style="font-size:12px">no double-signals</div>');}
+  h+='</div></div>'; el.innerHTML=h;
+}
+// ═══ end v3.1 desk frontend ═══
+
+function renderSectors(transactions){
+  const el = document.getElementById('sectors');
+  if(!transactions || !transactions.length){ el.innerHTML = ''; return; }
+
+  // First-digit-of-CIK is NOT a SIC code, but using the issuerCik prefix as
+  // a rough proxy when SIC is missing. For v1, group by ticker prefix
+  // alphabetic bucket since SIC isn't in our parsed schema yet.
+  // This still gives a useful "where's the activity" signal even if not
+  // perfectly accurate sector taxonomy.
+  const buckets = {};
+  for(const t of transactions){
+    if(t.side !== 'buy') continue;
+    const k = (t.ticker||'').charAt(0).toUpperCase();
+    const bucket = t.sector ? t.sector : (!k ? 'Other' : (k <= 'D' ? 'A–D' : k <= 'H' ? 'E–H' : k <= 'L' ? 'I–L' : k <= 'P' ? 'M–P' : k <= 'T' ? 'Q–T' : 'U–Z'));
+    if(!buckets[bucket]) buckets[bucket] = {count:0, value:0};
+    buckets[bucket].count++;
+    buckets[bucket].value += t.value || 0;
+  }
+  const sorted = Object.entries(buckets).map(([n,v])=>({name:n,...v})).sort((a,b)=>b.value-a.value);
+  if(!sorted.length){ el.innerHTML = ''; return; }
+  const max = sorted[0].value || 1;
+
+  el.innerHTML = sorted.map(s => `
+    <div class="sector">
+      <div class="sector-bar" style="width:${Math.round(s.value/max*100)}%"></div>
+      <div class="sector-content">
+        <span class="sector-name">${escape(s.name)}</span>
+        <span class="sector-val">${fmt$(s.value)}</span>
+        <span class="sector-meta">${s.count} ${s.count===1?'buy':'buys'}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function refresh(){
+  const data = await load();
+  if(!data) return;
+  renderKpi(data.stats);
+  renderClusters(data.clusters);
+  renderBigBuys(data.big_buys);
+  renderSectors(data.transactions);
+  try{renderFleet(data);}catch(e){console.error('fleet',e);}
+  try{renderAutoSurface(data);}catch(e){console.error('auto',e);}
+  document.getElementById('foot-refresh').textContent = new Date().toLocaleString();
+}
+
+refresh();
+setInterval(refresh, 5*60*1000);
+</script>
+<div data-jed="insiders"></div>
+<script src="/jh-engine-data.js?v=20261126a" defer></script>
+
+  <script src="/jh-enhance.js" data-feed="data/insider-trades.json" data-bars="transactions:ticker:value" data-title="Insider transactions — $ value" data-sub="recent Form 4 activity" ></script>
+  <script src="/jh-page-ai.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>
