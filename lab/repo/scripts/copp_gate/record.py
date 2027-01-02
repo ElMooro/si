@@ -205,9 +205,16 @@ def lates(days, px, st_weeks, st):
     for what, d in (("low", "1982-08-12"), ("high", "1987-08-25"), ("low", "1990-10-11"), ("high", "1998-07-17"), ("low", "1998-08-31"), ("high", "2000-03-24"), ("low", "2002-10-09"), ("high", "2007-10-09"), ("low", "2009-03-09"),
                     ("high", "2018-09-20"), ("low", "2018-12-24"), ("high", "2020-02-19"), ("low", "2020-03-23"), ("high", "2022-01-03"), ("low", "2022-10-12"), ("low", "2025-04-08")):
         want, n = (1 if what == "low" else -1), NUM(d)
-        k = next((i for i, w in enumerate(st_weeks) if w + 4 >= n and st[i] == want and (i == 0 or st[i - 1] != want or w + 4 < n + 7)), None)
+        k = next((i for i, w in enumerate(st_weeks) if w + 4 >= n), None)
         if k is None:
             continue
+        if st[k] == want:                                             # it had turned before the day itself
+            while k > 0 and st[k - 1] == want:
+                k -= 1
+        else:
+            k = next((i for i in range(k, len(st_weeks)) if st[i] == want), None)
+            if k is None:
+                continue
         f = st_weeks[k] + 4
         i, j = np.searchsorted(days, n), min(np.searchsorted(days, f, "right") - 1, len(days) - 1)
         out.append({"what": what, "day": d, "turned": iso(f), "weeks": int(round((f - n) / 7)), "moved": round((px[j] / px[i] - 1) * 100, 1)})
@@ -259,9 +266,16 @@ def main():
         r = np.append(lev[1:] / lev[:-1] - 1, np.nan)
         k = ~np.isnan(r)
         opens = {"hold": np.ones(len(weeks), bool), "spx": S == 1, "dxy": D == -1, "both": (S == 1) & (D == -1)}
-        out, _ = versions(weeks[k] + 7, r[k][:, None], {v: o[k][:, None] for v, o in opens.items()}, cash[k], first)
+        out, got = versions(weeks[k] + 7, r[k][:, None], {v: o[k][:, None] for v, o in opens.items()}, cash[k], first)
+        if name == "with dividends":
+            k_div, w_div = k, {v: np.where(k, 0.0, np.nan) for v in got}
+            for v, x in got.items():
+                w_div[v][k] = x
         hold[name] = out
-    doc["market"] = {"versions": hold, "lateness": lates(dx, px, weeks, S), "dollar_switches": [[iso(weeks[i] + 4), "r" if D[i] == 1 else "f"] for i in range(1, len(weeks)) if D[i] and D[i] != D[i - 1]]}
+    q = np.flatnonzero((weeks >= NUM("1987-12-28")) & k_div)
+    lines = {v: np.concatenate([[100.0], 100 * curve(w_div[v][q])]) for v in ("hold", "spx", "both")}
+    pick = np.unique(np.concatenate([np.arange(0, len(q) + 1, 4), [len(q)]]))
+    doc["market"] = {"lines": {"t": [int(weeks[q[0]] + 7)] + [int(weeks[q[i - 1]] + 14) for i in pick[1:]], **{v: [round(float(x[i]), 1) for i in pick] for v, x in lines.items()}}, "versions": hold, "lateness": lates(dx, px, weeks, S), "dollar_switches": [[iso(weeks[i] + 4), "r" if D[i] == 1 else "f"] for i in range(1, len(weeks)) if D[i] and D[i] != D[i - 1]]}
     print("market", json.dumps(hold["with dividends"])[:900], round(time.time() - t0), flush=True)
     # ---- 49 industries
     lev49, lev12 = (np.nancumprod(1 + np.nan_to_num(x) / 100, 0) for x in (r49, r12))

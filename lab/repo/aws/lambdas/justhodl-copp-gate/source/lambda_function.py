@@ -6,7 +6,7 @@ while the dollar index is rising in Copp.
 Reads   the S&P 500, the dollar index and the eleven sector funds as his chart reads them (data proxy /yf-ohlc, Yahoo), held against our own bank
         (asset-returns-bank/); sharadar-bank/{sep,sfp}/d/ the day files since the last run, sharadar-bank/actions.json.gz, tickers.json.gz (private)
         data/screen/funds.json what each fund holds; copp-gate-bank/v1/weekly.json.gz five years of weekly closes (private)
-Writes  data/copp-gate.json, data/copp-gate/names.json, the private bank; then holds every live list that suggests buying (copp_gate_docs.DOCS)
+Writes  data/copp-gate.json, data/copp-gate/names.json, data/copp-gate/n/<letter>.json, the private bank; then holds every live list that suggests buying (copp_gate_docs.DOCS)
         against the new reading, so a list written before the switch turned is put right the same morning: data/copp-gate/audit.json
 Once a day, 12:05 UTC, after the closes bank; a reading only changes once a week is over, so on Saturdays. Starts nothing."""
 import gzip
@@ -119,6 +119,8 @@ def run(s3, now=None, write=True):
         if days:
             put(BANK, {**bank, "names": {t: [i, [B.sig(v) for v in c]] for t, (i, c) in bank["names"].items()}}, public=False)
         put(G.NAMES, names)
+        for a in "ABCDEFGHIJKLMNOPQRSTUVWXYZ_":                      # the same by first letter, for the phone: one name's rows in 20 KB
+            put("data/copp-gate/n/%s.json" % a, {"week": names["week"], "rows": {t: r for t, r in names["rows"].items() if (t[0] if "A" <= t[0] <= "Z" else "_") == a}})
         put(G.KEY, doc)
     return doc, names
 

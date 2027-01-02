@@ -1,0 +1,30 @@
+# The record of Khalid's buy rule (data/copp-gate/record.json), once a month, after the private bank of closes is made new (explosive-record.yml, the 3rd):
+# every S&P 500 member of each week since 2000, gone ones included, 49 industries since 1973 and the index itself. Prints and publishes counts and averages only.
+name: Copp rule record
+on:
+  schedule:
+    - cron: '35 14 3 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: copp-gate-record
+  cancel-in-progress: false
+jobs:
+  record:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q boto3 numpy
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - run: python3 scripts/copp_gate/record.py
