@@ -1,11 +1,15 @@
-import sys; sys.path[:0]=["lab"]
+import sys,time; sys.path[:0]=["lab"]
 from common import *
+from concurrent.futures import ThreadPoolExecutor
 d=js("data/khalid-bases.json"); R=[dict(zip(d["cols"],r)) for r in d["rows"]]
 T=[x for x in R if x["st"] in("held","testing","breakout") and x["k"] in("stock","etf")]
-k=[x for x in ls("data/warm/us-eod/grouped/2026/",400) if isinstance(x,tuple)][-3:]; print(k)
-g=js("data/warm/us-eod/grouped/2026/2026-12-31.json.gz"); q=g.get("results") or g.get("rows") or g; print(str(q)[:300])
-m={}
-for r in (q if isinstance(q,list) else []):
-    if isinstance(r,dict): m[r.get("T") or r.get("t")]=r.get("c")
-    else: m[r[0]]=r[4]
-n=[(x["t"],x["px"],m.get(x["t"])) for x in T]; ok=[a for a in n if a[2] and abs(a[1]/a[2]-1)<.005]; print(len(n),"agree",len(ok),"differ",[a for a in n if a[2] and abs(a[1]/a[2]-1)>=.005],"missing",[a[0] for a in n if not a[2]])
+def one(x):
+    o={}
+    for n,k in(("tv","data/warm/tv-bars/universe/US__%s.json.gz"),("full","data/warm/polygon-full/eod/%s.json.gz"),("eod","data/warm/us-equities-daily/%s.json.gz")):
+        try: q=js(k%x["t"]); b=q.get("bars") or q.get("rows") or q.get("results"); b=b[-1]; 
+        except Exception: continue
+        if isinstance(b,dict): o[n]=(str(b.get("date") or b.get("t"))[:13],b.get("close") or b.get("c"))
+        else: o[n]=(time.strftime("%m-%d",time.gmtime(b[0]/(1000 if b[0]>1e11 else 1)+21600)) if not isinstance(b[0],str) else b[0][5:10],b[4])
+    return x["t"],x["px"],o
+with ThreadPoolExecutor(16) as p:
+    for a in p.map(one,T): print(a)
