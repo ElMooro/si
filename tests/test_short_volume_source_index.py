@@ -27,6 +27,12 @@ class Tests(unittest.TestCase):
         out=model.parse(html(('20260102',)),date(2026,1,3),'2026-01')
         plan=model.month_requests(date(2026,1,3),out)
         self.assertEqual(plan[1]['period'],'2025-12');self.assertIn('custom_year%5Byear%5D=8',plan[1]['url'])
+    def test_new_year_not_yet_listed_starts_with_december(self):
+        out=model.parse(html(()),date(2027,1,2),'2027-01')
+        plan=model.month_requests(date(2027,1,2),out)
+        self.assertEqual([p['period'] for p in plan],['2026-12','2026-11','2026-10','2026-09'])
+        self.assertIn('custom_year%5Byear%5D=7',plan[0]['url'])
+        with self.assertRaises(ValueError):model.month_requests(date(2027,2,2),out)
     def test_duplicate_and_changed_filter_forms_fail(self):
         for raw in (html().replace(b'method="get"',b'method="post"'),html().replace(b'value="12"',b'value="11"')):
             with self.assertRaises(ValueError):model.parse(raw,date(2026,9,25),'2026-09')

@@ -72,6 +72,10 @@ def parse(raw,cutoff,period=None):
 def month_requests(today,index,count=4):
     if type(today) is not date or type(count) is not int or not 1<=count<=4:raise ValueError('Bounded dated month plan required')
     cursor=today.replace(day=1);result=[]
+    # Early January FINRA's form lists no option for the new year until its first file is out (Jan 1-4 2027):
+    # no file of that month can exist yet, so the plan starts with December. Any other missing year still fails.
+    if cursor.month==1 and today.day<=10 and str(cursor.year) not in index['year_values'] and str(cursor.year-1) in index['year_values']:
+        cursor=(cursor-timedelta(days=1)).replace(day=1)
     for _ in range(count):
         year=str(cursor.year)
         if year not in index['year_values']:raise ValueError('Requested year absent from source options')
