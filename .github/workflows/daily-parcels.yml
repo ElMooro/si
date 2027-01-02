@@ -42,7 +42,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: pip install -q boto3 numpy==2.5.5 openpyxl==3.1.5
+      - run: pip install -q boto3 numpy==2.6.0 openpyxl==3.1.5
       - name: Each job's own tests
         run: |
           good=""

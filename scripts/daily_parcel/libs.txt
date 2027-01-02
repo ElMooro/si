@@ -1,4 +1,5 @@
-# what the daily jobs compute with on AWS (Python 3.12; numpy for arm64 and for x86_64), each file pinned
-numpy==2.5.5 --hash=sha256:a0750f2156d53446caca85663d0b65d67214e1664b9050454a731ea1418d176a --hash=sha256:704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507
+# what the daily jobs compute with on AWS (Python 3.12, arm64), each file pinned.  The same numpy as their GitHub workflows: another one orders
+# equal scores differently, which moved Booms and busts' tested record in the second digit (Jan 2 2027)
+numpy==2.6.0 --hash=sha256:15da4b65ce6dec765761d0c82586a3af717ea968b87b7bc7c1e86652245508e4
 openpyxl==3.1.5 --hash=sha256:5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2
 et_xmlfile==2.0.0 --hash=sha256:7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa

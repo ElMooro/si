@@ -52,7 +52,7 @@ def test_every_job_has_its_engine_schedule_and_spare():
         fn = 'justhodl-' + job
         cfg, src = json.loads(text('aws', 'lambdas', fn, 'config.json')), text('aws', 'lambdas', fn, 'source', 'lambda_function.py')
         sch = cfg['eventbridge_scheduler']
-        assert 'daily_parcel.start("%s", context)' % job in src and cfg['architectures'] == ['x86_64' if j.get('arch') == 'x86_64' else 'arm64'] and len(cfg['description']) <= 256
+        assert 'daily_parcel.start("%s", context)' % job in src and cfg['architectures'] == ['arm64'] and len(cfg['description']) <= 256
         assert rows[sch['schedule_name']]['expr'] == sch['cron'] and rows[sch['schedule_name']]['targets'][0]['arn'].endswith(':function:' + fn)
         flow = text('.github', 'workflows', FLOW.get(job, job + '.yml'))
         assert 'fresh.py %s; then exit 0; fi' % job in flow and len(re.findall(r'- cron:', flow)) == 1
@@ -93,6 +93,12 @@ def test_an_engine_file_a_job_opens_is_in_its_parcel():
                     assert 'aws/lambdas/%s/source' % fn in j['paths'], (job, fn)
 
 
-def test_libraries_are_pinned():
-    lines = [x for x in text('scripts', 'daily_parcel', 'libs.txt').splitlines() if x and x[0] != '#']
-    assert len(lines) == 3 and all(re.fullmatch(r'[a-z_]+==[\d.]+ --hash=sha256:[0-9a-f]{64}( --hash=sha256:[0-9a-f]{64})?', x) for x in lines)
+def test_libraries_are_pinned_and_the_same_as_on_github():
+    ai = re.search(r'^numpy==([\d.]+)', text('scripts', 'market_ai', 'requirements.txt'), re.M).group(1)
+    for job, j in JOBS.items():
+        if not j.get('libs'):
+            continue
+        lines = [x for x in text('scripts', 'daily_parcel', j['libs']).splitlines() if x and x[0] != '#']
+        assert len(lines) == 3 and all(re.fullmatch(r'[a-z_]+==[\d.]+ --hash=sha256:[0-9a-f]{64}', x) for x in lines)
+        v, flow = lines[0].split()[0][7:], text('.github', 'workflows', FLOW.get(job, job + '.yml'))
+        assert 'numpy==' + v in flow if 'market_ai/requirements.txt' not in flow else v == ai, job
