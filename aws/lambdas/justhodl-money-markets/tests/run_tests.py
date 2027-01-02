@@ -144,6 +144,25 @@ def test_numpy_is_the_one_pinned():
             assert not os.path.exists(os.path.join(d, "np"))
 
 
+def test_the_spare_knows_how_old_the_day_is():
+    import mk_store as S
+    at, held = dt.datetime(2027, 1, 1, 23, 51, tzinfo=dt.timezone.utc), S._S.get("c")
+
+    class S3:
+        def head_object(self, **k):
+            assert k["Key"] == "data/money-markets.json"
+            return {"LastModified": at}
+    S._S["c"] = S3()
+    try:
+        assert R.age(at + dt.timedelta(hours=9)) == 9 and R.age(at + dt.timedelta(hours=28)) == 28
+        S._S["c"] = None
+        assert R.age() is None
+    finally:
+        S._S.pop("c")
+        if held:
+            S._S["c"] = held
+
+
 def fixture(path):
     """what tests/money-markets-page.test.js draws the page from: the made-up build, the lines the page opens, their last years only"""
     import gzip

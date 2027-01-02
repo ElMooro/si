@@ -17,7 +17,7 @@ def text(*parts):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(ROOT, *SRC[:3], 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=180)
-    assert run.returncode == 0 and run.stdout.count('ok test_') == 5, run.stdout[-600:] + run.stderr[-600:]
+    assert run.returncode == 0 and run.stdout.count('ok test_') == 6, run.stdout[-600:] + run.stderr[-600:]
 
 
 def test_daily_schedule_and_manifest_agree():

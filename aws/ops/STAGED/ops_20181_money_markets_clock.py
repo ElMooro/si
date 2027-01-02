@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """ops 20181 - Money markets starts by itself (Khalid: everything updates by itself and smoothly). Reads the daily schedule, then lets the same
 scheduler, with the same role, start the engine once a few minutes from now (a one-time schedule that removes itself), waits for the new files and
-checks them; the spare start must then do nothing. Starts nothing by hand."""
+checks them. Starts nothing by hand."""
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import gzip
 import json
-import subprocess
 import sys
 import time
 
@@ -67,8 +66,6 @@ def main():
         time.sleep(20)
         for e in logs.filter_log_events(logGroupName="/aws/lambda/" + FN, startTime=int((time.time() - 1200) * 1000), filterPattern="REPORT").get("events", []):
             r.log(" ".join(e["message"].split("\t")[1:6]))
-        out = subprocess.run([sys.executable, str(ROOT / "aws/lambdas" / FN / "source/mk_run.py"), "spare"], capture_output=True, text=True, timeout=300)
-        check("nothing to do" in out.stdout, "the spare start: " + (out.stdout + out.stderr)[-200:].strip())
         names = [x["Name"] for x in sc.list_schedules(NamePrefix=FN)["Schedules"]]
         check(names == [FN + "-daily"], "schedules left: %s" % names)
     sys.exit(1 if fails else 0)
