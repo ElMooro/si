@@ -1,0 +1,7 @@
+#!/bin/sh
+# No key, password or note of the owner's goes into this public repository. Turned on by aws/ops/_preflight.py, or by hand:
+#   git config core.hooksPath .githooks
+python3 scripts/check_secrets.py --staged || {
+  echo "Refused: this commit holds a key, a password or the text of the owner's notes. Keep keys in the parameter store (aws/shared/managed_secret.py)." >&2
+  exit 1
+}
