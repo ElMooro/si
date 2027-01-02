@@ -84,6 +84,15 @@ def test_a_bad_end_or_a_changed_parcel_raises_and_leaves_no_word():
                 assert not any('/done/' in k for k in s.held)
 
 
+def test_an_engine_file_a_job_opens_is_in_its_parcel():
+    for job, j in JOBS.items():
+        top = os.path.dirname(j['run'][0])
+        for p in os.listdir(os.path.join(ROOT, top)) if top != 'scripts' else [os.path.basename(j['run'][0])]:
+            if p.endswith('.py') and p != 'run_tests.py':
+                for fn in re.findall(r'"lambdas", "(justhodl-[a-z0-9-]+)"', text(*(top.split('/') + [p]))):
+                    assert 'aws/lambdas/%s/source' % fn in j['paths'], (job, fn)
+
+
 def test_libraries_are_pinned():
     lines = [x for x in text('scripts', 'daily_parcel', 'libs.txt').splitlines() if x and x[0] != '#']
     assert len(lines) == 3 and all(re.fullmatch(r'[a-z_]+==[\d.]+ --hash=sha256:[0-9a-f]{64}', x) for x in lines)

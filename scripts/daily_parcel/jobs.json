@@ -1,7 +1,7 @@
 {
  "new-orders": {
   "run": ["scripts/new_orders/run.py"], "test": "scripts/new_orders/run_tests.py", "libs": true,
-  "paths": ["scripts/new_orders", "scripts/boom_signs"]
+  "paths": ["scripts/new_orders", "scripts/boom_signs", "aws/lambdas/justhodl-taiwan-moea/source"]
  },
  "leading-indicators": {
   "run": ["scripts/leading_indicators/build.py"], "test": "scripts/leading_indicators/run_tests.py", "libs": true,

@@ -19,6 +19,7 @@ on:
       - 'jh-chart-indturn.js'
       - 'aws/shared/*.py'
       - 'aws/lambdas/justhodl-tv-bars/source/**'
+      - 'aws/lambdas/justhodl-taiwan-moea/source/**'
       - '.github/workflows/daily-parcels.yml'
   workflow_dispatch:
 permissions:
