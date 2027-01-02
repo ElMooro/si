@@ -211,6 +211,8 @@
     function tick() {
       var we = d.getElementById("jh-we");
       if (we && we.parentNode === el.parentNode && el.compareDocumentPosition(we) & 2) el.parentNode.insertBefore(el, we);
+      var nav = d.querySelector("nav.nav,body>nav,.topnav"), box = nav && nav.getBoundingClientRect();
+      if (box && /sticky|fixed/.test(w.getComputedStyle(nav).position) && box.width > w.innerWidth * 0.8 && box.height < 200) el.style.scrollMarginTop = Math.round(box.height + 4) + "px";   // the menu takes three rows on a phone
       if (hold) { var gap = parseFloat(w.getComputedStyle(el).scrollMarginTop) || 0; if (Math.abs(el.getBoundingClientRect().top - gap) > 3) el.scrollIntoView({ behavior: "instant", block: "start" }); }
       if (++n < 50) w.setTimeout(tick, 300);
     }
