@@ -60,7 +60,7 @@ with report(NAME) as r:
     fails, shots = [], {}
     for _ in range(60):
         try:
-            if 'COIN_WORDS' in p8040.get('/jh-uni-search.js'):
+            if 'a coin\'s own word' in p8040.get('/jh-uni-search.js'):
                 break
         except Exception:  # noqa: BLE001
             pass
@@ -101,7 +101,7 @@ with report(NAME) as r:
             page.wait_for_timeout(300)
             shots["%s-search-eth" % name] = page.screenshot(type="jpeg", quality=70)
             for r0 in rows:
-                check(bool(r0) and "ETHUSD" in r0[0] and "ETC" not in r0[0], "%s: typing ETH lists Ethereum first (%s)" % (name, r0[:2]))
+                check(bool(r0) and r0[0].split(" | ")[0] in ("ETHUSD", "X:ETHUSD", "ETH-USD"), "%s: typing ETH lists Ethereum first (%s)" % (name, r0[:2]))
             safe_eval(page, "() => { if (window.JHUniSearch) window.JHUniSearch.close(); return 1; }")
             ctx.close()
         br.close()

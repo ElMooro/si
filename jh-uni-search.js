@@ -752,6 +752,14 @@
     var heads = lib.filter(function (r) { return r.head; }).slice(0, 3);
     exact = heads.concat(exact.filter(function (r) { return heads.indexOf(r) < 0; }));
     exact.sort(function (a, b) { return (b.head ? 4 : 0) + (b.pinned ? 2 : 0) + (b.kind === "instrument" ? 1 : 0) - ((a.head ? 4 : 0) + (a.pinned ? 2 : 0) + (a.kind === "instrument" ? 1 : 0)); });
+    // a coin's own word (eth, btc, sol, xrp, doge) leads with the coin itself, ahead of its futures and of look-alike coins (2027-01-02:
+    // ETH listed CME Ether futures first and Ethereum Classic right under Ether)
+    var coin = S.prov ? "" : COIN_WORDS[String(G.q || "").trim().toLowerCase()];
+    if (coin) {
+      var cb = coin.slice(2), want = [coin.toUpperCase(), cb, cb.replace(/USD$/, "-USD")];
+      var hit = std.concat(server, bench, G.local || [], G.wl || []).filter(function (r) { var k = String(key(r)).toUpperCase(), sy = String(r.sym || "").toUpperCase(); return want.indexOf(k) >= 0 || want.indexOf(sy) >= 0 || want.indexOf(k.split(":").pop()) >= 0; })[0];
+      push(hit || benchRows(G.q)[0], "Best match");
+    }
     // the standard name typed (US10Y, DXY, ice boa semiworst) leads, ahead of spreads and look-alikes that end in it
     stdExact.forEach(function (r) { push(r, "Best match"); });
     exact.filter(function (r) { return !(r.provider === "std" && !r.pinned); }).slice(0, 6).forEach(function (r) { push(r, "Best match"); });

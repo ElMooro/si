@@ -114,3 +114,13 @@ test('the search pipeline marks a word answered only when the directory really a
   assert.match(s, /G\.failed = !!d\.failed; G\.ambiguous = !!d\.ambiguous;\s*\n\s*if \(!d\.failed\) G\.answered = true;/);
   assert.match(s, /var bench = S\.prov \|\| G\.answered \? \[\] : benchRows\(G\.q\);\s*\n\s*bench\.concat\(server, G\.local \|\| \[\], G\.wl \|\| \[\], inline \? \[\] : tickAlt\)/);
 });
+
+test('a coin word leads with the coin, even after the directory answered with its futures and a look-alike coin first (2027-01-02)', () => {
+  const U = dialog();
+  const ans = [server('ETH1!', 'CME Ether futures', 'series', true), server('ETHUSD', 'Ether (ETH/USD)', 'series', false), server('ETCUSD', 'Ethereum Classic (ETC/USD)', 'series', false), server('X:ETHUSD', 'Ethereum', 'instrument', true)];
+  U._setG(group('eth', { server: ans, done: true, answered: true }));
+  const first = ids(U.merged())[0];
+  assert.ok(first === 'ETHUSD' || first === 'X:ETHUSD', first);
+  U._setG(group('ETH'));
+  assert.equal(ids(U.merged())[0], 'X:ETHUSD', 'before the directory answers');
+});
