@@ -3478,6 +3478,8 @@
     clipNote("Off the scale: "+(y0===y1?y0:y0+"-"+y1)+" (as far as "+(emax>0?"+":"")+Math.round(emax).toLocaleString("en-US")+")");
     return {priceRange:clipOut.range,margins:b.margins};
   }
+  window.jhClipState=function(){ var n=document.getElementById("jh-clipnote"), P=clipPts||[];
+    return {fit:clipOut?clipOut.range:null, note:n?n.textContent:"", n:P.length, last:P.length?P[P.length-1].v:null, prev:P.length>1?P[P.length-2].v:null, lastTime:P.length?P[P.length-1].t:null}; };
   function clipFit(s, pts){
     clipKey=""; clipOut=null;
     clipPts=(pts||[]).filter(function(q){ return q&&typeof q.time==="number"&&isFinite(q.value); }).map(function(q){ return {t:q.time,v:q.value}; });

@@ -15,8 +15,8 @@ function kit(range) {
   const doc = { getElementById: (id) => id === 'rngbar' ? { parentNode: { insertBefore: () => {} }, nextSibling: null } : id === 'jh-clipnote' ? (notes.el || null) : null,
     createElement: () => (notes.el = { style: {}, remove() { notes.el = null; } }) };
   const chart = { timeScale: () => ({ getVisibleRange: () => range }) };
-  const f = new Function('chart', 'document', eng.slice(i, j) + '\n return { clipFit, clipRange };');
-  return { api: f(chart, doc), notes };
+  const win = {}, f = new Function('chart', 'document', 'window', eng.slice(i, j) + '\n return { clipFit, clipRange };');
+  return { api: f(chart, doc, win), notes, win };
 }
 function month(n) { return Date.UTC(2010, 6 + n, 1) / 1000; }
 
