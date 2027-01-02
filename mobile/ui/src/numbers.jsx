@@ -15,9 +15,10 @@ import * as B from './lib/board.js';
 import { MONEY, MONEYDOC } from './money.jsx';
 import { Calls } from './calls.jsx';
 import { Signs } from './signs.jsx';
+import { MoneyMarkets } from './mmkt.jsx';
 import { Buying, Holdings, Lending, Repo } from './fed.jsx';
 
-const PANES = [['calls', 'Daily calls'], ['key', 'Key numbers'], ['signs', 'S&P 500 signs'], ['repo', 'Repo and SOFR'], ['lend', 'Fed lending'], ['buy', 'Fed buying'], ['held', 'Fed holdings'], ['fed', 'Balance sheet']];
+const PANES = [['calls', 'Daily calls'], ['key', 'Key numbers'], ['signs', 'S&P 500 signs'], ['cash', 'Money markets'], ['repo', 'Repo and SOFR'], ['lend', 'Fed lending'], ['buy', 'Fed buying'], ['held', 'Fed holdings'], ['fed', 'Balance sheet']];
 const hue = (t) => (t === 'up' ? 'var(--up)' : t === 'dn' ? 'var(--dn)' : 'var(--blue)');
 // Where the reading stands among all of its own: left end the lowest ever, right end the highest.
 const Place = ({ r }) => (r.rank == null ? null : <span class="plc" aria-hidden="true"><i style={{ left: `${Math.max(2, Math.min(98, r.rank))}%` }} /></span>);
@@ -31,19 +32,19 @@ function Number({ r }) {
     {r.rank != null ? <Sec title="How unusual"><div class="card pad"><p class="say" style="font-size:18px">{B.place(r)}.</p><div style="margin-top:16px"><Place r={r} /></div><div class="ends"><span>Lowest</span><span>Highest</span></div></div></Sec> : null}
     {r.sym ? <div class="acts"><button class="btn gold" onClick={() => { learn(r.sym, r.n); openChart(r.sym, r.n); }}><Icon n="chart" /> Open the chart</button>{r.sym === SPX ? null : <button class="btn line" style="margin-top:10px" onClick={() => { buzz(); openPage(together([SPX, r.sym], 'max', true), 'Compare graphs'); }}><Icon n="vs" /> Beside the S&P 500</button>}</div> : null}<div style="height:26px" /></>;
 }
-export function NumRow({ r }) {
+export function NumRow({ r, all = [] }) {
   const y = B.year(r);
-  return <button class="row nr" onClick={() => openNumber(r)}><span class="m"><b>{r.n}</b><small class="wrap"><span class={'n ' + B.tone(r.chg, r)}>{B.moved(r.chg, r)}</span> {B.span(r)}{y ? <>, <span class={'n ' + B.tone(r.yr, r)}>{y}</span> on a year</> : null}</small><Place r={r} /></span><span class="r"><strong class="n">{B.show(r.v, r)}{r.u && r.u.startsWith(' of') ? <small style="display:inline;font-size:13px">{r.u}</small> : null}</strong><Spark v={r.sp} w={74} h={26} color={hue(B.tone(r.sp[r.sp.length - 1] - r.sp[0], r))} /></span></button>;
+  return <button class="row nr" onClick={() => openNumber(r)}><span class="m"><b>{r.n}</b><small class="wrap">{B.late(r, all)}<span class={'n ' + B.tone(r.chg, r)}>{B.moved(r.chg, r)}</span> {B.span(r)}{y ? <>, <span class={'n ' + B.tone(r.yr, r)}>{y}</span> on a year</> : null}</small><Place r={r} /></span><span class="r"><strong class="n">{B.show(r.v, r)}{r.u && r.u.startsWith(' of') ? <small style="display:inline;font-size:13px">{r.u}</small> : null}</strong><Spark v={r.sp} w={74} h={26} color={hue(B.tone(r.sp[r.sp.length - 1] - r.sp[0], r))} /></span></button>;
 }
 export const NumTile = ({ r, name }) => <button class="nt" onClick={() => openNumber(r)}><span>{name || r.n}</span><b class="n">{B.show(r.v, r)}</b><small class={'n ' + (B.tone(r.chg, r) || 'mut')}>{B.moved(r.chg, r)}</small></button>;
 function Key() {
   const [d, s] = useDoc(B.DOC), [g, set] = useState(''); if (!d) return <Wait s={s} h={76} n={7} />;
   const gs = d.groups.filter((x) => d.rows.some((r) => r.g === x));
-  return <><div style="margin:12px 0 0"><Chips of={[['', 'All'], ...gs.map((x) => [x, x])]} v={g} set={set} /></div>{gs.filter((x) => !g || x === g).map((x) => <Sec key={x} title={x}><div class="card">{d.rows.filter((r) => r.g === x).map((r) => <NumRow key={r.id} r={r} />)}</div></Sec>)}
+  return <><div style="margin:12px 0 0"><Chips of={[['', 'All'], ...gs.map((x) => [x, x])]} v={g} set={set} /></div>{gs.filter((x) => !g || x === g).map((x) => <Sec key={x} title={x}><div class="card">{d.rows.filter((r) => r.g === x).map((r) => <NumRow key={r.id} r={r} all={d.rows} />)}</div></Sec>)}
     <p class="note" style="padding-top:18px">Green is good for stocks and the economy, red is bad, blue is neither. The dot shows where today stands between the lowest and the highest since the record began.</p></>;
 }
 
-const FED = { repo: () => <Repo />, lend: () => <Lending />, buy: () => <Buying />, held: () => <Holdings /> };
+const FED = { cash: () => <MoneyMarkets />, repo: () => <Repo />, lend: () => <Lending />, buy: () => <Buying />, held: () => <Holdings /> };
 function Money({ k }) { const [d, s] = useDoc(MONEYDOC), P = MONEY[k]; return d ? <P d={d} /> : <Wait s={s} h={170} n={3} />; }
 export function NumbersTab({ on }) {
   return <Panes title="Numbers" of={PANES} name="numPane">{(k) => (k === 'calls' ? <Calls on={on} /> : k === 'key' ? <Key /> : k === 'signs' ? <Signs /> : FED[k] ? FED[k]() : <Money k={k} />)}</Panes>;

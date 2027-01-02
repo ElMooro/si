@@ -131,9 +131,9 @@ def the_market_banner_follows_the_tested_switch_only():
     assert m["action"] == "wait" and [r["lean"] for r in m["reads"]] == ["wait", "wait", "wait", "buy", "buy"] and m["wait_count"] == 3
     inp["rv"]["headline"]["risk_score"] = -0.05
     assert B.market(inp)["action"] == "buy"
-    inp["rv"]["headline"].update({"risk_score": -0.14, "by": {"on": 9, "of": 22, "more": 5, "since": "2026-11-20", "state": "off"}})
+    inp["rv"]["headline"].update({"risk_score": -0.14, "by": {"on": 9, "of": 28, "more": 5, "since": "2026-11-20", "state": "off"}})
     m = B.market(inp)
-    assert m["action"] == "wait" and m["by"]["more"] == 5 and m["reads"][0]["page"] == "/risk-on-off.html" and "9 of 22" in m["reads"][0]["note"]
+    assert m["action"] == "wait" and m["by"]["more"] == 5 and m["reads"][0]["page"] == "/risk-on-off.html" and "9 of 28" in m["reads"][0]["note"]
 
 
 def fake():

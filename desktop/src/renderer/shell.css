@@ -128,7 +128,7 @@ body.side-collapsed .go-item .go-k { display: inline-block; }
    needs new numbers here. --qn = rows down to the last of those five (shell.js), 112px = the bar's top, its foot and the margins. */
 @media (max-height: 1120px) {
   .quick { gap: 1px; }
-  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: clamp(18px, round(down, calc((100vh - 112px) / var(--qn, 28) - 1px), 1px), 34px); }
+  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: clamp(16px, round(down, calc((100vh - 112px) / var(--qn, 28) - 1px), 1px), 34px); }
 }
 @media (max-height: 900px) {
   #quick-items .home-item svg { width: 16px; height: 16px; }

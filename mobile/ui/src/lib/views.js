@@ -5,9 +5,10 @@ export const shard = (t) => { const c = String(t || '').charAt(0).toUpperCase();
 const n = (v, d = 0) => (typeof v === 'number' && isFinite(v) ? v.toFixed(d).replace('-', '−') : '–');
 const NAME = { pick: 'Picking models', score: 'Combined score', drift: 'Last earnings', sell: 'Sell rules', boom: 'Its industry', best: 'Best trades', rb: 'Regime board', finder: 'Opportunity finder', ideas: 'Asset picker', explosive: 'Explosiveness', hide: 'In a crisis', style: 'How it moves', rr: 'Next three months', etf: 'Held by ETFs' };
 export const TEST = { edge: ['Passed its test', 'up'], risk: ['Cuts risk', 'up'], weak: ['Weak edge', ''], none: ['No edge in tests', ''], untested: ['Not tested', ''] };
+const TRAP = { altman: 'a weak balance sheet', beneish: 'profits that may be dressed up', dd: 'a thin cushion against default' };
 export function say(k, x) {
   switch (k) {
-    case 'pick': return `Ranked ${x.rank} of ${x.of} in the S&P 500${x.traps && x.traps.length ? `. Warnings: ${x.traps.join(', ')}` : ''}`;
+    case 'pick': return `Ranked ${x.rank} of ${x.of} in the S&P 500${x.traps && x.traps.length ? `. Warnings: ${x.traps.map((t) => TRAP[t] || t).join(', ')}` : ''}`;
     case 'score': return `${n(x.score)} of 100${x.read ? `, reads ${x.read}` : ''}`;
     case 'drift': return x.sue == null ? '' : `Earnings came in ${Math.abs(x.sue) < 0.5 ? 'about as expected' : x.sue > 0 ? (x.sue > 2 ? 'far above forecasts' : 'above forecasts') : x.sue < -2 ? 'far below forecasts' : 'below forecasts'}`;
     case 'sell': return `${x.v || 'No verdict'}${x.fire && x.fire.length ? `. ${x.fire.length} of its rules fired: ${x.fire.slice(0, 3).map((s) => s.replace(/^Chandelier stop.*$/, 'Three usual days’ swing under its high')).map((s, i) => (i ? s.charAt(0).toLowerCase() + s.slice(1) : s)).join(', ')}` : '. No rule fired'}`;

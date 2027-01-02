@@ -16,6 +16,8 @@ export function list(d, kind, k, span = 'w') {
   const l = k === 'hot' ? d.hot[kind] : k === 'said' ? (d.mentions[kind] || {}).top : k === 'jump' ? (d.mentions[kind] || {}).jump : kind === 'themes' ? [] : ((d.flows[kind] || {})[span] || {})[k];
   return (l || []).map(norm(kind));
 }
+// A stock or fund by its symbol, on whichever list holds it.
+export const find = (d, sym) => { const s = sym.replace('-', '.'); for (const kind of ['stocks', 'etfs']) for (const k of ['said', 'jump', 'hot']) { const r = list(d, kind, k).find((x) => x.id === s); if (r) return r; } return null; };
 // Six for the first screen: two of each kind, or three funds and three stocks where a theme has no such figure.
 export function few(d, k) { const ks = k === 'in' || k === 'out' ? ['etfs', 'stocks'] : ['themes', 'etfs', 'stocks']; return ks.flatMap((x) => list(d, x, k).slice(0, 6 / ks.length)); }
 export function spx(d, k, span = 'w') {

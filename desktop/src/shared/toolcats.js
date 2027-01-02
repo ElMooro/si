@@ -49,7 +49,9 @@
     orders: '<path d="M5.500 3.500h13v17l-2.200-1.600-2.150 1.600L12 18.900l-2.150 1.600L7.700 18.900l-2.200 1.600zM8.500 8h7M8.500 11.200h3.200"/><path d="m12 14.600 1.700 1.700 3-3.300"/>',
     lead: '<path d="M2.500 17.500C6 17.500 6.500 7 10.500 7s4 8 7.500 5.500 2-3.500 3.500-4.500"/><path d="M8 20.500c3.500 0 4-7 7-7s3.500 4.500 6.500 3" stroke-dasharray="2 2.200"/><circle cx="10.500" cy="7" r="1.700"/><path d="M10.500 5.300V2.500"/>',
     journal: '<path d="M6.200 3.500h11.300A1.500 1.500 0 0 1 19 5v14a1.500 1.500 0 0 1-1.500 1.500H6.200z"/><path d="M4 7.500h2.200M4 12h2.200M4 16.500h2.200"/><path d="M9 15l2.400-3.400 2.200 1.800 2.900-4.900"/>',
+    launch: '<rect x="3.500" y="3.500" width="7" height="7" rx="1.800"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.800"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.800"/><path d="M14 20.500l6.500-6.500M15.300 13.800h5.200V19"/>',
     hot: '<path d="M12.3 2.6c.9 3.9 5.6 6 5.6 11.4a5.9 5.9 0 0 1-11.8 0c0-2.3 1.1-3.9 2.5-5.2.2 1.9 1 2.8 2.1 3.3-.5-3.5.1-6.9 1.6-9.5z"/>',
+    fallen: '<path d="M3 4.500l5.500 6 3.500-3 6.500 9"/><path d="M19.200 11.500v5.700h-5.700M3 20.800h18"/>',
     boom: '<path d="M12 2.2l1.9 5 5-2.3-2.3 5 5 1.9-5 1.9 2.3 5-5-2.3-1.9 5-1.9-5-5 2.3 2.3-5-5-1.9 5-1.9-2.3-5 5 2.3z"/><path d="M12 14.3v-4.6M10.2 11.3L12 9.5l1.8 1.8"/>',
     onoff: '<rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><circle cx="15.8" cy="12" r="2.9"/><path d="M5.8 12h4M7.8 10v4"/>',
     ways: '<path d="M3 12h5.5c4 0 3.5-7 8.5-7h3.5M8.5 12c4 0 3.5 7 8.5 7h3.5M8.5 12h12"/><path d="M18 2.6L20.6 5 18 7.4M18 9.6l2.6 2.4-2.6 2.4M18 16.6l2.6 2.4-2.6 2.4"/>',
@@ -57,6 +59,7 @@
     season: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.800v2.800M12 18.400v2.800M2.800 12h2.800M18.400 12h2.800M5.500 5.500l2 2M16.500 16.500l2 2M18.500 5.500l-2 2M7.500 16.500l-2 2"/>',
     star: '<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/>',
     fedbuy: '<path d="M3 9l9-5.5L21 9z"/><path d="M5.5 9v6M9.5 9v3M14.5 9v3M18.5 9v6"/><path d="M12 14v7M8.8 17.9l3.2 3.2 3.2-3.2"/>',
+    money: '<rect x="2.400" y="7" width="19.200" height="10.800" rx="1.600"/><circle cx="12" cy="12.400" r="2.700"/><path d="M5.600 10v.02M18.400 14.800v.02M5 4.200h14M5 20.600h14"/>',
     repo: '<path d="M4 9a8.5 8.5 0 0 1 15-1.5M20 15a8.5 8.5 0 0 1-15 1.5"/><path d="M19.5 3.5v4.2h-4.2M4.5 20.5v-4.2h4.2"/><path d="M14.2 10c-.4-.8-1.2-1.2-2.2-1.2-1.3 0-2.2.6-2.2 1.6 0 2.2 4.4 1 4.4 3.2 0 1-.9 1.6-2.2 1.6-1 0-1.8-.4-2.2-1.2M12 7.4v9.2"/>',
   };
   var CATS = [
@@ -184,10 +187,12 @@
     /* Khalid, 2026-12-31 01:14 UTC: "Add a risk engine and page that shows risk on and risk off based on metrics of course"
        (justhodl-risk-on-off, /risk-on-off.html). Market regime, Final decisions and Best trades take this call. */
     { id: "t-onoff", label: "Risk on, risk off", icon: "onoff", rgb: "0,214,143",
-      tip: "Is today risk on or risk off: 22 metrics vote once each, since when, and what would flip it, with every switch since 1996",
+      tip: "Is today risk on or risk off: 28 metrics that held up in 1998, 2008 and 2020 vote once each, since when, and what would flip it, with every switch since 1996",
       note: "It says how rough the road may be, not which way prices go. Market regime, Final decisions and Best trades take the same call.",
       links: [
         ["/risk-on-off.html", "Today's call and the votes behind it"],
+        ["/risk-on-off.html#s-crises", "Each metric in the crises of 1998, 2008 and 2020"],
+        ["/risk-on-off.html#s-lists", "Every ticker of your own risk on, risk off lists, tested"],
         ["/risk-on-off.html#s-flip", "What would flip it"],
         ["/risk-on-off.html#s-votes", "Every metric and its vote"],
         ["/risk-on-off.html#s-one", "One metric over time, with change on a year"],
@@ -234,6 +239,25 @@
         ["/combined-score.html", "Combined score"],
         ["/risk-reward.html", "Risk versus reward meter"],
         ["/sell.html", "When to sell"]] },
+    /* Khalid, 2027-01-01 20:57 UTC: "put in an icon for it under go icon so that i can just access whatever i feel like. But make aure this one only
+       have the biggest features so.this way it justify its spot and it has a unique purpose": the first icon under GO, one press opens the page. */
+    { id: "t-launch", label: "Launcher", icon: "launch", rgb: "255,210,74", top: true, open: "/launcher.html",
+      tip: "Your biggest tools on one page: big cards, each over its own latest data",
+      note: "Only the biggest tools stand here; everything else is in GO.",
+      links: [
+        ["/launcher.html", "Launcher: your biggest tools at a glance"],
+        ["/best-trades.html", "Best trades"],
+        ["/risk-on-off.html", "Risk on, risk off"],
+        ["/whats-hot.html", "What's hot"],
+        ["/market-map.html", "S&P 500 heat map"],
+        ["/compare-graphs.html", "Compare graphs"],
+        ["/indicator-screener.html", "Stock screener"],
+        ["/institutional-money.html", "Money in and out"],
+        ["/crypto-desk.html", "Crypto"],
+        ["/world-curves.html", "Yield curves"],
+        ["/repo.html", "Repo and the Fed"],
+        ["/market-calendar.html", "Calendar"],
+        ["/news-flow.html", "News flow"]] },
     /* Khalid, 2026-12-21 16:59 UTC: "Add 2 engines: first that would help me analyze a stock , etf or any other asset class i wanna buy ...
        Put the icon for it below go"; 17:03 UTC: "The 2nd engine would give a list of stocks and etfs and asset classes that fit that
        criteria" (justhodl-buy-check, /buy-check.html and /buy-screener.html). top: true puts it right under GO by default. */
@@ -429,6 +453,23 @@
         ["/repo.html#s-turns", "Month, quarter and year ends since 1998"],
         ["/repo.html#s-table", "Every measure today"],
         ["/repo.html#s-board", "All 1,800 series"]] },
+    /* Khalid, 2027-01-01 20:46 UTC: "build an engine and page that track money markets. And have that in my desktop app and phone app". */
+    { id: "t-money", label: "Money markets", icon: "money", rgb: "159,175,90", top: true,
+      tip: "Is cash easy or scarce today: overnight rates, Treasury bills, commercial paper, CDs, money funds, the Fed and 28 markets abroad",
+      note: "The warning signs came early in 2007 only. In 1998, 2019 and 2020 they turned once the trouble had started.",
+      links: [
+        ["/money-markets.html", "Today: calm or short of cash"],
+        ["/money-markets.html#s-all", "What moved: every rate and amount"],
+        ["/money-markets.html#s-hist", "Any line through time, change on a year"],
+        ["/money-markets.html#s-over", "Overnight cash against the Fed's range"],
+        ["/money-markets.html#s-spike", "Spikes, newest and biggest since 1998"],
+        ["/money-markets.html#s-cp", "Commercial paper and CDs"],
+        ["/money-markets.html#s-funds", "Money market funds: flows, holdings, yields"],
+        ["/money-markets.html#s-fed", "Bank reserves and emergency cash from the Fed"],
+        ["/money-markets.html#s-world", "Money markets abroad"],
+        ["/money-markets.html#s-test", "Did the signs work in 1998, 2008, 2019 and 2020?"],
+        ["/repo.html", "Repo market"],
+        ["/inflows-outflows.html", "Money fund inflows and outflows"]] },
     /* Khalid, 2026-12-24 19:03 UTC: "build an engine that would pick stocks and etfs and different assets classes and allocations based
        on different famous investors style ... make sure the engine explained why these stocks and etfs were picked". */
     { id: "t-famous", label: "Famous investors", icon: "star", rgb: "184,196,255", top: true,
@@ -519,6 +560,23 @@
         ["/explosive.html#s-test", "Does explosive stay explosive, and does it pay?"],
         ["/stock-volatility.html", "Volatility desk: daily swings of every stock"],
         ["/sell.html", "When to sell"]] },
+    /* Khalid, 2027-01-01 20:42 UTC: "Build an engine and page that tracks the biggest names in sp500 with the biggest declines and also how
+       far are they from their all time low ... when their bollinger band tightens too much ... double bottom on weeekly ... below their 250". */
+    { id: "t-fallen", label: "Fallen giants", icon: "fallen", rgb: "190,75,75", top: true,
+      tip: "The S&P 500's biggest names: how far each one fell, how far it stands over its lowest price, squeezes, weekly double bottoms and the 250-week average",
+      note: "None of these signals beat the average S&P 500 company since 1998. Use the page to find names worth a look.",
+      links: [
+        ["/fallen-giants.html", "The biggest falls today"],
+        ["/fallen-giants.html#s-news", "New signals, and what is about to trigger"],
+        ["/fallen-giants.html#s-list", "Every company, sorted by any figure"],
+        ["/fallen-giants.html#only=sq", "In a weekly Bollinger squeeze"],
+        ["/fallen-giants.html#only=db1", "Weekly double bottoms forming"],
+        ["/fallen-giants.html#only=db2", "Weekly double bottoms finished"],
+        ["/fallen-giants.html#only=ma", "Under their 250-week average"],
+        ["/fallen-giants.html#s-one", "One company since its record began"],
+        ["/fallen-giants.html#s-breadth", "How many giants are down, since 1998"],
+        ["/fallen-giants.html#s-test", "Did these signals work in 1998, 2008 and 2019?"],
+        ["/drawdowns.html", "Drawdowns: every fall of the S&P 500"]] },
     /* Khalid, 2026-12-30 17:17 UTC: "Another one called market cycle that tracks the length of asset classes bull and bear markets and how
        many days or month they still have in that cycle also it tracks their turning points". */
     { id: "t-cycle", label: "Market cycle", icon: "cycle", rgb: "72,118,255", top: true,

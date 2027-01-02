@@ -13,6 +13,7 @@ import { chartOf } from './bars.jsx';
 import * as H from './lib/heads.js';
 import * as K from './lib/marks.js';
 import * as S from './lib/shares.js';
+import { HotHere } from './hot.jsx';
 import * as V from './lib/views.js';
 
 const FULL = { d: 2, w: 4, m: 8, q: 16, h: 22, y: 30 }, SPANS = [['1D', '1D'], ['1M', '1M'], ['6M', '6M'], ['1Y', '1Y'], ['5Y', '5Y']];
@@ -21,7 +22,7 @@ function Price({ sym }) {
   const q = useLive([sym]).get(sym), [r, set] = useState('1D'), [d, s] = useLoad(() => lineOf(sym, r), [sym, r]), [kept, keep] = useState(null); useEffect(() => { if (d) keep(d); }, [d]);
   const l = d || kept, end = l && l.l.length ? l.l[l.l.length - 1].v : null, c = r === '1D' ? (q ? q.pct : null) : l && l.base && d ? ((q ? q.px : end) / l.base - 1) * 100 : null;
   return <><div class="hero" style="padding-top:0"><div class="v n" style="font-size:38px">{q ? px(q.px) : end ? px(end) : '–'}</div><div class={'c n ' + tone(c)}>{c == null ? '' : pct(c)} <span>{{ '1D': 'on the day', '1M': 'in a month', '6M': 'in six months', '1Y': 'in a year', '5Y': 'in five years' }[r]}</span></div></div>
-    {l && l.l.length > 1 ? <Line d={l} h={120} up={(c ?? 0) >= 0} /> : s.err ? <p class="note" style="padding:20px var(--pad)">No line came for this one.</p> : <div style="height:130px" />}<div class="pills tight">{SPANS.map(([k, n]) => <button key={k} class={k === r ? 'on' : ''} onClick={() => { buzz(); set(k); }}>{n}</button>)}</div></>;
+    {l && l.l.length > 1 ? <Line d={l} h={120} up={(c ?? 0) >= 0} /> : s.err ? <p class="note" style="padding:20px var(--pad)">No line came for this one.</p> : <div style="padding:0 var(--pad)"><Skel h={112} /></div>}<div class="pills tight">{SPANS.map(([k, n]) => <button key={k} class={k === r ? 'on' : ''} onClick={() => { buzz(); set(k); }}>{n}</button>)}</div></>;
 }
 function Views({ sym }) {
   const [i] = useDoc(V.INDEX), [d, s] = useDoc(V.shard(sym)), [all, set] = useState(false), v = d && (d.t || {})[sym.replace('-', '.')] || (d && (d.t || {})[sym]); if (!d || !i) return s.err ? null : <Sec title="What your system says"><Skel h={190} /></Sec>; if (!v) return null;
@@ -43,6 +44,7 @@ export function Stock({ sym, name }) {
     <div class="two1" style="padding-top:14px"><button class="btn gold" onClick={chartOf(sym, name)}><Icon n="chart" /> Full chart</button><button class="btn line" onClick={() => { buzz(); openPage(V.together([SPX, sym]), 'Compare graphs'); }}><Icon n="vs" /> Compare</button></div>
     {r ? <><p class="note" style="padding:14px var(--pad) 0">{[r[4] || sector(r[2]), `worth ${big(r[3] * 1e9, '$')}`].join(', ')}.</p><div class="sec" style="padding-top:12px"><div class="spans">{S.SPAN.map(([k, , w]) => <div key={k} style={{ background: heat(o[k], FULL[k]) }}><small>{w}</small><b class="n">{pct(o[k], 1)}</b></div>)}</div><p class="note" style="padding:8px 4px 0">To the close of {K.dated(d.d)}.</p></div></> : null}
     <Views sym={sym} />
+    <HotHere sym={sym} />
     <Heads sym={sym} name={name || nameOf(sym) || ''} />
     {r ? <>{S.GROUPS.map(([g, ks]) => <Sec key={g} title={g}><div class="card">{ks.filter((k) => o[k] != null).map((k) => <div class="row wr" key={k}><span class="m"><b>{S.META[k].n}</b><small>{S.META[k].sum || S.middle(d, k) == null ? S.META[k].say || '' : `The middle stock: ${mid(k)}`}</small></span><span class={'r n ' + S.hue(k, o[k])} style="font-weight:620">{S.say(k, o[k])}</span></div>)}{g === 'What analysts say' && r[5] ? <div class="row"><span class="m"><b>Their verdict together</b></span><span class="r"><b>{r[5]}</b></span></div> : null}</div></Sec>)}
       <p class="note">Company figures of {K.dated(d.f)}. Shares sold short as of {K.dated(d.short)}, published twice a month.</p></> : null}<div style="height:26px" /></>;

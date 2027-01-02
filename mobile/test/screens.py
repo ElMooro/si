@@ -115,7 +115,7 @@ def phase(k, name, f):
         k.clear()
 
 
-PARTS = {"first": "today calendar small", "data": "markets treasuries maps numbers signs lists journal hot fed news ready", "fed": "fed", "signs": "signs markets", "lists": "lists journal", "hot": "hot", "pics": "pics", "chart": "chart rough", "": "today calendar markets treasuries maps numbers fed news ready chart share small rough", "owner": "today calendar markets treasuries maps numbers news ready chart share small rough", "people": "share"}
+PARTS = {"first": "today calendar small", "data": "markets treasuries maps numbers signs lists journal hot cash giants fed news ready", "fed": "fed", "signs": "signs markets", "lists": "lists journal", "hot": "hot", "cash": "cash", "giants": "giants", "pics": "pics", "chart": "chart rough", "": "today calendar markets treasuries maps numbers fed news ready chart share small rough", "owner": "today calendar markets treasuries maps numbers news ready chart share small rough", "people": "share"}
 
 
 def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="America/Chicago"):
@@ -123,7 +123,7 @@ def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="Am
     k.shot("welcome", 1.6)
     k.sign_in("owner@example.com")
     price(k)
-    for n, f in (("today", today), ("calendar", calendar), ("markets", markets), ("treasuries", treasuries), ("maps", maps), ("numbers", numbers), ("fed", fed), ("signs", signs), ("lists", lists), ("journal", journal), ("hot", hot), ("pics", pics), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
+    for n, f in (("today", today), ("calendar", calendar), ("markets", markets), ("treasuries", treasuries), ("maps", maps), ("numbers", numbers), ("fed", fed), ("signs", signs), ("lists", lists), ("journal", journal), ("hot", hot), ("cash", cash), ("giants", giants), ("pics", pics), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
         if n in parts.split():
             phase(k, n, f)
     k.tab("Today")
@@ -170,8 +170,8 @@ def today(k):
     check(k.p.locator(".row.cl").count() >= 2 and re.search(r"in \d|now", k.p.locator(".next .left").inner_text()) is not None, f"today: with the time left ({k.p.locator('.next .left').inner_text()}) and {k.p.locator('.row.cl').count()} more dates")
     # his AI, transcripts and seven colors, right underneath the chart (2026-12-27 and 28)
     d = k.p.locator(".tab.on .doors button")
-    d.nth(17).wait_for()
-    check([x.split("\n")[-1] for x in d.all_inner_texts()] == ["All", "Compare", "Pictures", "Brief", "Journal", "Fed lending", "Repo", "Fed buying", "My AI", "Coding AI", "YouTube", "All lists", "Red", "Blue", "Green", "Orange", "Purple", "Cyan", "Pink"] and d.first.bounding_box()["y"] < b["y"], "today: his AI, transcripts, lists and seven colors stand right under the chart")
+    d.nth(18).wait_for()
+    check([x.split("\n")[-1] for x in d.all_inner_texts()] == ["All", "Compare", "Pictures", "Brief", "Journal", "Money", "Fed lending", "Repo", "Fed buying", "My AI", "Coding AI", "YouTube", "All lists", "Red", "Blue", "Green", "Orange", "Purple", "Cyan", "Pink"] and d.first.bounding_box()["y"] < b["y"], "today: his AI, transcripts, lists and seven colors stand right under the chart")
     for _ in range(40):                                                  # the last price can take a few seconds to arrive
         if not any("–" in x for x in k.p.locator(".now b").all_inner_texts()):
             break
@@ -714,6 +714,76 @@ def hot(k):
     clean(k, "what's hot: one theme", ".sheet")
     k.p.evaluate("()=>document.querySelector('.sheet .scroll').scrollTo(0,560)")
     k.shot("hot-theme-2", 0.4)
+    k.back()
+    time.sleep(0.4)
+    k.p.locator(".tab.on .seg button", has_text=re.compile("^Stocks$")).first.evaluate("(e)=>e.click()")
+    k.p.locator(".tab.on .chip", has_text=re.compile("^Most mentioned$")).first.evaluate("(e)=>e.click()")
+    k.p.locator(".tab.on .row.io").nth(1).evaluate("(e)=>e.click()")
+    k.p.locator(".sheet .acts .btn").first.evaluate("(e)=>e.click()")
+    t = k.p.locator(".sheet .sec", has_text="Talk and heat").last
+    t.locator(".plt svg").wait_for()
+    t.scroll_into_view_if_needed()
+    k.shot("hot-stock", 0.8)
+    clean(k, "what's hot: a stock's own page", ".sheet")
+    k.back()
+    time.sleep(0.4)
+    k.back()
+
+
+def cash(k):
+    """Money markets (2027-01-01: "track money markets. And have that in my desktop app and phone app")."""
+    k.tab("Today")
+    k.p.locator(".tab.on .doors button", has_text=re.compile("^Money$")).evaluate("(e)=>e.click()")
+    k.p.locator(".tab.on .row").nth(30).wait_for()
+    k.shot("cash", 0.9)
+    check("S&P 500" in k.p.locator(".tab.on .card .row").first.inner_text(), "money markets: the S&P 500 stands on top")
+    for i, y in enumerate((700, 1500, 2250, 3000, 3750, 4500)):
+        scrolled(k, f"cash-{i + 2}", y, 0.3)
+    t = clean(k, "money markets")
+    check("Overnight repo" in t and "Warning signs" in t and "Money funds, in and out" in t, "money markets: rates, signs and funds")
+    k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
+    k.p.locator(".tab.on .card .row", has_text="3-month bill").first.evaluate("(e)=>e.click()")
+    k.p.locator(".sheet .plt svg").wait_for()
+    k.shot("cash-bill", 0.8)
+    k.tap("Since 1996", exact=True)
+    k.tap("Change on a year", exact=True)
+    k.shot("cash-bill-year", 0.6)
+    clean(k, "money markets: one rate", ".sheet")
+    k.back()
+    time.sleep(0.4)
+    k.p.locator(".tab.on .card .row", has_text="Banks borrowing at the Fed").first.evaluate("(e)=>e.click()")
+    k.p.locator(".sheet .plt svg").wait_for()
+    k.shot("cash-sign", 0.8)
+    clean(k, "money markets: one sign", ".sheet")
+    k.back()
+
+
+def giants(k):
+    """Fallen giants (2027-01-01: "the biggest names in sp500 with the biggest declines and also how far are they from their all time low")."""
+    k.tab("Markets")
+    k.p.locator(".tab.on .chip", has_text="Fallen giants").first.evaluate("(e)=>e.click()")
+    k.p.locator(".tab.on .row").nth(20).wait_for()
+    k.shot("giants", 0.9)
+    check("S&P 500" in k.p.locator(".tab.on .card .row").first.inner_text(), "fallen giants: the S&P 500 stands on top")
+    falls = [float(re.search(r"[−-]([\d.]+)%", x).group(1)) for x in k.p.locator(".tab.on .card .row.io .r b").all_inner_texts()[1:12]]
+    check(falls == sorted(falls, reverse=True) and falls[0] > 30, f"fallen giants: the deepest fall first {falls[:3]}")
+    scrolled(k, "giants-2", 700, 0.3)
+    scrolled(k, "giants-3", 2300, 0.3)
+    clean(k, "fallen giants")
+    k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
+    k.p.get_by_role("button", name=re.compile("^Rank by")).first.evaluate("(e)=>e.click()")
+    k.p.locator(".sheet .row, .low .row, .pk", has_text="P/S").first.evaluate("(e)=>e.click()")
+    k.shot("giants-ps", 0.7)
+    k.p.locator(".tab.on .card .row").nth(1).evaluate("(e)=>e.click()")
+    k.p.locator(".sheet .plt svg").wait_for()
+    k.shot("giants-one", 0.8)
+    k.p.locator(".sheet .seg button", has_text="Under its high").evaluate("(e)=>e.click()")
+    k.shot("giants-one-high", 0.6)
+    k.p.evaluate("()=>document.querySelector('.sheet .scroll').scrollTo(0,800)")
+    k.shot("giants-one-2", 0.5)
+    k.p.evaluate("()=>document.querySelector('.sheet .scroll').scrollTo(0,1600)")
+    k.shot("giants-one-3", 0.5)
+    clean(k, "fallen giants: one company", ".sheet")
     k.back()
 
 
@@ -1324,7 +1394,7 @@ def together(o, a, b_, c):
     check("Cy" not in order(a), "a deleted account takes its charts with it")
 
 
-SITE = ["compare-graphs.html#r=1y&g=px%3A%5EGSPC&g=sr%3AFRED%3AWALCL", "compare-graphs.html", "macro-maps.html", "market-calendar.html", "trade-journal.html", "fund-screener.html", "indicator-screener.html", "news-flow.html", "ai-progress.html", "barometers.html"]
+SITE = ["compare-graphs.html#r=1y&g=px%3A%5EGSPC&g=sr%3AFRED%3AWALCL", "compare-graphs.html", "macro-maps.html", "market-calendar.html", "trade-journal.html", "fund-screener.html", "indicator-screener.html", "news-flow.html", "filing-words.html", "ai-progress.html", "barometers.html"]
 
 
 def site(b):

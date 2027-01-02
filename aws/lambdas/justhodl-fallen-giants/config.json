@@ -1,0 +1,22 @@
+{
+ "runtime": "python3.12",
+ "memory": 2048,
+ "timeout": 900,
+ "architectures": [
+  "arm64"
+ ],
+ "update_architecture": true,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Fallen giants (data/fallen-giants.json): how far each S&P 500 company is under its highest price and over its lowest, weekly squeezes and double bottoms, the 250-week average, valuation, growth and orders",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-fallen-giants-daily",
+  "cron": "cron(5 13 ? * TUE-SAT *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Fallen giants, 13:05 UTC on the morning after each session: after the closes pack (12:40), before the US open"
+ }
+}

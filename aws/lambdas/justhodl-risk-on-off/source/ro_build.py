@@ -2,12 +2,17 @@
 import math
 
 import ro_core as C
+import ro_crisis as K
 import ro_metrics as M
 
 SINCE = "1996-01-01"
-# measured once, Dec 31 2026, on month ends: pairs in the right order of 100, this call's score against Market regime's old risk reading
-AGAINST = {"measured": "2026-12-31", "what": "pairs in the right order of 100, a fall of 7% within three months, month ends", "early": {"this": 74.9, "regime": 73.1}, "late": {"this": 65.4, "regime": 61.4},
-           "more": [["a fall of 5% within three months", 59.6, 57.5], ["a fall of 10% within three months", 70.0, 68.5], ["a fall of 10% within six months", 64.9, 57.9]], "tried": 40}
+# measured once, Jan 1 2027, on month ends: pairs in the right order of 100, this call's score against Market regime's old risk reading
+AGAINST = {"measured": "2027-01-01", "what": "pairs in the right order of 100, a fall of 7% within three months, month ends", "early": {"this": 73.9, "regime": 74.7}, "late": {"this": 65.2, "regime": 61.4},
+           "more": [["a fall of 5% within three months", 59.6, 57.6], ["a fall of 10% within three months", 71.8, 68.5], ["a fall of 10% within six months", 67.7, 57.9]], "tried": 40}
+# measured once, Jan 1 2027, before the new votes went live: how much of the record the crises test itself explains. Falls of 7% within three
+# months after on, after off, and luck, since 2011 without Nov 15 2019 to Jun 30 2020.
+HONEST = {"measured": "2027-01-01", "both": 48, "both_2020": 47, "rest": 25, "rest_2020": 16,                       # held in 1998 and 2008, and then in 2020; the same for the others
+          "mixes": 56, "all": [87, 14.7, 31.6, 1.7], "failed": [26, 16.4, 30.3, 10.5], "groups": [8, 14.2, 32.2, 1.7]}
 ASSETS = (("SPX", "S&P 500", "Stocks", "bank:SPY"), ("NDX", "Nasdaq 100", "Stocks", "bank:QQQ"), ("RUT", "Small US companies", "Stocks", "bank:IWM"), ("TECH", "Technology stocks", "Stocks", "bank:XLK"),
           ("UTIL", "Utility stocks", "Stocks", "bank:XLU"), ("STAP", "Everyday-goods stocks", "Stocks", "bank:XLP"), ("EM", "Emerging market stocks", "Stocks", "own:em"), ("REIT", "Property funds", "Stocks", "bank:VNQ"),
           ("HY", "Junk bonds", "Bonds", "fred:BAMLHYH0A0HYM2TRIV"), ("IG", "Company bonds", "Bonds", "bank:LQD"), ("T10", "10-year Treasuries", "Bonds", "t10"), ("T20", "20-year Treasuries", "Bonds", "bank:TLT"),
@@ -28,7 +33,7 @@ def gap(v, q, unit):
     return None if not C.ok(v) or not C.ok(q) else 100 * (v / q - 1) if unit in ("px", "ratio") else v - q
 
 
-def metric(row, days, value, base, on, wk, ret, low):
+def metric(row, days, value, base, on, wk, ret, low, spx, frs):
     mid, group, name, side, words, unit, why = row
     n, vote = len(days), M.votes(value, base, side)
     g = [gap(v, q, unit) for v, q in zip(value, base)]
@@ -53,7 +58,7 @@ def metric(row, days, value, base, on, wk, ret, low):
             "vote": vote[i], "day": days[i], "since": days[since], "value": sig(value[i]), "line": sig(base[i]), "gap": r(g[i], 3), "lead": r(k * g[i], 3), "usual": r(usual, 4),
             "moves": r(abs(g[i]) / usual, 1) if usual else None, "year_ago": {"vote": vote[y], "value": sig(value[y])} if y >= 0 and vote[y] is not None else None, "year": r(chg, 2),
             "record": rec, "on_share": round(100 * sum(v > 0 for v in vote if v is not None) / sum(v is not None for v in vote)), "months": [vote[j] for j in ms],
-            "spark": [sig(x, 4) for x in g[i - 252:i + 1:5]]}
+            "spark": [sig(x, 4) for x in g[i - 252:i + 1:5]], "crisis": K.judge(vote, days, frs), "alarms": K.alarms(vote, days, spx, frs), "his": M.HIS.get(mid)}
 
 
 def one_doc(m, days, value, base, on):
@@ -61,6 +66,19 @@ def one_doc(m, days, value, base, on):
     keep = sorted(set(C.weeks(days)) | set(range(len(days) - 63, len(days))))
     rows = [[days[j], sig(value[j]), sig(base[j])] for j in keep if C.ok(value[j])]
     return {"id": m["id"], "name": m["name"], "unit": m["unit"], "side": m["side"], "line_words": m["line_words"], "rows": rows}
+
+
+def crises(frs, spx):
+    """what the page says about each crisis; the repo crunch stands beside them and decides nothing"""
+    out = [{k: f[k] for k in ("id", "name", "what", "from", "half", "to", "fall")} for f in frs]
+    return out + [{"id": K.REPO[0], "name": K.REPO[1], "what": K.REPO[2], "from": K.REPO[3], "to": K.REPO[4], "half": None, "fall": None}]
+
+
+def outside(on, days, wk, frs, ret, low):
+    """the record since 2011 on the weeks that no part of the three crises can touch: neither the week itself nor the three months after it"""
+    ix = [i for i in wk if not any(f["i"] - C.AHEAD <= i <= f["j"] for f in frs)]
+    o = C.odds(on, ix, ret, low)
+    return {k: o[k] for k in ("n", "fall_on", "fall_off", "luck")} if o else None
 
 
 def after(px, i, n):
@@ -71,15 +89,15 @@ def build(days, src):
     """days: US sessions since 1985; src(name) -> rows"""
     sg, extra = M.signals(days, src)
     spx, n = extra["spx"], len(days)
-    wk = [i for i in C.weeks(days) if days[i] >= SINCE]
+    wk, frs = [i for i in C.weeks(days) if days[i] >= SINCE], K.frames(days, spx)
     ret, low = C.ahead(spx)
     rows = {x[0]: x for x in M.LIST}
-    V = {k: M.votes(sg[k][0], sg[k][1], rows[k][3]) for k in M.VOTERS}
+    V = {k: M.votes(sg[k][0], sg[k][1], rows[k][3]) for k in set(M.VOTERS) | set(M.BEFORE)}
     sc = C.score([V[k] for k in M.VOTERS])
     on = C.switch(sc)
     ms, ones = [], {}
     for x in M.LIST:
-        m = metric(x, days, *sg[x[0]], on, wk, ret, low)
+        m = metric(x, days, *sg[x[0]], on, wk, ret, low, spx, frs)
         if m:
             ms.append(m)
             ones[x[0]] = one_doc(m, days, *sg[x[0]], on)
@@ -94,7 +112,7 @@ def build(days, src):
     call = {"state": "on" if on[-1] else "off", "since": days[a], "sessions": n - 1 - a, "score": r(sc[-1], 3), "on": n_on, "off": n_off, "of": n_all, "need_on": need_on, "need_off": need_off,
             "more": more(n_on - n_off, n_all, on[-1]), "spx": r(100 * (spx[-1] / spx[a] - 1), 1), "spx_px": r(spx[-1], 2),
             "strength": strength(on[-1], sc[-1]), "week_ago": back(V, sc, on, 5), "month_ago": back(V, sc, on, 21), "year_ago": back(V, sc, on, 252),
-            "to_on": [m["id"] for m in flips if m["vote"] <= 0][:12], "to_off": [m["id"] for m in flips if m["vote"] > 0][:12]}
+            "to_on": [m["id"] for m in flips if m["vote"] <= 0][:20], "to_off": [m["id"] for m in flips if m["vote"] > 0][:20]}
     call["near"] = near([m["vote"] for m in flips if (m["vote"] > 0) == bool(on[-1])], n_on - n_off, n_all, on[-1])
     changed = [{"id": k, "to": V[k][-1]} for k in M.VOTERS if V[k][-1] is not None and V[k][-2] is not None and V[k][-1] != V[k][-2]]
     wkx = lambda s: C.inside(wk, days, s)                         # noqa: E731
@@ -108,6 +126,18 @@ def build(days, src):
     quiet = [i for i in wkx(C.LATE) if not "2019-11-15" <= days[i] <= "2020-06-30"]
     x = C.odds(on, quiet, ret, low)
     rec["late"]["no_covid"] = {k: x[k] for k in ("fall_on", "fall_off", "luck")} if x else None
+    as_votes = lambda o: [None if v is None else 1 if v else -1 for v in o]                    # noqa: E731
+    now_ = as_votes(on)
+    rec["crisis"], rec["alarms"] = K.judge(now_, days, frs), K.alarms(now_, days, spx, frs)
+    rec["outside"] = outside(on, days, [i for i in wk if days[i] >= C.LATE[0]], frs, ret, low)
+    # the 22 votes until Jan 1 2027, still counted every day, so that the change can be judged
+    old = C.switch(C.score([V[k] for k in M.BEFORE]))
+    o = {p: C.odds(old, ix, ret, low) for p, ix in (("early", wkx(C.EARLY)), ("late", wkx(C.LATE)), ("no_covid", quiet))}
+    v22 = [v for v in (V[k][-1] for k in M.BEFORE) if v is not None]
+    rec["before"] = {"votes": len(M.BEFORE), "until": "2027-01-01", "state": "on" if old[-1] else "off", "since": days[C.spells(old, days, SINCE)[-1][0]], "on": sum(v > 0 for v in v22), "of": len(v22),
+                     **{p: {k: x[k] for k in ("fall_on", "fall_off", "luck")} if x else None for p, x in o.items()}, "crisis": K.judge(as_votes(old), days, frs), "alarms": K.alarms(as_votes(old), days, spx, frs),
+                     "spells": len(C.spells(old, days, SINCE))}
+    rec["honest"] = HONEST
     table = []
     for i, j, s in sp:
         lo = min(spx[i:j + 1]) / spx[i] - 1
@@ -127,9 +157,9 @@ def build(days, src):
         if z["all"]:
             assets.append(z)
     mi = [i for i in C.months(days) if days[i] >= SINCE]
-    doc = {"as_of": days[-1], "call": call, "changed": changed, "metrics": ms, "groups": list(M.GROUPS), "record": rec, "against": AGAINST, "spells": table[::-1], "assets": assets,
+    doc = {"as_of": days[-1], "call": call, "changed": changed, "metrics": ms, "groups": list(M.GROUPS), "record": rec, "against": AGAINST, "spells": table[::-1], "assets": assets, "crises": crises(frs, spx), "slipped": [m["id"] for m in voters if not m["crisis"]["all3"]],
            "months": {"m": [days[i][:7] for i in mi], "score": [r(sc[i], 3) for i in mi], "on": [on[i] for i in mi], "n": [sum(V[k][i] is not None for k in M.VOTERS) for i in mi]},
-           "rule": {"band": C.BAND, "fall": C.FALL, "ahead": C.AHEAD, "voters": len(M.VOTERS), "tried": len(M.LIST), "early": C.EARLY, "late": "2011-01-01"}}
+           "rule": {"band": C.BAND, "fall": C.FALL, "ahead": C.AHEAD, "voters": len(M.VOTERS), "tried": len(M.LIST), "stay": round(K.STAY, 3), "early": C.EARLY, "late": "2011-01-01"}}
     d0 = next(i for i in range(n) if sc[i] is not None and days[i] >= "1990-01-01")
     hist = {"as_of": days[-1], "d": days[d0:], "spx": [r(v, 2) for v in spx[d0:]], "score": [r(v, 3) for v in sc[d0:]], "on": on[d0:]}
     return doc, hist, ones

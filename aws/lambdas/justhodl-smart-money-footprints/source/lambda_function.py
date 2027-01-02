@@ -42,7 +42,7 @@ from signals_emit import log_signal
 import fp_assets as A
 import fp_build as B
 
-VERSION = "1.1.3"   # 1.1.3 (2026-12-30): 13F is read for 45 days, like N-PORT; justhodl-institutions writes only when new filings come, so a quiet holiday week left it "older than 4 days" and the ETF table lost 1,389 funds, TQQQ and SQQQ among them.
+VERSION = "1.1.4"   # 1.1.4 (2027-01-01): a fund whose share count stopped coming has no flows, instead of its last ones. 1.1.3 (2026-12-30): 13F is read for 45 days, like N-PORT; justhodl-institutions writes only when new filings come, so a quiet holiday week left it "older than 4 days" and the ETF table lost 1,389 funds, TQQQ and SQQQ among them.
 # 1.1.2 (2026-12-25): a ticker file that says the same as yesterday is not written again (weekends, holidays)
 ENGINE = "justhodl-smart-money-footprints"
 CONTRACT = "smart-money-footprints.v1"

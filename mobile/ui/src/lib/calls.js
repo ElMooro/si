@@ -52,3 +52,14 @@ export function hiders(d) {
   const l = (d.assets || []).map((a) => { const c = (a.cr || []).filter(Boolean); return { n: a.n, id: a.id, buy: a.buy, of: c.length, rose: c.filter((x) => x[0] > 0).length, mean: c.length ? c.reduce((s, x) => s + x[0], 0) / c.length : null }; }).filter((a) => a.of >= 5);
   return [...l.filter((a) => a.id === 'SP500'), ...l.filter((a) => a.id !== 'SP500').sort((a, b) => b.mean - a.mean)];
 }
+
+// Where a metric of risk on or off stands against its own line, in words: a price in percent, a yield or a share in its own number first.
+export function stand(x) {
+  const n = (v, k) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(k), way = x.gap >= 0 ? 'above' : 'below', names = (String(x.line_words).match(/\(.*\)/) || [''])[0];
+  if (x.unit === 'px' || x.unit === 'ratio') return `${Math.abs(x.gap).toFixed(1)}% ${way} ${x.line_words}`;
+  if (x.unit === 'of4') return `${Math.round(x.value)} of 4 ${names}`.trim();
+  if (/^half of them/.test(x.line_words)) return `${Math.round(x.value)}% of them${names ? ' ' + names : ''}`;
+  if (/^minus /.test(x.line_words)) return `${n(x.value, 1)}% from it, the line is ${x.line_words}`;
+  const near = Math.abs(x.gap) < 0.005;
+  return x.unit === 'pts' ? `${n(x.value, 1)}, ${Math.abs(x.gap).toFixed(1)} ${way} ${x.line_words}` : `${n(x.value, 2)}%, ${near ? 'just' : Math.abs(x.gap).toFixed(2)} ${way} ${x.line_words}`;
+}

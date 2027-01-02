@@ -41,5 +41,5 @@ export function Funds({ on }) {
     {by === 'f5' ? null : <div style="padding:10px 0 0"><Spans of={W} v={w} set={setW} /></div>}
     <p class="count"><Turn up={up} set={setUp} words={by === 'f5' ? ['Most money in first', 'Most money out first'] : by === 'sz' ? ['Largest first', 'Smallest first'] : ['Best first', 'Worst first']} /><span>{rest.length + 1} funds</span></p>
     <div style="padding:0 var(--pad)"><div class="card">{line(spy, true)}{l.slice(0, n).map((r) => line(r, false))}</div><More n={n} of={l.length} set={setN} /></div>
-    <p class="note" style="padding-top:12px">The {d.rows.length} largest ETFs{rows && w === '1D' && by !== 'f5' ? `. ${L.when(lv)}` : `, close of ${K.dated(d.d)}`}.{by === 'f5' ? ' Money put in less money taken out over the last five sessions.' : ' Prices without dividends.'}</p></>;
+    <p class="note" style="padding-top:12px">The {d.rows.length} largest ETFs{rows && w === '1D' && by !== 'f5' ? `. ${L.when(lv)}` : `, close of ${K.dated(d.d)}`}.{by === 'f5' ? ' Money put in less money taken out over the last five sessions. Vanguard and others that do not publish it daily are left out.' : ' Prices without dividends.'}</p></>;
 }

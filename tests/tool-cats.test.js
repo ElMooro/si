@@ -14,10 +14,10 @@ test("the site and the Windows app carry the same tools category file", () => {
 });
 
 const FOLDED = { pages: JSON.parse(read("config/folded-pages.json")).pages, parts: JSON.parse(read("config/folded-parts.json")).parts };
-test("thirty-eight tools categories, each with its own colour and icon, and every link is a real page and section", () => {
-  assert.deepStrictEqual(T.cats.map((c) => c.id), ["t-proven", "t-risk", "t-timing", "t-picks", "t-score", "t-alloc", "t-turns", "t-earn", "t-onoff", "t-regime", "t-decide", "t-buy", "t-compare", "t-hot", "t-maps", "t-screen", "t-journal", "t-curves", "t-qend", "t-shar", "t-auct", "t-fedbuy", "t-repo", "t-famous", "t-ways", "t-signs", "t-orders", "t-lead", "t-boom", "t-cycle", "t-hide", "t-season", "t-crypto", "t-x", "t-assist", "t-model", "t-code", "t-yt"]);
-  assert.strictEqual(new Set(T.cats.map((c) => c.rgb)).size, 38);
-  assert.strictEqual(new Set(T.cats.map((c) => c.icon)).size, 38);
+test("forty-one tools categories, each with its own colour and icon, and every link is a real page and section", () => {
+  assert.deepStrictEqual(T.cats.map((c) => c.id), ["t-proven", "t-risk", "t-timing", "t-picks", "t-score", "t-alloc", "t-turns", "t-earn", "t-onoff", "t-regime", "t-decide", "t-launch", "t-buy", "t-compare", "t-hot", "t-maps", "t-screen", "t-journal", "t-curves", "t-qend", "t-shar", "t-auct", "t-fedbuy", "t-repo", "t-money", "t-famous", "t-ways", "t-signs", "t-orders", "t-lead", "t-boom", "t-fallen", "t-cycle", "t-hide", "t-season", "t-crypto", "t-x", "t-assist", "t-model", "t-code", "t-yt"]);
+  assert.strictEqual(new Set(T.cats.map((c) => c.rgb)).size, 41);
+  assert.strictEqual(new Set(T.cats.map((c) => c.icon)).size, 41);
   for (const c of T.cats) {
     assert.ok(c.links.length >= (c.id === "t-assist" ? 4 : c.id === "t-yt" ? 3 : 6), c.id + " has its pages");
     assert.match(T.svg(c.icon), /^<svg class="ic /);
@@ -41,9 +41,9 @@ test("his order wins, icons he never moved keep their default neighbour, junk is
 
 test("his AI icons sit right underneath Chart (2026-12-27), also over an order he made before that day; one he drags later stays", () => {
   const ids = ["go", "home", "heatmaps"].concat(T.cats.map((c) => c.id)), d = T.firstOrder(ids), at = d.indexOf("home");
-  assert.deepStrictEqual(d.slice(at, at + 6), ["home", "t-assist", "t-model", "t-code", "t-yt", "heatmaps"]); assert.strictEqual(d[0], "go"); assert.strictEqual(d[1], "t-buy"); assert.strictEqual(d.length, ids.length); assert.strictEqual(new Set(d).size, ids.length);
+  assert.deepStrictEqual(d.slice(at, at + 6), ["home", "t-assist", "t-model", "t-code", "t-yt", "heatmaps"]); assert.strictEqual(d[0], "go"); assert.strictEqual(d[1], "t-launch"); assert.strictEqual(d[2], "t-buy"); assert.strictEqual(d.length, ids.length); assert.strictEqual(new Set(d).size, ids.length);
   const mine = ["go", "heatmaps", "home", "t-risk", "t-buy", "t-famous", "t-model", "t-assist"], old = T.clean({ order: mine, ts: Date.UTC(2026, 11, 26) });
-  const now = T.order(d, old.order), i = now.indexOf("home"); assert.deepStrictEqual(now.slice(i, i + 5), ["home", "t-assist", "t-model", "t-code", "t-yt"]); assert.deepStrictEqual(now.slice(0, 2), ["go", "heatmaps"]); assert.ok(now.indexOf("t-risk") > i && now.indexOf("t-buy") > now.indexOf("t-risk"), "the rest of his order stays");
+  const now = T.order(d, old.order), i = now.indexOf("home"); assert.deepStrictEqual(now.slice(i, i + 5), ["home", "t-assist", "t-model", "t-code", "t-yt"]); assert.deepStrictEqual(now.slice(0, 3), ["go", "t-launch", "heatmaps"]); assert.ok(now.indexOf("t-risk") > i && now.indexOf("t-buy") > now.indexOf("t-risk"), "the rest of his order stays");
   const later = T.clean({ order: ["t-model", "go", "home"], ts: Date.UTC(2026, 11, 28) }); assert.strictEqual(T.order(d, later.order)[0], "t-model");
 });
 

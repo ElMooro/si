@@ -325,6 +325,15 @@ def explosive(d):
     return rec("passed" if ok else "none", "Wild names stayed wild, but owning the wildest tenth of stocks made %.1f%% a year since 2011 against %.1f%% for the S&P 500." % (100 * t["mean"], 100 * t["spx"]), None, "numbers")
 
 
+
+def fallen(d):
+    """Fallen giants: do falls, squeezes, double bottoms or the 250-week average beat the average S&P 500 company in both halves since 1998"""
+    rs, f = d.get("signals") or [], next((x for x in d.get("recovery") or [] if x.get("fall") == 50), None)
+    if not rs or not f:
+        return None
+    ok = [x for x in rs if x.get("verdict") == "better"]
+    return rec("passed" if ok else "none", "%s of %d signals beat the average S&P 500 company in both halves since 1998. After a fall of 50%%, %d of 100 were back at their high within five years." % (len(ok) or "None", len(rs), f["y5"]["back"]), None, "numbers")
+
 def crypto_rules(d):
     """Crypto strategies: a rule counts only beyond luck in both periods; the halving calendar rests on four halvings, so it never does. Two dozen rules were
     tried, so a pass is shown as smaller falls and never as a proven edge"""
@@ -623,6 +632,7 @@ FC, DDUE, VB = "data/futures-curves.json", "data/debt-due.json", "data/value-ban
 WB = "data/who-buys.json"
 WI = "data/ways-in.json"
 XP = "data/explosive/record.json"
+FG = "data/fallen-giants/record.json"
 RO = "data/risk-on-off.json"
 BS = "data/boom-signs/record.json"
 CX = "data/crypto-strategies.json"
@@ -670,6 +680,7 @@ def tools():
         T("ways", "Ways to invest: market lists", "Picks", "/ways-in.html", WI, ways, links=["/ways-in.html#s-scan", "/ways-in.html#s-board", "/ways-in.html#s-record"], does="every way into a market, the best one, and where markets stand"),
         T("boomsigns", "Booms and busts ahead: industries", "Picks", "/boom-signs.html", BS, boomsigns, links=["/boom-signs.html#s-all", "/boom-signs.html#s-stocks", "/boom-signs.html#s-test"], does="scores every industry on orders, prices, room, customers and sales"),
         T("explosive", "Most explosive stocks", "Picks", "/explosive.html", XP, explosive, links=["/explosive.html#s-list", "/explosive.html#s-moving", "/explosive.html#s-test"], does="names whose pumps and dumps run the furthest"),
+        T("fallen", "Fallen giants: falls, squeezes, double bottoms", "Picks", "/fallen-giants.html", FG, fallen, links=["/fallen-giants.html#s-list", "/fallen-giants.html#s-news", "/fallen-giants.html#s-test"], does="finds big names far under their highs"),
         T("crypto_rules", "Bitcoin trend rules", "Timing", "/crypto-strategies.html", CX, crypto_rules, links=["/crypto-strategies.html#s-now", "/crypto-strategies.html#s-grow", "/crypto-strategies.html#s-mix", "/crypto-desk.html"], does="when to hold Bitcoin and when to stand aside"),
         T("crypto_dom", "Dominance and altseason", "Timing", "/crypto-dominance.html", "data/crypto-dominance.json", crypto_signs("dominance and altseason"), links=["/crypto-dominance.html#s-alt", "/crypto-dominance.html#s-test"], does="Bitcoin, stablecoins or the other coins"),
         T("crypto_miners", "Bitcoin miners giving up", "Timing", "/crypto-miners.html", "data/crypto-miners-desk.json", crypto_signs("miner"), links=["/crypto-miners.html#s-test"], does="miners selling and switching off"),
@@ -701,7 +712,7 @@ def tools():
         T("replica", "Trend fund replica", "Score and decisions", "/combined-score.html#s-trend", CS, replica, does="copies what trend funds hold"),
         T("cs_stocks", "Combined score: S&P 500 stocks", "Score and decisions", "/combined-score.html#s-stocks", CS, path_verdict("stocks.verdict", lambda d: "The stock version of the score did not reliably beat holding all members in both halves." if norm(get(d, "stocks.verdict")) == "none" else ""), does="the same score on single stocks"),
         T("drift", "Earnings surprise drift", "Score and decisions", "/combined-score.html#s-earn", CS, path_verdict("earnings.verdict", lambda d: "The best surprises made %s a year against %s for the worst after 2010, but %s against %s in 1996-2010." % tuple(pct(get(d, "earnings.%s.cagr" % k), 1, 100) for k in ("test.top", "test.bottom", "train.top", "train.bottom"))), does="stocks that beat estimates keep rising"),
-        T("onoff", "Risk on, risk off", "Score and decisions", "/risk-on-off.html", RO, onoff, links=["/risk-on-off.html#s-votes", "/risk-on-off.html#s-record"], does="22 metrics vote on whether to hold risk"),
+        T("onoff", "Risk on, risk off", "Score and decisions", "/risk-on-off.html", RO, onoff, links=["/risk-on-off.html#s-votes", "/risk-on-off.html#s-crises", "/risk-on-off.html#s-record"], does="28 metrics that held up in 1998, 2008 and 2020 vote on whether to hold risk"),
         T("rv_risk", "Regime verdict: risk on or off", "Score and decisions", "/regime-verdict.html", RV, path_verdict("axes.0.verdict", None, risk_timing), "xrgm", links=["/regime-verdict.html#s-today"], does="one call from every engine"),
         T("rv_infl", "Regime verdict: inflation", "Score and decisions", "/regime-verdict.html#s-axes", RV, axis("inflation"), does="inflation rising or falling"),
         T("rv_growth", "Regime verdict: growth", "Score and decisions", "/regime-verdict.html#s-axes", RV, axis("growth"), does="growth speeding up or slowing"),

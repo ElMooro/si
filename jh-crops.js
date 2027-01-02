@@ -215,9 +215,10 @@
       $("cr-board").innerHTML = boardHtml(doc.board || []);
       $("cr-rev").innerHTML = revHtml(doc);
       $("cr-meat").innerHTML = meatBoardHtml(doc.meat_board || []);
-      openMeat(((doc.meat_board || [])[0] || {}).k);
+      var meat = openMeat(((doc.meat_board || [])[0] || {}).k);
       var m = /[#&]c=([a-z]+)/.exec(win.location.hash);
-      return open(m ? m[1] : ((doc.board || [])[0] || {}).k);
+      // ready only once the meat line has drawn too (the Windows app's check once read the page before it had)
+      return Promise.all([open(m ? m[1] : ((doc.board || [])[0] || {}).k), meat]);
     }).then(function () { d.body.setAttribute("data-cr-ready", "1"); })
       .catch(function (e) { d.body.setAttribute("data-cr-ready", "error"); $("cr-status").textContent = "Could not read the crop book (" + (e && e.message || e) + ")."; });
   }

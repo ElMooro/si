@@ -27,6 +27,8 @@ function load(withWorkspace) {
 }
 
 const NAMED = {
+  LAUNCH: '/launcher.html',
+  FALLEN: '/fallen-giants.html', FALLSQ: '/fallen-giants.html#only=sq', FALLDB: '/fallen-giants.html#only=db1', FALLMA: '/fallen-giants.html#only=ma', FALLTST: '/fallen-giants.html#s-test',
   ETFF: '/institutional-money.html?tab=flows', FL: '/institutional-money.html?tab=flows', INOUT: '/inflows-outflows.html', MMFL: '/inflows-outflows.html#jh-mmf',
   EPSS: '/earnings-season.html', ESEC: '/earnings-season.html#s-sectors', REPO: '/repo.html', REPX: '/repo.html#s-like', REPH: '/repo.html#s-hist', REPT: '/repo.html#s-turns', LEAD: '/leaders.html', SPXD: '/sp500.html', HM: '/universe-heatmap.html',
   MYHM: '/my-heatmap.html', APMAP: '/asset-performance.html', SPMAP: '/market-map.html', ILMAP: '/industry-leaders-map.html', MOMAP: '/momentum-map.html', MFMAP: '/money-flow-map.html',
@@ -56,6 +58,7 @@ const NAMED = {
   CGRAPH: '/compare-graphs.html', YCCOMP: '/compare-graphs.html#r-curves',
   NOWTHEN: '/compare-graphs.html#r-bulls',
   HOT: '/whats-hot.html', HOTIO: '/whats-hot.html#s-money', HOTSAY: '/whats-hot.html#s-talk',
+  MONEY: '/money-markets.html', MONEYS: '/money-markets.html#s-spike', MONEYF: '/money-markets.html#s-funds', MONEYC: '/money-markets.html#s-cp', MONEYW: '/money-markets.html#s-world', MONEYT: '/money-markets.html#s-test',
   NEWORD: '/new-orders.html', ORDIND: '/new-orders.html#s-ind', ORDMAP: '/new-orders.html#s-world', ORDTIK: '/new-orders.html#s-his', ORDTST: '/new-orders.html#s-test',
   BSIGN: '/boom-signs.html', BSALL: '/boom-signs.html#s-all', METDEM: '/boom-signs.html#s-metals', ORDFR: '/boom-signs.html#s-series', BSTEST: '/boom-signs.html#s-test',
   LEADI: '/leading-indicators.html', LEADC: '/leading-indicators.html#s-clock', USLEI: '/leading-indicators.html#s-us', LEADT: '/leading-indicators.html#s-score',

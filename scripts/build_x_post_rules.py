@@ -40,6 +40,7 @@ CLOSED = [
 ]
 # ---- private pages: his money, notes, lists, or data licensed to him alone ----
 PRIVATE = {
+    "launcher.html": "a menu of your own tools",
     "portfolio-engine.html": "your own portfolio", "portfolio.html": "your own portfolio", "start-of-day.html": "your own book",
     "my-heatmap.html": "your own list", "trade-journal.html": "your trades", "journal.html": "your journal", "watchlist.html": "your watchlist", "barometers.html": "your watchlists",
     "brain.html": "your notes", "brain-check.html": "rules from your notes", "settings.html": "your account", "wealth-plan.html": "your plan",
@@ -62,7 +63,7 @@ OK = {
 # ---- official figures with some fund or metal prices among them: he looks before he goes on ----
 CHECK = {"manufacturing.html", "industry-cycle.html", "unemployment.html", "econ-forecasts.html", "compare-graphs.html", "macro-maps.html"}
 # ---- pages written by a GitHub workflow, with no engine of their own to read ----
-STOP = {"boom-signs.html": "Sharadar, Cass", "new-orders.html": "CBI, OECD; ISM stand-ins",
+STOP = {"boom-signs.html": "Sharadar, Cass", "new-orders.html": "CBI, OECD; ISM stand-ins", "money-markets.html": "Bundesbank Euribor, ICI",
         "crypto-strategies.html": "Binance, Coin Metrics", "crypto-dominance.html": "CoinMarketCap, Coin Metrics", "crypto-miners.html": "Coin Metrics", "crypto-seasons.html": "Coin Metrics", "crypto-together.html": "Binance, Sharadar",
         "crypto-options.html": "Deribit", "crypto-funds.html": "fund issuers, CoinGecko", "crypto-funding.html": "the exchanges", "ether-desk.html": "Coin Metrics, growthepie", "crypto-mood.html": "Alternative.me, Polymarket", "crypto-yields.html": "DefiLlama", "crypto-cycle.html": "Bitview (bitview.space)", "crypto-holders.html": "Bitview (bitview.space)", "crypto-network.html": "Bitview (bitview.space), mempool.space", "crypto-traders.html": "Hyperliquid", "crypto-exchanges.html": "DefiLlama, CoinGecko", "crypto-chains.html": "DefiLlama", "crypto-stocks.html": "the exchanges, Coin Metrics", "crypto-tools.html": "Coin Metrics, CME", "crypto-buzz.html": "ApeWisdom, CoinGecko, GitHub", "crypto-risk.html": "Coin Metrics, Deribit"}
 # ---- chart series by their id's first part ----
