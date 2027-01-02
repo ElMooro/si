@@ -52,6 +52,8 @@ test('every page on its list exists, the chart is not one, and every page loads 
   for (const p of ['/', '/index.html', '/best-trades.html', '/best-trades', '/khalid.html']) assert.ok(A.pages.test(p), p);
   for (const p of ['/chart.html', '/repo.html', '/crisis-alarm.html']) assert.ok(!A.pages.test(p), p);
   assert.match(read('jh-nav-drawer.js'), /jh-crisis-alarm\.js\?v=/);
+  // a page that keeps its own look gets no side menu from the site build, so it loads the strip itself
+  for (const p of list) { const t = read(p + '.html'); if (/jh-reskin-skip|screener/.test(t + p) && !/jh-nav-drawer\.js/.test(t)) assert.match(t, /jh-crisis-alarm\.js\?v=/, p); }
 });
 
 async function draw(today, hash) {
