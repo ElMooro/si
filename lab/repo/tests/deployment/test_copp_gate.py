@@ -145,7 +145,44 @@ def test_no_engine_can_suggest_a_buy_outside_the_rule():
     assert not loose, 'these say buy outside the Copp rule: %s' % loose
     assert not unwired, 'these publish a listed document without the install line: %s' % unwired
     for fn in listed - seen:
-        if not fn.startswith('scripts/'):
+        if not fn.startswith(('scripts/', 'held/')):
             assert 'copp_gate_docs.install()' in text('aws', 'lambdas', 'justhodl-' + fn, 'source', 'lambda_function.py'), fn
     for path in ('scripts/market_ai/store.py', 'scripts/boom_signs/run.py'):
         assert 'copp_gate_docs.body(' in text(*path.split('/')), path
+
+
+def test_the_khalid_engines_shortlist_is_held_too():
+    """Khalid, 2027-01-02: "Never ever should khalid engine or any engine suggest to buy any stock when sp500 index is in a decline in copp"."""
+    row = lambda t, c, a='READY_TO_SNIPE': {'ticker': t, 'asset_class': c, 'action': a, 'discovery_stage': 'ENTRY_READY' if a[0] == 'R' else 'EARLY_SIGNAL', 'entry_trigger': {'state': 'TRIGGERED' if a[0] == 'R' else 'WAIT'}}      # noqa: E731
+    def made():
+        return {'stance': 'SELECTIVE_BUY', 'selected': [row('AAA', 'STOCK')], 'building_bases': [row('MSFT', 'STOCK', 'TRACKING')], 'opportunity_radar': [row('AAA', 'STOCK'), row('SPY', 'ETF'), row('BTC-USD', 'CRYPTO')],
+                'asset_views': [{'asset_class': 'Stocks', 'stance': 'SELECTIVE', 'ready': 1}, {'asset_class': 'ETFs / Sectors', 'stance': 'TRACKING', 'ready': 1}, {'asset_class': 'Crypto', 'stance': 'TRACKING', 'ready': 1}],
+                'decision': {'headline': '1 setup cleared every gate', 'plain_english': 'x', 'selected_count': 1}, 'panels': {'overview': [{'ready': 1, 'stance': 'SELECTIVE_BUY'}]}, 'signal': {'state': 'green', 'why': 'y'}}
+    for change in ({'spx': 'f'}, {'dxy': 'r'}, {'spx': 'f', 'dxy': 'r'}):
+        doc = docs.close('data/khalid.json', made(), gate(**change))
+        text_ = json.dumps({k: v for k, v in doc.items() if k != 'copp'})
+        assert doc['selected'] == [] and doc['stance'] == 'WAIT_FOR_CONFIRMATION' and [r['ticker'] for r in doc['building_bases']] == ['AAA', 'MSFT'] and 'on watch, no buys now' in doc['decision']['headline']
+        assert [r['action'] for r in doc['opportunity_radar']] == ['TRACKING', 'TRACKING', 'READY_TO_SNIPE'] and [a['ready'] for a in doc['asset_views']] == [0, 0, 1] and doc['panels']['overview'][0]['ready'] == 0, text_
+        back = docs._bare(docs.before(json.loads(json.dumps(doc))))
+        assert back == made(), back
+    same = docs._bare(docs.close('data/khalid.json', made(), gate()))
+    assert same == made()
+
+
+def test_a_list_written_before_the_switch_turned_is_put_right_the_same_morning():
+    import io
+
+    class S3:
+        def __init__(self, d): self.d, self.n = {k: json.dumps(v).encode() for k, v in d.items()}, 0
+        def get_object(self, Bucket, Key):
+            return {'Body': io.BytesIO(self.d[Key]), 'ETag': 'e', 'ContentType': 'application/json', 'CacheControl': 'public, max-age=60'}
+        def put_object(self, Bucket, Key, Body, IfMatch, **kw):
+            assert IfMatch == 'e' and kw == {'ContentType': 'application/json', 'CacheControl': 'public, max-age=60'}
+            self.d[Key], self.n = Body, self.n + 1
+    s3 = S3({k: docs.close(k, v, gate()) for k, v in asks().items()})
+    assert says_buy(json.loads(s3.d['data/combined-score.json']))
+    did = docs.refresh(s3, gate(spx='f'), 'b', keys=list(asks()))
+    assert s3.n == 4 and all(w == 'put right' and not left for _, w, left in did) and not any(says_buy(json.loads(b)) for b in s3.d.values())
+    assert [w for _, w, _ in docs.refresh(s3, gate(spx='f'), 'b', keys=list(asks()))] == ['as it was'] * 4 and s3.n == 4
+    docs.refresh(s3, gate(), 'b', keys=list(asks()))
+    assert all(bare(json.loads(s3.d[k])) == v for k, v in asks().items())
