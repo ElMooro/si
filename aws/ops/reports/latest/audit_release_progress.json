@@ -1,51 +1,51 @@
 {
-  "observed_at": "2027-01-02T04:20:25.830578+00:00",
+  "observed_at": "2027-01-02T04:26:22.092597+00:00",
   "runs": [
+    {
+      "id": 53248024396,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "38c7c4377bca27e0d762513aedc040c0b0dfee11",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2027-01-02T04:26:15Z",
+      "updated_at": "2027-01-02T04:26:16Z",
+      "jobs": []
+    },
+    {
+      "id": 53247862574,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "6b7dc95ebd3392f6e75c2a941a0cd7c7b94a45fe",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2027-01-02T04:24:44Z",
+      "updated_at": "2027-01-02T04:26:16Z",
+      "jobs": []
+    },
+    {
+      "id": 53247689433,
+      "path": ".github/workflows/deploy-lambdas.yml",
+      "head_sha": "932dd1c30d3890be8f279a5d489b6107605c7067",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2027-01-02T04:23:01Z",
+      "updated_at": "2027-01-02T04:23:02Z",
+      "jobs": []
+    },
     {
       "id": 53247038594,
       "path": ".github/workflows/pages.yml",
       "head_sha": "a8af420cec2334680587f489d8f21e1bb8331542",
-      "status": "pending",
-      "conclusion": null,
-      "created_at": "2027-01-02T04:16:43Z",
-      "updated_at": "2027-01-02T04:16:44Z",
-      "jobs": []
-    },
-    {
-      "id": 53247038532,
-      "path": ".github/workflows/deploy-lambdas.yml",
-      "head_sha": "a8af420cec2334680587f489d8f21e1bb8331542",
-      "status": "pending",
-      "conclusion": null,
-      "created_at": "2027-01-02T04:16:43Z",
-      "updated_at": "2027-01-02T04:16:44Z",
-      "jobs": []
-    },
-    {
-      "id": 53246518880,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "4e75034168c9b299a7d1f241c66a22209898f65f",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2027-01-02T04:11:41Z",
-      "updated_at": "2027-01-02T04:16:44Z",
-      "jobs": []
-    },
-    {
-      "id": 53246187822,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "8aee3e97fc911dd0e04d265e9311c4941bcbf10e",
       "status": "in_progress",
       "conclusion": null,
-      "created_at": "2027-01-02T04:08:28Z",
-      "updated_at": "2027-01-02T04:10:43Z",
+      "created_at": "2027-01-02T04:16:43Z",
+      "updated_at": "2027-01-02T04:21:45Z",
       "jobs": [
         {
-          "id": 164893391374,
+          "id": 164897043885,
           "name": "build",
           "status": "in_progress",
           "conclusion": null,
-          "started_at": "2027-01-02T04:10:42Z",
+          "started_at": "2027-01-02T04:21:45Z",
           "completed_at": null,
           "steps": [
             {
@@ -53,111 +53,111 @@
               "name": "Set up job",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2027-01-02T04:10:43Z",
-              "completed_at": "2027-01-02T04:10:44Z"
+              "started_at": "2027-01-02T04:21:45Z",
+              "completed_at": "2027-01-02T04:21:47Z"
             },
             {
               "number": 2,
               "name": "Run actions/checkout@v4",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2027-01-02T04:10:44Z",
-              "completed_at": "2027-01-02T04:11:16Z"
+              "started_at": "2027-01-02T04:21:47Z",
+              "completed_at": "2027-01-02T04:22:19Z"
             },
             {
               "number": 3,
               "name": "Set up Node 22",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2027-01-02T04:11:16Z",
-              "completed_at": "2027-01-02T04:11:17Z"
+              "started_at": "2027-01-02T04:22:19Z",
+              "completed_at": "2027-01-02T04:22:19Z"
             },
             {
               "number": 4,
               "name": "Set up Python 3.12 (review hashes are bound to 3.12)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2027-01-02T04:11:17Z",
-              "completed_at": "2027-01-02T04:11:17Z"
+              "started_at": "2027-01-02T04:22:19Z",
+              "completed_at": "2027-01-02T04:22:19Z"
             },
             {
               "number": 5,
               "name": "Block published credentials",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2027-01-02T04:11:17Z",
-              "completed_at": "2027-01-02T04:11:48Z"
+              "started_at": "2027-01-02T04:22:19Z",
+              "completed_at": "2027-01-02T04:23:04Z"
             },
             {
               "number": 6,
               "name": "Brain publication boundaries",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2027-01-02T04:11:48Z",
-              "completed_at": "2027-01-02T04:11:49Z"
+              "started_at": "2027-01-02T04:23:04Z",
+              "completed_at": "2027-01-02T04:23:05Z"
             },
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2027-01-02T04:11:49Z",
-              "completed_at": "2027-01-02T04:17:07Z"
+              "status": "in_progress",
+              "conclusion": null,
+              "started_at": "2027-01-02T04:23:05Z",
+              "completed_at": null
             },
             {
               "number": 8,
               "name": "Public page source syntax and regression gate",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2027-01-02T04:17:07Z",
-              "completed_at": "2027-01-02T04:17:18Z"
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
             },
             {
               "number": 9,
               "name": "Required sovereign page dependency reaches the artifact",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2027-01-02T04:17:18Z",
-              "completed_at": "2027-01-02T04:17:18Z"
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
             },
             {
               "number": 10,
               "name": "Engine wiring registry must match what the pages declare (audit 2026-09-08 C-6)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2027-01-02T04:17:18Z",
-              "completed_at": "2027-01-02T04:17:19Z"
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
             },
             {
               "number": 11,
               "name": "Forbid [object Object] / undefined% literals in any page (page-gate, now blocking)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2027-01-02T04:17:19Z",
-              "completed_at": "2027-01-02T04:17:20Z"
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
             },
             {
               "number": 12,
               "name": "Offline build boundary regression gate",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2027-01-02T04:17:20Z",
-              "completed_at": "2027-01-02T04:17:20Z"
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
             },
             {
               "number": 13,
               "name": "Public artifact boundary regression",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2027-01-02T04:17:20Z",
-              "completed_at": "2027-01-02T04:17:20Z"
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
             },
             {
               "number": 14,
               "name": "Assemble lean site artifact",
-              "status": "in_progress",
+              "status": "pending",
               "conclusion": null,
-              "started_at": "2027-01-02T04:17:20Z",
+              "started_at": null,
               "completed_at": null
             },
             {
@@ -333,13 +333,23 @@
       ]
     },
     {
-      "id": 53245927573,
+      "id": 53247038532,
+      "path": ".github/workflows/deploy-lambdas.yml",
+      "head_sha": "a8af420cec2334680587f489d8f21e1bb8331542",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2027-01-02T04:16:43Z",
+      "updated_at": "2027-01-02T04:16:44Z",
+      "jobs": []
+    },
+    {
+      "id": 53246518880,
       "path": ".github/workflows/pages.yml",
-      "head_sha": "aa951128ff1e5c96f0d7afb2e5155f18f82c71c8",
+      "head_sha": "4e75034168c9b299a7d1f241c66a22209898f65f",
       "status": "completed",
       "conclusion": "cancelled",
-      "created_at": "2027-01-02T04:05:56Z",
-      "updated_at": "2027-01-02T04:08:29Z",
+      "created_at": "2027-01-02T04:11:41Z",
+      "updated_at": "2027-01-02T04:16:44Z",
       "jobs": []
     },
     {
