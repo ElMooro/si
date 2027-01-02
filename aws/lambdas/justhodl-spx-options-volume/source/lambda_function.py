@@ -112,16 +112,17 @@ def document(M, closes, made, state_on):
     kinds = []
     for k, name in [("all", "Any huge day")] + O.KINDS:
         v = O.verdict(early[k], late[k])
-        worse = all(x[k]["fell10"] is not None and x["any"]["fell10"] is not None and x[k]["n"] >= 15 and x[k]["fell10"] >= 1.5 * x["any"]["fell10"] for x in (early, late))
-        kinds.append({"id": k, "name": name, "direction": v, "deeper": worse, "n": full[k]["n"]})
+        kinds.append({"id": k, "name": name, "direction": v, "n": full[k]["n"]})
     t = M[-1]
     huge = [m for m in M if m["huge"]]
-    dp = next(x for x in kinds if x["id"] == "down_puts")
     say = ("No kind of huge day has told which way the S&P 500 goes next: none beat chance in both halves of the test since 2003." if all(x["direction"] in ("no", "few") for x in kinds) else
            "Held up in both halves of the test since 2003: " + ", ".join("%s (%s)" % (x["name"], x["direction"]) for x in kinds if x["direction"] in ("up", "down")) + ".")
-    if dp["deeper"]:
-        say += " One kind is a warning: when the S&P 500 falls and puts are heavy, a further fall of 10%% within three months came %d times in 100, against %d after any day." % (full["down_puts"]["fell10"], full["any"]["fell10"])
-    return {"engine": "justhodl-spx-options-volume", "version": VERSION, "generated_at": made, "day": t["d"], "today": {**t, "words": words(t), "copp": state_on(t["d"])}, "say": say, "kinds": kinds,
+    tw = O.matched(M, closes)
+    if tw and tw["after"] >= full["any"]["fell10"] + 5:
+        say += " After a day with the S&P 500 down and heavy puts, a further fall of 10%% within three months came %d times in 100, against %d after any day. " % (tw["after"], full["any"]["fell10"])
+        say += ("Days with the same fall and the same swings but ordinary volume were followed by it %d times in 100, so the fall is the warning and the volume adds nothing." if tw["twins"] >= tw["after"] - 5 else
+                "Days with the same fall and the same swings but ordinary volume were followed by it only %d times in 100, so the volume is a warning of its own.") % tw["twins"]
+    return {"engine": "justhodl-spx-options-volume", "version": VERSION, "generated_at": made, "day": t["d"], "today": {**t, "words": words(t), "copp": state_on(t["d"])}, "say": say, "kinds": kinds, "twins": tw,
             "huge": [[m["d"], m["adj"], m["kind"], m["move"], state_on(m["d"])] for m in huge], "line": {"from": M[-504]["d"] if len(M) > 504 else M[0]["d"], "d": [m["d"] for m in M[-504:]], "adj": [m["adj"] for m in M[-504:]], "huge": [1 if m["huge"] else 0 for m in M[-504:]]},
             "record": {"eras": rec, "whole": full, "crises": {c: O.study(M, closes, a, b) for c, a, b in CRISES}, "copp": {w: O.study(M, closes, copp=state_on, want=w) for w in "rf"}},
             "first": M[0]["d"], "days": len(M), "rule": "Huge: among the top 4 in 100 of the two years before it, and at least a quarter above the middle of the 60 sessions before it, after taking out what expiry days, month ends and holiday eves bring by themselves. Heavy puts or calls: against their own share of the last 60 sessions. Days within two weeks of each other count as one event.",

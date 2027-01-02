@@ -130,3 +130,32 @@ def verdict(early, late, h=63):
     if a is None or b is None:
         return "few"
     return "up" if a >= 2 and b >= 2 else "down" if a <= -2 and b <= -2 else "no"
+
+
+def matched(M, closes, kind="down_puts", near=20):
+    """A huge day with the S&P 500 down comes in rough markets anyway. Each such event against the 20 days with ordinary volume that had the most alike
+    move and the most alike swings in the month before: how many of 100 fell another 10% within three months. Returns (events, after them, after their twins)"""
+    px = sorted(closes)
+    at = {d: i for i, d in enumerate(px)}
+    day = [None] + [closes[b] / closes[a] - 1 for a, b in zip(px, px[1:])]
+
+    def swings(d):
+        r = day[max(1, at[d] - 20):at[d] + 1]
+        m = mean(r)
+        return math.sqrt(mean([(x - m) ** 2 for x in r]) * 252) * 100
+    low = {m["d"]: deepest(closes, m["d"], 63, px, at) for m in M if m["place"] is not None}
+    sign = -1 if kind.startswith("down") else 1
+    calm = [(m["move"], swings(m["d"]), low[m["d"]] <= -10) for m in M if low.get(m["d"]) is not None and not m["huge"] and m["move"] * sign > 0]
+    ev, last = [], -99
+    for m in M:
+        if m["huge"] and m["kind"] == kind:
+            if at[m["d"]] - last > 10 and low.get(m["d"]) is not None:
+                ev.append(m)
+            last = at[m["d"]]
+    if len(ev) < 15 or len(calm) < 200:
+        return None
+    twin = []
+    for m in ev:
+        v = swings(m["d"])
+        twin += [q[2] for q in sorted(calm, key=lambda q: abs(q[0] - m["move"]) + abs(q[1] - v) / 8)[:near]]
+    return {"n": len(ev), "after": round(100 * sum(low[m["d"]] <= -10 for m in ev) / len(ev)), "twins": round(100 * sum(twin) / len(twin))}
