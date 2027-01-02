@@ -17,7 +17,7 @@ for p in ("aws/ops", "aws/ops/checks", "aws/shared"):
 NAME, BASE = "ops_20301_crisis_alarm_live", "https://justhodl.ai"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 PAGES = ["/", "/best-trades.html", "/asset-picker.html", "/buy-check.html", "/opportunity-finder.html", "/khalid.html", "/leaders.html", "/whats-hot.html", "/fallen-giants.html", "/portfolio-builder.html", "/theme-heat.html", "/fortress.html",
-         "/wyckoff-desk.html", "/decisions.html", "/launcher.html", "/signals.html", "/regime.html", "/combined-score.html", "/risk-reward.html", "/today.html", "/sell.html", "/ticker.html"]
+         "/wyckoff-desk.html", "/decisions.html", "/launcher.html", "/signals.html", "/regime.html", "/combined-score.html", "/risk-reward.html", "/today.html", "/sell.html", "/symbol.html?s=AAPL", "/valuations.html"]
 STRIP = """() => { const e = document.getElementById('jh-crisis-alarm') || document.getElementById('ca-main'); if (!e) return null; e.scrollIntoView({block: 'center'}); const b = e.getBoundingClientRect(), over = [];
   for (const fx of [.1, .5, .9]) for (const fy of [.25, .75]) { const t = document.elementFromPoint(b.left + b.width * fx, b.top + b.height * fy); if (t && t !== e && !e.contains(t)) over.push(String(t.id || t.className || t.tagName).slice(0, 40)); }
   const r = {level: e.dataset.level, text: e.textContent.slice(0, 330), chips: e.querySelectorAll('.ca-chip').length, anim: getComputedStyle(e).animationName, pos: getComputedStyle(e).position, w: Math.round(b.width), h: Math.round(b.height), over,

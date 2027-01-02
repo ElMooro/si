@@ -48,6 +48,7 @@ test('a past day is marked as a replay and never goes stale', () => {
 test('every page on its list exists, the chart is not one, and every page loads it', () => {
   const list = A.pages.source.match(/\(index\|(.*)\)\?\(/)[1].split('|'); assert.ok(list.length > 80); assert.equal(new Set(list).size, list.length);
   for (const p of list) assert.ok(fs.existsSync(path.join(R, p + '.html')), p);
+  const moved = JSON.parse(read('config/folded-pages.json')).pages; for (const p of list) assert.ok(!moved[p + '.html'], p + ' moved into ' + moved[p + '.html'] + ': name that page');
   for (const p of ['/', '/index.html', '/best-trades.html', '/best-trades', '/khalid.html']) assert.ok(A.pages.test(p), p);
   for (const p of ['/chart.html', '/repo.html', '/crisis-alarm.html']) assert.ok(!A.pages.test(p), p);
   assert.match(read('jh-nav-drawer.js'), /jh-crisis-alarm\.js\?v=/);
