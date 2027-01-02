@@ -70,3 +70,4 @@ for v in [x for x in s3.list_object_versions(Bucket="justhodl-dashboard-live", P
     for m in J_: print(m, "against the file of", str(v["LastModified"])[:16], sum(q.get(x) != J_[m][x] for x in J_[m]), "differ", [(x, q.get(x), J_[m][x]) for x in J_[m] if q.get(x) != J_[m][x]][:9])
 #1
 #2
+#3
