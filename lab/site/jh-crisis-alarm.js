@@ -1,4 +1,4 @@
-/* jh-crisis-alarm.js 1.0.1 jh-reskin-skip - the crisis alarm, one strip at the top of the home page and of every page that suggests buys.
+/* jh-crisis-alarm.js 1.0.2 jh-reskin-skip - the crisis alarm, one strip at the top of the home page and of every page that suggests buys.
  * Reads data/crisis-alarm.json (justhodl-crisis-alarm, every morning) and data/copp-gate.json (the S&P 500's half of the same switch).
  * Khalid, 2027-01-02: "never suggest buying a stock or etf whdn Dxy rising in Coppock ... Dxy and ice boa ccc semiworst rising on copp is a major major
  * warning sign ... sofr repo rate starting to spike overnight is your final straw to flash red crisis and to suggest to go all inncash immediately".
