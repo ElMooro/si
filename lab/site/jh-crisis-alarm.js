@@ -1,4 +1,4 @@
-/* jh-crisis-alarm.js 1.0.0 jh-reskin-skip - the crisis alarm, one strip at the top of the home page and of every page that suggests buys.
+/* jh-crisis-alarm.js 1.0.1 jh-reskin-skip - the crisis alarm, one strip at the top of the home page and of every page that suggests buys.
  * Reads data/crisis-alarm.json (justhodl-crisis-alarm, every morning) and data/copp-gate.json (the S&P 500's half of the same switch).
  * Khalid, 2027-01-02: "never suggest buying a stock or etf whdn Dxy rising in Coppock ... Dxy and ice boa ccc semiworst rising on copp is a major major
  * warning sign ... sofr repo rate starting to spike overnight is your final straw to flash red crisis and to suggest to go all inncash immediately".
@@ -6,7 +6,7 @@
  * Any page with ?alarm=2008-09-15 shows that past day, marked as a replay. */
 (function (root) {
   "use strict";
-  var PAGES = /^\/(index|pick-models|asset-picker|best-trades|best-ideas|katlin|fortress|buy-check|buy-screener|opportunity-finder|opportunities|investor-styles|leaders|explosive|theme-heat|who-buys|whats-hot|ways-in|portfolio-builder|portfolio|portfolio-engine|portfolio-lab|portfolio-manager|my-portfolio|proven-portfolio|strategy-portfolio|strategist|strategy-backtest|khalid|khalidrisk|decisions|pm-decision|regime-board|regime-verdict|risk-on-off|risk-engine|fallen-giants|boom-signs|smart-money-footprints|strong|accumulation|accum-composite|bottom|bottom-signals|capitulation-desk|wyckoff-desk|wyckoff|momentum|momentum-map|deep-value|deep-value-overlap|compounders|compound-signals|conviction|allocator|master-allocator|desk-allocator|alpha-atlas|alpha-compass|alpha-council|alpha-scoreboard|early-signals|top-signals|trading-signals|signals|signal-board|proven-alpha|pead-signals|squeeze|squeeze-fuel|microcap-float-squeeze|insider-buys|buyback-scanner|value-bands|gf-value|dividend-growth|earnings-growth|fund-screener|etf-research|indicator-screener|stock-buying|finviz-signals|trend-engine|launcher|why|capital-flow|season|where-to-hide|market-cycle)?(\.html)?$/;
+  var PAGES = /^\/(index|pick-models|asset-picker|best-trades|best-ideas|katlin|fortress|buy-check|buy-screener|opportunity-finder|opportunities|investor-styles|leaders|explosive|theme-heat|who-buys|whats-hot|ways-in|portfolio-builder|portfolio|portfolio-engine|portfolio-lab|portfolio-manager|my-portfolio|proven-portfolio|strategy-portfolio|strategist|strategy-backtest|khalid|khalidrisk|decisions|pm-decision|regime-board|regime-verdict|risk-on-off|risk-engine|fallen-giants|boom-signs|smart-money-footprints|strong|accumulation|accum-composite|bottom|bottom-signals|capitulation-desk|wyckoff-desk|wyckoff|momentum|momentum-map|deep-value|deep-value-overlap|compounders|compound-signals|conviction|allocator|master-allocator|desk-allocator|alpha-atlas|alpha-compass|alpha-council|alpha-scoreboard|early-signals|top-signals|trading-signals|signals|signal-board|proven-alpha|pead-signals|squeeze|squeeze-fuel|microcap-float-squeeze|insider-buys|buyback-scanner|value-bands|gf-value|dividend-growth|earnings-growth|fund-screener|etf-research|indicator-screener|stock-buying|finviz-signals|trend-engine|launcher|why|capital-flow|season|where-to-hide|market-cycle|regime|risk-reward|risk-sizer|boom-board|boom-radar|sizing|alerts|calls|brief|ai|ai-interpret|ai-rerating|asset-compass|compass|combined-score|nobrainers|baggers|bottleneck|bottleneck-boom|scarcity-radar|supply-inflection|capture-gap|event-desk|merger-arb|spinoff-desk|index-recon|floor|industry-rotation|rotation-chains|rotation-dashboard|sector-emergence|pairs-arb|stat-arb|sell|start-of-day|today|attention|ticker|quantum-desk|options-confluence|spx-beaters)?(\.html)?$/;
   var HOURS = 52, DAYS = ["2008-09-15", "2007-08-10", "2000-08-15", "1998-08-31", "2019-09-18", "2020-03-16"];
   var TONE = ["#6fb1ff", "#ffc14d", "#ff7a3d", "#ff2d45"], GREY = "#9aa3b2";
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -52,6 +52,7 @@
   }
   /* a place in the page's own flow: above the title, outside any bar or row that lays its children side by side */
   function place(doc) {
+    var own = doc.querySelector("[data-ca-here]"); if (own) return { in: own, before: null };            // a page that keeps a place for it (khalid.html: its first view has no title)
     var hot = doc.getElementById("hd-hot"); if (hot) { var cap = hot.parentNode.querySelector(":scope > .hd-authority"); return { in: hot.parentNode, before: cap || hot }; }
     var h = doc.querySelector("main h1,.wrap h1,h1"), e = h, bar = null, css; if (!h || !h.getBoundingClientRect().height) return null;
     for (var p = h; p && p !== doc.body; p = p.parentElement) { if (/^(HEADER|NAV)$/.test(p.tagName)) bar = p; }
@@ -73,7 +74,7 @@
         if (!el) { var at = place(doc) || (++tries > 12 ? top(doc) : null); if (!at) { root.setTimeout(go, 800); return; } style(doc); el = doc.createElement("section"); el.id = "jh-crisis-alarm"; el.setAttribute("aria-label", "Crisis alarm"); el.setAttribute("data-jh-chrome", ""); el.setAttribute("data-jh-own-order", ""); at.in.insertBefore(el, at.before); }
         paint(el, x[0], x[1]);
         /* drawings that came in above it later push it down: then it takes the top of the page's main part */
-        [2500, 7000].forEach(function (ms) { root.setTimeout(function () { if (el.getBoundingClientRect().top + root.scrollY > 560 && root.scrollY < 200) { var at = top(doc); if (at.before !== el) at.in.insertBefore(el, at.before); } }, ms); });
+        [2500, 7000].forEach(function (ms) { root.setTimeout(function () { if (!el.closest("[data-ca-here]") && el.getBoundingClientRect().top + root.scrollY > 560 && root.scrollY < 200) { var at = top(doc); if (at.before !== el) at.in.insertBefore(el, at.before); } }, ms); });
       });
     };
     go(); root.setInterval(go, 15 * 6e4);
