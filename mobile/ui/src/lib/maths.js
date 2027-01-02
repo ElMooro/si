@@ -59,21 +59,22 @@ export function yoyZ(bars) {
   return out;
 }
 
-// A coin's first years can move by thousands of percent (Bitcoin's Coppock +206,587 in 2011) and flatten the rest of a change view at zero
-// (Khalid, 2027-01-01: "Why doesn't coppock work on btc and eth"). When the first three years on file reach more than four times as far as
-// anything after them in view, the scale fits what comes after (zero kept in view) and names the years left off. Values are never changed.
+// A coin's first years can move by thousands of percent (Bitcoin's Coppock +206,587 in 2011, then its 2013 and 2017 bubbles) and flatten
+// the rest of a change view at zero (Khalid, 2027-01-01: "Why doesn't coppock work on btc and eth"). From the left, the years before the
+// point after which the line never again reaches a fifth of the height before it are left off the scale, as long as 40% of the points in
+// view and four years stay; repeated while that holds. The scale fits the rest (zero kept in view). Values are never changed.
 export function launchFit(pts, from = -Infinity, to = Infinity) {
-  const p = (pts || []).filter((q) => q && Number.isFinite(q.value)); if (!p.length) return null;
-  const edge = p[0].time + 3 * 365.25 * 86400, early = [], rest = [];
-  for (const q of p) if (q.time >= from && q.time <= to) (q.time < edge ? early : rest).push(q);
-  if (!early.length || rest.length < 12) return null;
-  let rmin = Infinity, rmax = -Infinity, big = 0;
-  for (const q of rest) { if (q.value < rmin) rmin = q.value; if (q.value > rmax) rmax = q.value; }
-  for (const q of early) if (Math.abs(q.value) > Math.abs(big)) big = q.value;
-  const rabs = Math.max(Math.abs(rmin), Math.abs(rmax), 1e-9);
-  if (!(Math.abs(big) > 4 * rabs)) return null;
-  const pad = (rmax - rmin) * 0.08 || rabs * 0.1, lo = Math.min(rmin - pad, 0), hi = Math.max(rmax + pad, 0);
-  const off = early.filter((q) => q.value > hi || q.value < lo); if (!off.length) return null;
+  const vis = (pts || []).filter((q) => q && Number.isFinite(q.value) && q.time >= from && q.time <= to), n = vis.length;
+  if (n < 20) return null;
+  const tail = new Array(n + 1); tail[n] = 0; for (let k = n - 1; k >= 0; k--) tail[k] = Math.max(tail[k + 1], Math.abs(vis[k].value));
+  let start = 0, big = 0;
+  for (let round = 0; round < 6; round++) { const top = tail[start]; let cut = -1; for (let k = start; k < n; k++) if (tail[k] <= top / 5) { cut = k; break; }
+    if (cut < 0 || n - cut < Math.max(12, Math.ceil(0.4 * n)) || vis[n - 1].time - vis[cut].time < 4 * 365.25 * 86400) break;
+    for (let e = start; e < cut; e++) if (Math.abs(vis[e].value) > Math.abs(big)) big = vis[e].value; start = cut; }
+  if (!start) return null;
+  let rmin = Infinity, rmax = -Infinity; for (let k = start; k < n; k++) { if (vis[k].value < rmin) rmin = vis[k].value; if (vis[k].value > rmax) rmax = vis[k].value; }
+  const pad = (rmax - rmin) * 0.08 || Math.abs(rmax) * 0.1 || 1, lo = Math.min(rmin - pad, 0), hi = Math.max(rmax + pad, 0);
+  const off = vis.slice(0, start).filter((q) => q.value > hi || q.value < lo); if (!off.length) return null;
   const y0 = new Date(off[0].time * 1000).getUTCFullYear(), y1 = new Date(off[off.length - 1].time * 1000).getUTCFullYear();
   return { lo, hi, years: y0 === y1 ? String(y0) : `${y0}-${y1}`, big };
 }

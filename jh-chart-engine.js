@@ -3459,9 +3459,9 @@
     return s;
   }
   /* 2027-01-01 (Khalid: "Why doesn't coppock work on btc and eth"): a coin's first years can move by thousands of percent (Bitcoin's
-     Coppock +206,587 in 2011), and the scale fitted to them left the rest of the line flat at zero. When the first three years on file
-     reach more than four times as far as anything after them in view, the scale fits everything after them (zero kept in view), and the
-     words under the chart say which years run off it and how far. Values, readouts and the maths are unchanged; dragging the numbers
+     Coppock +206,587 in 2011, then the 2013 and 2017 bubbles), and the scale fitted to them left the rest of the line flat at zero. When
+     the early years in view reach more than five times as far as anything after them, the scale fits what comes after (zero kept in view),
+     and the words under the chart say which years run off it and how far. Values, readouts and the maths are unchanged; dragging the numbers
      still stretches the scale, and a double-click on them comes back to this fit. Any other line fits as before. */
   var clipPts=null, clipKey="", clipOut=null;
   function clipNote(txt){
@@ -3477,21 +3477,22 @@
     var f=vr&&typeof vr.from==="number"?vr.from:-1e12, t=vr&&typeof vr.to==="number"?vr.to:1e12, key=f+"|"+t+"|"+clipPts.length;
     if(key===clipKey) return clipOut?{priceRange:clipOut.range,margins:b.margins}:b;
     clipKey=key; clipOut=null;
-    /* the launch years: the first three years on file */
-    var edge=clipPts[0].t+3*365.25*86400, early=[], rest=[];
-    clipPts.forEach(function(q){ if(q.t>=f&&q.t<=t) (q.t<edge?early:rest).push(q); });
-    if(!early.length||rest.length<12){ clipNote(""); return b; }
-    var rmin=Infinity, rmax=-Infinity, emax=0;
-    rest.forEach(function(q){ if(q.v<rmin) rmin=q.v; if(q.v>rmax) rmax=q.v; });
-    early.forEach(function(q){ if(Math.abs(q.v)>Math.abs(emax)) emax=q.v; });
-    var rabs=Math.max(Math.abs(rmin), Math.abs(rmax), 1e-9);
-    if(!(Math.abs(emax)>4*rabs)){ clipNote(""); return b; }
-    var pad=(rmax-rmin)*0.08||rabs*0.1, lo=Math.min(rmin-pad, 0), hi=Math.max(rmax+pad, 0);
-    var off=early.filter(function(q){ return q.v>hi||q.v<lo; });
+    /* the early years that dwarf the rest: from the left, drop everything before the point after which the line never again reaches a
+       fifth of the height before it, as long as at least 40% of the points in view and four years stay; repeat while that holds (a coin's launch, then
+       its first bubbles). A line without such years keeps its usual fit. */
+    var vis=clipPts.filter(function(q){ return q.t>=f&&q.t<=t; }), n=vis.length, from=0, big=0;
+    if(n<20){ clipNote(""); return b; }
+    var tail=new Array(n+1); tail[n]=0; for(var k=n-1;k>=0;k--) tail[k]=Math.max(tail[k+1],Math.abs(vis[k].v));
+    for(var round=0;round<6;round++){ var top=tail[from], cut=-1; for(k=from;k<n;k++) if(tail[k]<=top/5){ cut=k; break; }
+      if(cut<0||n-cut<Math.max(12,Math.ceil(0.4*n))||vis[n-1].t-vis[cut].t<4*365.25*86400) break; for(var e=from;e<cut;e++) if(Math.abs(vis[e].v)>Math.abs(big)) big=vis[e].v; from=cut; }
+    if(!from){ clipNote(""); return b; }
+    var rmin=Infinity, rmax=-Infinity; for(k=from;k<n;k++){ if(vis[k].v<rmin) rmin=vis[k].v; if(vis[k].v>rmax) rmax=vis[k].v; }
+    var pad=(rmax-rmin)*0.08||Math.abs(rmax)*0.1||1, lo=Math.min(rmin-pad,0), hi=Math.max(rmax+pad,0);
+    var off=vis.slice(0,from).filter(function(q){ return q.v>hi||q.v<lo; });
     if(!off.length){ clipNote(""); return b; }
     var y0=new Date(off[0].t*1000).getUTCFullYear(), y1=new Date(off[off.length-1].t*1000).getUTCFullYear();
     clipOut={range:{minValue:lo,maxValue:hi}};
-    clipNote("Off the scale: "+(y0===y1?y0:y0+"-"+y1)+" (as far as "+(emax>0?"+":"")+Math.round(emax).toLocaleString("en-US")+")");
+    clipNote("Off the scale: "+(y0===y1?y0:y0+"-"+y1)+" (as far as "+(big>0?"+":"")+Math.round(big).toLocaleString("en-US")+")");
     return {priceRange:clipOut.range,margins:b.margins};
   }
   window.jhClipState=function(){ var n=document.getElementById("jh-clipnote"), P=clipPts||[];

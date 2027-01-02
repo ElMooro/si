@@ -45,6 +45,13 @@ def settle(page, sym, tf):
     return False
 
 
+def unit(page, u):
+    if u == "lin":
+        return safe_eval(page, """() => { const b = [...document.querySelectorAll('[data-q^="unit:"].on')].find(x => x.offsetParent !== null); if (b) b.click(); return true; }""")
+    return safe_eval(page, """() => { const b = [...document.querySelectorAll('[data-q="unit:%s"]')].find(x => x.offsetParent !== null); if (!b) return false;
+      if (!b.classList.contains('on')) b.click(); return true; }""" % u)
+
+
 def state(page):
     return safe_eval(page, "() => window.jhClipState()") or {}
 
@@ -61,7 +68,7 @@ with report(NAME) as r:
     live = False
     for _ in range(60):
         try:
-            if "jhClipState" in p8040.get("/jh-chart-engine.js"):
+            if "fifth of the height" in p8040.get("/jh-chart-engine.js") and "likeCoppButton" in p8040.get("/jh-fred-ui.js"):
                 live = True
                 break
         except Exception:  # noqa: BLE001
@@ -99,8 +106,11 @@ with report(NAME) as r:
                 settle(page, sym, None)
                 safe_eval(page, "() => { window.jhSetTf('1M'); return 1; }")
                 settle(page, sym, "1M")
-                safe_eval(page, "() => { window.jhSetMode('cop'); const b = document.querySelector(\"#rngbar [data-view='all']\"); if (b) b.click(); return 1; }")
-                page.wait_for_timeout(4000)
+                pressed = unit(page, "cop")
+                safe_eval(page, "() => { const b = document.querySelector(\"#rngbar [data-view='all']\"); if (b) b.click(); return 1; }")
+                page.wait_for_timeout(4500)
+                if not pressed:
+                    check(False, "%s %s: the Copp icon was not found" % (name, sym))
                 st = state(page)
                 r.log("%s %s monthly Copp, all: %s" % (name, sym, json.dumps(st)))
                 if sym in plain:
@@ -121,15 +131,16 @@ with report(NAME) as r:
                     if sym in ("BTC-USD", "ETH-USD"):
                         shots["%s-%s-copp-monthly" % (name, sym.split("-")[0].lower())] = page.screenshot(type="jpeg", quality=70)
                 if sym == "BTC-USD" and not phone:
-                    for m in ("yoy", "yoyd", "yzs"):
-                        ok_m = safe_eval(page, "() => window.jhSetMode(%r)" % m)
+                    for m in ("pc1", "ch1", "yzs", "zsc"):
+                        ok_m = unit(page, m)
                         page.wait_for_timeout(3500)
                         s2 = state(page)
                         r.log("BTC monthly %s: %s" % (m, json.dumps(s2)))
                         f2 = s2.get("fit") or {}
                         check(ok_m is not False and s2.get("n", 0) > 30 and (not f2 or (f2.get("minValue") or 0) <= (s2.get("last") or 0) <= (f2.get("maxValue") or 0)),
                               "desktop BTC %s: drawn, newest in view (fit %s, note '%s')" % (m, f2 or "none needed", s2.get("note")))
-                    safe_eval(page, "() => { window.jhSetMode('cop'); const b = document.querySelector(\"#rngbar [data-view='5y']\"); if (b) b.click(); return 1; }")
+                    unit(page, "cop")
+                    safe_eval(page, "() => { const b = document.querySelector(\"#rngbar [data-view='5y']\"); if (b) b.click(); return 1; }")
                     page.wait_for_timeout(3500)
                     s5 = state(page)
                     check(not s5.get("fit") and not s5.get("note"), "desktop BTC Copp 5Y: launch years out of view, plain fit, no note (%s)" % s5)
@@ -146,10 +157,31 @@ with report(NAME) as r:
                         page.mouse.up(); page.wait_for_timeout(800)
                     shots["desktop-btc-copp-dragged"] = page.screenshot(type="jpeg", quality=70)
                     r.log("after axis drag: %s (before %s)" % (json.dumps(state(page)), json.dumps(before)))
-                safe_eval(page, "() => { window.jhSetMode('price'); return 1; }")
+            unit(page, "lin")
+            # the More menu beside Copp, and one of its windows drawn (ROC set, best record) on the S&P 500
+            safe_eval(page, "() => { window.jhGoSymbol('SPY'); return 1; }")
+            settle(page, "SPY", None)
+            safe_eval(page, "() => { window.jhSetTf('1d'); return 1; }")
+            settle(page, "SPY", "1d")
+            menu = safe_eval(page, """async () => { const b = [...document.querySelectorAll('[data-like]')].find(x => x.offsetParent !== null); if (!b) return null; b.click();
+              await new Promise(r => setTimeout(r, 500)); const m = document.querySelector('.jhfu-likem'); if (!m) return {rows: 0};
+              const ids = [...m.querySelectorAll('[data-like-id]')].map(x => x.getAttribute('data-like-id')); return {rows: ids.length, first: ids[0]}; }""") or {}
+            check((menu.get("rows") or 0) == 13 and menu.get("first") == "xrocs", "%s: the More menu beside Copp lists 13 tools, best record first (%s)" % (name, menu))
+            shots["%s-more-menu" % name] = page.screenshot(type="jpeg", quality=70)
+            safe_eval(page, "() => { const x = document.querySelector('.jhfu-likem [data-like-id=\"xrocs\"]'); if (x) x.click(); return 1; }")
+            txt = ""
+            for _ in range(20):
+                page.wait_for_timeout(700)
+                txt = safe_eval(page, """() => { const p = document.querySelector('#oscwrap .osc[data-oid="xrocs"]'); if (!p) return ''; const v = p.querySelector('.osc-v'); return v ? v.textContent : 'no value'; }""") or ""
+                if txt and "loading" not in txt:
+                    break
+            check(bool(txt) and ("up" in txt or "down" in txt or "no turn" in txt), "%s: ROC set window drawn on SPY (%s)" % (name, txt))
+            page.wait_for_timeout(800)
+            shots["%s-spy-rocset" % name] = page.screenshot(type="jpeg", quality=70)
+            safe_eval(page, "() => { window.jhToggleIndicator('xrocs', false); return 1; }")
             if not phone:
                 hits = safe_eval(page, """async () => { window.jhOpenSearch(); await new Promise(r => setTimeout(r, 800));
-                  const inp = document.querySelector('#symsearch input'); if (!inp) return null; inp.value = 'ETH'; inp.dispatchEvent(new Event('input'));
+                  const inp = document.getElementById('ssin'); if (!inp) return null; inp.value = 'ETH'; inp.dispatchEvent(new Event('input'));
                   await new Promise(r => setTimeout(r, 1500));
                   const rows = [...document.querySelectorAll('#symsearch .ss-hit')].slice(0, 4).map(e => e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 60));
                   document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); return rows; }""")
