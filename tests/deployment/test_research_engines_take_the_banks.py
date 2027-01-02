@@ -148,7 +148,8 @@ def test_squeeze_pretrigger_reads_the_published_borrow_page_never_the_closed_tab
     assert "def borrow_context(packet):" in model and "'borrow_context':borrow" in model
     record = json.loads((ROOT / "tests/fixtures/squeeze-research/preservation.json").read_text(encoding="utf-8"))
     later = {path: len(item.get("later_edits", [])) for path, item in record["files"].items() if item.get("later_edits")}
-    assert len(later) == 6 and set(later.values()) == {1}, "each later change to a recorded file is recorded once, exactly"
+    pages = later.pop("squeeze.html")                                # the page itself also took the site's own December edits, each kept as one step
+    assert pages == 10 and len(later) == 5 and set(later.values()) == {1}, "each later change to a recorded file is recorded once, exactly"
     assert record["files"]["aws/lambdas/justhodl-squeeze-pretrigger/config.json"]["schedule_changes"] == [["cron(30 23 * * ? *)", "cron(32 23 * * ? *)"]]
 
 

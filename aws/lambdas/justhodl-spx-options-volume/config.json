@@ -1,0 +1,22 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 300,
+ "architectures": [
+  "arm64"
+ ],
+ "update_architecture": true,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "S&P 500 options volume (data/spx-options-volume.json): how big against its own normal, calls against puts, and what followed each kind of huge day since 2003",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-spx-options-volume-daily",
+  "cron": "cron(10 12 ? * TUE-SAT *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "S&P 500 options volume, 12:10 UTC Tuesday to Saturday: Cboe's page of the day before"
+ }
+}
