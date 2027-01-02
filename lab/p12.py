@@ -42,6 +42,7 @@ import numpy as np
 from numpy._core import _multiarray_umath as u
 have = [f for f in u.__cpu_dispatch__ if u.__cpu_features__.get(f)]
 print(np.__version__, "dispatch on here:", have)
+if "X86_V4" not in have: print("other processor"); sys.exit()
 t = time.time()
 P = {}
 for m in ("full", "off"):
