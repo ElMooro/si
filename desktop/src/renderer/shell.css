@@ -125,10 +125,10 @@ body.side-collapsed .go-item .go-k { display: inline-block; }
 #quick-items .q-tool span { font-weight: 600; }
 /* Chart, his AI icons and his YouTube transcripts stay in sight without scrolling (Khalid 2026-12-27: "right underneath the
    chart icon for easy access"): in a window too low for full rows they share the height there is, so a new icon above them never
-   needs new numbers here. --qn = rows down to the last of those five (shell.js), 112px = the bar's top, its foot and the margins. */
+   needs new numbers here. --qn = rows down to the last of those five (shell.js), 128px = the bar's top, its foot and the margins. */
 @media (max-height: 1120px) {
   .quick { gap: 1px; }
-  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: clamp(13px, round(down, calc((100vh - 112px) / var(--qn, 28) - 1px), 1px), 34px); }
+  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: clamp(13px, round(down, calc((100vh - 128px) / var(--qn, 28) - 1px), 1px), 34px); }
 }
 @media (max-height: 900px) {
   #quick-items .home-item svg { width: 16px; height: 16px; }
