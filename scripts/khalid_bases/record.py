@@ -236,8 +236,20 @@ def verdict(doc):
         out.append("With the S&P 500, the sector and the stock itself all rising in Copp it made %s a year over similar stocks to 2010 and %s since%s." % (pts(g[0][0]), pts(g[1][0]), ", and that is proof" if sure_ else ", promising but not proof yet" if min(g[0][0], g[1][0]) > 1 else ", so no steady help"))
     k, g = compare(doc, "double", "single")
     if k:
-        out.append("A finished double bottom %s: with one %s and %s over similar stocks (to 2010, since 2011), without one %s and %s." % (
-            {"helped": "raised the odds in both halves", "hurt": "did not help, names without one did better in both halves", "mixed": "helped in one half and not in the other, so it is no proof"}[k], pts(g[0][0]), pts(g[1][0]), pts(g[0][1]), pts(g[1][1])))
+        sure_ = min(abs(w["double"][h].get("t12") or 0) for h in ("old", "new")) >= 2
+        out.append("A finished double bottom %s: a year after the retest names with one were %s and %s against similar stocks (to 2010, since 2011), names without one %s and %s%s." % (
+            {"helped": "raised the odds in both halves", "hurt": "did not help, names without one did better in both halves", "mixed": "helped in one half and not in the other, so it is no proof"}[k], pts(g[0][0]), pts(g[1][0]), pts(g[0][1]), pts(g[1][1]), ", promising but not proof yet" if k == "helped" and not sure_ else ""))
+        both = w.get("threedouble") or {}
+        v = [(both.get(h) or {}).get("gap12") for h in ("old", "new")]
+        if k == "helped" and None not in v:
+            out.append("With a double bottom and all three rising in Copp together it was %s and %s." % (pts(v[0]), pts(v[1])))
+        gaps = {}
+        for x in doc["crises"]:
+            if (x["double"] or {}).get("gap12") is not None:
+                gaps.setdefault(x["crisis"], []).append(x["double"]["gap12"])
+        bad = [q for q, v in gaps.items() if max(v) < 0]
+        if k == "helped" and bad:
+            out.append("It was no shield in a crisis: around %s even names with a double bottom did worse than similar stocks." % " and ".join(sorted(bad)))
     c = [x for x in doc["crises"] if x["crisis"] == "2008"]
     if c and not any((x["open"] or {}).get("n") for x in c):
         out.append("In the 2008 crisis every one of its %d signals came while your rules were shut." % sum(x["all"]["n"] for x in c))
