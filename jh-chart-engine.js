@@ -3473,6 +3473,8 @@
     var host=v?v.parentNode:pin||(rb&&rb.parentNode); if(!host) return;
     if(!n){ n=document.createElement("span"); n.id="jh-clipnote"; n.setAttribute("data-jhfu","1"); n.style.cssText="font:600 10.5px ui-monospace,Menlo,monospace;color:#f0b429;margin-left:8px;white-space:nowrap;align-self:center;pointer-events:auto"; }
     if(n.parentNode!==host){ if(v) host.insertBefore(n, v.nextSibling); else if(pin) host.appendChild(n); else host.insertBefore(n, rb.nextSibling); }
+    /* on the phone's icon line it takes a line of its own and may wrap, so none of it is cut off */
+    var own=!v&&!!pin; n.style.flexBasis=own?"100%":""; n.style.whiteSpace=own?"normal":"nowrap"; n.style.marginLeft=own?"2px":"8px";
     if(n.textContent!==txt) n.textContent=txt; n.title="The scale leaves out the years named here so the rest of the line can be read; the values are unchanged. Drag the numbers on the right to see all of it.";
   }
   function clipRange(base){

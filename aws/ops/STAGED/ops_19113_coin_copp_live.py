@@ -68,7 +68,7 @@ with report(NAME) as r:
     live = False
     for _ in range(60):
         try:
-            if "never on the chart */" in p8040.get("/jh-chart-engine.js") and "likeCoppButton" in p8040.get("/jh-fred-ui.js"):
+            if "a line of its own and may wrap" in p8040.get("/jh-chart-engine.js") and "likeCoppButton" in p8040.get("/jh-fred-ui.js"):
                 live = True
                 break
         except Exception:  # noqa: BLE001

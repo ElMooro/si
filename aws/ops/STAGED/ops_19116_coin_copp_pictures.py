@@ -58,6 +58,13 @@ def state(page):
 
 with report(NAME) as r:
     shots, read = {}, {}
+    for _ in range(60):
+        try:
+            if 'a line of its own and may wrap' in p8040.get('/jh-chart-engine.js'):
+                break
+        except Exception:  # noqa: BLE001
+            pass
+        time.sleep(30)
     sp = p8040.ensure_playwright(r.log)
     with sp() as pw:
         br = p8040.launch(pw, r.log)
