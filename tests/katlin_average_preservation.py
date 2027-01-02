@@ -17,6 +17,8 @@ def preceding_source(path, text):
     relative = path.relative_to(ROOT).as_posix()
     if relative not in plans:
         return text
+    from copp_gate_preservation import without
+    text = without(text)          # the Copp switch's own block (2027-01-02) is the newest layer
     plan = plans[relative]
     assert hashlib.sha256(text.encode()).hexdigest() == plan['after_sha256'], relative
     for old, new in reversed(plan['edits']):

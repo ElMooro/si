@@ -100,6 +100,42 @@
         [
           "<script>\nconst S3=\"https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/\";\n",
           "<script>\nconst S3=\"https://justhodl.ai/data/\";\n"
+        ],
+        [
+          "      <a href=\"/master-ranker.html\">master ranker</a>\n",
+          "      <a href=\"/master-rank.html\">master ranker</a>\n"
+        ],
+        [
+          "      <h2 style=\"margin-top:0\">TOP CROWDED SHORTS <span class=\"sub\">FINRA bi-monthly</span></h2>\n",
+          "      <h2 style=\"margin-top:0\">TOP CROWDED SHORTS <span class=\"sub\">short shares of the free float, 500K shares a day or more</span></h2>\n"
+        ],
+        [
+          "      <h2 style=\"margin-top:0\">HIGH DAYS-TO-COVER <span class=\"sub\">capital trapped short</span></h2>\n",
+          "      <h2 style=\"margin-top:0\">HIGH DAYS-TO-COVER <span class=\"sub\">days of normal trading to buy back, float 5% short or more</span></h2>\n"
+        ],
+        [
+          "  const [pre,si,sp,fr,mc]=await Promise.all([\n",
+          "  const [pre,si,sp,fr,mc,fv]=await Promise.all([\n"
+        ],
+        [
+          "    J(\"microcap-float-squeeze.json\")\n",
+          "    J(\"microcap-float-squeeze.json\"), J(\"finviz-short.json\")\n"
+        ],
+        [
+          "    if(!rows||!rows.length){el.innerHTML=`<div class=\"empty\">no data</div>`;return;}\n",
+          "    if(!rows||!rows.length){el.innerHTML=`<div class=\"empty\">No reading. The FINRA file no longer publishes this list, and it is not worked out elsewhere. <a href=\"/short-interest-research.html\">Short positions by stock</a></div>`;return;}\n"
+        ],
+        [
+          "  renderSiTable(si?.top_crowded_shorts,document.getElementById(\"crowded\"),[\n",
+          "  // The FINRA document no longer publishes ranked lists. The daily market file has short shares of the float and days to buy back\n  // for 5,300 stocks: ranked here among well traded names; over 100% means the count of free shares is wrong, so it is left out.\n  const traded=Object.entries(fv?.by_ticker||{}).map(([ticker,r])=>({ticker,si_pct_float:r.short_float_pct,days_to_cover:r.short_ratio,vol:r.avg_volume}))\n    .filter(r=>r.vol>=500&&r.si_pct_float!=null&&r.si_pct_float<=100);\n  const crowded=si?.top_crowded_shorts||traded.slice().sort((a,b)=>b.si_pct_float-a.si_pct_float);\n  const longest=si?.top_high_dtc||traded.filter(r=>r.si_pct_float>=5&&r.days_to_cover!=null).sort((a,b)=>b.days_to_cover-a.days_to_cover);\n  renderSiTable(crowded,document.getElementById(\"crowded\"),[\n"
+        ],
+        [
+          "    [\"Short Vol Trend\",r=>fmtZ(r.short_volume_trend)],\n",
+          ""
+        ],
+        [
+          "  renderSiTable(si?.top_high_dtc,document.getElementById(\"highdtc\"),[\n",
+          "  renderSiTable(longest,document.getElementById(\"highdtc\"),[\n"
         ]
       ]
     },
