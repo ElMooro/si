@@ -157,9 +157,44 @@ def put(key, doc):
                   ContentType="application/json", CacheControl="public, max-age=3600")
 
 
+MEMBERS_KEPT = "index-breadth-bank/v1/members.json.gz"   # last good member lists (private: not *.json), for days FMP refuses
+KEPT_DAYS = 60                                             # a kept list older than this is not used
+
+
+def kept_members(lists, errs, now=None):
+    """Lists FMP gave are kept; a list FMP refused today is taken from the last good copy (at most KEPT_DAYS old).
+    Returns (lists, {list: date of the kept copy used})."""
+    now = now or datetime.now(timezone.utc)
+    try:
+        raw = s3.get_object(Bucket=BUCKET, Key=MEMBERS_KEPT)["Body"].read()
+        old = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
+    except Exception:  # noqa: BLE001
+        old = {}
+    olds = old.get("lists") or {}
+    used = {}
+    for lst, mem in olds.items():
+        at = (old.get("at") or {}).get(lst) or ""
+        try:
+            age = (now - datetime.fromisoformat(at)).days
+        except ValueError:
+            continue
+        if not lists.get(lst) and mem and age <= KEPT_DAYS:
+            lists[lst] = mem
+            used[lst] = at[:10]
+    fresh = {k: v for k, v in lists.items() if v and k not in used}
+    if fresh:
+        keep = {"lists": dict(olds, **fresh), "at": dict(old.get("at") or {}, **{k: now.isoformat(timespec="seconds") for k in fresh})}
+        s3.put_object(Bucket=BUCKET, Key=MEMBERS_KEPT, Body=gzip.compress(json.dumps(keep, separators=(",", ":")).encode()),
+                      ContentType="application/json", ContentEncoding="gzip", CacheControl="no-store")
+    return lists, used
+
+
 def lambda_handler(event=None, context=None):
     t0 = time.time()
     lists, errs = members()
+    lists, kept_used = kept_members(lists, errs)
+    if kept_used:
+        print("FMP refused %d list(s); last good copies used: %s" % (len(errs), kept_used))
     if not lists.get("sp500"):
         raise RuntimeError("no S&P 500 member list: %s" % errs)
     want = sorted({t for v in lists.values() for t in v} | {"SPY"})
@@ -191,6 +226,8 @@ def lambda_handler(event=None, context=None):
             continue
         name = "%s stocks above their %d-day average (JustHodl count)" % (M.list_name(lst), window)
         src = M.LISTS[lst][1] if lst in M.LISTS else "FMP sp500-constituent, sector %s" % M.SECTORS[lst][1]
+        if (lst if lst in M.LISTS or lst in M.ETF_LISTS else "sp500") in kept_used:
+            src += " (last good list of %s)" % kept_used[lst if lst in M.LISTS or lst in M.ETF_LISTS else "sp500"]
         doc = {"tv_symbol": tv_id, "name": name, "unit": "percent", "as_of": as_of, "engine": M.VERSION,
                "members": len(mem), "members_banked": len(banked), "members_source": src,
                "source": "JustHodl count: %s members from %s; closes from the Polygon end-of-day bank" % (M.list_name(lst), src),
@@ -220,6 +257,8 @@ def lambda_handler(event=None, context=None):
             continue
         pct = meas.startswith("PCT")
         src = M.LISTS[lst][1] if lst in M.LISTS else "FMP sp500-constituent, sector %s" % M.SECTORS[lst][1]
+        if (lst if lst in M.LISTS or lst in M.ETF_LISTS else "sp500") in kept_used:
+            src += " (last good list of %s)" % kept_used[lst if lst in M.LISTS or lst in M.ETF_LISTS else "sp500"]
         doc = {"tv_symbol": tv_id, "name": "%s %s (JustHodl count)" % (M.list_name(lst), M.HL_NAME[meas]),
                "unit": "percent" if pct else "stocks", "as_of": as_of, "engine": M.VERSION,
                "members": len(mem), "members_banked": len(banked), "members_source": src,

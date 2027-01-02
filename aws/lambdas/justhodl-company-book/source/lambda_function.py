@@ -28,12 +28,14 @@ import cb_build as B
 import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-company-book"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/company-book.json"
 SYM = "data/company-book/t/%s.json"
 STATE = "data/company-book/_state.json"
 BANK = "company-book-bank/v1/%s.json.gz"
+MEMBERS_KEPT = "company-book-bank/v1/_members.json.gz"   # last good S&P 500 list, for days FMP refuses
+KEPT_DAYS = 60
 API = "https://financialmodelingprep.com/stable/"
 UA = "JustHodl-CompanyBook/1.0"
 REFRESH_DAYS = 7
@@ -132,15 +134,29 @@ def run(event=None, context=None, log=print):
     if not key:
         raise RuntimeError("missing FMP key")
     today = datetime.now(timezone.utc).date()
-    cons = fmp("sp500-constituent", key)
+    kept = None
+    try:
+        cons = fmp("sp500-constituent", key)
+    except Exception as e:  # noqa: BLE001  FMP refused (e.g. its 30-day allowance): use the last good list, ask FMP nothing more
+        kept = get_json(client, MEMBERS_KEPT) or {}
+        try:
+            age = (today - datetime.fromisoformat(kept.get("at") or "").date()).days
+        except ValueError:
+            age = 10 ** 6
+        if age > KEPT_DAYS or len(kept.get("rows") or []) < 480:
+            raise
+        cons = kept["rows"]
+        log("FMP refused the S&P 500 list (%s); last good list of %s used, no company refreshed today" % (type(e).__name__, kept["at"][:10]))
     members = sorted({str(c.get("symbol") or "").upper().replace(".", "-") for c in cons if c.get("symbol")})
     if len(members) < 480:
         raise RuntimeError("S&P 500 list too short: %d" % len(members))
+    if kept is None:
+        put_json(client, MEMBERS_KEPT, {"at": today.isoformat(), "rows": [{"symbol": c.get("symbol"), "name": c.get("name"), "sector": c.get("sector")} for c in cons]})
     info = {str(c.get("symbol") or "").upper().replace(".", "-"): (c.get("name"), c.get("sector")) for c in cons}
     with ThreadPoolExecutor(24) as ex:
         bank = dict(zip(members, ex.map(lambda t: get_json(client, BANK % t), members)))
     max_n = int(event.get("max") or (len(members) // REFRESH_DAYS + 8))
-    todo = list(event.get("only") or due(bank, members, today, max_n))
+    todo = [] if kept is not None else list(event.get("only") or due(bank, members, today, max_n))
     fetched = errors = 0
     if todo:
         fmp_sym = lambda t: t.replace("-", ".") if t in ("BRK-B", "BF-B") else t
