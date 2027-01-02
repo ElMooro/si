@@ -3,6 +3,7 @@
 390 pixels through the sign-in door, every chip pressed, the red day of 2008 replayed, and the strip on the home page and the pages that suggest buys."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import gzip
 import importlib.util
 import json
 import os
@@ -55,7 +56,8 @@ def main():
         check(live, "justhodl.ai serves this version of the strip and the page's script")
         go, cats = text("jh-chart-bbgo.js"), text("jh-tool-cats.js")
         check(all('id: "%s"' % k in go for k in ("ALARM", "ALARMT", "ALARMR")) and '"t-alarm"' in cats, "the GO commands and the icon's file are live")
-        doc = json.loads(boto3.client("s3", region_name="us-east-1").get_object(Bucket="justhodl-dashboard-live", Key="data/crisis-alarm.json")["Body"].read())
+        raw = boto3.client("s3", region_name="us-east-1").get_object(Bucket="justhodl-dashboard-live", Key="data/crisis-alarm.json")["Body"].read()
+        doc = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
         check(doc["level"] in (0, 1, 2, 3), "the document: level %s since %s, made %s" % (doc["level"], doc["since"], doc["generated_at"]))
         spec = importlib.util.spec_from_file_location("a", next((ROOT / "aws/ops/STAGED").glob("ops_6846_*.py")))
         A = importlib.util.module_from_spec(spec)
