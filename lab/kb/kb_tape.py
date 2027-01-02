@@ -3,7 +3,8 @@
 A bank = names, i0 (place of the first month), cnt (months), months, last (its newest day) and one value a name and month for each of kb_core.COLS:
 o h l c in today's share count, a and ao with dividends added back, v shares, d dollars, n sessions, z sessions with a trade, b data fault,
 x the biggest one-day step up (1 = none), w the last five sessions' high over their low, less one, g the name's own Copp by the shared rule
-(aws/shared/copp_gate.py) with the last finished week of the month: 1 rising, 0 falling, blank = no reading."""
+(aws/shared/copp_gate.py) with the last finished week of the month: 1 rising, 0 falling, blank = no reading, dw and dm its double bottom on weeks and on months (kb_double):
+0 none, 1 forming, 2 finished within 26 bars."""
 import numpy as np
 
 import kb_core as K

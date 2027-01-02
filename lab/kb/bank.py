@@ -16,6 +16,7 @@ import copp_gate  # noqa: E402
 import industry_etf_catalog as C  # noqa: E402
 import kb_cond as Q  # noqa: E402
 import kb_core as K  # noqa: E402
+import kb_double as W2  # noqa: E402
 import kb_tape as M  # noqa: E402
 from kb_store import BANK, Store  # noqa: E402
 
@@ -32,7 +33,9 @@ def one(t):
     z = M.steady(z)
     n = len(z["c"])
     r = M.months_of(z, G["month"][first:first + n], tape.faults(z["a"]))
-    r["g"] = M.own_copp(G["num"][first:first + n], z["c"], G["month"][first:first + n])
+    num, m = G["num"][first:first + n], G["month"][first:first + n]
+    r["g"] = M.own_copp(num, z["c"], m)
+    r["dw"], r["dm"] = W2.months(num, z["c"], m)
     return t, r, M.falls(z["a"], z["d"], first, G["spans"])
 
 

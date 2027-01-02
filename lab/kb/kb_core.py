@@ -17,7 +17,7 @@ from numpy.lib.stride_tricks import sliding_window_view as W
 np.seterr(all="ignore")
 LENGTHS = (120, 108, 96, 84, 72, 60, 48, 36)
 RULES = {"q": 1.0, "ratio": 3.0, "tight": .25, "force": 2.0, "vol": 2.0, "touch": 1.10, "wait": 36}
-COLS = "o h l c a ao v d n z b x w g".split()
+COLS = "o h l c a ao v d n z b x w g dw dm".split()
 PIN_RANGE, PIN_JUMP = .03, 1.10
 SETTLED = "held testing breakout off failed base".split()
 

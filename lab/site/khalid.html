@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head><meta charset="utf-8"><script id="jh-page-data-contract" type="application/json">{"page_role":"ENGINE_PAGE","role_reason":null,"coverage_class":"PRIMARY_VALID_CONTRACT","repository_assets":[{"key":"nav-manifest.json","role":"repository_configuration_or_asset","purpose":"Repository navigation manifest","sha256":"297b6959918c39ee6a182b8768231692b81c2f59d2aa21e5f5b14d045f06c9da"}],"api_responses":[],"runtime_outputs":[],"primary_output_scopes":{},"primary_scope_evidence":{},"unresolved_primary_references":[],"dedicated_coverage_note":null,"script_parse_errors":[],"outputs":[{"engine":"justhodl-khalid","key":"data/history/khalid.json","access":"public","private_kind":null,"required_projection":null,"inspection_schema":"json-value.v1","ownership_evidence":[{"file":"lambda_function.py","line":1122}]},{"engine":"justhodl-khalid","key":"data/khalid-candidates.json","access":"public","private_kind":null,"required_projection":null,"inspection_schema":"json-value.v1","ownership_evidence":[{"file":"lambda_function.py","line":1122}]},{"engine":"justhodl-khalid","key":"data/khalid.json","access":"public","private_kind":null,"required_projection":null,"inspection_schema":"json-value.v1","ownership_evidence":[{"file":"lambda_function.py","line":1122}]},{"engine":"justhodl-bottom","key":"data/bottom.json","access":"public","private_kind":null,"required_projection":null,"inspection_schema":"json-value.v1","ownership_evidence":[{"file":"lambda_function.py","line":209}]},{"engine":"justhodl-market-tape","key":"data/market-tape.json","access":"public","private_kind":null,"required_projection":null,"inspection_schema":"json-value.v1","ownership_evidence":[{"file":"lambda_function.py","line":170}]},{"engine":"justhodl-sp500","key":"data/sp500-history.json","access":"public","private_kind":null,"required_projection":null,"inspection_schema":"json-value.v1","ownership_evidence":[{"file":"lambda_function.py","line":590}]},{"engine":"justhodl-sp500","key":"data/sp500.json","access":"public","private_kind":null,"required_projection":null,"inspection_schema":"json-value.v1","ownership_evidence":[{"file":"lambda_function.py","line":644}]}],"producers":["justhodl-bottom","justhodl-khalid","justhodl-market-tape","justhodl-sp500"],"primary_producers":["justhodl-khalid"],"supplemental_producers":["justhodl-bottom","justhodl-market-tape","justhodl-sp500"],"primary_output_status":"ACCESSIBLE_BY_CONTRACT","primary_withheld_output_count":0,"primary_unresolved_write_count":0,"primary_dynamic_family_count":0,"primary_unindexed_family_count":0,"excluded_internal_outputs":[],"owner_authenticated_count":0,"restricted_count":0,"unresolved_count":0,"unresolved_references":[],"historical_or_dynamic_family_count":1,"association_basis":"exact source references or explicit validated page declarations; shared-script conditional use not inferred as primary ownership","runtime_coverage":"unverified_until_opened","missing_script_count":0}</script><script id="jh-api-data-contract" type="application/json">[]</script><script src="/jh-data-inspector.js?v=55afd114262f58dd" data-contract="page-data-contract.v1"></script><script src="/jh-chart-theme.js?v=7e983f03"></script><meta name="theme-color" content="#F0B429">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Khalid is JustHodl's strict cross-asset risk and asymmetric-opportunity engine.">
+  <title>Khalid | JustHodl.AI</title>
+<link rel="canonical" href="https://justhodl.ai/khalid.html">
+<meta property="og:title" content="Khalid | JustHodl.AI">
+<meta property="og:url" content="https://justhodl.ai/khalid.html">
+<meta property="og:type" content="website">
+  <link rel="stylesheet" href="/jh-theme.css?v=1057f9c8">
+  <link rel="stylesheet" href="/khalid.css?v=a9b7316b">
+<meta name="jh-build-commit" content="16b164d2ab27cdf31dfdbd586e9c79114e3ff456">
+</head>
+<body>
+  <div class="k-app" id="khalid">
+    <header class="k-header">
+      <a class="k-brand" href="/" aria-label="JustHodl home">
+        <svg class="k-mark" viewBox="0 0 36 36" role="img" aria-label="Khalid logo">
+          <path d="M6 5v26M29 5 14 18l15 13M14 18H6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/>
+          <path d="M26 5h4v4" fill="none" stroke="#F0B429" stroke-width="2"/>
+        </svg>
+        <span><strong>KHALID</strong><small>RISK + OPPORTUNITY ENGINE · V3</small></span>
+      </a>
+      <div class="k-header-meta">
+        <a class="k-risk-link" href="/khalidrisk.html">RISK BOARD</a>
+        <span class="k-live"><i></i><b id="feed-status">CONNECTING</b></span>
+        <span id="updated-at">Waiting for engine</span>
+        <button class="k-icon-btn" id="refresh-btn" type="button" aria-label="Refresh engine data">REFRESH</button>
+      </div>
+    </header>
+
+    <aside class="k-rail" aria-label="Khalid views">
+      <p class="k-eyebrow">COMMAND VIEWS</p>
+      <nav class="k-nav">
+        <button class="active" data-view="bases" type="button"><span>00</span>Best setup</button>
+        <button data-view="command" type="button"><span>01</span>Command</button>
+        <button data-view="k-sniper" type="button"><span>01b</span>Sniper</button>
+        <button data-view="opportunities" type="button"><span>02</span>Opportunities</button>
+        <button data-view="assets" type="button"><span>03</span>Asset classes</button>
+        <button data-view="risk" type="button"><span>04</span>Risk radar</button>
+        <button data-view="method" type="button"><span>05</span>Method + data</button>
+      </nav>
+      <div class="k-rail-note">
+        <b>MANDATE</b>
+        <p>Find the market's biggest underappreciated opportunities. Track early. Enter only with defined downside.</p>
+      </div>
+    </aside>
+
+    <main class="k-main" id="main">
+      <!-- Khalid, 2027-01-02: "This is my best set ups that i want you to look for in khalid engine". Outside #dashboard, so it stands even when the engine's own artifact doesn't load. -->
+      <section class="k-section k-bases" id="bases" data-jh-axis data-jh-key="bases" data-jh-title="Khalid best setup">
+        <div id="k-bases-host"><p class="k-note">Loading today's setups</p></div>
+        <div id="kb-test"></div>
+      </section>
+      <div id="loading" class="k-loading" role="status">
+        <span></span><span></span><span></span>
+        <p>Composing risk, flows, bases and catalysts</p>
+      </div>
+      <div id="error" class="k-error" hidden>
+        <b>ENGINE DATA UNAVAILABLE</b>
+        <p id="error-copy">Khalid could not load its decision artifact.</p>
+        <button id="retry-btn" type="button">TRY AGAIN</button>
+      </div>
+
+      <div id="dashboard" hidden>
+        <section class="k-section k-command" id="command" data-jh-axis data-jh-key="command" data-jh-title="Khalid command decision">
+          <article class="k-capital-banner" id="capital-banner">
+            <div><p class="k-eyebrow">AUTHORITATIVE CAPITAL DECISION</p><strong id="capital-decision">WAIT IN CASH / SHORT-TERM TREASURIES</strong></div>
+            <div class="k-cap-meter"><span>MAX RISK EXPOSURE</span><b id="exposure-cap">0%</b></div>
+          </article>
+          <div class="k-decision">
+            <div>
+              <p class="k-eyebrow">CURRENT CAPITAL POSTURE</p>
+              <div class="k-stance-line">
+                <span class="k-stance" id="stance">WAIT</span>
+                <span class="k-confidence" id="confidence">0% confidence</span>
+              </div>
+              <h1 id="headline">Preserve optionality until every gate clears.</h1>
+              <p class="k-lede" id="plain-english"></p>
+            </div>
+            <div class="k-dials">
+              <div class="k-dial">
+                <span>SETUP</span><strong id="setup-score">--</strong><small>/ 100</small>
+              </div>
+              <div class="k-dial risk">
+                <span>RISK</span><strong id="risk-score">--</strong><small>/ 100</small>
+              </div>
+            </div>
+          </div>
+          <div class="k-kpis" id="kpis"></div>
+          <div class="k-regime-grid">
+            <article class="k-panel">
+              <div class="k-panel-head"><p>RISK CONTROL</p><span id="risk-mode">--</span></div>
+              <div id="risk-reasons" class="k-lines"></div>
+            </article>
+            <article class="k-panel">
+              <div class="k-panel-head"><p>DEFAULT SHELTER</p><span id="shelter">--</span></div>
+              <p id="shelter-why" class="k-panel-copy"></p>
+            </article>
+            <article class="k-panel">
+              <div class="k-panel-head"><p>BOND MARKET</p><span id="bond-regime">MONITOR</span></div>
+              <p id="bond-summary" class="k-panel-copy"></p>
+            </article>
+          </div>
+        </section>
+
+        <section class="k-section" id="k-sniper" data-jh-axis data-jh-key="sniper" data-jh-title="Khalid sniper">
+          <div id="k-sniper-host"></div>
+        </section>
+
+        <section class="k-section" id="opportunities" data-jh-axis data-jh-key="opportunities" data-jh-title="Khalid opportunities">
+          <div class="k-section-head">
+            <div><p class="k-eyebrow">GLOBAL OPPORTUNITY RADAR</p><h2>Biggest underappreciated opportunities</h2></div>
+            <div class="k-tools">
+              <div class="k-segments" id="action-filters" aria-label="Opportunity status filter">
+                <button class="active" data-filter="ALL" type="button">ALL</button>
+                <button data-filter="ENTRY_READY" type="button">ENTRY READY</button>
+                <button data-filter="HIGH_CONVICTION" type="button">HIGH CONVICTION</button>
+                <button data-filter="UNDERAPPRECIATED" type="button">UNDERAPPRECIATED</button>
+                <button data-filter="EARLY_SIGNAL" type="button">EARLY</button>
+                <button data-filter="BUILDING_BASE" type="button">BUILDING</button>
+                <button data-filter="WATCH_RECLAIM" type="button">RECLAIM</button>
+                <button data-filter="EVIDENCE_HOLD" type="button">DATA HOLD</button>
+                <button data-filter="REJECTED" type="button">REJECTED</button>
+              </div>
+              <label class="k-search"><span>FIND</span><input id="asset-search" type="search" autocomplete="off" placeholder="Ticker or asset"></label>
+            </div>
+          </div>
+          <p class="k-note">Discovery spans stocks, sectors, countries, bonds, commodities and crypto. 3M, monthly and weekly define the thesis; daily and 4h only time entry.</p>
+          <div id="opportunity-changes" class="k-change-strip" aria-label="Opportunity lifecycle changes"></div>
+          <div class="k-filter-grid" aria-label="Opportunity filters">
+            <label>ASSET CLASS<select id="asset-class-filter"><option value="ALL">All asset classes</option></select></label>
+            <label>INDUSTRY / CATEGORY<select id="industry-filter"><option value="ALL">All industries / categories</option></select></label>
+            <label>CAP BUCKET<select id="cap-filter"><option value="ALL">All cap buckets</option></select></label>
+          </div>
+          <p class="k-table-label">NINE CARDS ABOVE. THE FULL BOOK IS IN THE TABLE. REJECTED NAMES STAY OFF UNTIL YOU ASK FOR THEM.</p>
+          <div id="opportunity-list" class="k-opportunities"></div>
+          <div id="opportunity-empty" class="k-empty" hidden>No setup matches this view.</div>
+          <div class="k-table-wrap k-opportunity-table">
+            <table>
+              <thead><tr>
+                <th aria-sort="none"><button type="button" data-sort="ticker">Ticker</button></th>
+                <th aria-sort="none"><button type="button" data-sort="asset_class">Asset</button></th>
+                <th aria-sort="descending"><button type="button" data-sort="score">Score</button></th>
+                <th aria-sort="none"><button type="button" data-sort="criteria">Criteria</button></th>
+                <th aria-sort="none"><button type="button" data-sort="industry">Industry / category</button></th>
+                <th aria-sort="none"><button type="button" data-sort="cap_bucket">Cap</button></th>
+                <th aria-sort="none"><button type="button" data-sort="vs_200d">vs 250D</button></th>
+                <th aria-sort="none"><button type="button" data-sort="rr">R / R</button></th>
+                <th aria-sort="none"><button type="button" data-sort="stage">Stage</button></th>
+              </tr></thead>
+              <tbody id="opportunity-table-body"></tbody>
+            </table>
+          </div>
+          <div class="k-pagination" aria-label="Opportunity table pagination">
+            <button id="page-prev" type="button">PREVIOUS</button>
+            <span id="page-status" aria-live="polite">Page 1 of 1</span>
+            <button id="page-next" type="button">NEXT</button>
+          </div>
+          <article class="k-panel" id="provider-flow-evidence">
+            <h3>DATED ETF FLOW EVIDENCE</h3>
+            <div id="provider-flow-research"><p>Native provider evidence is not present in this engine packet.</p></div>
+          </article>
+        </section>
+
+        <section class="k-section" id="assets" data-jh-axis data-jh-key="assets" data-jh-title="Khalid asset-class views">
+          <div class="k-section-head"><div><p class="k-eyebrow">CROSS-ASSET MAP</p><h2>Where capital may belong</h2></div></div>
+          <div id="asset-grid" class="k-asset-grid"></div>
+          <div class="k-subgrid">
+            <article class="k-panel"><div class="k-panel-head"><p>DOMAIN CONFLUENCE</p></div><div id="domain-list"></div></article>
+            <article class="k-panel"><div class="k-panel-head"><p>CRYPTO WATCH</p><span>NO VOLUME CHASING</span></div><div id="crypto-list" class="k-lines"></div></article>
+          </div>
+        </section>
+
+        <section class="k-section" id="risk" data-jh-axis data-jh-key="risk" data-jh-title="Khalid risk radar">
+          <div class="k-section-head"><div><p class="k-eyebrow">FAIL-CLOSED CONTROL</p><h2>Risk, vetoes and contradictions</h2></div></div>
+          <article class="k-risk-summary">
+            <div><span>CAPITAL DECISION</span><strong id="risk-board-decision">--</strong></div>
+            <div><span>EXPOSURE CAP</span><strong id="risk-board-cap">--</strong></div>
+            <div><span>BOARD RISK</span><strong id="risk-board-score">--</strong></div>
+          </article>
+          <p id="risk-board-method" class="k-note"></p>
+          <div id="risk-board-domains" class="k-risk-board"></div>
+          <article class="k-panel k-conflict-panel"><div class="k-panel-head"><p>BOARD CONFLICTS</p><span id="board-conflict-count">0</span></div><div id="board-conflicts" class="k-lines"></div></article>
+          <div class="k-risk-grid">
+            <article class="k-panel"><div class="k-panel-head"><p>ACTIVE RISKS</p><span id="risk-count">0</span></div><div id="risk-list" class="k-lines"></div></article>
+            <article class="k-panel"><div class="k-panel-head"><p>CONTRADICTIONS</p><span id="contradiction-count">0</span></div><div id="contradiction-list" class="k-lines"></div></article>
+            <article class="k-panel"><div class="k-panel-head"><p>CATALYST TAPE</p><span id="catalyst-count">0</span></div><div id="catalyst-list" class="k-lines"></div></article>
+          </div>
+          <div class="k-section-head k-breadth-head"><div><p class="k-eyebrow">CROSS-SECTIONAL CONFIRMATION</p><h2>Breadth clusters</h2></div></div>
+          <p class="k-note">Coordinated accumulation, higher structure, long-trend proximity and observed flows may modestly strengthen a thesis. Breadth never creates entry readiness.</p>
+          <div id="breadth-clusters" class="k-breadth-grid"></div>
+        </section>
+
+        <section class="k-section" id="method" data-jh-axis data-jh-key="method" data-jh-title="Khalid methodology and data quality">
+          <div class="k-section-head"><div><p class="k-eyebrow">AUDIT TRAIL</p><h2>Method and data quality</h2></div><span class="k-badge" id="coverage-badge">--</span></div>
+          <div class="k-method-grid">
+            <article class="k-panel"><div class="k-panel-head"><p>HARD GATES</p></div><ol id="hard-gates" class="k-rule-list"></ol></article>
+            <article class="k-panel"><div class="k-panel-head"><p>EVIDENCE RULES</p></div><ol id="evidence-rules" class="k-rule-list"></ol></article>
+          </div>
+          <article class="k-evidence-register">
+            <div class="k-panel-head"><p>RESEARCH SAFEGUARDS</p><span>PRIMARY SOURCES</span></div>
+            <div class="k-source-grid">
+              <a href="https://mebfaber.com/wp-content/uploads/2016/05/SSRN-id962461.pdf" target="_blank" rel="noopener"><b>LONG-TERM TREND</b><span>Below the 200-day average is a discovery constraint, never proof of value.</span></a>
+              <a href="https://www.bollingerbands.com/bollinger-band-rules" target="_blank" rel="noopener"><b>BOLLINGER BANDS</b><span>A lower-band touch is not a buy signal; compression needs independent confirmation.</span></a>
+              <a href="https://chartschool.stockcharts.com/table-of-contents/market-analysis/wyckoff-analysis-articles/the-wyckoff-method-a-tutorial" target="_blank" rel="noopener"><b>ACCUMULATION</b><span>Volume dry-up is a precondition; absorption, structure and demand must confirm it.</span></a>
+              <a href="https://www.sec.gov/rules-regulations/staff-guidance/division-investment-management-frequently-asked-questions/frequently-asked-questions-about-form-13f" target="_blank" rel="noopener"><b>INSTITUTIONAL HOLDINGS</b><span>13F is delayed and incomplete, so it remains context rather than timing evidence.</span></a>
+              <a href="https://www.finra.org/filing-reporting/otc-transparency-data" target="_blank" rel="noopener"><b>OFF-EXCHANGE ACTIVITY</b><span>ATS volume has no trade-side direction and cannot prove dark-pool buying.</span></a>
+              <a href="https://www.ams.org/notices/201405/rnoti-p458.pdf" target="_blank" rel="noopener"><b>BACKTEST CONTROL</b><span>Every variation belongs in a trials ledger to limit multiple-testing overfit.</span></a>
+              <a href="https://libertystreeteconomics.newyorkfed.org/2021/02/measuring-the-forest-through-the-trees-the-corporate-bond-market-distress-index/" target="_blank" rel="noopener"><b>CREDIT STRESS</b><span>Corporate-bond distress is treated as a regime input, not a standalone forecast.</span></a>
+              <a href="https://www.chicagofed.org/research/data/nfci/about" target="_blank" rel="noopener"><b>FINANCIAL CONDITIONS</b><span>Broad conditions are monitored with explicit cadence and freshness controls.</span></a>
+            </div>
+          </article>
+          <div class="k-table-wrap">
+            <table>
+              <thead><tr><th>Input</th><th>Domain</th><th>Status</th><th>Age</th><th>SLA</th><th>Producer</th></tr></thead>
+              <tbody id="input-table"></tbody>
+            </table>
+          </div>
+          <p class="k-disclaimer">Decision support, not personalized financial advice. Khalid never places an order and does not convert missing data into positive evidence.</p>
+        </section>
+      </div>
+    </main>
+
+    <aside class="k-detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" aria-hidden="true" inert>
+      <button class="k-detail-close" id="detail-close" type="button" aria-label="Close opportunity detail">CLOSE</button>
+      <div id="detail-content"></div>
+    </aside>
+  </div>
+  <script src="/jh-nav-drawer.js?v=3ff1b38b" defer></script>
+  <script src="/jh-khalid-provider-flow.js?v=20260930-evidence" defer></script>
+  <script src="/jh-khalid-sniper.js?v=20261001-user-scope" defer></script>
+  <script src="/khalid.js?v=20270102-bases" defer></script>
+  <script src="/jh-khalid-bases.js?v=20270102" defer></script>
+<script>window.JH_SECTION_MAP={"capital-banner":"1","no-entry-trigger-yet-tracking-opportunit":"2","gate":"3","opportunities":"4","opportunities/biggest-underappreciated-opportunities":"4.1","opportunities/opportunity-list":"4.2","opportunities/ticker-asset-score-criteria-industry-cat":"4.3","assets":"5","assets/asset-grid":"5.1","assets/ton":"5.4","assets/imx":"5.5","assets/eigen":"5.6","risk":"6","risk/risk-board-domains":"6.1","risk/selective":"6.3","risk/breadth-clusters":"6.4","risk/none":"6.5","risk/data-hold":"6.6","method":"7","method/hard-gatesdiscovery-and-execution-are-se":"7.1","method/long-term-trend":"7.2","method/inputdomainstatusageslaproducer-data-kha":"7.3"};</script>
+<script src="/jh-sections.js?v=a3e44e3a" defer></script>
+<script src="/jh-footer.js?v=677b9e51" defer></script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v31edd6df95cf4e85bb4c19e7a9bdbcba1788362987495" integrity="sha512-iIg7k2xntmwu6/uSb5tpc/hySgZc4eoL31yB29W6tJFo2akwjPWcEqnCEdJvGexCL0KEQwVYv5BlowfhVz26hg==" data-cf-beacon='{"version":"2024.11.0","token":"840cb39dc9b9483d9319f41cf1395400","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

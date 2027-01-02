@@ -56,7 +56,7 @@ class Store:
         return len(b.getvalue())
 
     def put(self, key, doc, private=False):
-        b = json.dumps(doc, separators=(",", ":"), allow_nan=False, ensure_ascii=False).encode()
+        b = json.dumps(doc, separators=(",", ":"), allow_nan=False, ensure_ascii=False, default=lambda o: o.item()).encode()
         if private:
             self.c.put_object(Bucket=BUCKET, Key=key, Body=gzip.compress(b), ContentType="application/json", ContentEncoding="gzip", CacheControl="no-store")
         else:
