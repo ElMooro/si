@@ -26,10 +26,13 @@ TICKER = re.compile(r"^\$?[A-Z][A-Z0-9]{0,5}([.\-][A-Z]{1,3})?$")
 SHORT = re.compile(r"^\s*(?:(?:strong|lean|leaning)[ _]+)?(?:short|sell|down|bearish|avoid|reduce|exit|trim)\b", re.I)          # a bet on a fall is no buy
 PAIR = re.compile(r"\bLONG ([A-Z.\-]{1,6})(\s*/\s*)SHORT ([A-Z.\-]{1,6})")
 TICKETS = ("trade_ticket", "recommended_trade", "trade_plan")
-SAY = ("strategy", "instrument", "action", "side", "entry", "entry_timing", "note", "rationale")
+SAY = ("strategy", "instrument", "instruments", "bias", "action", "side", "entry", "entry_timing", "note", "rationale")
 YES = ("actionable",)                                     # fields that say it with true
 MARKET_ETF = {"spy": "SPY", "qqq": "QQQ", "efa": "EFA", "eem": "EEM", "bonds": "TLT", "gold": "GLD", "oil": "USO", "copper": "CPER"}
 ONLY = "Watch only, no buy now. "
+AUTO = ("verdict", "action", "side", "direction", "recommendation", "call", "stance", "rating", "tier", "bias")
+NO_TRADE = re.compile(r"^\s*(no\b|none|hold\b|wait|stand|nothing|monitor|watch)", re.I)
+# "auto" in place of the lists: every trade ticket and every buy word in the document that names a stock or fund
 # document: engine | lists of names it suggests (a.b[] ; * = every key) | fields that hold its word | more
 DOCS = {k: tuple(x.strip() for x in v.split("|")) for k, v in {
     "data/best-trades.json": "best-trades | picks[] lists.*[] | side",
@@ -108,6 +111,47 @@ DOCS = {k: tuple(x.strip() for x in v.split("|")) for k, v in {
     "data/crypto-etf-arb.json": "crypto-etf-arb | etfs[] discount_setups[] recommended_trade | -",
     "data/master-ranker.json": "master-ranker | top_tickers[] top_macro[] | - | pair:trade pair:action_hint",
     "data/bottleneck-boom.json": "bottleneck-boom | ranks[] | -",
+    "data/best-ideas.json": "best-ideas | stack[] titans[] high_conviction[] | -",
+    "data/convergence-radar.json": "convergence-radar | tickers[] | -",
+    "data/earnings-whisper.json": "earnings-whisper | tier_s[] tier_a[] top[] top_setups[] | -",
+    "data/sequence-alpha.json": "sequence-alpha-detector | top_high_conviction[] step_1_fresh_watchlist[] | -",
+    "data/quantum-desk.json": "quantum-desk | money_map[] | -",
+    "data/readthrough.json": "readthrough | beneficiaries[] by_beneficiary[] top_picks[] | -",
+    "data/rotation-dashboard.json": "rotation-dashboard | overweight[] | -",
+    "data/allocator.json": "allocator | asset_scores[] | call | move:overweights>overweights_watch",
+    "data/early-movers.json": "pump-early-movers | top_early_movers[] | -",
+    "data/smart-money-13f.json": "smart-money-13f | confluence_cheap_and_backed[] | -",
+    "data/regime-conditional-router.json": "regime-conditional-router | auto | - | move:primary_sleeve.long>primary_sleeve.long_watch move:secondary_sleeve.long>secondary_sleeve.long_watch",
+    "data/fed-pivot-factor-trades.json": "fed-pivot-factor-router | auto | - | move:current_recipe.long>current_recipe.long_watch",
+    "data/boom-stage.json": "boom-stage | auto | -",
+    "data/pairs-scanner.json": "pairs-scanner | auto | -",
+    "data/activist-13d.json": "activist-13d | auto | -",
+    "data/attention-confluence.json": "attention-confluence | auto | -",
+    "data/failed-pattern-reversal.json": "failed-pattern-reversal | auto | -",
+    "data/gap-fill-confirm.json": "gap-fill-confirm | auto | -",
+    "data/sympathetic-momentum.json": "sympathetic-momentum | auto | -",
+    "data/multi-tf-convergence.json": "multi-tf-convergence | auto | -",
+    "data/insider-buyback-confluence.json": "insider-buyback-confluence | auto | -",
+    "data/stealth-accumulation.json": "stealth-accumulation | auto | -",
+    "data/rating-change-cluster.json": "rating-change-cluster | auto | -",
+    "data/13f-price-divergence.json": "13f-price-divergence | auto | -",
+    "data/buyback-scanner.json": "buyback-scanner | auto | -",
+    "data/spac-floor-warrant.json": "spac-floor-warrant | auto | -",
+    "data/russell-recon-frontrun.json": "russell-recon-frontrun | auto | -",
+    "data/catalyst-skew-premove.json": "catalyst-skew-premove | auto | -",
+    "data/squeeze-pretrigger.json": "squeeze-pretrigger | auto | -",
+    "data/breadth-thrust.json": "breadth-thrust | auto | -",
+    "data/breadth-divergence.json": "breadth-divergence | auto | -",
+    "data/credit-equity-divergence.json": "credit-equity-divergence | auto | -",
+    "data/cta-trend-exhaust.json": "cta-trend-exhaust | auto | -",
+    "data/dxy-equity-divergence.json": "dxy-equity-divergence | auto | -",
+    "data/ndx-spx-spread.json": "ndx-spx-spread | auto | -",
+    "data/put-call-extreme.json": "put-call-extreme | auto | -",
+    "data/vix-backwardation-trigger.json": "vix-backwardation-trigger | auto | -",
+    "data/vix9d-vix-inversion.json": "vix9d-vix-inversion | auto | -",
+    "data/vvix-vov-regime.json": "vvix-vov-regime | auto | -",
+    "data/vol-target-unwind.json": "vol-target-unwind | auto | -",
+    "data/debate.json": "debate-engine | auto | -",
     "data/strategist.json": "strategist | most_backed_names[] | -",
     "data/equity-confluence.json": "equity-confluence | confluence_book[] | -",
 }.items()}
@@ -137,7 +181,48 @@ def _parts(path):
     return [p for p in path.replace("[]", ".[]").split(".") if p]
 
 
+def _auto(x, depth=0):
+    if depth > 9:
+        return
+    if isinstance(x, dict):
+        if any(isinstance(x.get(f), dict) for f in TICKETS + ("trade",)) or any(isinstance(x.get(f), str) and (BUY.match(x[f]) or PAIR.search(x[f])) for f in AUTO + ("trade",)):
+            yield x, None
+        for k, v in x.items():
+            if k != "copp" and k not in TICKETS:
+                yield from _auto(v, depth + 1)
+    elif isinstance(x, list):
+        for v in x:
+            yield from _auto(v, depth + 1)
+
+
+def _named(row):
+    """the stock or fund a trade ticket is about, when the row itself names none"""
+    for f in TICKETS + ("trade",):
+        t = row.get(f)
+        if isinstance(t, str):
+            m = PAIR.search(t)
+            if m:
+                return m.group(1)
+        todo = [t] if isinstance(t, dict) else []
+        while todo:
+            d = todo.pop(0)
+            v = ticker(d)
+            if v:
+                return v
+            for k in ("instrument", "instruments"):
+                w = str(d.get(k) or "")
+                if w and not NO_TRADE.match(w):
+                    m = re.search(r"\b[A-Z]{2,5}\b", w)
+                    if m:
+                        return m.group(0)
+            todo += [q for q in d.values() if isinstance(q, dict)]
+    return None
+
+
 def rows(doc, spec):
+    if spec[1] == "auto":
+        yield from list(_auto(doc))
+        return
     seen = set()
     for path in spec[1].split():
         for r, k in _walk(doc, _parts(path)):
@@ -185,6 +270,8 @@ def soft(v):
 # ---------------------------------------------------------------- closing --------------------------------------------------
 def _ticket(t, at, was):
     """a trade ticket of a closed name: its words say so, its size is nothing"""
+    if any(isinstance(t.get(k), str) and NO_TRADE.match(t[k]) for k in ("instrument", "strategy")):
+        return
     for k, v in list(t.items()):
         if isinstance(v, dict):
             _ticket(v, at + "." + k, was)
@@ -259,14 +346,16 @@ def close(key, doc, gate=None):
     if spec is None or not isinstance(doc, dict):
         return doc
     g = gate or copp_gate.load()
-    fields = [f for f in spec[2].split() if f != "-"]
+    fields = list(AUTO) if spec[1] == "auto" else [f for f in spec[2].split() if f != "-"]
     more = [m.split(":", 1) for m in (spec[3].split() if len(spec) > 3 else []) if ":" in m]
     bykey, tf = len(spec) > 3 and "key" in spec[3].split(), dict(more).get("t")
     more = [m for m in more if m[0] not in ("t", "move")]
+    if spec[1] == "auto":
+        more += [["pair", "trade"]]
     moves = [m.split(":", 1)[1].replace("~", " ").split(">") for m in (spec[3].split() if len(spec) > 3 else []) if m.startswith("move:")]
     n = shut = 0
     for r, k in rows(doc, spec):
-        t = ticker(r, k if bykey else None, tf)
+        t = ticker(r, k if bykey else None, tf) or (_named(r) if spec[1] == "auto" else None)
         if t is None or "copp" in r or _falls(r, fields):
             continue
         v = g.of(t, kind(r, t))
@@ -301,7 +390,7 @@ def close(key, doc, gate=None):
                 new = d[last] if d[last].startswith(ONLY) else ONLY + d[last]
             if new != d[last]:
                 was[f], d[last] = d[last], new
-        for f in TICKETS:
+        for f in TICKETS + (("trade",) if spec[1] == "auto" else ()):
             if isinstance(r.get(f), dict):
                 _ticket(r[f], f, was)
         if was:
@@ -313,6 +402,8 @@ def close(key, doc, gate=None):
             continue
         out = [t for t in d[last] if isinstance(t, str) and not g.open(t)]
         if out:
+            if _hold(doc, dst)[0] is None:
+                d[dst.split(".")[-1]], was[dst] = [], None
             e, l2 = _hold(doc, dst)
             if e is not None:
                 was.setdefault(dst, list(e[l2]))
@@ -335,7 +426,9 @@ def before(doc):
             c = x.get("copp")
             for f, v in ((c or {}).get("was") or {}).items() if isinstance(c, dict) else ():
                 d, last = _hold(x, f)
-                if d is not None:
+                if d is not None and v is None:
+                    del d[last]
+                elif d is not None:
                     d[last] = v
             for k, v in x.items():
                 if k != "copp":
@@ -349,10 +442,10 @@ def before(doc):
 def slipped(key, doc, gate):
     """what a published document still suggests although its name is closed: [(ticker, field, word)]. Empty = the rule holds."""
     out, spec = [], DOCS.get(key)
-    fields = [f for f in (spec[2].split() if spec else []) if f != "-"]
+    fields = list(AUTO) if spec and spec[1] == "auto" else [f for f in (spec[2].split() if spec else []) if f != "-"]
     tf = next((m[2:] for m in (spec[3].split() if spec and len(spec) > 3 else []) if m.startswith("t:")), None)
     for r, k in rows(doc, spec) if spec else ():
-        t = ticker(r, k, tf)
+        t = ticker(r, k, tf) or (_named(r) if spec[1] == "auto" else None)
         if t is None or _falls(r, fields):
             continue
         v = gate.of(t, kind(r, t))
