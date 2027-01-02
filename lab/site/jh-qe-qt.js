@@ -62,11 +62,11 @@
   /* the frame every chart here shares: programs shaded behind, their names in a ribbon over the plot, years below. H = [top, bottom] of the plot */
   function frame(el, a, b, w, h, lo, hi, o) {
     var l = o.l || 62, r = 12, t = o.t, u = o.u, out = '', X = function (d) { return l + (d - a) / Math.max(1, b - a) * (w - l - r); }, Y = function (y) { return t + (hi - Math.max(lo, Math.min(hi, y))) / (hi - lo) * (h - t - u); };
-    S.d.programs.forEach(function (p) {
-      var x0 = Math.max(a, num(p.a)), x1 = Math.min(b, p.b ? num(p.b) : b); if (x1 <= x0) return;
-      var q = X(x0), z = Math.max(1.5, X(x1) - q), c = K[p.k][1], n = { RES: 'Bills', TW: 'Twist' }[p.k] || p.n;
+    S.d.programs.forEach(function (p, i) {
+      var nx = S.d.programs[i + 1], x0 = Math.max(a, num(p.a)), x1 = Math.min(b, p.b ? num(p.b) : b); if (x1 <= x0) return;
+      var q = X(x0), z = Math.max(1.5, X(x1) - q), tab = nx && num(nx.a) < x1 && num(nx.a) > x0 ? X(num(nx.a)) - q : z, c = K[p.k][1], n = { RES: 'Bills', TW: 'Twist' }[p.k] || p.n;
       out += '<rect x="' + q.toFixed(1) + '" y="' + t + '" width="' + z.toFixed(1) + '" height="' + (h - t - u) + '" fill="' + c + '" opacity=".17"/>';
-      if (o.names) out += '<rect x="' + q.toFixed(1) + '" y="' + (t - 18) + '" width="' + Math.max(1.5, z - 1).toFixed(1) + '" height="15" rx="2" fill="' + c + '"/>' + (z > n.length * 6.6 + 6 ? '<text class="b" x="' + (q + z / 2).toFixed(1) + '" y="' + (t - 7) + '" text-anchor="middle">' + n + '</text>' : '');
+      if (o.names) out += '<rect x="' + q.toFixed(1) + '" y="' + (t - 18) + '" width="' + Math.max(1.5, tab - 1).toFixed(1) + '" height="15" rx="2" fill="' + c + '"/>' + (tab > n.length * 6.3 + 3 ? '<text class="b" x="' + (q + tab / 2).toFixed(1) + '" y="' + (t - 7) + '" text-anchor="middle">' + n + '</text>' : '');
     });
     steps(lo, hi, h - t - u < 130 ? 3 : 5).forEach(function (y) { out += '<line class="' + (y === 0 ? 'z' : 'g') + '" x1="' + l + '" x2="' + (w - r) + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '"/><text x="' + (l - 6) + '" y="' + (Y(y) + 4).toFixed(1) + '" text-anchor="end">' + o.f(y) + '</text>'; });
     return { out: out + axis(a, b, w, l, r, h - 7, X), X: X, Y: Y, l: l, r: r };
@@ -95,7 +95,7 @@
     var x = c.x0 + f * (c.x1 - c.x0); q.setAttribute('x1', x); q.setAttribute('x2', x); q.setAttribute('visibility', 'visible');
     tip(t, e);
   }
-  function tn(y) { return (y < 0 ? '−' : '') + '$' + (Math.abs(y) >= 1000 ? +(Math.abs(y) / 1000).toFixed(2) + 'T' : +Math.abs(y).toFixed(1) + 'B'); }
+  function tn(y) { return !y ? '$0' : (y < 0 ? '−' : '') + '$' + (Math.abs(y) >= 1000 ? +(Math.abs(y) / 1000).toFixed(2) + 'T' : +Math.abs(y).toFixed(1) + 'B'); }
 
   /* ---------- 1. now ---------- */
   function now() {
@@ -123,7 +123,7 @@
     var cap = function (z) { return [z[0], Math.max(-60, Math.min(160, z[1]))]; }, last = q[q.length - 1][1];
     $('qq-name').innerHTML = '<b>' + esc(R.n) + (yr ? ', change on a year' : '') + '</b><span>newest ' + (yr ? sg(last) + '%' : usd(last)) + ', ' + day(iso(b)) + '; highest ' + usd(R.peak[0]) + ', ' + mon(R.peak[1]) + '</span>';
     keys('qq-key', ['QE', 'QT', 'TW', 'RES'].map(function (k) { return [K[k][0], K[k][1], '', 1]; }));
-    line('qq-own', yr ? q.map(cap) : q, a, b, { names: 1, zero: 1, axis: yr ? function (y) { return y + '%'; } : tn, tip: yr ? function (v) { return sg(v) + '% on a year'; } : function (v) { return usd(v); } });
+    line('qq-own', yr ? q.map(cap) : q, a, b, { names: 1, zero: 1, axis: yr ? function (y) { return y + '%'; } : tn, tip: yr ? function (v) { return (v >= 160 ? 'over +160' : sg(v)) + '% on a year'; } : function (v) { return usd(v); } });
     /* the change under it: one bar for each week, four weeks or quarter, whatever leaves a bar wide enough to see */
     var el = $('qq-step'), z = size(el), w = z[0], h = z[1], n = [1, 4, 13].filter(function (k) { return (w - 74) / ((b - a) / 7 / k) >= 3; })[0] || 26, B = [], x = b;
     while (x - 7 * n >= a - 3) { var v1 = at(p, x, 40), v0 = at(p, x - 7 * n, 40); if (v1 && v0) B.push([x - 7 * n, x, v1[1] - v0[1]]); x -= 7 * n; }
@@ -178,7 +178,7 @@
       out += '<rect x="' + x0.toFixed(1) + '" y="' + by + '" width="' + Math.max(0, w - 12 - x0).toFixed(1) + '" height="' + bh + '" fill="#14171d"/>';
       lit[k].forEach(function (z) { var q0 = Math.max(a, z[0]), q1 = Math.min(b, z[1]); if (q1 < a || q0 > b) return; out += '<rect x="' + F.X(q0).toFixed(1) + '" y="' + by + '" width="' + Math.max(1.4, F.X(q1) - F.X(q0)).toFixed(1) + '" height="' + bh + '" fill="' + (k === '*' && z[2] === 1 ? '#8a6526' : HIT) + '"/>'; });
     });
-    d.starts.forEach(function (s) { var z = num(s[1]); if (z > a) out += '<line x1="' + F.X(z).toFixed(1) + '" x2="' + F.X(z).toFixed(1) + '" y1="' + (ph + 6) + '" y2="' + (H - 22) + '" stroke="' + K[s[2]][1] + '" stroke-width="1.5"/>'; });
+    d.starts.forEach(function (s) { var z = num(s[1]); if (z <= a) return; var m = F.X(z).toFixed(1); (small ? rows.map(function (k, i) { return [ph + 20 + i * rh, ph + 35 + i * rh]; }) : [[ph + 6, H - 22]]).forEach(function (y) { out += '<line x1="' + m + '" x2="' + m + '" y1="' + y[0] + '" y2="' + y[1] + '" stroke="' + K[s[2]][1] + '" stroke-width="1.5"/>'; }); });
     el.innerHTML = out + axis(a, b, w, l, 12, H - 7, F.X) + '<line class="cur" y1="30" y2="' + (H - 22) + '" stroke="#5a6170" visibility="hidden"/>';
     charts['qq-y'] = { a: a, b: b, x0: l, x1: w - 12, w: w, say: function (t, y) { var v = at(p, t, 20), i = Math.floor((y - ph - 8) / rh), k = rows[i], on = function (k1) { return lit[k1].filter(function (z) { return z[0] - 3 <= t && t <= z[1] + 3; })[0]; }, c = rows.filter(function (k1) { return k1 !== '*' && on(k1); }); return v && '<b>' + day(iso(v[0])) + '</b><br>30-year ' + v[1].toFixed(2) + '%' + run(v[0]) + (k ? '<br>' + (k === '*' ? 'All together: ' + ['not in sight', 'first signs', 'QE likely'][(on(k) || [0, 0, 0])[2]] : esc(N[k].n) + ': ' + (on(k) ? 'lit' : t < num(h.since[k] || '2100-01-01') ? 'no figures yet' : 'dark')) : '') + '<br>' + c.length + (c.length === 1 ? ' sign' : ' signs') + ' lit'; } };
     $('qq-y-note').textContent = 'Each row below the yield is one sign, bright on the days its rule was true; upright lines are the days the Fed started. All together is dim for first signs and bright for QE likely. The 20-year yield stands in before ' + mon(d.stand_in[0]) + ' and from ' + mon(d.stand_in[1]) + ' to early 2006, when no 30-year was sold.';

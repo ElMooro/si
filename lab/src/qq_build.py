@@ -184,7 +184,7 @@ def nxt(today, cal, S, X, T, got):
     else:
         ch = S["y30"]["x"][-1]
         why.append("Your sign is dark: the 30-year yield is at %.2f%%, %s over eight weeks. It last dumped hard on %s." % (yv, "up %.2f points" % ch if ch > .005 else "down %.2f points, less than a hard dump" % -ch if ch < -.005 else "unchanged", said(y["last"])))
-    why.append("Inflation is %s: core PCE %.1f%%. It was at 2%% or lower before every QE so far." % ("low enough" if q["infl"]["on"] else "too high for QE", infl))
+    why.append("Inflation is %s: core PCE %.1f%%. It was at about 2%% or lower before every QE so far." % ("low enough" if q["infl"]["on"] else "too high for QE", infl))
     why.append("The Fed's rate is at %.2f%%, %s" % (rate, "so there is no room left to cut." if q["rate"]["on"] else "so it would cut rates first. Every QE so far began with the rate at 1.25% or lower."))
     row = rows[level]
     chance = "On days like today since 2008, QE began within a year %s." % ("0 times out of 100" if not row["qe"] else "about %d times out of 100" % row["qe"])
